@@ -1,0 +1,150 @@
+{
+  "runtime_sha256": "2d5371cbd446424a0db98d0d907631b651e964c181ffa2d7ca8d02f43e7c52b2",
+  "fixture_sha256": "caf383983512028efcbbc6f989beada857f578eed32bd411c4d5a2c7f045c9a3",
+  "results": {
+    "firefox": {
+      "browser": "Firefox",
+      "fixture": "CSP-instrumented local copy, isolated profile, deny network via proxy and CSP",
+      "results": [
+        {
+          "width": 1440,
+          "height": 900,
+          "ready": true,
+          "viewport": 1440,
+          "documentWidth": 1440,
+          "bodyWidth": 1440,
+          "buttons": 24,
+          "fixtureCSP": true,
+          "opened": true,
+          "languageControl": true,
+          "themeControl": true,
+          "javascriptErrorEvents": 53,
+          "errorCategories": {
+            "CSP_BLOCK": 53
+          }
+        },
+        {
+          "width": 768,
+          "height": 1024,
+          "ready": true,
+          "viewport": 768,
+          "documentWidth": 768,
+          "bodyWidth": 768,
+          "buttons": 24,
+          "fixtureCSP": true,
+          "opened": true,
+          "languageControl": true,
+          "themeControl": true,
+          "javascriptErrorEvents": 36,
+          "errorCategories": {
+            "CSP_BLOCK": 36
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "ready": true,
+          "viewport": 390,
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "buttons": 24,
+          "fixtureCSP": true,
+          "opened": true,
+          "languageControl": true,
+          "themeControl": true,
+          "javascriptErrorEvents": 20,
+          "errorCategories": {
+            "CSP_BLOCK": 20
+          }
+        },
+        {
+          "width": 320,
+          "height": 568,
+          "ready": true,
+          "viewport": 320,
+          "documentWidth": 320,
+          "bodyWidth": 320,
+          "buttons": 24,
+          "fixtureCSP": true,
+          "opened": true,
+          "languageControl": true,
+          "themeControl": true,
+          "javascriptErrorEvents": 16,
+          "errorCategories": {
+            "CSP_BLOCK": 16
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "engine": "macOS system WebKit / WKWebView",
+      "fixture": "CSP-instrumented local copy; nonpersistent website data store; navigation restricted to fixture",
+      "results": [
+        {
+          "bodyWidth": 1440,
+          "buttons": 14,
+          "cspBlockedEvents": 53,
+          "documentWidth": 1440,
+          "fixtureCSP": true,
+          "height": 900,
+          "javascriptErrorEvents": 0,
+          "languageControl": true,
+          "navigationDenied": 0,
+          "opened": true,
+          "ready": true,
+          "themeControl": true,
+          "viewport": 1440,
+          "width": 1440
+        },
+        {
+          "bodyWidth": 768,
+          "buttons": 13,
+          "cspBlockedEvents": 37,
+          "documentWidth": 768,
+          "fixtureCSP": true,
+          "height": 1024,
+          "javascriptErrorEvents": 0,
+          "languageControl": true,
+          "navigationDenied": 0,
+          "opened": true,
+          "ready": true,
+          "themeControl": true,
+          "viewport": 768,
+          "width": 768
+        },
+        {
+          "bodyWidth": 390,
+          "buttons": 13,
+          "cspBlockedEvents": 21,
+          "documentWidth": 390,
+          "fixtureCSP": true,
+          "height": 844,
+          "javascriptErrorEvents": 0,
+          "languageControl": true,
+          "navigationDenied": 0,
+          "opened": true,
+          "ready": true,
+          "themeControl": true,
+          "viewport": 390,
+          "width": 390
+        },
+        {
+          "bodyWidth": 320,
+          "buttons": 13,
+          "cspBlockedEvents": 17,
+          "documentWidth": 320,
+          "fixtureCSP": true,
+          "height": 568,
+          "javascriptErrorEvents": 0,
+          "languageControl": true,
+          "navigationDenied": 0,
+          "opened": true,
+          "ready": true,
+          "themeControl": true,
+          "viewport": 320,
+          "width": 320
+        }
+      ]
+    }
+  }
+}
