@@ -1,0 +1,6 @@
+# Build330 — integrazione per rilascio ordinario
+UI-SETTINGS-A11Y-A — ROUTINE / STANDARD_RUNTIME_BUNDLE.
+Candidato 0a7667825d63b69c2dfa1e0114bace53586e3fe9; blob 4984cbc3a1894f3d440f142e1597ad663bbea32b; SHA256 9f9c81581367f7e0f62fa607175f9f69e59decded80216b97e5686cf8d2c2ef0; 11.374.100 byte. [QA candidato](../2026-12-03-ui-settings-a11y-330-candidate/REPORT.md): 8/8 viewport/browser e 6/6 lingua PASS. Integrazione byte-identica.
+L'operatore ha fornito esito del backup nella sessione amministrativa autorizzata: coordinate_converter Claude.html: OK; BACKUP_VERIFICATO=/var/backups/goi-gis-runtime/prebuild330-MuUoMq. Evidenza operatore, non verifica diretta agente sul VPS. Riconfermare identità del backup prima del deploy.
+Perimetro GIS-only: nessuna modifica SSH, utenti, ACL, proxy, provider o altri servizi. Canale amministrativo diretto agente non disponibile; nessun bypass. Proposta least-privilege separata, non applicata.
+Gate: integrazione main; deploy, ABQA LIVE e QA operatore NON ESEGUITI. Build329 ultimo LIVE verificato. NEXT: procedura ordinaria autorizzata, verifica backup/base/identità, aggiornamento fast-forward, riavvio solo goi-gis-app, verifica HTTP/HTTPS e ABQA LIVE, poi QA operatore. P0, DTM e backlog proxy/GPS invariati.

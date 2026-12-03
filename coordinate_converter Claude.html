@@ -13632,10 +13632,10 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls{
           <div id="headerSettingsMenu" class="hdr-settings-menu" role="menu" hidden>
             <div class="hdr-settings-menu-body">
               <div class="hdr-settings-row hdr-settings-row-lang">
-                <span class="hdr-settings-lbl" data-i18n="settings.lang">Lingua</span>
+                <span class="hdr-settings-lbl" id="languageSettingsLbl" data-i18n="settings.lang">Lingua</span>
                 <label class="hdr-chip hdr-chip-menu" data-i18n-tip="tip.lang">
                   <span class="hdr-chip-ico" aria-hidden="true">🌐</span>
-                  <select id="languageSelect" class="hdr-chip-select">
+                  <select id="languageSelect" class="hdr-chip-select" aria-labelledby="languageSettingsLbl">
                     <option value="it">Italiano</option>
                     <option value="en">English</option>
                     <option value="fr">Français</option>
@@ -26839,10 +26839,10 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "TRACK-NEW-MODE-UNIFIED-A";
-const APP_BUILD_DETAIL = "Nuova traccia: punti, pennello e due pianificatori in un solo menu.";
+const APP_BUILD_ID = "UI-SETTINGS-A11Y-A";
+const APP_BUILD_DETAIL = "Accessibilita del selettore lingua nelle impostazioni.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 329;
+const APP_BUILD_NUM = 330;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
