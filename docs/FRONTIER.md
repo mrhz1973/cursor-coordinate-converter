@@ -4,15 +4,15 @@
 
 | Campo | Valore |
 | --- | --- |
-| **WORKSTREAM ATTIVO** | Build330 UI-SETTINGS-A11Y-A ROUTINE — deploy verificato, ABQA LIVE PASS, QA operatore PENDING. Build329 ultimo CLOSED. P0 non applicato; DTM HOLD. |
+| **WORKSTREAM ATTIVO** | Build330 CLOSED / QA_OPERATORE_PASS. P1/P2/P3/P4 CLOSED; P0 non applicato; DTM HOLD. Nessun bundle runtime aperto. |
 | **WU ATTIVA** | — (nessuna WU attiva). |
-| **BLOCCO ATTIVO** | UI-SETTINGS-A11Y-A — Build330, ROUTINE / STANDARD_RUNTIME_BUNDLE. |
-| **STATO BLOCCO** | DEPLOY_PASS / ABQA_LIVE_PASS / QA_OPERATORE_PENDING — Build330. Non CLOSED. |
-| **GATE CORRENTE** | QA FINALE CHATGPT — PENDING. Deploy attestato dall’operatore e byte HTTP/HTTPS verificati direttamente; ABQA LIVE 8/8 viewport/browser + 6/6 lingua PASS cumulativo R2/R3; timeout iniziali documentati. [Rapporto](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/REPORT.md). |
-| **RUNTIME LIVE** | Build330 UI-SETTINGS-A11Y-A, source 0a7667825d63b69c2dfa1e0114bace53586e3fe9, integrazione/deploy 7495c79ccec83cc5f63f20a253d902a393494562, blob 4984cbc3a1894f3d440f142e1597ad663bbea32b, SHA256 9f9c81581367f7e0f62fa607175f9f69e59decded80216b97e5686cf8d2c2ef0, 11.374.100 byte; HTTP/HTTPS200 identici; ABQA LIVE 8/8 + 6/6 PASS R2/R3; QA operatore PENDING. |
-| **RUNTIME CANDIDATE** | Nessun candidato distinto dal LIVE. Build330 candidato QA locale 8/8 + 6/6 PASS e ABQA LIVE 8/8 + 6/6 PASS; QA operatore PENDING. |
-| **ULTIMO BLOCCO CHIUSO** | TRACK-NEW-MODE-UNIFIED-A — Build329, QA operatore PASS registrato 24/11/2026; [QA329 CLOSED](orchestrator/evidence/2026-11-24-qa329-closure/REPORT.md) - [attestazione](orchestrator/evidence/2026-11-24-qa329-closure/evidence.json). |
-| **NEXT** | Acquisire QA UI-SETTINGS-A11Y-A PASS/FAIL operatore sul runtime 3.30; PASS innesca Regola H. Nessun nuovo bundle concorrente. P0 e DTM invariati. |
+| **BLOCCO ATTIVO** | — (nessun bundle runtime attivo; ultimo CLOSED UI-SETTINGS-A11Y-A Build330). |
+| **STATO BLOCCO** | CLOSED / QA_OPERATORE_PASS — Build330; Regola H docs-only. |
+| **GATE CORRENTE** | Build330 CLOSED / QA_OPERATORE_PASS. [Chiusura](orchestrator/evidence/2026-12-04-qa330-closure/REPORT.md). Prossimo bundle storage/sessione DELICATO da contrattualizzare; nessun candidato nuovo. |
+| **RUNTIME LIVE** | Build330 UI-SETTINGS-A11Y-A, source 0a7667825d63b69c2dfa1e0114bace53586e3fe9, integrazione/deploy 7495c79ccec83cc5f63f20a253d902a393494562, blob 4984cbc3a1894f3d440f142e1597ad663bbea32b, SHA256 9f9c81581367f7e0f62fa607175f9f69e59decded80216b97e5686cf8d2c2ef0, 11.374.100 byte; HTTP/HTTPS200 identici; ABQA LIVE 8/8 + 6/6 PASS R2/R3; QA operatore PASS; CLOSED. |
+| **RUNTIME CANDIDATE** | Nessun candidato distinto dal LIVE. Build330 candidato 8/8 + 6/6 PASS, ABQA LIVE 8/8 + 6/6 PASS, QA operatore PASS; CLOSED. |
+| **ULTIMO BLOCCO CHIUSO** | UI-SETTINGS-A11Y-A — Build330, QA operatore PASS registrato 04/12/2026 (Asia/Amman). [Chiusura](orchestrator/evidence/2026-12-04-qa330-closure/REPORT.md). |
+| **NEXT** | Preparare contratto del bundle DELICATO storage/sessione: validazione, rollback, preservazione protezioni locali e roundtrip richiesti dal metodo; review prima del rilascio. Nessun candidato nuovo. P0 e DTM invariati; proxy/GPS restano backlog separati. |
 | **PRIORITÀ OPERATORE 03/12** | HTTPS cartografie esistenti: diagnosi confermata, autorizzazioni non completamente attestate; nessuna modifica live. Registrazione e salvataggio locale della propria traccia: richiesta registrata, non implementata. Numerazione 330/331 proposta il 03/12 superata: 330 assegnato a manutenzione UI; proxy e GPS restano backlog separati, senza nuovo numero assegnato. [Backlog 03/12](orchestrator/backlog/2026-12-03-proxy-https-e-traccia-gps.md). |
 | **AUDIT UI 03/12** | Build329: avvio offline 8/8 in Chrome/Edge macOS; difetto nome accessibile selettore lingua riprodotto e correzione locale verificata 8/8 + 6/6 cambi lingua. Prova isolata, non candidate canonica né QA release. Runtime LIVE invariato; integrare in futuro bundle UI. [Evidenza](orchestrator/evidence/2026-12-03-ui-offline-a11y-audit/REPORT.md). |
 | **AUDIT GECKO/WEBKIT 03/12** | Build329: 8/8 casi avvio e menu Impostazioni su Firefox e WKWebView macOS, fixture locale CSP; nessun errore JS non-CSP rilevato nelle prove. Differenza conteggio pulsanti da approfondire. Non QA Safari/iOS reale, non release. [Evidenza](orchestrator/evidence/2026-12-03-gecko-webkit-ui-audit/REPORT.md). |
@@ -25,8 +25,12 @@
 | **DTM / ACCURATEZZA** | Ground truth del percorso originale e precisione sul terreno DTM5/10m ancora HOLD; QA operatore Build302 e antecedenti separate. Quote GPX/KML conservate non attestano precisione topografica. |
 | **LIMITI QUOTE** | Quote importate originali conservate e non sovrascritte; lacune completabili in addon terrainFill separato, DTM locale 5m o Open-Meteo GLO-90 90m con opt-in. Stime non esportate come quote originali; nessun dislivello totale misto né pendenza tra fonti diverse. Accuratezza DTM5/10m HOLD. |
 | **SVILUPPO TELEFONO** | Build329 ABQA LIVE116/116 PASS su viewport Edge emulati desktop1440/tablet768/phone390/phone320; menu contenuto; QA operatore PASS, device/browser/ora della prova non specificati. Nessuna certificazione universale. |
-| **ACCESSO / DEPLOY** | Build330 LIVE verificata; backup Build329 /var/backups/goi-gis-runtime/prebuild330-MuUoMq PASS da output operatore, goi-gis-app active; HTTP/HTTPS200 byte e SHA esatti verificati via Commander Mac. Accesso amministrativo permanente non configurato. [Build330 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=9f9c8158). |
-| **EVIDENCE** | [Build330 LIVE QA](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/REPORT.md) - [Risultati](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/RESULTS.json) - [Candidato](orchestrator/evidence/2026-12-03-ui-settings-a11y-330-candidate/REPORT.md) - [Integrazione](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-integration/REPORT.md). [QA329 CLOSED](orchestrator/evidence/2026-11-24-qa329-closure/REPORT.md). |
+| **ACCESSO / DEPLOY** | Build330 LIVE/CLOSED, backup Build329 /var/backups/goi-gis-runtime/prebuild330-MuUoMq PASS da output operatore; byte HTTP/HTTPS e SHA verificati via Commander Mac. QA operatore PASS. Nessun nuovo deploy per chiusura; accesso amministrativo permanente non configurato. [Build330 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=9f9c8158). |
+| **EVIDENCE** | [QA330 CLOSED](orchestrator/evidence/2026-12-04-qa330-closure/REPORT.md) - [Ricevuta](orchestrator/evidence/2026-12-04-qa330-closure/evidence.json) - [Build330 LIVE QA](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/REPORT.md) - [Risultati](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/RESULTS.json). [QA329 CLOSED](orchestrator/evidence/2026-11-24-qa329-closure/REPORT.md). |
+
+## Build330 — QA operatore PASS / CLOSED (04/12/2026)
+
+Attestazione QA UI-SETTINGS-A11Y-A PASS operatore. Regola H docs-only, runtime invariato. [Chiusura](orchestrator/evidence/2026-12-04-qa330-closure/REPORT.md); [QA LIVE](orchestrator/evidence/2026-12-04-ui-settings-a11y-330-live/REPORT.md). NEXT: Preparare contratto del bundle DELICATO storage/sessione: validazione, rollback, preservazione protezioni locali e roundtrip richiesti dal metodo; review prima del rilascio. Nessun candidato nuovo. P0 e DTM invariati; proxy/GPS restano backlog separati.
 
 ## Build329 — QA operatore PASS / CLOSED (24/11/2026)
 

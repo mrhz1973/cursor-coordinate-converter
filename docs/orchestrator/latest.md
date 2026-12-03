@@ -4,12 +4,14 @@
 
 | Campo | Stato |
 | --- | --- |
-| Runtime LIVE | Build329 TRACK-NEW-MODE-UNIFIED-A, source 6f50e0c4a7495172b31ff35adc481fecbdf57266, blob e0e337d86e97b56d6514a5cc963173b37b9920a7, SHA256 2d5371cbd446424a0db98d0d907631b651e964c181ffa2d7ca8d02f43e7c52b2, 11.374.056 byte; deploy tecnico e ABQA HTTPS LIVE 116/116 PASS; QA operatore PASS; CLOSED. |
-| Ultimo CLOSED | Build329 TRACK-NEW-MODE-UNIFIED-A; QA operatore PASS 24/11/2026 |
-| Gate riusati | Deploy PASS, review63/63, ABQA HTTPS LIVE116/116 PASS |
+| Runtime LIVE | Build330 UI-SETTINGS-A11Y-A, source 0a7667825d63b69c2dfa1e0114bace53586e3fe9, integrazione/deploy 7495c79ccec83cc5f63f20a253d902a393494562, blob 4984cbc3a1894f3d440f142e1597ad663bbea32b, SHA256 9f9c81581367f7e0f62fa607175f9f69e59decded80216b97e5686cf8d2c2ef0, 11.374.100 byte; HTTP/HTTPS200 identici; ABQA LIVE 8/8 + 6/6 PASS R2/R3; QA operatore PASS; CLOSED. |
+| Ultimo CLOSED | Build330 UI-SETTINGS-A11Y-A; QA operatore PASS 04/12/2026 |
+| Gate riusati | Deploy PASS, ABQA LIVE 8/8 + 6/6 PASS R2/R3, ROUTINE |
 | Bundle runtime attivo | Nessuno |
-| NEXT | P0 AGENT_BROWSER_CONTEXT_UNAVAILABLE riconfermato; ripristinare accesso al browser effettivo, verificare backup e inventario. [Verifica](evidence/2026-11-25-p0-origin-context-recheck/REPORT.md). DTM HOLD. Nessuna nuova build. |
-| Residui | P0 autorizzato non applicato; DTM HOLD; P1/P2/P3/P4 CLOSED; review esterna post-hoc PENDING. |
+| NEXT | Preparare contratto del bundle DELICATO storage/sessione: validazione, rollback, preservazione protezioni locali e roundtrip richiesti dal metodo; review prima del rilascio. Nessun candidato nuovo. P0 e DTM invariati; proxy/GPS restano backlog separati. |
+| Residui | P0 non applicato; DTM HOLD; proxy HTTPS, GPS e accesso amministrativo permanente aperti. |
+
+[Build330 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=9f9c8158) - [QA](evidence/2026-12-04-ui-settings-a11y-330-live/REPORT.md) - [QA330 CLOSED](evidence/2026-12-04-qa330-closure/REPORT.md)
 
 [Build325 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=74f2a0a5) - [Ricevuta](evidence/2026-11-24-qa325-closure/REPORT.md)
 
