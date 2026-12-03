@@ -1,0 +1,258 @@
+{
+  "baseline": [
+    {
+      "browser": "Google Chrome",
+      "results": [
+        {
+          "test": "ui_preferences_reload",
+          "initial": {
+            "language": "it",
+            "theme": "dark",
+            "cacheFunctions": [
+              "function",
+              "function",
+              "function"
+            ],
+            "offline": true
+          },
+          "change": {
+            "valid": true,
+            "language": "en",
+            "theme": "light"
+          },
+          "restored": {
+            "language": "en",
+            "theme": "light",
+            "offline": true
+          },
+          "pass": true,
+          "errors": 0
+        },
+        {
+          "test": "cache_wrappers_nonmap_blobs",
+          "checks": {
+            "initialMissing": true,
+            "firstRead": true,
+            "overwrite": true,
+            "secondRead": true,
+            "reloadA": true,
+            "reloadB": true,
+            "deleteReported": true,
+            "deletedMissing": true,
+            "independentPreserved": true,
+            "cleanup": true
+          },
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "browser": "Microsoft Edge",
+      "results": [
+        {
+          "test": "ui_preferences_reload",
+          "initial": {
+            "language": "it",
+            "theme": "dark",
+            "cacheFunctions": [
+              "function",
+              "function",
+              "function"
+            ],
+            "offline": true
+          },
+          "change": {
+            "valid": true,
+            "language": "en",
+            "theme": "light"
+          },
+          "restored": {
+            "language": "en",
+            "theme": "light",
+            "offline": true
+          },
+          "pass": true,
+          "errors": 0
+        },
+        {
+          "test": "cache_wrappers_nonmap_blobs",
+          "checks": {
+            "initialMissing": true,
+            "firstRead": true,
+            "overwrite": true,
+            "secondRead": true,
+            "reloadA": true,
+            "reloadB": true,
+            "deleteReported": true,
+            "deletedMissing": true,
+            "independentPreserved": true,
+            "cleanup": true
+          },
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "baseline_abort": [
+    {
+      "browser": "Google Chrome",
+      "results": [
+        {
+          "test": "idb_put_transaction_abort",
+          "initialMissing": true,
+          "outcome": "pending",
+          "abortInjected": true,
+          "abortEvent": true,
+          "rollbackVerified": true,
+          "pass": false,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "browser": "Microsoft Edge",
+      "results": [
+        {
+          "test": "idb_put_transaction_abort",
+          "initialMissing": true,
+          "outcome": "pending",
+          "abortInjected": true,
+          "abortEvent": true,
+          "rollbackVerified": true,
+          "pass": false,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "patched_abort": [
+    {
+      "browser": "Google Chrome",
+      "results": [
+        {
+          "test": "idb_put_transaction_abort",
+          "initialMissing": true,
+          "outcome": "rejected",
+          "abortInjected": true,
+          "abortEvent": true,
+          "rollbackVerified": true,
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "browser": "Microsoft Edge",
+      "results": [
+        {
+          "test": "idb_put_transaction_abort",
+          "initialMissing": true,
+          "outcome": "rejected",
+          "abortInjected": true,
+          "abortEvent": true,
+          "rollbackVerified": true,
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "patched_regression": [
+    {
+      "browser": "Google Chrome",
+      "results": [
+        {
+          "test": "ui_preferences_reload",
+          "initial": {
+            "language": "it",
+            "theme": "dark",
+            "cacheFunctions": [
+              "function",
+              "function",
+              "function"
+            ],
+            "offline": true
+          },
+          "change": {
+            "valid": true,
+            "language": "en",
+            "theme": "light"
+          },
+          "restored": {
+            "language": "en",
+            "theme": "light",
+            "offline": true
+          },
+          "pass": true,
+          "errors": 0
+        },
+        {
+          "test": "cache_wrappers_nonmap_blobs",
+          "checks": {
+            "initialMissing": true,
+            "firstRead": true,
+            "overwrite": true,
+            "secondRead": true,
+            "reloadA": true,
+            "reloadB": true,
+            "deleteReported": true,
+            "deletedMissing": true,
+            "independentPreserved": true,
+            "cleanup": true
+          },
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "browser": "Microsoft Edge",
+      "results": [
+        {
+          "test": "ui_preferences_reload",
+          "initial": {
+            "language": "it",
+            "theme": "dark",
+            "cacheFunctions": [
+              "function",
+              "function",
+              "function"
+            ],
+            "offline": true
+          },
+          "change": {
+            "valid": true,
+            "language": "en",
+            "theme": "light"
+          },
+          "restored": {
+            "language": "en",
+            "theme": "light",
+            "offline": true
+          },
+          "pass": true,
+          "errors": 0
+        },
+        {
+          "test": "cache_wrappers_nonmap_blobs",
+          "checks": {
+            "initialMissing": true,
+            "firstRead": true,
+            "overwrite": true,
+            "secondRead": true,
+            "reloadA": true,
+            "reloadB": true,
+            "deleteReported": true,
+            "deletedMissing": true,
+            "independentPreserved": true,
+            "cleanup": true
+          },
+          "pass": true,
+          "errors": 0
+        }
+      ]
+    }
+  ]
+}
