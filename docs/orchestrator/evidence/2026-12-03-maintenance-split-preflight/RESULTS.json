@@ -1,0 +1,346 @@
+{
+  "base_head": "866d69a391840be1c0524127522ca0e318bfe8a2",
+  "base_sha256": "2d5371cbd446424a0db98d0d907631b651e964c181ffa2d7ca8d02f43e7c52b2",
+  "routine_sha256": "6bdbaefd2d07350a3838712169cb7b52a4f00487607fcc8d351a46ba8fb1be23",
+  "delicate_sha256": "efe4c192d23848b803b866dc57557838ed64d87f22aeebc3a7e6a93be93eeb25",
+  "results": {
+    "session": [
+      {
+        "browser": "Google Chrome",
+        "results": [
+          {
+            "test": "session_schema_and_failure",
+            "checks": {
+              "invalid": [
+                {
+                  "name": "null root",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "array root",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "unknown version",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "settings array",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "settings null",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "history scalar",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "history null row",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "favorites object",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "favorites null row",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "batch rows object",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "batch text number",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "composite tab array",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                }
+              ],
+              "validImport": true,
+              "securityPreserved": true,
+              "legacyAccepted": true,
+              "failedWrite": {
+                "injected": true,
+                "rejected": true,
+                "stateUnchanged": true,
+                "storageUnchanged": true,
+                "batchUnchanged": true
+              }
+            },
+            "errors": 0
+          },
+          {
+            "test": "session_success_persistence",
+            "checks": {
+              "language": "fr",
+              "theme": "light"
+            },
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "browser": "Microsoft Edge",
+        "results": [
+          {
+            "test": "session_schema_and_failure",
+            "checks": {
+              "invalid": [
+                {
+                  "name": "null root",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "array root",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "unknown version",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "settings array",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "settings null",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "history scalar",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "history null row",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "favorites object",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "favorites null row",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "batch rows object",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "batch text number",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                },
+                {
+                  "name": "composite tab array",
+                  "rejected": true,
+                  "unchanged": true,
+                  "storageUnchanged": true
+                }
+              ],
+              "validImport": true,
+              "securityPreserved": true,
+              "legacyAccepted": true,
+              "failedWrite": {
+                "injected": true,
+                "rejected": true,
+                "stateUnchanged": true,
+                "storageUnchanged": true,
+                "batchUnchanged": true
+              }
+            },
+            "errors": 0
+          },
+          {
+            "test": "session_success_persistence",
+            "checks": {
+              "language": "fr",
+              "theme": "light"
+            },
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      }
+    ],
+    "abort": [
+      {
+        "browser": "Google Chrome",
+        "results": [
+          {
+            "test": "idb_put_transaction_abort",
+            "initialMissing": true,
+            "outcome": "rejected",
+            "abortInjected": true,
+            "abortEvent": true,
+            "rollbackVerified": true,
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "browser": "Microsoft Edge",
+        "results": [
+          {
+            "test": "idb_put_transaction_abort",
+            "initialMissing": true,
+            "outcome": "rejected",
+            "abortInjected": true,
+            "abortEvent": true,
+            "rollbackVerified": true,
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      }
+    ],
+    "storage": [
+      {
+        "browser": "Google Chrome",
+        "results": [
+          {
+            "test": "ui_preferences_reload",
+            "initial": {
+              "language": "it",
+              "theme": "dark",
+              "cacheFunctions": [
+                "function",
+                "function",
+                "function"
+              ],
+              "offline": true
+            },
+            "change": {
+              "valid": true,
+              "language": "en",
+              "theme": "light"
+            },
+            "restored": {
+              "language": "en",
+              "theme": "light",
+              "offline": true
+            },
+            "pass": true,
+            "errors": 0
+          },
+          {
+            "test": "cache_wrappers_nonmap_blobs",
+            "checks": {
+              "initialMissing": true,
+              "firstRead": true,
+              "overwrite": true,
+              "secondRead": true,
+              "reloadA": true,
+              "reloadB": true,
+              "deleteReported": true,
+              "deletedMissing": true,
+              "independentPreserved": true,
+              "cleanup": true
+            },
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "browser": "Microsoft Edge",
+        "results": [
+          {
+            "test": "ui_preferences_reload",
+            "initial": {
+              "language": "it",
+              "theme": "dark",
+              "cacheFunctions": [
+                "function",
+                "function",
+                "function"
+              ],
+              "offline": true
+            },
+            "change": {
+              "valid": true,
+              "language": "en",
+              "theme": "light"
+            },
+            "restored": {
+              "language": "en",
+              "theme": "light",
+              "offline": true
+            },
+            "pass": true,
+            "errors": 0
+          },
+          {
+            "test": "cache_wrappers_nonmap_blobs",
+            "checks": {
+              "initialMissing": true,
+              "firstRead": true,
+              "overwrite": true,
+              "secondRead": true,
+              "reloadA": true,
+              "reloadB": true,
+              "deleteReported": true,
+              "deletedMissing": true,
+              "independentPreserved": true,
+              "cleanup": true
+            },
+            "pass": true,
+            "errors": 0
+          }
+        ]
+      }
+    ]
+  }
+}

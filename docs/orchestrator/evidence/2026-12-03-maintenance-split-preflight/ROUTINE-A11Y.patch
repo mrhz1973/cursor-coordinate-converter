@@ -1,0 +1,17 @@
+diff --git "a/coordinate_converter Claude.html" "b/coordinate_converter Claude.html"
+index e0e337d..c1e220b 100644
+--- "a/coordinate_converter Claude.html"
++++ "b/coordinate_converter Claude.html"
+@@ -13632,10 +13632,10 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls{
+           <div id="headerSettingsMenu" class="hdr-settings-menu" role="menu" hidden>
+             <div class="hdr-settings-menu-body">
+               <div class="hdr-settings-row hdr-settings-row-lang">
+-                <span class="hdr-settings-lbl" data-i18n="settings.lang">Lingua</span>
++                <span class="hdr-settings-lbl" id="languageSettingsLbl" data-i18n="settings.lang">Lingua</span>
+                 <label class="hdr-chip hdr-chip-menu" data-i18n-tip="tip.lang">
+                   <span class="hdr-chip-ico" aria-hidden="true">🌐</span>
+-                  <select id="languageSelect" class="hdr-chip-select">
++                  <select id="languageSelect" class="hdr-chip-select" aria-labelledby="languageSettingsLbl">
+                     <option value="it">Italiano</option>
+                     <option value="en">English</option>
+                     <option value="fr">Français</option>
