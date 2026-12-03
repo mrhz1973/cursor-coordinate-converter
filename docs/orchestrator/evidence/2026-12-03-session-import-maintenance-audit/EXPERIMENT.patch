@@ -1,0 +1,39 @@
+diff --git "a/coordinate_converter Claude.html" "b/coordinate_converter Claude.html"
+index e0e337d..5275b5f 100644
+--- "a/coordinate_converter Claude.html"
++++ "b/coordinate_converter Claude.html"
+@@ -13632,10 +13632,10 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls{
+           <div id="headerSettingsMenu" class="hdr-settings-menu" role="menu" hidden>
+             <div class="hdr-settings-menu-body">
+               <div class="hdr-settings-row hdr-settings-row-lang">
+-                <span class="hdr-settings-lbl" data-i18n="settings.lang">Lingua</span>
++                <span class="hdr-settings-lbl" id="languageSettingsLbl" data-i18n="settings.lang">Lingua</span>
+                 <label class="hdr-chip hdr-chip-menu" data-i18n-tip="tip.lang">
+                   <span class="hdr-chip-ico" aria-hidden="true">🌐</span>
+-                  <select id="languageSelect" class="hdr-chip-select">
++                  <select id="languageSelect" class="hdr-chip-select" aria-labelledby="languageSettingsLbl">
+                     <option value="it">Italiano</option>
+                     <option value="en">English</option>
+                     <option value="fr">Français</option>
+@@ -57261,6 +57261,7 @@ function idbPut(key, val){
+     const tx = db.transaction(TILE_IDB.store, "readwrite");
+     tx.oncomplete = () => res();
+     tx.onerror = () => rej(tx.error);
++    tx.onabort = () => rej(tx.error || new Error("IndexedDB write aborted"));
+     tx.objectStore(TILE_IDB.store).put(val, key);
+   }));
+ }
+@@ -79379,7 +79380,12 @@ function exportSessionFile(){
+   downloadBlob(JSON.stringify(getSessionExportObject(), null, 2), "coordconv_session.json", "application/json;charset=utf-8");
+ }
+ function importSessionObject(data){
+-  if (!data || typeof data !== "object") return;
++  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid session object");
++  if (Object.prototype.hasOwnProperty.call(data, "coordconvSession") && data.coordconvSession !== 1) throw new Error("Unsupported session version");
++  if (Object.prototype.hasOwnProperty.call(data, "favorites") &&
++      (!Array.isArray(data.favorites) || data.favorites.some(f => !f || typeof f !== "object" || Array.isArray(f)))) {
++    throw new Error("Invalid session favorites");
++  }
+   const s = data.settings;
+   if (s && typeof s === "object"){
+     if (["it","en","fr"].includes(s.lang)) state.lang = s.lang;
