@@ -26839,10 +26839,10 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "UI-SETTINGS-A11Y-A";
-const APP_BUILD_DETAIL = "Accessibilita del selettore lingua nelle impostazioni.";
+const APP_BUILD_ID = "STORAGE-SESSION-GUARDS-A";
+const APP_BUILD_DETAIL = "Gestione annullamento IndexedDB e controlli importazione sessione.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 330;
+const APP_BUILD_NUM = 331;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -57261,6 +57261,7 @@ function idbPut(key, val){
     const tx = db.transaction(TILE_IDB.store, "readwrite");
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error || new Error("IndexedDB write aborted"));
     tx.objectStore(TILE_IDB.store).put(val, key);
   }));
 }
@@ -79379,24 +79380,45 @@ function exportSessionFile(){
   downloadBlob(JSON.stringify(getSessionExportObject(), null, 2), "coordconv_session.json", "application/json;charset=utf-8");
 }
 function importSessionObject(data){
-  if (!data || typeof data !== "object") return;
+  const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const owns = (v, k) => Object.prototype.hasOwnProperty.call(v, k);
+  if (!record(data)) throw new Error("Invalid session object");
+  if (owns(data, "coordconvSession") && data.coordconvSession !== 1) throw new Error("Unsupported session version");
+  if (owns(data, "settings") && !record(data.settings)) throw new Error("Invalid session settings");
+  for (const field of ["history", "favorites"]) {
+    if (owns(data, field) && (!Array.isArray(data[field]) || data[field].some(v => !record(v)))) {
+      throw new Error("Invalid session list");
+    }
+  }
+  if (owns(data, "lastBatchRows") && data.lastBatchRows !== null &&
+      (!Array.isArray(data.lastBatchRows) || data.lastBatchRows.some(v => !record(v)))) {
+    throw new Error("Invalid session batch rows");
+  }
+  if (owns(data, "batchInputText") && typeof data.batchInputText !== "string") {
+    throw new Error("Invalid session batch text");
+  }
+  if (record(data.settings) && owns(data.settings, "compositeTab") && !record(data.settings.compositeTab)) {
+    throw new Error("Invalid session format settings");
+  }
+  // Network/security preferences are explicit local choices, never changed by a session file.
+  const prior = {};
+  for (const field of ["lang","theme","primary","batchClosed","mapZoom","mapLayer","showGrid","showSeamarks",
+      "showCoverage","showExtraFormats","compositeTab","tilePackHints","favNamePattern","favExTag","favCatTag",
+      "reportTitle","reportClass","waypointMapNameDisplay","history","favorites","lastBatchRows","batchInputText"]) {
+    prior[field] = state[field];
+  }
+  try {
   const s = data.settings;
   if (s && typeof s === "object"){
     if (["it","en","fr"].includes(s.lang)) state.lang = s.lang;
     if (["dark","light","auto"].includes(s.theme)) state.theme = s.theme;
     if (["DD","DDM","DMS","UTM","MGRS"].includes(s.primary)) state.primary = s.primary;
     if (typeof s.batchClosed === "boolean") state.batchClosed = s.batchClosed;
-    if (typeof s.forceOffline === "boolean") state.forceOffline = s.forceOffline;
     if (Number.isFinite(s.mapZoom)) state.mapZoom = s.mapZoom;
     if (resolveCatalogLayerId(s.mapLayer, MAP_BASE_LAYER_IDS)) state.mapLayer = sanitizeMapLayer(s.mapLayer);
     if (typeof s.showGrid === "boolean") state.showGrid = s.showGrid;
     if (typeof s.showSeamarks === "boolean") state.showSeamarks = s.showSeamarks;
     if (typeof s.showCoverage === "boolean") state.showCoverage = s.showCoverage;
-    if (typeof s.geocodeEnabled === "boolean") state.geocodeEnabled = s.geocodeEnabled;
-    if (typeof s.geocodeReverseAuto === "boolean") state.geocodeReverseAuto = s.geocodeReverseAuto;
-    if (typeof s.geocodeEndpoint === "string") state.geocodeEndpoint = s.geocodeEndpoint.slice(0, 200);
-    if (typeof s.geocodeBatchLoc === "boolean") state.geocodeBatchLoc = s.geocodeBatchLoc;
-    if (typeof s.opsecStrict === "boolean") state.opsecStrict = s.opsecStrict;
     if (typeof s.showExtraFormats === "boolean") state.showExtraFormats = s.showExtraFormats;
     if (s.compositeTab && typeof s.compositeTab === "object") state.compositeTab = s.compositeTab;
     if (typeof s.tilePackHints === "boolean") state.tilePackHints = s.tilePackHints;
@@ -79417,13 +79439,19 @@ function importSessionObject(data){
   if (data.lastBatchRows) state.lastBatchRows = data.lastBatchRows;
   if (typeof data.batchInputText === "string") {
     state.batchInputText = data.batchInputText;
+  }
+  if (saveStore() !== true) throw new Error("Session storage write failed");
+  } catch (error) {
+    Object.assign(state, prior);
+    throw error;
+  }
+  if (typeof data.batchInputText === "string") {
     const bi = document.getElementById("batch-input");
     if (bi) bi.value = data.batchInputText;
   }
   if (state.lastBatchRows && Array.isArray(state.lastBatchRows) && state.lastBatchRows.length){
     try { renderBatch(state.lastBatchRows); } catch(_){}
   }
-  saveStore();
   applyLanguage(state.lang);
   applyThemePreference(state.theme, { save: false });
   document.getElementById("primarySelect").value = state.primary;
