@@ -1,0 +1,74 @@
+{
+  "scope": "Local exact Build333 HTML; isolated profile, synthetic GPS, restrictive loopback CSP, no operational data",
+  "url": "http://127.0.0.1:61060/gis",
+  "sha": "e52aaa14c366621a5f37a3edd8bca9674e3e364e7bedb38f393b7a8a8abc3161",
+  "tests": [
+    "Build333 exact HTML boots, no implicit watcher",
+    "REC opens with unique minimize and visible direct orientation",
+    "actual gear click shows settings at top, primary actions retained",
+    "actual gear click returns to main",
+    "plus enlarges window and text proportionally",
+    "minus reduces window and text proportionally",
+    "desktop header drag moves panel safely",
+    "explicit start with waiting indication and blinking REC",
+    "position accuracy good",
+    "position accuracy fair",
+    "position accuracy poor",
+    "position accuracy bad",
+    "direct direction uses available course without new watcher",
+    "north restores normal map",
+    "minimize preserves watcher and blinking; reopen restores controls",
+    "reduced motion disables blink without changing watcher",
+    "pause clears watcher and stops blink, sample preserved",
+    "export chooser only on request; cancel no download",
+    "explicit JSON export uses existing export path",
+    "stop and save, journal keeps original sample",
+    "touch 390 viewport, reachable controls and settings",
+    "touch 320 viewport, reachable controls and settings",
+    "touch 768 viewport, reachable controls and settings",
+    "OPSEC, offline, no extra watcher, no unhandled exception"
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "status": "PASS",
+  "startedAt": "2026-12-05T23:41:59.436Z",
+  "httpStatus": 200,
+  "documentRequestId": "5AE479382B60846F56D158A598778C93",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "scaleUp": {
+    "before": {
+      "x": 1104,
+      "y": 77,
+      "w": 320,
+      "h": 500,
+      "font": 16.12
+    },
+    "after": {
+      "x": 1072,
+      "y": 77,
+      "w": 352,
+      "h": 550,
+      "font": 17.732
+    }
+  },
+  "scaleDown": {
+    "before": {
+      "x": 1072,
+      "y": 77,
+      "w": 352,
+      "h": 550,
+      "font": 17.732
+    },
+    "after": {
+      "x": 1072,
+      "y": 77,
+      "w": 320,
+      "h": 500,
+      "font": 16.12
+    }
+  },
+  "finishedAt": "2026-12-05T23:42:05.207Z",
+  "passed": 24,
+  "total": 24
+}

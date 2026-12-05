@@ -1,0 +1,5 @@
+/* Raster fallback belongs to the same geographic plane as current tiles. */
+.tile-layer > canvas.gis-zoom-raster-underlay{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block;image-rendering:auto}
+.tile-wrap > img.tile.gis-zoom-reveal{transition:opacity 180ms ease-out}
+.tile-wrap > img.tile.gis-zoom-enter{opacity:0}
+@media (prefers-reduced-motion:reduce){.tile-wrap > img.tile.gis-zoom-reveal{transition:none}}

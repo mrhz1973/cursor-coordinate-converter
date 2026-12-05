@@ -1,0 +1,58 @@
+/* GPS recorder controls: scoped to the existing panel and REC button. */
+#btnGpsRecorder {display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#273444;border-color:#586475}
+#btnGpsRecorder[data-gps-state="recording"] {background:#431e24;border-color:#e05252;box-shadow:0 0 0 2px rgba(224,82,82,.23)}
+#btnGpsRecorder[data-gps-state="paused"] {background:#654d20;border-color:#b58c37}
+#gpsRecMark {display:none;color:#ff7474;font-size:1.05em}
+#btnGpsRecorder[data-gps-state="recording"] #gpsRecMark {display:inline-block;animation:gpsRecPulse 1.2s ease-in-out infinite}
+#btnGpsRecorder[data-gps-state="paused"] #gpsRecMark {display:inline-block;color:#ffda88}
+@keyframes gpsRecPulse {0%,100% {opacity:1}50% {opacity:.2}}
+@media (prefers-reduced-motion:reduce){#btnGpsRecorder[data-gps-state="recording"] #gpsRecMark {animation:none}}
+#gpsRecQuality {display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex:none;color:#d0d6df}
+#gpsRecQuality svg {width:100%;height:100%;display:block}
+#gpsRecQuality[data-quality="good"] {color:#70e58c}
+#gpsRecQuality[data-quality="fair"] {color:#ffe06e}
+#gpsRecQuality[data-quality="poor"] {color:#ffb268}
+#gpsRecQuality[data-quality="bad"],#gpsRecQuality[data-quality="denied"] {color:#ff8181}
+#gpsRecQuality .gps-fix-slash {display:none}
+#gpsRecQuality:is([data-quality="idle"],[data-quality="unavailable"],[data-quality="stale"],[data-quality="denied"]) .gps-fix-slash {display:block}
+#gpsRecorderDialog {font-size:calc(var(--gps-ui-scale,1)*13px)}
+#gpsRecorderHead {flex-wrap:wrap;gap:.35em;padding:.45em;touch-action:none}
+#gpsRecorderHead strong {font-size:1em;flex:1 1 100%;line-height:1.3;min-width:0}
+#gpsRecorderHead .gps-head-controls {display:flex;justify-content:flex-end;align-items:center;gap:.35em;flex:1 1 100%;min-width:0}
+#gpsRecorderDialog #gpsRecorderHead .gps-head-control {position:relative;inset:auto;z-index:12;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:2.25em;width:2.25em;height:2.25em;min-height:2.25em;flex:0 0 auto;padding:0;border:1px solid #aeb9c5;border-radius:5px;background:#fff;color:#18212b!important;font:inherit;line-height:1;cursor:pointer;touch-action:manipulation}
+#gpsRecorderHead .gps-head-control::before,#gpsRecorderHead .gps-head-control::after {content:none!important;display:none!important}
+#gpsRecorderHead .gps-head-control svg {width:1.15em;height:1.15em;pointer-events:none}
+#gpsRecorderHead #gpsRecorderConfigBtn[aria-expanded="true"] {background:#dce9f7;border-color:#4773a0}
+#gpsRecorderHead .gps-head-control:focus-visible {outline:2px solid #2769b0;outline-offset:2px}
+#gpsRecorderBody {padding:.6em}
+#gpsRecorderDialog button,#gpsRecorderDialog input,#gpsRecorderDialog select {min-height:2.3em;font:inherit}
+#gpsRecorderDialog button {padding:.3em .55em}
+#gpsRecorderStatus {font-size:.92em;min-height:1.4em}
+#gpsRecorderStats {gap:.4em;margin:.46em 0}
+#gpsRecorderStats>div {padding:.4em .55em}
+#gpsRecorderStats small {font-size:.78em}
+#gpsRecorderStats output {font-size:1.24em}
+#gpsRecorderDialog .gps-row {gap:.32em;margin:.42em 0}
+#gpsRecorderSettings {margin-top:.6em;padding-top:.45em}
+#gpsRecorderSettings h3,#gpsExportChooser h3 {font-size:1em;margin:.3em 0}
+#gpsRecorderSettings label {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4em;font-size:.94em;margin:.32em 0}
+#gpsRecorderSettings input,#gpsRecorderSettings select {min-width:0;width:100%}
+#gpsRecorderDialog label.gps-check {font-size:.94em}
+#gpsRecorderSettings label.gps-check input {width:auto}
+#gpsRecorderDialog .gps-note {font-size:.86em;margin:.4em 0}
+#gpsFixQuality {display:block;font-size:.86em;line-height:1.35;padding:.25em .5em;border-radius:4px;background:#e8edf2;color:#374151;margin:.3em 0;overflow-wrap:anywhere}
+#gpsFixQuality[data-quality="good"] {background:#def5e5;color:#14532d}
+#gpsFixQuality[data-quality="fair"] {background:#fff4ce;color:#674d00}
+#gpsFixQuality[data-quality="poor"] {background:#ffedd5;color:#923b0b}
+#gpsFixQuality:is([data-quality="bad"],[data-quality="denied"]) {background:#fee2e2;color:#991b1b}
+#gpsRecorderMain {min-width:0}
+#gpsRecorderOrientationRow {display:flex;align-items:center;flex-wrap:wrap;gap:.4em;margin:.45em 0}
+#gpsRecorderOrientationRow select {flex:1;min-width:0;max-width:100%}
+#gpsExportChooser {border:1px solid #cbd5df;border-radius:5px;background:#f2f6f9;padding:.5em;margin:.4em 0}
+#gpsExportChooser select {width:100%;min-width:0}
+@media (pointer:coarse),(max-width:600px){
+  #gpsRecorderDialog #gpsRecorderHead .gps-head-control {min-width:44px;min-height:44px;width:max(44px,2.25em);height:max(44px,2.25em)}
+  #gpsRecorderDialog button,#gpsRecorderDialog input,#gpsRecorderDialog select {min-height:44px}
+  #gpsRecorderDialog input,#gpsRecorderDialog select {font-size:max(16px,1em)}
+  #gpsRecorderDialog label.gps-check input {min-height:22px;min-width:22px}
+}

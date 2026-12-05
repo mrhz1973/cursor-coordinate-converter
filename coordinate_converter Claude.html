@@ -2182,6 +2182,12 @@ html[data-theme="light"] .mini-map{background:#eef3f9}
 .tile-map .tile-layer{
   position:absolute; inset:0; will-change:transform;
 }
+/* Raster fallback belongs to the same geographic plane as current tiles. */
+.tile-layer > canvas.gis-zoom-raster-underlay{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block;image-rendering:auto}
+.tile-wrap > img.tile.gis-zoom-reveal{transition:opacity 180ms ease-out}
+.tile-wrap > img.tile.gis-zoom-enter{opacity:0}
+@media (prefers-reduced-motion:reduce){.tile-wrap > img.tile.gis-zoom-reveal{transition:none}}
+
 .gis-pan-cache-plane{position:absolute;inset:0;pointer-events:none;overflow:visible;}
 .gis-pan-cache-slot{position:absolute;width:var(--gis-view-tile-px,256px);height:var(--gis-view-tile-px,256px);overflow:hidden;contain:layout style;pointer-events:none;}
 .gis-pan-cache-tile{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:auto;-webkit-user-drag:none;}
@@ -13629,6 +13635,65 @@ body.gis-mode #gpsRecorderDialog > .gis-panel-resize-handle[data-handle="se"] {b
 #gpsExtendedArchive #gpsArchiveStatus {font-size:12px;overflow-wrap:anywhere}
 #gpsExtendedArchive #gpsArchiveRows {max-height:340px;overflow:auto}
 
+/* GPS recorder controls: scoped to the existing panel and REC button. */
+#btnGpsRecorder {display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#273444;border-color:#586475}
+#btnGpsRecorder[data-gps-state="recording"] {background:#431e24;border-color:#e05252;box-shadow:0 0 0 2px rgba(224,82,82,.23)}
+#btnGpsRecorder[data-gps-state="paused"] {background:#654d20;border-color:#b58c37}
+#gpsRecMark {display:none;color:#ff7474;font-size:1.05em}
+#btnGpsRecorder[data-gps-state="recording"] #gpsRecMark {display:inline-block;animation:gpsRecPulse 1.2s ease-in-out infinite}
+#btnGpsRecorder[data-gps-state="paused"] #gpsRecMark {display:inline-block;color:#ffda88}
+@keyframes gpsRecPulse {0%,100% {opacity:1}50% {opacity:.2}}
+@media (prefers-reduced-motion:reduce){#btnGpsRecorder[data-gps-state="recording"] #gpsRecMark {animation:none}}
+#gpsRecQuality {display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex:none;color:#d0d6df}
+#gpsRecQuality svg {width:100%;height:100%;display:block}
+#gpsRecQuality[data-quality="good"] {color:#70e58c}
+#gpsRecQuality[data-quality="fair"] {color:#ffe06e}
+#gpsRecQuality[data-quality="poor"] {color:#ffb268}
+#gpsRecQuality[data-quality="bad"],#gpsRecQuality[data-quality="denied"] {color:#ff8181}
+#gpsRecQuality .gps-fix-slash {display:none}
+#gpsRecQuality:is([data-quality="idle"],[data-quality="unavailable"],[data-quality="stale"],[data-quality="denied"]) .gps-fix-slash {display:block}
+#gpsRecorderDialog {font-size:calc(var(--gps-ui-scale,1)*13px)}
+#gpsRecorderHead {flex-wrap:wrap;gap:.35em;padding:.45em;touch-action:none}
+#gpsRecorderHead strong {font-size:1em;flex:1 1 100%;line-height:1.3;min-width:0}
+#gpsRecorderHead .gps-head-controls {display:flex;justify-content:flex-end;align-items:center;gap:.35em;flex:1 1 100%;min-width:0}
+#gpsRecorderDialog #gpsRecorderHead .gps-head-control {position:relative;inset:auto;z-index:12;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:2.25em;width:2.25em;height:2.25em;min-height:2.25em;flex:0 0 auto;padding:0;border:1px solid #aeb9c5;border-radius:5px;background:#fff;color:#18212b!important;font:inherit;line-height:1;cursor:pointer;touch-action:manipulation}
+#gpsRecorderHead .gps-head-control::before,#gpsRecorderHead .gps-head-control::after {content:none!important;display:none!important}
+#gpsRecorderHead .gps-head-control svg {width:1.15em;height:1.15em;pointer-events:none}
+#gpsRecorderHead #gpsRecorderConfigBtn[aria-expanded="true"] {background:#dce9f7;border-color:#4773a0}
+#gpsRecorderHead .gps-head-control:focus-visible {outline:2px solid #2769b0;outline-offset:2px}
+#gpsRecorderBody {padding:.6em}
+#gpsRecorderDialog button,#gpsRecorderDialog input,#gpsRecorderDialog select {min-height:2.3em;font:inherit}
+#gpsRecorderDialog button {padding:.3em .55em}
+#gpsRecorderStatus {font-size:.92em;min-height:1.4em}
+#gpsRecorderStats {gap:.4em;margin:.46em 0}
+#gpsRecorderStats>div {padding:.4em .55em}
+#gpsRecorderStats small {font-size:.78em}
+#gpsRecorderStats output {font-size:1.24em}
+#gpsRecorderDialog .gps-row {gap:.32em;margin:.42em 0}
+#gpsRecorderSettings {margin-top:.6em;padding-top:.45em}
+#gpsRecorderSettings h3,#gpsExportChooser h3 {font-size:1em;margin:.3em 0}
+#gpsRecorderSettings label {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4em;font-size:.94em;margin:.32em 0}
+#gpsRecorderSettings input,#gpsRecorderSettings select {min-width:0;width:100%}
+#gpsRecorderDialog label.gps-check {font-size:.94em}
+#gpsRecorderSettings label.gps-check input {width:auto}
+#gpsRecorderDialog .gps-note {font-size:.86em;margin:.4em 0}
+#gpsFixQuality {display:block;font-size:.86em;line-height:1.35;padding:.25em .5em;border-radius:4px;background:#e8edf2;color:#374151;margin:.3em 0;overflow-wrap:anywhere}
+#gpsFixQuality[data-quality="good"] {background:#def5e5;color:#14532d}
+#gpsFixQuality[data-quality="fair"] {background:#fff4ce;color:#674d00}
+#gpsFixQuality[data-quality="poor"] {background:#ffedd5;color:#923b0b}
+#gpsFixQuality:is([data-quality="bad"],[data-quality="denied"]) {background:#fee2e2;color:#991b1b}
+#gpsRecorderMain {min-width:0}
+#gpsRecorderOrientationRow {display:flex;align-items:center;flex-wrap:wrap;gap:.4em;margin:.45em 0}
+#gpsRecorderOrientationRow select {flex:1;min-width:0;max-width:100%}
+#gpsExportChooser {border:1px solid #cbd5df;border-radius:5px;background:#f2f6f9;padding:.5em;margin:.4em 0}
+#gpsExportChooser select {width:100%;min-width:0}
+@media (pointer:coarse),(max-width:600px){
+  #gpsRecorderDialog #gpsRecorderHead .gps-head-control {min-width:44px;min-height:44px;width:max(44px,2.25em);height:max(44px,2.25em)}
+  #gpsRecorderDialog button,#gpsRecorderDialog input,#gpsRecorderDialog select {min-height:44px}
+  #gpsRecorderDialog input,#gpsRecorderDialog select {font-size:max(16px,1em)}
+  #gpsRecorderDialog label.gps-check input {min-height:22px;min-width:22px}
+}
+
 .tile-map.gps-nav-rotated > .tile-layer,.tile-map.gps-nav-rotated > canvas.gps-recording-overlay {transform-origin:50% 50%!important}
 .tile-map.gps-nav-rotated > .gps-nav-shield {position:absolute;inset:0;z-index:21;pointer-events:auto;touch-action:none;cursor:default}
 .tile-map.gps-nav-rotated .tile-readout,.tile-map.gps-nav-rotated .gis-mobile-hud-row,.tile-map.gps-nav-rotated .tile-cursor-crosshair {visibility:hidden!important}
@@ -13657,7 +13722,7 @@ body.gis-mode #gpsRecorderDialog > .gis-panel-resize-handle[data-handle="se"] {b
          Subtle vertical dividers separate semantic clusters. On narrow
          screens clusters wrap but keep their internal grouping. -->
     <div class="header-ctrls">
-      <button id="btnGpsRecorder" type="button" title="Registra traccia GPS" aria-label="Registra traccia GPS" aria-pressed="false">REC</button>
+      <button id="btnGpsRecorder" type="button" title="Registra traccia GPS" aria-label="Registra traccia GPS" aria-pressed="false"><span id="gpsRecMark" aria-hidden="true">●</span><span>REC</span><span id="gpsRecQuality" data-quality="idle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M6 16v-3m6 3V9m6 7V4"/><path class="gps-fix-slash" d="M3 3l18 18"/></svg></span></button>
       <div class="hdr-group hdr-settings">
         <label id="hdrPrimaryWrap" class="hdr-chip" data-i18n-tip="tip.primary">
           <span class="hdr-chip-ico" aria-hidden="true">📐</span>
@@ -26931,10 +26996,10 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GPS-TRACK-RECORDING-A";
-const APP_BUILD_DETAIL = "Registrazione GPS esplicita, archivio locale e tracce estese.";
+const APP_BUILD_ID = "GPS-TRACK-RECORDING-A-FIX1";
+const APP_BUILD_DETAIL = "Pannello REC adattivo e continuità raster durante lo zoom.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 332;
+const APP_BUILD_NUM = 333;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -58631,8 +58696,242 @@ function countBboxTiles(n, s, e, w, z0, z1){
   return collectBboxTiles(n, s, e, w, z0, z1).length;
 }
 
-function revokeMapBlobUrls(root){
+/* MAP-ZOOM-TILE-CONTINUITY-A: display-only reuse of decoded basemap pixels.
+ * No fetch, cache writes, coordinate-state edits, or retained object URLs.
+ * Bound transient canvas storage; do not retain imagery across layer/policy changes. */
+const GIS_ZOOM_RASTER_LIMIT = 80;
+const GIS_ZOOM_RASTER_PX = 4000000;
+function gisZoomRasterSignature(){
+  return JSON.stringify([state.mapLayer || "osm",!!state.forceOffline,!!state.opsecStrict,
+    !!state.showSeamarks,!!state.showHillshadeOverlay,!!state.showWaymarkedHiking,
+    !!state.showStravaRunHeatmap,!!state.showSonarChart,
+    typeof _dflightOverlayVisible !== "undefined" && !!_dflightOverlayVisible]);
+}
+function gisZoomRasterDispose(root){
+  const scene=root && root._gisZoomRasterScene;
+  if(!scene)return;
+  root._gisZoomRasterScene=null;
+  scene.stop?.();
+  scene.atlas.clear();
+}
+function gisZoomRasterRemember(atlas,layerId,z,x,y,img){
+  const n=Math.pow(2,z);
+  if(!Number.isInteger(z)||z<0||z>30||!Number.isInteger(x)||!Number.isInteger(y)||y<0||y>=n||
+      !img||!img.complete||!img.naturalWidth||!img.naturalHeight)return false;
+  x=((x%n)+n)%n;
+  const key=makeTileKey(layerId,z,x,y);
+  let c;
+  try{
+    c=document.createElement("canvas");c.width=c.height=256;
+    const ctx=c.getContext("2d");if(!ctx)return false;
+    ctx.drawImage(img,0,0,256,256);
+  }catch(_){return false}
+  atlas.delete(key);atlas.set(key,{z,x,y,c});
+  while(atlas.size>GIS_ZOOM_RASTER_LIMIT)atlas.delete(atlas.keys().next().value);
+  return true;
+}
+function gisZoomRasterCapture(root,nextZoom){
+  const old=root._gisZoomRasterScene;
+  if(!old)return null;
+  const layerId=state.mapLayer||"osm", layer=TILE_LAYERS[layerId]||TILE_LAYERS.osm;
+  const z=gisNormalizeViewZoom(nextZoom,layer.maxZoom);
+  const same=old.signature===gisZoomRasterSignature()&&old.layerId===layerId&&old.map===root.querySelector(".tile-map");
+  const carry=same&&z!==old.zoom&&document.body.classList.contains("gis-mode")&&
+    !old.map.classList.contains("gps-nav-rotated")&&!document.hidden;
+  // Capture before releasing URLs or the existing pan-cache plane.
+  if(carry){
+    const pan=root._gisPanTileContinuity;
+    if(pan&&pan.tileMap===old.map&&pan.layerId===layerId){
+      const slots=[...pan.slots.values()].filter(a=>a.status==="ready"&&!a.released);
+      const distance=a=>{
+        const tilePx=256*Math.pow(2,old.zoom-a.z);
+        return Math.hypot((a.x+.5)*tilePx-old.originX-old.width/2,(a.y+.5)*tilePx-old.originY-old.height/2);
+      };
+      slots.sort((a,b)=>distance(a)-distance(b));
+      for(const a of slots.slice(0,32)){
+        const key=makeTileKey(layerId,a.z,((a.x%2**a.z)+2**a.z)%2**a.z,a.y);
+        if(a.tkey===key&&!old.atlas.has(key))gisZoomRasterRemember(old.atlas,layerId,a.z,a.x,a.y,a.img);
+      }
+    }
+    for(const wrap of old.map.querySelectorAll(".tile-layer > .tile-wrap")){
+      const img=wrap.querySelector("img.tile");
+      const z=Number(wrap.dataset.z),x=Number(wrap.dataset.xw),y=Number(wrap.dataset.y);
+      if(!wrap.classList.contains("tile-missing")&&img?.getAttribute("data-layer")===layerId&&wrap.dataset.tkey===makeTileKey(layerId,z,x,y)){
+        gisZoomRasterRemember(old.atlas,layerId,z,x,y,img);
+      }
+    }
+  }
+  root._gisZoomRasterScene=null;old.stop?.();
+  if(!carry){old.atlas.clear();return null}
+  return old.atlas;
+}
+function gisZoomRasterRects(scene,a){
+  const world=256*Math.pow(2,scene.zoom),w=world/Math.pow(2,a.z);
+  const x0=a.x*w-scene.originX,y=a.y*w-scene.originY;
+  if(!Number.isFinite(w)||w<=0||y>=scene.height||y+w<=0)return [];
+  const lo=Math.floor((-w-x0)/world)+1,hi=Math.ceil((scene.width-x0)/world)-1;
+  const rects=[];
+  for(let k=lo;k<=hi;k++){
+    const x=x0+k*world;
+    if(x<scene.width&&x+w>0)rects.push({x,y,w,h:w});
+  }
+  return rects;
+}
+function gisZoomRasterCovered(rect,rects){
+  if(rect.r<=rect.l||rect.b<=rect.t)return false;
+  const clipped=rects.map(a=>({l:Math.max(rect.l,a.x),r:Math.min(rect.r,a.x+a.w),t:Math.max(rect.t,a.y),b:Math.min(rect.b,a.y+a.h)})).filter(a=>a.r>a.l&&a.b>a.t);
+  const xs=[...new Set([rect.l,rect.r,...clipped.flatMap(a=>[a.l,a.r])])].sort((a,b)=>a-b);
+  for(let i=1;i<xs.length;i++){
+    if(xs[i]-xs[i-1]<1e-6)continue;
+    const mid=(xs[i]+xs[i-1])/2,ys=clipped.filter(a=>a.l<=mid&&a.r>=mid).sort((a,b)=>a.t-b.t);
+    let end=rect.t;
+    for(const a of ys){if(a.t>end+1e-5)break;end=Math.max(end,a.b)}
+    if(end<rect.b-1e-5)return false;
+  }
+  return true;
+}
+function gisZoomRasterWarmParent(scene,live){
+  // Prepare an adjacent wider view from the existing local tile cache only.
+  // The target is never used as a fake exact tile and is never fetched.
+  const z=Math.floor(scene.zoom)-1;
+  if(z<2||scene.map.dataset.gpsNavOverscan==="1")return;
+  const world=2**z,viewZoom=scene.zoom-1,tilePx=256*2**(viewZoom-z);
+  const cx=(scene.originX+scene.width/2)/2,cy=(scene.originY+scene.height/2)/2;
+  const jobs=[],seen=new Set();
+  for(let y=Math.max(0,Math.floor((cy-scene.height*.75)/tilePx));y<=Math.min(world-1,Math.floor((cy+scene.height*.75)/tilePx));y++){
+    for(let x=Math.floor((cx-scene.width*.75)/tilePx);x<=Math.floor((cx+scene.width*.75)/tilePx);x++){
+      const xw=((x%world)+world)%world,key=makeTileKey(scene.layerId,z,xw,y);
+      if(seen.has(key))continue;seen.add(key);
+      jobs.push({key,x:xw,y,distance:Math.hypot((x+.5)*tilePx-cx,(y+.5)*tilePx-cy)});
+    }
+  }
+  jobs.sort((a,b)=>a.distance-b.distance);
+  jobs.length=Math.min(40,jobs.length);
+  let index=0;
+  const valid=()=>live()&&!document.hidden&&!scene.map.classList.contains("gps-nav-rotated");
+  const rememberBlob=async(blob,row)=>{
+    const img=new Image(),url=URL.createObjectURL(blob);
+    try{
+      const loaded=await new Promise(resolve=>{
+        let done=false;
+        const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(ok)};
+        const timer=setTimeout(()=>finish(false),2000);
+        img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url;
+      });
+      if(!loaded||!valid())return null;
+      if(typeof img.decode==="function"){
+        // load already provides a decoded image on engines without decode().
+        let timer=null;
+        const decoded=await Promise.race([img.decode().then(()=>true,()=>false),new Promise(r=>{timer=setTimeout(()=>r(false),2000)})]).finally(()=>clearTimeout(timer));
+        if(!decoded||!valid())return null;
+      }
+      if(valid())gisZoomRasterRemember(scene.atlas,scene.layerId,z,row.x,row.y,img);
+    }catch(_){return null}
+    finally{URL.revokeObjectURL(url)}
+  };
+  const root=scene.root,shared=root._gisZoomRasterWarmJobs||(root._gisZoomRasterWarmJobs={active:0});
+  const worker=async()=>{
+    while(valid()&&index<jobs.length){
+      if(shared.active>=2)return;
+      const row=jobs[index++];
+      if(scene.atlas.has(row.key))continue;
+      shared.active++;
+      try{
+        const blob=await getTileBlobByKey(row.key);
+        if(!valid())return;
+        if(!blob||blob.size>4*1024*1024)continue;
+        await rememberBlob(blob,row);
+      }catch(_){}
+      finally{shared.active--}
+    }
+  };
+  const timer=setTimeout(()=>{
+    scene.timers.delete(timer);if(!valid())return;
+    void worker();void worker();
+  },180);
+  scene.timers.add(timer);
+}
+function gisZoomRasterPresent(root,context,atlas){
+  const map=root.querySelector(".tile-map"),layer=map?.querySelector(".tile-layer");
+  if(!map||!layer||!document.body.classList.contains("gis-mode")){atlas?.clear();return}
+  const scene={...context,root,map,layer,atlas:atlas||new Map(),signature:gisZoomRasterSignature(),disposed:false,plane:null,records:[],timers:new Set(),rects:[]};
+  root._gisZoomRasterScene=scene;
+  const live=()=>!scene.disposed&&root._gisZoomRasterScene===scene&&root._mapTileGen===scene.generation&&map.isConnected&&scene.signature===gisZoomRasterSignature();
+  scene.stop=()=>{
+    if(scene.disposed)return;scene.disposed=true;
+    for(const r of scene.records){r.img.removeEventListener("load",r.onLoad);r.img.removeEventListener("error",r.onError);r.img.classList.remove("gis-zoom-enter","gis-zoom-reveal")}
+    for(const id of scene.timers)clearTimeout(id);scene.timers.clear();
+    scene.plane?.remove();scene.plane=null;
+  };
+  const warmKey=scene.signature+"|"+Math.floor(scene.zoom)+"|"+Math.floor((scene.originX+scene.width/2)/512)+"|"+Math.floor((scene.originY+scene.height/2)/512);
+  const recent=root._gisZoomRasterWarmLast;
+  if(atlas||!recent||recent.key!==warmKey||Date.now()-recent.at>3000){
+    root._gisZoomRasterWarmLast={key:warmKey,at:Date.now()};
+    gisZoomRasterWarmParent(scene,live);
+  }
+  if(!atlas||!atlas.size||map.dataset.gpsNavOverscan==="1")return;
+  const ratio=Math.min(1,Math.sqrt(GIS_ZOOM_RASTER_PX/(scene.width*scene.height)));
+  if(!Number.isFinite(ratio)||ratio<=0)return;
+  const c=document.createElement("canvas");c.className="gis-zoom-raster-underlay";c.setAttribute("aria-hidden","true");
+  c.width=Math.max(1,Math.floor(scene.width*ratio));c.height=Math.max(1,Math.floor(scene.height*ratio));
+  const ctx=c.getContext("2d");if(!ctx)return;
+  const sx=c.width/scene.width,sy=c.height/scene.height;
+  // Round shared boundaries in backing pixels, not each width independently:
+  // prevents translucent antialiased seams between contiguous raster tiles.
+  for(const a of [...atlas.values()].sort((a,b)=>a.z-b.z)){
+    for(const q of gisZoomRasterRects(scene,a)){
+      const x0=Math.round(q.x*sx),x1=Math.round((q.x+q.w)*sx);
+      const y0=Math.round(q.y*sy),y1=Math.round((q.y+q.h)*sy);
+      if(x1<=x0||y1<=y0)continue;
+      try{ctx.drawImage(a.c,x0,y0,x1-x0,y1-y0);scene.rects.push(q)}catch(_){}
+    }
+  }
+  if(!scene.rects.length)return;
+  scene.plane=c;layer.insertBefore(c,layer.firstChild);
+  const finish=()=>{
+    if(!live()||!scene.plane)return;
+    if(scene.records.length&&scene.records.every(r=>r.ready&&!r.wrap.classList.contains("tile-missing"))){
+      scene.plane.remove();scene.plane=null;
+      for(const r of scene.records){r.img.removeEventListener("load",r.onLoad);r.img.removeEventListener("error",r.onError);r.img.classList.remove("gis-zoom-enter","gis-zoom-reveal")}
+      scene.records=[];
+    }
+  };
+  const {tilePx}=gisRasterZoomModel(scene.zoom);
+  for(const wrap of layer.querySelectorAll(":scope > .tile-wrap")){
+    const img=wrap.querySelector("img.tile");if(!img)continue;
+    const x=parseFloat(wrap.style.left),y=parseFloat(wrap.style.top);
+    const rect={l:Math.max(0,x),r:Math.min(scene.width,x+tilePx),t:Math.max(0,y),b:Math.min(scene.height,y+tilePx)};
+    if(rect.r<=rect.l||rect.b<=rect.t)continue;
+    const covered=gisZoomRasterCovered(rect,scene.rects);
+    const r={img,wrap,ready:false,covered,loading:false,src:"",onLoad:null,onError:null};
+    scene.records.push(r);
+    if(covered)img.classList.add("gis-zoom-enter","gis-zoom-reveal");
+    r.onError=()=>{r.ready=false;img.classList.remove("gis-zoom-enter","gis-zoom-reveal")};
+    r.onLoad=()=>{
+      const src=img.getAttribute("src")||"";
+      if(!live()||!src||!img.complete||!img.naturalWidth||r.loading&&r.src===src)return;
+      r.loading=true;r.src=src;
+      Promise.resolve().then(()=>typeof img.decode==="function"?img.decode():undefined).then(()=>{
+        if(!live()||r.src!==src||img.getAttribute("src")!==src||!img.naturalWidth)return;
+        const reveal=()=>{
+          if(!live()||r.src!==src)return;
+          img.classList.remove("gis-zoom-enter");
+          const timer=setTimeout(()=>{scene.timers.delete(timer);if(!live()||r.src!==src)return;r.ready=true;img.classList.remove("gis-zoom-reveal");finish()},r.covered?220:0);
+          scene.timers.add(timer);
+        };
+        if(r.covered)requestAnimationFrame(()=>requestAnimationFrame(reveal));else reveal();
+      }).catch(()=>{if(live()&&r.src===src)r.onError()});
+    };
+    img.addEventListener("load",r.onLoad);img.addEventListener("error",r.onError);
+    if(img.complete&&img.naturalWidth)r.onLoad();
+  }
+  // All exact tiles are allowed to render through the existing hydration path.
+  // A missing exact tile keeps the underlay and the existing hatch/question mark.
+}
+
+function revokeMapBlobUrls(root, preserveZoomRaster=false){
   if (!root) return;
+  if(!preserveZoomRaster)gisZoomRasterDispose(root);
   root.querySelectorAll("img.tile[data-blob-url]").forEach(img => {
     const u = img.getAttribute("data-blob-url");
     if (u){ try { URL.revokeObjectURL(u); } catch(_){} img.removeAttribute("data-blob-url"); }
@@ -73528,9 +73827,11 @@ function renderTileMap(lat, lon, zoom){
   const root = document.getElementById("miniMap");
   if (!root) return;
   if (typeof root._gisWheelCancel === "function") root._gisWheelCancel();
+  // Capture the old decoded raster before the pan plane and blob URLs are released.
+  const zoomRasterCarry=gisZoomRasterCapture(root,zoom);
   disposeGisPanTileContinuity(root, true);
   if (root._tileLoadMonitorCancel) root._tileLoadMonitorCancel();
-  revokeMapBlobUrls(root);
+  revokeMapBlobUrls(root,true);
 
   // On mobile the container may not be laid out yet when the first
   // conversion fires (e.g. Safari defers layout during JS burst). Wait one
@@ -74877,6 +75178,7 @@ function renderTileMap(lat, lon, zoom){
   const __mapTileGen = root._mapTileGen;
   consumeGisPanPreparedTiles(root, mapLayerId, zoom, __mapTileGen, originX, originY, W, H);
   ensureGisPanTileContinuity(root, {layerId:mapLayerId,zoom,generation:__mapTileGen,originX,originY,width:W,height:H});
+  gisZoomRasterPresent(root,{layerId:mapLayerId,zoom,generation:__mapTileGen,originX,originY,width:W,height:H},zoomRasterCarry);
   void hydrateMapTiles(root, mapLayerId, layer, tileZoom, lat, lon, __mapTileGen, __hydrateFetchSig);
   void hydrateHillshadeOverlayTiles(root, __mapTileGen, __hydrateFetchSig);
   void hydrateWaymarkedHikingTiles(root, __mapTileGen, __hydrateFetchSig);
@@ -110340,19 +110642,17 @@ function createGpsNavigationRotation(env,opts){
     if(opts.toolBusy())return {ok:false,reason:"navToolBusy"};
     if(env.CSS?.supports?.("rotate","1deg")!==true||!("inert" in env.HTMLElement.prototype))return {ok:false,reason:"navUnavailable"};
     const p=opts.fix();
-    if(mode==="course"){
-      if(!p||!f(p.heading)||p.heading<0||p.heading>=360||!f(p.speed)||p.speed<.5)return {ok:false,reason:"navWaitingCourse"};
-      return {ok:true,bearing:p.heading,reason:"navCourseActive"};
-    }
     const r=gpsNavMagneticToTrue(opts.compass(),p,Date.now(),opts.model);
-    return r.ok?{...r,reason:"navCompassActive"}:r;
+    if(r.ok)return {...r,reason:"navCompassActive"};
+    if(!p||!f(p.heading)||p.heading<0||p.heading>=360||!f(p.speed)||p.speed<.5)return {ok:false,reason:"navWaitingCourse"};
+    return {ok:true,bearing:p.heading,reason:"navCourseActive"};
   }
   function scheduleRender(){
     if(scheduled)return;scheduled=true;
     env.requestAnimationFrame(()=>{scheduled=false;if(mode!=="north"&&allowed())opts.render()});
   }
   function choose(value){
-    if(!["north","course","compass"].includes(value)){north();return}
+    if(!["north","direction"].includes(value)){north();return}
     if(value==="north"){north();return}
     if(!opts.offline()){north("navOfflineRequired");return}
     if(opts.toolBusy()){north("navToolBusy");return}
@@ -110437,12 +110737,25 @@ function createGpsNavigationRotation(env,opts){
 }
 
 function gpsRecorderPanelOpts(){
-  const w=Math.min(320,Math.max(220,innerWidth-16));
-  return {key:"gpsRecorder",pad:8,minW:Math.min(260,w),maxW:Math.min(500,Math.max(220,innerWidth-16)),minH:190,defaultW:w,defaultH:Math.min(420,Math.max(190,innerHeight-120)),bodyMinH:90,bodyId:"gpsRecorderBody",headId:"gpsRecorderHead",closeId:"gpsRecorderCloseBtn",preferRight:true,topbarReserve:80};
+  const pad=8, maxW=Math.max(1,Math.min(500,innerWidth-2*pad)), safeTop=gisPanelSafeTop({topbarReserve:80});
+  const maxH=Math.max(1,innerHeight-Math.max(pad,safeTop)-pad);
+  return {key:"gpsRecorder",pad,minW:Math.min(260,maxW),maxW,minH:Math.min(230,maxH),maxH,defaultW:Math.min(320,maxW),defaultH:Math.min(500,maxH),bodyMinH:0,bodyId:"gpsRecorderBody",headId:"gpsRecorderHead",closeId:"gpsRecorderMinBtn",preferRight:true,topbarReserve:80};
 }
 const tmarGpsIntegration=(()=>{
  const j=createGpsJournal(window),sensors=createRecorderSensors(window),$=id=>document.getElementById(id);
  const words={
+   scaleDown:["Riduci dimensioni e caratteri","Reduce panel and text size","Réduire le panneau et le texte"],
+   scaleUp:["Aumenta dimensioni e caratteri","Increase panel and text size","Agrandir le panneau et le texte"],
+   navDirection:["Direzione in alto","Direction up","Direction en haut"],
+   fixIdle:["Posizione inattiva","Location inactive","Position inactive"],
+   fixSearching:["Ricerca posizione","Acquiring location","Recherche de position"],
+   fixUnavailable:["Posizione non disponibile","Location unavailable","Position indisponible"],
+   fixStale:["Posizione non aggiornata","Location stale","Position non actualisée"],
+   fixDenied:["Posizione: permesso negato","Location permission denied","Permission de position refusée"],
+   fixGood:["Ottima","Excellent","Excellente"],
+   fixFair:["Buona","Good","Bonne"],
+   fixPoor:["Scarsa","Poor","Faible"],
+   fixBad:["Molto scarsa","Very poor","Très faible"],
    navOrientation:["Orientamento mappa","Map orientation","Orientation carte"],
    navNorth:["Nord in alto","North up","Nord en haut"],
    navCourse:["Direzione GPS in alto","GPS course up","Cap GPS en haut"],
@@ -110472,7 +110785,7 @@ const tmarGpsIntegration=(()=>{
  };
  const tr=k=>words[k]?.[state.lang==="en"?1:state.lang==="fr"?2:0]||k;
  const finite=v=>typeof v==="number"&&Number.isFinite(v);
- let ready=false,busy=false,resetting=false,current=null,activeSegments=[],rows=[],visibleDocs=new Map(),selected=new Set(),editing=null,watch=null,generation=0,pending=[],writing=null,writeFault=null,pauseRequest=null,lastFix=null,lastObserved=-1,lastWritten=null,lastFollow=0,statusKey="initial",statusExtra="",archiveKey="",archiveExtra="",refreshEpoch=0,channel=null,metres=0,elapsed=0,frame=0,minimizing=false;
+ let ready=false,busy=false,resetting=false,current=null,activeSegments=[],rows=[],visibleDocs=new Map(),selected=new Set(),editing=null,watch=null,generation=0,pending=[],writing=null,writeFault=null,pauseRequest=null,lastFix=null,lastObserved=-1,lastWritten=null,lastFollow=0,statusKey="initial",statusExtra="",archiveKey="",archiveExtra="",refreshEpoch=0,channel=null,metres=0,elapsed=0,frame=0,minimizeClosures=0;
  const nav=createGpsNavigationRotation(window,{
    translate:tr,offline:()=>state.forceOffline===true,
    recording:()=>watch!==null&&current?.ownedByCaller===true&&current.status==="recording",
@@ -110532,22 +110845,78 @@ const tmarGpsIntegration=(()=>{
  function readDraft(d){activeSegments=[];metres=elapsed=0;if(d)for(const x of d.samples)committed(x.segment,x.fix);lastObserved=d?.samples.at(-1)?.fix.ts??-1;lastWritten=null}
  function duration(ms){const s=Math.max(0,Math.floor(ms/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
  function fresh(){return lastFix&&Date.now()-lastFix.ts>=-1000&&Date.now()-lastFix.ts<=20000?lastFix:null}
+ function updateFixQuality(p,rec){
+   let q="idle",message=tr("fixIdle");
+   if(rec&&p){
+     q=p.accuracy<=5?"good":p.accuracy<=15?"fair":p.accuracy<=50?"poor":"bad";
+     message="± "+fmt(p.accuracy,1)+" m · "+tr({good:"fixGood",fair:"fixFair",poor:"fixPoor",bad:"fixBad"}[q]);
+   }else if(rec){
+     q=lastFix?"stale":"searching";message=tr(lastFix?"fixStale":"fixSearching");
+   }else if(statusKey==="permission"){
+     q="denied";message=tr("fixDenied");
+   }else if(["timeout","fixError","unavailable"].includes(statusKey)){
+     q="unavailable";message=tr("fixUnavailable");
+   }
+   $("gpsRecQuality").dataset.quality=q;
+   const el=$("gpsFixQuality");el.dataset.quality=q;if(el.textContent!==message)el.textContent=message;
+   const b=$("btnGpsRecorder"),label=tr("recMenu")+(rec?" · "+tr("recording"):current?" · "+tr(current.status==="stopped"?"stopped":"paused"):"")+" · "+message;
+   if(b.getAttribute("aria-label")!==label)b.setAttribute("aria-label",label);
+   b.title=label;
+ }
+ function exportAvailable(){return !busy&&!!current?.pointCount&&watch===null&&current.status!=="recording"}
+ function setExportChooser(show,focus=false){
+   const box=$("gpsExportChooser");show=!!show&&exportAvailable()&&!$("gpsRecorderMain").hidden;
+   box.hidden=!show;$("gpsExport").setAttribute("aria-expanded",String(show));
+   if(show){$("gpsExportFormat").focus({preventScroll:true});box.scrollIntoView({block:"nearest"});}
+   else if(focus&&!$("gpsExport").disabled)$("gpsExport").focus({preventScroll:true});
+ }
+ function refreshPanelScale(){
+   const d=$("gpsRecorderDialog");if(!d?.open)return;
+   const r=d.getBoundingClientRect();if(!r.width||!r.height)return;
+   const scale=String(Math.max(.8,Math.min(1.56,r.width/320)));
+   if(d.style.getPropertyValue("--gps-ui-scale")!==scale)d.style.setProperty("--gps-ui-scale",scale);
+   const o=gpsRecorderPanelOpts();
+   const lo=Math.max(o.minW/r.width,o.minH/r.height),hi=Math.min(o.maxW/r.width,o.maxH/r.height);
+   $("gpsRecorderScaleDown").disabled=lo>=.995;
+   $("gpsRecorderScaleUp").disabled=hi<=1.005;
+   gisPanelSyncBodySize(d,o);
+ }
+ function scalePanel(up){
+   const d=$("gpsRecorderDialog");if(!d.open)return;
+   const r=d.getBoundingClientRect(),o=gpsRecorderPanelOpts();
+   if(!r.width||!r.height)return;
+   const lo=Math.max(o.minW/r.width,o.minH/r.height),hi=Math.min(o.maxW/r.width,o.maxH/r.height);
+   if(lo>hi)return;
+   const k=Math.max(lo,Math.min(hi,up?1.1:1/1.1));if(Math.abs(k-1)<.005)return;
+   const rect=gisPanelClampRect({left:r.left,top:r.top,w:r.width*k,h:r.height*k},o);
+   gisPanelSetLayout(o.key,{...rect,touched:true},o);gisPanelApplyLayout(d,o);
+   refreshPanelScale();scheduleSaveUiState();
+ }
+ function toggleSettings(){
+   const x=$("gpsRecorderSettings"),show=x.hidden;
+   setExportChooser(false);x.hidden=!show;$("gpsRecorderMain").hidden=show;
+   $("gpsRecorderConfigBtn").setAttribute("aria-expanded",String(show));
+   $("gpsRecorderBody").scrollTop=0;refreshPanelScale();
+ }
  function update(){
    if(!$("btnGpsRecorder"))return;
    const m=current?.status||"idle",own=!!current?.ownedByCaller,rec=m==="recording"&&own&&watch!==null;
-   const b=$("btnGpsRecorder");b.dataset.gpsState=rec?"recording":current?"paused":"idle";b.textContent=rec?"● REC":current?"Ⅱ REC":"REC";b.setAttribute("aria-label",tr("recMenu")+(rec?" · "+tr("recording"):""));b.setAttribute("aria-pressed",String($("gpsRecorderDialog").open));
+   const b=$("btnGpsRecorder"),stateName=rec?"recording":current?"paused":"idle";
+   if(b.dataset.gpsState!==stateName)b.dataset.gpsState=stateName;
+   const mark=$("gpsRecMark"),glyph=rec?"●":"Ⅱ";if(mark.textContent!==glyph)mark.textContent=glyph;
+   b.setAttribute("aria-pressed",String($("gpsRecorderDialog").open));
    $("gpsStart").textContent=tr(m==="paused"?"resume":"start");$("gpsStart").disabled=!ready||busy||resetting||refreshingPeer||!lockAvailable()||!!writeFault||!["idle","paused"].includes(m);
    $("gpsPause").disabled=busy||!rec;$("gpsStop").disabled=busy||!!writeFault||!(rec||m==="paused");
    $("gpsSave").disabled=busy||m!=="stopped"||!current?.pointCount||!!pending.length;
    $("gpsDiscard").disabled=busy||!["paused","stopped"].includes(m)||!!pending.length;
-   $("gpsExport").disabled=busy||!current?.pointCount||rec;
+   $("gpsExport").disabled=!exportAvailable();if(!exportAvailable()&&!$("gpsExportChooser").hidden)setExportChooser(false);
    $("gpsRecover").hidden=m!=="recording"||own;$("gpsRecover").disabled=busy||refreshingPeer||!lockAvailable();
    $("gpsRetry").hidden=!writeFault;$("gpsRetry").disabled=busy;
    $("gpsCompassEnable").disabled=!ready||!$("gpsRecorderDialog").open||busy;$("gpsRecenter").disabled=!fresh();
    for(const id of ["gpsName","gpsMode","gpsSeconds","gpsMetres","gpsAccuracy","gpsColor","gpsLine","gpsWidth","gpsOpacity","gpsCursor","gpsCursorSize","gpsSavePrefs"])$(id).disabled=busy||!!current;
    $("gpsFollow").disabled=!state.forceOffline;if(!state.forceOffline)$("gpsFollow").checked=false;
    $("gpsOrientation").disabled=!state.forceOffline||!rec;
-   const p=fresh(),c=sensors.readCompass();
+   const p=fresh(),c=sensors.readCompass();updateFixQuality(p,rec);
    $("gpsStatSpeed").textContent=p&&finite(p.speed)?fmt(p.speed*3.6)+" km/h":"—";
    $("gpsStatDistance").textContent=metres>=1000?fmt(metres/1000,2)+" km":fmt(metres,0)+" m";$("gpsStatTime").textContent=duration(elapsed);$("gpsStatCount").textContent=fmt(current?.pointCount||0,0)+(pending.length?" +"+pending.length:"");
    $("gpsStatAltitude").textContent=p&&finite(p.altitude)?fmt(p.altitude)+" m"+(finite(p.altitudeAccuracy)?" ±"+fmt(p.altitudeAccuracy):""):"—";
@@ -110596,7 +110965,7 @@ const tmarGpsIntegration=(()=>{
    drawSoon();update()
  }
  async function start(){
-   if(!navigator.geolocation||!isSecureContext||document.hidden){msg("unavailable");return}
+   if(!navigator.geolocation||!isSecureContext||document.hidden){msg("unavailable");update();return}
    await act(async()=>{
      pauseRequest=null;const ticket=++generation;
      await acquireLock();
@@ -110764,9 +111133,9 @@ const tmarGpsIntegration=(()=>{
  function open(){
    const d=$("gpsRecorderDialog");if(!d)return;
    if(!d.open){const gis=document.body.classList.contains("gis-mode");d.setAttribute("aria-modal",gis?"false":"true");if(gis)d.show();else d.showModal();gisPanelApplyLayout(d,gpsRecorderPanelOpts())}
-   gisPanelBringToFront(d);update()
+   gisPanelBringToFront(d);refreshPanelScale();update()
  }
- function minimize(){const d=$("gpsRecorderDialog");if(d.open){minimizing=true;d.close()}$("btnGpsRecorder").focus();update()}
+ function minimize(){const d=$("gpsRecorderDialog");setExportChooser(false);if(d.open){minimizeClosures++;d.close()}$("btnGpsRecorder").focus();update()}
  function close(){interrupt("closedPause");const d=$("gpsRecorderDialog");if(d.open)d.close();$("btnGpsRecorder").focus()}
  async function assertResetAllowed(){
    if(!ready)throw Error("GPS_JOURNAL_UNAVAILABLE");
@@ -110791,14 +111160,19 @@ const tmarGpsIntegration=(()=>{
    $("gpsName").value=tr("draftName");
    const d=$("gpsRecorderDialog"),opts=gpsRecorderPanelOpts();
    const grip=document.createElement("div");grip.className="gis-panel-resize-handle";grip.dataset.role="gis-panel-resize";grip.dataset.handle="se";grip.setAttribute("aria-hidden","true");d.append(grip);
-   gisPanelAttachDrag(d,opts);gisPanelAttachResize(d,opts);gisPanelAttachBringToFront(d);
+   const resizeEnd=()=>{if(d.open){gisPanelApplyLayout(d,gpsRecorderPanelOpts());refreshPanelScale();scheduleSaveUiState()}};
+   gisPanelAttachDrag(d,opts);gisPanelAttachResize(d,{...opts,onResizeEnd:resizeEnd});gisPanelAttachBringToFront(d);
+   if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>refreshPanelScale());observer.observe(d)}
    const on=(id,fn)=>$(id).addEventListener("click",fn);
-   on("btnGpsRecorder",open);on("gpsRecorderMinBtn",minimize);on("gpsRecorderCloseBtn",close);
+   on("btnGpsRecorder",open);on("gpsRecorderMinBtn",minimize);
    d.addEventListener("cancel",e=>{e.preventDefault();close()});
-   d.addEventListener("close",()=>{if(minimizing)minimizing=false;else if(watch!==null)interrupt("closedPause");update()});
-   on("gpsRecorderConfigBtn",()=>{const x=$("gpsRecorderSettings");x.hidden=!x.hidden;x.open=!x.hidden;$("gpsRecorderConfigBtn").setAttribute("aria-expanded",String(!x.hidden));gisPanelSyncBodySize(d,gpsRecorderPanelOpts())});
+   d.addEventListener("close",()=>{if(minimizeClosures>0)minimizeClosures--;else if(watch!==null)interrupt("closedPause");update()});
+   on("gpsRecorderConfigBtn",toggleSettings);
+   on("gpsRecorderScaleDown",()=>scalePanel(false));on("gpsRecorderScaleUp",()=>scalePanel(true));
    on("gpsStart",()=>void start());on("gpsPause",()=>void pause());on("gpsStop",()=>void stop());on("gpsSave",()=>void save());on("gpsDiscard",()=>void discard());on("gpsRecover",()=>void recover());on("gpsRetry",()=>void retry());
-   on("gpsExport",()=>void act(()=>exportDocument(current.id,$("gpsExportFormat").value),false,true));
+   on("gpsExport",()=>setExportChooser($("gpsExportChooser").hidden,true));
+   on("gpsExportCancel",()=>setExportChooser(false,true));
+   on("gpsExportConfirm",()=>{if(!exportAvailable()||$("gpsExportChooser").hidden)return;const id=current.id,format=$("gpsExportFormat").value;setExportChooser(false,true);void act(()=>exportDocument(id,format),false,true)});
    on("gpsSavePrefs",()=>void act(async()=>{await j.writePreferences(config());msg("prefSaved")}));
    $("gpsOrientation").addEventListener("change",e=>nav.choose(e.target.value));
    on("gpsCompassEnable",()=>{void sensors.enableCompassFromGesture().then(()=>{update();nav.refresh()})});
@@ -110812,7 +111186,7 @@ const tmarGpsIntegration=(()=>{
    window.addEventListener("pagehide",()=>{if(watch!==null||current?.status==="recording"&&current.ownedByCaller)interrupt("hiddenPause");else sensors.stop("hiddenPause")});
    document.addEventListener("pointerdown",e=>{if(e.target?.closest?.("#miniMap .tile-map"))$("gpsFollow").checked=false},true);
     window.addEventListener("focus",()=>{peerDirty=true;void syncPeer()});
-    window.addEventListener("resize",()=>{if(d.open&&document.body.classList.contains("gis-mode"))gisPanelApplyLayout(d,gpsRecorderPanelOpts());drawSoon()});
+    window.addEventListener("resize",()=>{if(d.open){gisPanelApplyLayout(d,gpsRecorderPanelOpts());refreshPanelScale()}drawSoon()});
    update();amsg("loading");
    try{
      await j.open();applyConfig(await j.readPreferences()||defaultConfig());await loadDraft();ready=true;await refreshArchive();amsg("");
@@ -110835,41 +111209,23 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
 <dialog id="gpsRecorderDialog" class="app-modal" aria-labelledby="gpsRecorderTitle" aria-modal="false">
  <div id="gpsRecorderHead" class="app-modal-head">
   <strong id="gpsRecorderTitle" data-gps-i="title">REGISTRA TRACCIA GPS</strong>
-  <button type="button" id="gpsRecorderConfigBtn" data-gps-aria="settings" aria-expanded="false">⚙</button>
-  <button type="button" id="gpsRecorderMinBtn" class="app-modal-min-btn" data-gps-aria="minimize">−</button>
-  <button type="button" id="gpsRecorderCloseBtn" class="app-modal-close" data-gps-aria="close"></button>
+  <div class="gps-head-controls" data-no-drag>
+   <button type="button" id="gpsRecorderConfigBtn" class="gps-head-control" data-gps-aria="settings" aria-expanded="false" aria-controls="gpsRecorderSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></button>
+   <button type="button" id="gpsRecorderScaleDown" class="gps-head-control" data-gps-aria="scaleDown">−</button>
+   <button type="button" id="gpsRecorderScaleUp" class="gps-head-control" data-gps-aria="scaleUp">+</button>
+   <button type="button" id="gpsRecorderMinBtn" class="gps-head-control" data-gps-aria="minimize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+  </div>
  </div>
  <div class="app-modal-body" id="gpsRecorderBody">
   <div id="gpsRecorderStatus" role="status" aria-live="polite" data-gps-i="initial">GPS inattivo</div>
-  <div id="gpsRecorderStats">
-   <div><small data-gps-i="speed">Velocità GPS</small><output id="gpsStatSpeed">—</output></div>
-   <div><small data-gps-i="distance">Distanza</small><output id="gpsStatDistance">0 m</output></div>
-   <div><small data-gps-i="elapsed">Tempo campioni</small><output id="gpsStatTime">00:00:00</output></div>
-   <div><small data-gps-i="count">Punti salvati</small><output id="gpsStatCount">0</output></div>
-   <div><small data-gps-i="altitude">Quota GPS (ellissoide)</small><output id="gpsStatAltitude">—</output></div>
-   <div><small data-gps-i="accuracy">Precisione orizzontale</small><output id="gpsStatAccuracy">—</output></div>
-   <div><small data-gps-i="course">Rotta GPS (N vero)</small><output id="gpsStatCourse">—</output></div>
-   <div><small data-gps-i="compass">Bussola</small><output id="gpsStatCompass">—</output></div>
-  </div>
+  <output id="gpsFixQuality" data-quality="idle" aria-live="off">Posizione inattiva</output>
   <div class="gps-row">
    <button type="button" id="gpsStart" class="gps-primary" data-gps-i="start">Avvia</button>
    <button type="button" id="gpsPause" data-gps-i="pause">Pausa</button>
    <button type="button" id="gpsStop" class="gps-stop" data-gps-i="stop">Stop</button>
   </div>
-  <div class="gps-row">
-   <button type="button" id="gpsCompassEnable" data-gps-i="enableCompass">Bussola</button>
-   <button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button>
-   <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
-   <button type="button" id="gpsRetry" hidden data-gps-i="retry">Riprova salvataggio</button>
-  </div>
-  <div class="gps-row">
-   <select id="gpsExportFormat" data-gps-aria="format"><option value="gpx">GPX</option><option value="json">JSON TMAR</option><option value="csv">CSV</option><option value="geojson">GeoJSON</option></select>
-   <button type="button" id="gpsSave" data-gps-i="save">Salva</button>
-   <button type="button" id="gpsExport" data-gps-i="export">Esporta</button>
-   <button type="button" id="gpsDiscard" data-gps-i="discard">Cancella</button>
-  </div>
-  <details id="gpsRecorderSettings" hidden>
-   <summary data-gps-i="settings">Impostazioni</summary>
+  <section id="gpsRecorderSettings" hidden aria-labelledby="gpsSettingsTitle">
+   <h3 id="gpsSettingsTitle" data-gps-i="settings">Impostazioni</h3>
    <label><span data-gps-i="name">Nome</span><input id="gpsName" maxlength="80" value="Traccia GPS"></label>
    <label><span data-gps-i="sampling">Campionamento</span><select id="gpsMode"><option value="time" data-gps-i="timeOnly">Tempo</option><option value="distance" data-gps-i="distanceOnly">Distanza</option><option value="and" selected data-gps-i="both">Tempo E distanza</option><option value="or" data-gps-i="either">Tempo O distanza</option></select></label>
    <label><span data-gps-i="seconds">Intervallo (s)</span><input id="gpsSeconds" type="number" min="1" max="3600" value="5"></label>
@@ -110882,11 +111238,39 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
    <label><span data-gps-i="cursor">Cursore</span><select id="gpsCursor"><option value="arrow" data-gps-i="arrow">Freccia</option><option value="triangle" data-gps-i="triangle">Triangolo</option><option value="circle" data-gps-i="circle">Cerchio</option></select></label>
    <label><span data-gps-i="cursorSize">Dimensione (px)</span><input id="gpsCursorSize" type="number" min="12" max="64" value="24"></label>
    <label class="gps-check"><input id="gpsFollow" type="checkbox"><span data-gps-i="follow">Segui posizione (solo offline forzato)</span></label>
-   <label><span data-gps-i="navOrientation">Orientamento mappa</span><select id="gpsOrientation"><option value="north" data-gps-i="navNorth">Nord in alto</option><option value="course" data-gps-i="navCourse">Direzione GPS in alto</option><option value="compass" data-gps-i="navCompass">Bussola corretta (WMM)</option></select></label>
-   <div id="gpsOrientationStatus" role="status" aria-live="polite" class="gps-note">Nord in alto</div>
-   <div class="gps-note" data-gps-i="orientationNote">Solo consultazione in vista orientata. Quota barometrica non qualificata.</div>
    <button type="button" id="gpsSavePrefs" data-gps-i="savePrefs">Memorizza impostazioni</button>
-  </details>
+  </section>
+  <div id="gpsRecorderMain">
+  <div id="gpsRecorderStats">
+   <div><small data-gps-i="speed">Velocità GPS</small><output id="gpsStatSpeed">—</output></div>
+   <div><small data-gps-i="distance">Distanza</small><output id="gpsStatDistance">0 m</output></div>
+   <div><small data-gps-i="elapsed">Tempo campioni</small><output id="gpsStatTime">00:00:00</output></div>
+   <div><small data-gps-i="count">Punti salvati</small><output id="gpsStatCount">0</output></div>
+   <div><small data-gps-i="altitude">Quota GPS (ellissoide)</small><output id="gpsStatAltitude">—</output></div>
+   <div><small data-gps-i="accuracy">Precisione orizzontale</small><output id="gpsStatAccuracy">—</output></div>
+   <div><small data-gps-i="course">Rotta GPS (N vero)</small><output id="gpsStatCourse">—</output></div>
+   <div><small data-gps-i="compass">Bussola</small><output id="gpsStatCompass">—</output></div>
+  </div>
+  <div class="gps-row">
+   <button type="button" id="gpsCompassEnable" data-gps-i="enableCompass">Bussola</button>
+   <button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button>
+   <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
+   <button type="button" id="gpsRetry" hidden data-gps-i="retry">Riprova salvataggio</button>
+  </div>
+  <div class="gps-row">
+   <button type="button" id="gpsSave" data-gps-i="save">Salva</button>
+   <button type="button" id="gpsExport" data-gps-i="export" aria-controls="gpsExportChooser" aria-expanded="false">Esporta</button>
+   <button type="button" id="gpsDiscard" data-gps-i="discard">Cancella</button>
+  </div>
+  <div id="gpsRecorderOrientationRow"><label for="gpsOrientation" data-gps-i="navOrientation">Orientamento mappa</label><select id="gpsOrientation"><option value="north" data-gps-i="navNorth">Nord in alto</option><option value="direction" data-gps-i="navDirection">Direzione in alto</option></select></div>
+  <div id="gpsOrientationStatus" role="status" aria-live="polite" class="gps-note">Nord in alto</div>
+  <div class="gps-note" data-gps-i="orientationNote">Solo consultazione in vista orientata. Quota barometrica non qualificata.</div>
+  <section id="gpsExportChooser" hidden aria-labelledby="gpsExportTitle">
+   <h3 id="gpsExportTitle" data-gps-i="format">Formato</h3>
+   <select id="gpsExportFormat" data-gps-aria="format"><option value="gpx">GPX</option><option value="json">JSON TMAR</option><option value="csv">CSV</option><option value="geojson">GeoJSON</option></select>
+   <div class="gps-row"><button type="button" id="gpsExportConfirm" data-gps-i="export">Esporta</button><button type="button" id="gpsExportCancel" data-gps-i="cancel">Annulla</button></div>
+  </section>
+  </div>
   <div class="gps-note" data-gps-i="foregroundNote">Solo in primo piano. Nessun invio automatico della posizione.</div>
  </div>
 </dialog>
