@@ -1,0 +1,57 @@
+
+<dialog id="gpsRecorderDialog" class="app-modal" aria-labelledby="gpsRecorderTitle" aria-modal="false">
+ <div id="gpsRecorderHead" class="app-modal-head">
+  <strong id="gpsRecorderTitle" data-gps-i="title">REGISTRA TRACCIA GPS</strong>
+  <button type="button" id="gpsRecorderConfigBtn" data-gps-aria="settings" aria-expanded="false">⚙</button>
+  <button type="button" id="gpsRecorderMinBtn" class="app-modal-min-btn" data-gps-aria="minimize">−</button>
+  <button type="button" id="gpsRecorderCloseBtn" class="app-modal-close" data-gps-aria="close"></button>
+ </div>
+ <div class="app-modal-body" id="gpsRecorderBody">
+  <div id="gpsRecorderStatus" role="status" aria-live="polite" data-gps-i="initial">GPS inattivo</div>
+  <div id="gpsRecorderStats">
+   <div><small data-gps-i="speed">Velocità GPS</small><output id="gpsStatSpeed">—</output></div>
+   <div><small data-gps-i="distance">Distanza</small><output id="gpsStatDistance">0 m</output></div>
+   <div><small data-gps-i="elapsed">Tempo campioni</small><output id="gpsStatTime">00:00:00</output></div>
+   <div><small data-gps-i="count">Punti salvati</small><output id="gpsStatCount">0</output></div>
+   <div><small data-gps-i="altitude">Quota GPS (ellissoide)</small><output id="gpsStatAltitude">—</output></div>
+   <div><small data-gps-i="accuracy">Precisione orizzontale</small><output id="gpsStatAccuracy">—</output></div>
+   <div><small data-gps-i="course">Rotta GPS (N vero)</small><output id="gpsStatCourse">—</output></div>
+   <div><small data-gps-i="compass">Bussola</small><output id="gpsStatCompass">—</output></div>
+  </div>
+  <div class="gps-row">
+   <button type="button" id="gpsStart" class="gps-primary" data-gps-i="start">Avvia</button>
+   <button type="button" id="gpsPause" data-gps-i="pause">Pausa</button>
+   <button type="button" id="gpsStop" class="gps-stop" data-gps-i="stop">Stop</button>
+  </div>
+  <div class="gps-row">
+   <button type="button" id="gpsCompassEnable" data-gps-i="enableCompass">Bussola</button>
+   <button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button>
+   <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
+   <button type="button" id="gpsRetry" hidden data-gps-i="retry">Riprova salvataggio</button>
+  </div>
+  <div class="gps-row">
+   <select id="gpsExportFormat" data-gps-aria="format"><option value="gpx">GPX</option><option value="json">JSON TMAR</option><option value="csv">CSV</option><option value="geojson">GeoJSON</option></select>
+   <button type="button" id="gpsSave" data-gps-i="save">Salva</button>
+   <button type="button" id="gpsExport" data-gps-i="export">Esporta</button>
+   <button type="button" id="gpsDiscard" data-gps-i="discard">Cancella</button>
+  </div>
+  <details id="gpsRecorderSettings" hidden>
+   <summary data-gps-i="settings">Impostazioni</summary>
+   <label><span data-gps-i="name">Nome</span><input id="gpsName" maxlength="80" value="Traccia GPS"></label>
+   <label><span data-gps-i="sampling">Campionamento</span><select id="gpsMode"><option value="time" data-gps-i="timeOnly">Tempo</option><option value="distance" data-gps-i="distanceOnly">Distanza</option><option value="and" selected data-gps-i="both">Tempo E distanza</option><option value="or" data-gps-i="either">Tempo O distanza</option></select></label>
+   <label><span data-gps-i="seconds">Intervallo (s)</span><input id="gpsSeconds" type="number" min="1" max="3600" value="5"></label>
+   <label><span data-gps-i="metres">Intervallo (m)</span><input id="gpsMetres" type="number" min="1" max="100000" value="5"></label>
+   <label><span data-gps-i="maxAccuracy">Precisione max (m)</span><input id="gpsAccuracy" type="number" min="1" max="10000" placeholder="—"></label>
+   <label><span data-gps-i="color">Colore</span><input id="gpsColor" type="color" value="#ef4444"></label>
+   <label><span data-gps-i="line">Tipo linea</span><select id="gpsLine"><option value="solid" data-gps-i="solid">Continua</option><option value="dashed" data-gps-i="dashed">Tratteggiata</option><option value="dotted" data-gps-i="dotted">Puntinata</option></select></label>
+   <label><span data-gps-i="width">Spessore (px)</span><input id="gpsWidth" type="number" min="1" max="10" step="0.5" value="3"></label>
+   <label><span data-gps-i="opacity">Opacità (%)</span><input id="gpsOpacity" type="number" min="10" max="100" value="90"></label>
+   <label><span data-gps-i="cursor">Cursore</span><select id="gpsCursor"><option value="arrow" data-gps-i="arrow">Freccia</option><option value="triangle" data-gps-i="triangle">Triangolo</option><option value="circle" data-gps-i="circle">Cerchio</option></select></label>
+   <label><span data-gps-i="cursorSize">Dimensione (px)</span><input id="gpsCursorSize" type="number" min="12" max="64" value="24"></label>
+   <label class="gps-check"><input id="gpsFollow" type="checkbox"><span data-gps-i="follow">Segui posizione (solo offline forzato)</span></label>
+   <div class="gps-note" data-gps-i="orientationNote">Nord in alto. Rotazione mappa e quota barometrica non qualificate.</div>
+   <button type="button" id="gpsSavePrefs" data-gps-i="savePrefs">Memorizza impostazioni</button>
+  </details>
+  <div class="gps-note" data-gps-i="foregroundNote">Solo in primo piano. Nessun invio automatico della posizione.</div>
+ </div>
+</dialog>

@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-05T13:48:49.306Z",
+  "scope": "actual integrated monolith, isolated Windows Edge, local loopback only, mocked GPS and synthetic geometry",
+  "tests": [
+    {
+      "name": "integrated GIS boot and header placement; no implicit GPS",
+      "pass": true
+    },
+    {
+      "name": "REC opens white compact nonmodal panel without watcher",
+      "pass": true
+    },
+    {
+      "name": "settings persisted, sampling time one second",
+      "pass": true
+    },
+    {
+      "name": "explicit GPS start, sample filtering, committed altitude",
+      "pass": true
+    },
+    {
+      "name": "pause clears watcher and late callback cannot write",
+      "pass": true
+    },
+    {
+      "name": "resume creates new segment, minimize keeps REC, stop clears",
+      "pass": true
+    },
+    {
+      "name": "save creates persistent visible GPS track without modifying legacy data",
+      "pass": true
+    },
+    {
+      "name": "recorder accessible from real Tracce menu",
+      "pass": true
+    },
+    {
+      "name": "50,000-point GPX import via actual archive input",
+      "pass": true
+    },
+    {
+      "name": "50,001 rejects without partial archive or waypoint mutation",
+      "pass": true
+    },
+    {
+      "name": "mixed GPX explicitly rejected before any storage write",
+      "pass": true
+    },
+    {
+      "name": "legacy map still works; saved visibility survives closing Tracce",
+      "pass": true
+    },
+    {
+      "name": "hide/show via actual archive UI preserves all points",
+      "pass": true
+    },
+    {
+      "name": "edit imported point through UI without losing timestamp or altitude",
+      "pass": true
+    },
+    {
+      "name": "JSON backup and per-track export via UI, duplicate restore rejects",
+      "pass": true
+    },
+    {
+      "name": "language switching and no storage policy mutation",
+      "pass": true
+    },
+    {
+      "name": "actual monolith reload restores 50,005 points, visibility, no GPS autostart",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "83e6105dcd67036b4256ee0e655c949fa5a9bcb917c9d4fdb95fa134393b7ef7",
+  "testSha256": "77747f104643b9ae41882ef269e8b36653a6a9d414d840a7e611d828cb2f0d75",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 50005,
+  "passed": 17,
+  "total": 17,
+  "finishedAt": "2026-12-05T13:49:12.782Z"
+}
