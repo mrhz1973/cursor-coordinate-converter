@@ -1,0 +1,27 @@
+# GPS-TRACK-RECORDING-A — journal locale e visibilità indipendente
+
+Data 05/12/2026. Sottopasso del blocco DELICATO esistente, non nuova WU o build. Build331 LIVE/CLOSED invariata. Nuovo requisito esplicito: caricare una o più registrazioni salvate sulla cartografia e mantenerle visibili dopo chiusura di Tracce/REC. Mostra/nascondi e selezione multipla non devono cancellare campioni; ripristinare localmente le scelte di visibilità al reload. Centra e stile individuale richiesti, da integrare nella cartografia reale.
+
+## Implementazione isolata
+
+- [Journal](gps-journal.js): IndexedDB dedicato CoordConvGpsJournal, schema sperimentale v1, stores sessions/samples/control. Transazioni atomiche batch+metadata, validazione stretta dei campioni e configurazione, revisioni e identificatore writer, un solo draft attivo, recupero esplicito in pausa; nessun riavvio automatico GPS. Stop e salvataggio liberano slot draft; discard esplicito solo del draft. Le revisioni proteggono le scritture, non attestano l'arresto del sensore in una scheda concorrente: integrazione dovrà revocare il watcher precedente e gestire errori di proprietà.
+- Cap sperimentale 250000 campioni per registrazione; batch max 256. Raggiunto limite: rifiutare intero batch, non troncare o eliminare tracce. Cap archivio GIS esistente 2000/50 non modificati. Cap non equivale a garanzia quota del browser o durata; prova nativa eseguita a 28801 punti. Recupero, reset totale, backup/restore generale e lifecycle origin da integrare/qualificare. Nessun cambio allo schema storage canonico della Build331.
+- JSON TMAR portabile conserva dati, configurazione, segmenti e campioni, non preferenze di presentazione locale, stato operativo o owner. Restore stesso ID rifiutato (nessun overwrite); copia con nuovo ID verificata. GPX: XML well-formed, segmenti non vuoti, timestamp, quota originale se presente, riferimento altimetrico in extension; non attestata validazione XSD o interoperabilità di ogni extension. CSV conserva campi campione, GeoJSON geometria 2D per segmento e proprietà campioni; dichiarare limiti. KML/KMZ/WKT/SHP e FIT non qualificati dal nuovo exporter. Dati barometrici non qualificati, non inventati.
+- Visibilità: nuovo salvataggio visibile, restore/import non mostrato automaticamente; setVisibility per uno o più ID saved, validazione completa prima della mutazione in transazione; listVisible indipendente da modali e selezione transitoria, senza cambiare contenuto del documento portabile. Nessun riferimento a coordinate reali o chiamate provider.
+
+## Audit runtime (read-only)
+
+Sorgente Build331 verificato per hash prima di estrazione. renderSavedTracksOverlays (69642–69716) filtra st.visible, non l'apertura della modale; applySavedTracksVisibilityByIds/OnlySelected/All (106524–106585) aggiornano visibilità, salvataggio e rendering; _closeTrackModalCore (105932–105974) gestisce preview/editor e refresh mappa, non è il proprietario dell'overlay saved. Riutilizzare il principio senza appiattire le registrazioni lunghe nell'archivio limitato o alterare state.mapWaypoints[]. Necessari overlay del journal indipendenti da pannello, selezione e import qualificati, gestione redraw/pan/zoom, segmenti senza collegare lacune, stile e hit-test condivisi con geometria e camera. L'integrazione deve mantenere visibili le tracce tradizionali non coinvolte.
+
+## Prove browser
+
+Edge headless Windows 158, profili temporanei isolati, fixture su loopback con CSP, richieste secondarie bloccate e risoluzione limitata a loopback; nessun dato personale, sensore, provider o pagina GIS reale.
+- R1 INCOMPLETE: fixture readiness, zero casi.
+- R2 INCOMPLETE: net::ERR_NAME_NOT_RESOLVED, zero casi. R2 aggiunge visibilità e corregge intercettazione documento.
+- R3: stessa logica journal e test R2; correzione del solo mapping DNS fixture per includere 127.0.0.1. 22/22 PASS, zero Runtime.exceptionThrown e richieste inattese rilevate. Intervallo 2026-12-05T12:42:33.453Z — 2026-12-05T12:42:42.089Z. [Risultati](R3-RESULTS.json).
+- Registrazione sintetica di 8 ore a 1 Hz: 28801 campioni (intervalli 28800), tutti presenti e ordinati; nessuna perdita timestamp/quote nei casi verificati. Test browser reload, recupero, transazioni abort, quota simulata, concorrenza e roundtrip JSON. Non misura otto ore di funzionamento fisico né consumo batteria.
+- Visibilità: tre record saved; mostra importato, chiusura dialog fixture mantiene tre elementi overlay sintetici, nascondi uno senza cancellare dati, richiesta multipla con ID inesistente non muta selezione, ripristino al reload. Il test usa elementi DOM sintetici, non render cartografico reale: non attestare QA UI GIS o resa polilinee.
+
+Sorgenti: gps-journal.js SHA256 08643699781b5990a458e6d7718472c2e992946f58a08300dc883298e8387f96; gps-journal.browser-tests.js SHA256 7cb1c3a90b684a82118c431eb6b7fedf2c0dbbd04e3d57500753099a7fdcc903; run-qa.cjs SHA256 d7d1e6c03481e8636b25bc2e72da63c1fddb2bb22cb4d3bddacf8f2d3d8e52f8. R1/R2 risultati preservati separatamente, stack path locale omesso nella copia documentale.
+
+NEXT: collegare journal e recorder alla UI e all'overlay cartografico indipendente, con lista tracce salvate e visibilità persistente; qualificare camera inversa, reset, backup, ownership, rendering di registrazioni lunghe, roundtrip Tracce/poligoni e sensori, quindi candidata/review DELICATO e ABQA. WMM conversione HOLD, barometro non qualificato. Nessuna nuova release o QA operatore. Nessuna modifica VPS, privilegi, runtime o dati GIS operativi.
