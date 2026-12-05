@@ -1,0 +1,132 @@
+{
+  "status": "PASS",
+  "passed": 29,
+  "total": 29,
+  "tests": [
+    {
+      "name": "construction and capability detection never arm sensors",
+      "pass": true
+    },
+    {
+      "name": "insecure context and absent gesture fail closed",
+      "pass": true
+    },
+    {
+      "name": "missing orientation API gracefully unavailable",
+      "pass": true
+    },
+    {
+      "name": "permission denied creates no active listener",
+      "pass": true
+    },
+    {
+      "name": "permission rejection gracefully handled",
+      "pass": true
+    },
+    {
+      "name": "grant creates two event listeners once, not two sessions",
+      "pass": true
+    },
+    {
+      "name": "browser without permission method can use explicit enable",
+      "pass": true
+    },
+    {
+      "name": "no event means no reported heading; stale waiting status",
+      "pass": true
+    },
+    {
+      "name": "WebKit magnetic 0 degrees and accuracy preserved",
+      "pass": true
+    },
+    {
+      "name": "negative compass accuracy and invalid heading rejected",
+      "pass": true
+    },
+    {
+      "name": "unqualified WebKit landscape is not mislabeled",
+      "pass": true
+    },
+    {
+      "name": "relative orientation rejected as compass",
+      "pass": true
+    },
+    {
+      "name": "absolute flat cardinal orientation",
+      "pass": true
+    },
+    {
+      "name": "screen orientation cardinal compensation",
+      "pass": true
+    },
+    {
+      "name": "invalid and nearly vertical screen-top projection unavailable",
+      "pass": true
+    },
+    {
+      "name": "missing screen reference does not invent direction",
+      "pass": true
+    },
+    {
+      "name": "circular smoothing wraps 359 to 1 without south jump",
+      "pass": true
+    },
+    {
+      "name": "reference frames never blend; fresh magnetic preferred",
+      "pass": true
+    },
+    {
+      "name": "stale heading expires without fabricated reading",
+      "pass": true
+    },
+    {
+      "name": "pause removes listener and old callback cannot update",
+      "pass": true
+    },
+    {
+      "name": "visibility and pagehide stop; return never auto resumes",
+      "pass": true
+    },
+    {
+      "name": "permission response after close ignored",
+      "pass": true
+    },
+    {
+      "name": "altitude and GPS course preserve real zero/negative altitude",
+      "pass": true
+    },
+    {
+      "name": "missing vertical and stationary course remain null",
+      "pass": true
+    },
+    {
+      "name": "invalid optional altitude and accuracy never coerce strings",
+      "pass": true
+    },
+    {
+      "name": "stale and invalid GPS fix rejected",
+      "pass": true
+    },
+    {
+      "name": "barometer never inferred from geolocation",
+      "pass": true
+    },
+    {
+      "name": "altitude stats exclude pauses and missing altitude gaps",
+      "pass": true
+    },
+    {
+      "name": "no mixed barometric/GPS gain and no invented zeros",
+      "pass": true
+    }
+  ],
+  "scope": "isolated sensor adapter and source-specific elevation statistics; synthetic events, no real sensor, no network, no runtime patch",
+  "adapterSha256": "247f17c8f8cb8504e984c296ca9de80cc4e8638d0fb4b384ac1b8c4528b51d93",
+  "testSha256": "462090345208c8f21f49c811db07d5613a5acee5a9e02f9dc2c5bc761bd7a2b2",
+  "priorR1": {
+    "status": "FAIL",
+    "exit": 1,
+    "reason": "incorrect listener-count oracle",
+    "testSha256": "c18a6a0163f3d71e42ff6f15f0f3349d3691f6a16471b33b9beeeda2eb74a60e"
+  }
+}

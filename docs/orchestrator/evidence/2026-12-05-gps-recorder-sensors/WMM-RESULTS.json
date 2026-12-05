@@ -1,0 +1,137 @@
+{
+  "source": "NOAA NCEI WMM2025_TEST_VALUES.txt, consulted 2026-12-05",
+  "sourceUrl": "https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025_TEST_VALUES.txt",
+  "runtime": "Build331 exact WMM slice lines 32151-32391",
+  "toleranceDegrees": 0.02,
+  "modelEpoch": 2025,
+  "modelStart": "2024-11-13T03:00:00.000Z",
+  "modelEnd": "2029-11-13T03:00:00.000Z",
+  "cases": [
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": 80,
+      "lon": 0,
+      "expected": 1.28,
+      "observed": 1.1040145957502767,
+      "error": 0.1759854042497233,
+      "pass": false
+    },
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": 0,
+      "lon": 120,
+      "expected": -0.16,
+      "observed": -0.1524511210353755,
+      "error": 0.0075488789646245,
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": -80,
+      "lon": -120,
+      "expected": 68.78,
+      "observed": 79.55636111975934,
+      "error": 10.776361119759343,
+      "pass": false
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": 80,
+      "lon": 0,
+      "expected": 0.85,
+      "observed": 0.7386754337834295,
+      "error": 0.1113245662165705,
+      "pass": false
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": 0,
+      "lon": 120,
+      "expected": -0.15,
+      "observed": -0.14192185462487106,
+      "error": 0.008078145375128937,
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": -80,
+      "lon": -120,
+      "expected": 68.21,
+      "observed": 78.18478420751015,
+      "error": 9.974784207510154,
+      "pass": false
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": 80,
+      "lon": 0,
+      "expected": 2.59,
+      "observed": 2.238414360394447,
+      "error": 0.351585639605553,
+      "pass": false
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": 0,
+      "lon": 120,
+      "expected": -0.24,
+      "observed": -0.23231934311962477,
+      "error": 0.007680656880375225,
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": -80,
+      "lon": -120,
+      "expected": 68.49,
+      "observed": 79.06313989684674,
+      "error": 10.57313989684674,
+      "pass": false
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": 80,
+      "lon": 0,
+      "expected": 2.16,
+      "observed": 1.8758231943572081,
+      "error": 0.284176805642792,
+      "pass": false
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": 0,
+      "lon": 120,
+      "expected": -0.23,
+      "observed": -0.2188827732266121,
+      "error": 0.011117226773387917,
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": -80,
+      "lon": -120,
+      "expected": 67.93,
+      "observed": 77.71042545498423,
+      "error": 9.780425454984226,
+      "pass": false
+    }
+  ],
+  "passed": 4,
+  "total": 12,
+  "scope": "model declination only, no hardware sensor or field accuracy certification",
+  "status": "FAIL",
+  "modelSliceSha256": "c39dfed8f15dab82f35d884cca74efb255f862dd2a00e922dbabb4cead350327",
+  "testSha256": "4a71aab75c088c242a42008e31defba452413ba29414bee185de81c812847409"
+}
