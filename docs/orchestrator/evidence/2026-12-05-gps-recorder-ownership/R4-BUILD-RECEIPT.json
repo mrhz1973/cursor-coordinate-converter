@@ -1,0 +1,24 @@
+{
+  "scope": "local ownership experiment R4; not candidate/deploy",
+  "baseSha256": "1ad67719f92efa7fb62ad9de6d653db0656498642ce76d0d90524a8d017b4470",
+  "experimentSha256": "33da8bf55c68b279e0775d76dd0c741e9e96d577d9ea06dac1b7e533a76accc0",
+  "bytes": 11485042,
+  "changes": [
+    "exclusive native Web Lock and peer refresh",
+    "fail closed when Web Locks unavailable",
+    "recovery requires exclusive lock",
+    "serialize peer refresh and local UI",
+    "release after committed terminal transition",
+    "lock before create/start; revalidate draft",
+    "watcher cannot write without lock",
+    "recovery cannot take over living watcher",
+    "stop serialized across tabs",
+    "save serialized across tabs",
+    "discard serialized across tabs",
+    "reset precheck",
+    "reset acquires same ownership lock",
+    "reset failure releases lock",
+    "do not replace active writer revision from broadcast",
+    "deferred peer refresh"
+  ]
+}

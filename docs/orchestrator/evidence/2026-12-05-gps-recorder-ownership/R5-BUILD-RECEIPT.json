@@ -1,0 +1,26 @@
+{
+  "scope": "local ownership/reset experiment R5; not candidate/deploy",
+  "baseSha256": "33da8bf55c68b279e0775d76dd0c741e9e96d577d9ea06dac1b7e533a76accc0",
+  "experimentSha256": "70a6f563e6624f65220b86ccfcd06ec3216ce939b14cad378d5c946d4252da47",
+  "bytes": 11485827,
+  "changes": [
+    "await native lock release before clearing ownership",
+    "peer refresh disables controls",
+    "re-enable controls after peer refresh",
+    "release if foreign draft",
+    "serialize every journal mutation; retain retry state if terminal transition fails",
+    "read-only editor open and export",
+    "read-only backup permitted during foreign recording",
+    "read-only draft export",
+    "disable import without lock",
+    "reserve exclusive journal lock before legacy reset",
+    "reset unlock awaited",
+    "full reset reserves lock before first destructive step",
+    "release on tile reset failure",
+    "release on local storage reset failure",
+    "release on reset outer failure",
+    "reset bridge",
+    "focus refresh fallback",
+    "explicit missing lock capability"
+  ]
+}
