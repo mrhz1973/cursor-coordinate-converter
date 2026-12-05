@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "name": "open does not arm GPS",
+      "pass": true
+    },
+    {
+      "name": "explicit start creates one watcher; repeat does not",
+      "pass": true
+    },
+    {
+      "name": "hidden start rejected",
+      "pass": true
+    },
+    {
+      "name": "finite bounds and optional metadata",
+      "pass": true
+    },
+    {
+      "name": "missing metadata remains null; no invented zeros",
+      "pass": true
+    },
+    {
+      "name": "invalid optional values stay null",
+      "pass": true
+    },
+    {
+      "name": "duplicate and out of order timestamps rejected",
+      "pass": true
+    },
+    {
+      "name": "pause clears watcher and rejects late callbacks",
+      "pass": true
+    },
+    {
+      "name": "resume creates separate segment and excludes gap distance",
+      "pass": true
+    },
+    {
+      "name": "stop clears watcher; cannot restart same stopped session",
+      "pass": true
+    },
+    {
+      "name": "visibility loss pauses; no automatic resume",
+      "pass": true
+    },
+    {
+      "name": "close pauses active recorder",
+      "pass": true
+    },
+    {
+      "name": "permission denied pauses, late fix ignored",
+      "pass": true
+    },
+    {
+      "name": "timeout and unavailable are visible failure states",
+      "pass": true
+    },
+    {
+      "name": "late callback from prior generation ignored on resume",
+      "pass": true
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "scope": "synthetic lifecycle spike only; no real GPS, no storage, no runtime modification",
+  "sourceSha256": "b8096f53228ad3218f9f04cc500d9633f8dba146d02ddbd3bdb6e03c735b5949"
+}

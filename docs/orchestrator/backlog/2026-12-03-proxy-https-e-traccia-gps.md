@@ -24,3 +24,7 @@ Acceptance futura: verificare permessi negati e revocati, assenza GPS, registraz
 ## Invarianti e sequenza
 
 Nessuna apertura concorrente di bundle runtime. Prima risolvere o chiudere esplicitamente il blocco HTTPS; poi valutare il contratto della registrazione locale. P0 e DTM restano separati e invariati. Singolo HTML standalone, vanilla JS, protezioni OPSEC e offline invariate, nessuna modifica non correlata. Non registrare PASS, deploy o incremento di versione senza evidenza.
+
+## Aggiornamento priorità operatore — 05/12/2026
+
+L'ordine storico sopra è superato dalla richiesta esplicita: prima GPS-TRACK-RECORDING-A, poi riesaminare HTTPS cartografie e prestazioni. Entrambi restano aperti; non attestare autorizzazioni upstream o modifiche gateway. [Contratto esteso registratore](../evidence/2026-12-05-gps-track-recording-contract/CONTRACT.md). Build331 LIVE/CLOSED; nessuna nuova candidata. FRONTIER prevale.
