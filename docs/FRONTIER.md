@@ -4,15 +4,15 @@
 
 | Campo | Valore |
 | --- | --- |
-| **WORKSTREAM ATTIVO** | GPS-TRACK-RECORDING-A — fix-forward Build333: pannello REC e continuità raster zoom, richieste operatore; QA 61/61 e review GPT sostitutiva scoped PASS. Build332 LIVE verificata, non CLOSED; P0 non applicato; DTM HOLD. |
+| **WORKSTREAM ATTIVO** | GPS-TRACK-RECORDING-A-FIX1 — Build333 LIVE (REC + MAP-ZOOM-TILE-CONTINUITY-A), deploy tecnico PASS; ABQA LIVE INCOMPLETE. P0 non applicato; DTM HOLD. |
 | **WU ATTIVA** | — (nessuna WU attiva). |
-| **BLOCCO ATTIVO** | GPS-TRACK-RECORDING-A-FIX1 — DELICATO / Build333 (include MAP-ZOOM-TILE-CONTINUITY-A). |
-| **STATO BLOCCO** | CANDIDATE_QA_61_OF_61_PASS_SCOPED / REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / INTEGRATED_MAIN / DEPLOY_PENDING. |
-| **GATE CORRENTE** | Deploy tecnico con backup, poi ABQA LIVE. [Prove](orchestrator/evidence/2026-12-06-build333-rec-zoom-fix/REPORT.md) · [Review](orchestrator/evidence/2026-12-06-build333-rec-zoom-fix/REVIEW.md). Nessuna attestazione operatore. |
-| **RUNTIME LIVE** | Build332 GPS-TRACK-RECORDING-A; integrazione/deploy b9681327f60843bd79afdfd99eaca32287b6cbc9; SHA256 150753ccfa2f4cf19268a5ffc5208feedca52825b713e0c9f568b2f046b64938; status VPS active verificato 06/12/2026. Deploy tecnico PASS; ABQA LIVE precedente INCOMPLETE; feedback operatore su REC e zoom, non CLOSED. |
-| **RUNTIME CANDIDATE** | Build333 GPS-TRACK-RECORDING-A-FIX1, source 58ba1097f21b91f6a3e9996e8a1eef05decc6d77; blob 7632fb821e933b43cf3d01437cabf11bdf737a2e; SHA256 e52aaa14c366621a5f37a3edd8bca9674e3e364e7bedb38f393b7a8a8abc3161; 11.510.679 byte; QA 61/61 PASS scoped. [Prove](orchestrator/evidence/2026-12-06-build333-rec-zoom-fix/REPORT.md). |
+| **BLOCCO ATTIVO** | GPS-TRACK-RECORDING-A-FIX1 — DELICATO / Build333 LIVE. |
+| **STATO BLOCCO** | CANDIDATE_QA_61_OF_61_PASS_SCOPED / REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / DEPLOY_TECHNICAL_PASS / ABQA_LIVE_INCOMPLETE / QA_OPERATORE_NOT_ISSUED. |
+| **GATE CORRENTE** | ABQA LIVE: HTTPS 200, timeout readiness, 0/17. [Evidenza](orchestrator/evidence/2026-12-06-build333-rec-zoom-fix/LIVE-REPORT.md). Nessuna chiusura. |
+| **RUNTIME LIVE** | Build333 GPS-TRACK-RECORDING-A-FIX1; source 58ba1097f21b91f6a3e9996e8a1eef05decc6d77; deploy dcf590c6841dd948ab45be58ac426e267cab14e3; SHA256 e52aaa14c366621a5f37a3edd8bca9674e3e364e7bedb38f393b7a8a8abc3161; servizio active; backup e integrità helper PASS. |
+| **RUNTIME CANDIDATE** | — (Build333 distribuita; nessuna nuova candidata). |
 | **ULTIMO BLOCCO CHIUSO** | STORAGE-SESSION-GUARDS-A — Build331, QA operatore PASS ricevuto il 05/12/2026. [Chiusura](orchestrator/evidence/2026-12-05-qa331-closure/REPORT.md). |
-| **NEXT** | Preflight e backup Build332, deploy Build333, integrità HTTP/HTTPS e ABQA LIVE sullo stesso runtime, poi QA operatore mirata. Nessun nuovo bundle concorrente. Review esterna post-hoc PENDING, sensori fisici non attestati. P0/DTM invariati. |
+| **NEXT** | Completare ABQA LIVE sulla Build333, quindi QA operatore mirata su fluidità zoom e pannello REC; sensori fisici e review esterna post-hoc PENDING. Nessun bundle concorrente; P0/DTM invariati. |
 | **PRIORITÀ OPERATORE 03/12** | 05/12: GPS prioritario, REC barra al posto Online, pannello compatto mobile, campionamento/stile/cursore/sensori, orientamento ed export, tracce visibili a modali chiuse. Operatore approva 50.000 punti/traccia import/edit/export, preservazione originali, registratore cap sperimentale 250.000. [Contratto](orchestrator/evidence/2026-12-05-gps-track-recording-contract/CONTRACT.md) · [Journal](orchestrator/evidence/2026-12-05-gps-recorder-journal/REPORT.md) · [Import esteso](orchestrator/evidence/2026-12-05-track-cap-50000-journal-import/REPORT.md). HTTPS e prestazioni differiti. |
 | **AUDIT UI 03/12** | Build329: avvio offline 8/8 in Chrome/Edge macOS; difetto nome accessibile selettore lingua riprodotto e correzione locale verificata 8/8 + 6/6 cambi lingua. Prova isolata, non candidate canonica né QA release. Runtime LIVE invariato; integrare in futuro bundle UI. [Evidenza](orchestrator/evidence/2026-12-03-ui-offline-a11y-audit/REPORT.md). |
 | **AUDIT GECKO/WEBKIT 03/12** | Build329: 8/8 casi avvio e menu Impostazioni su Firefox e WKWebView macOS, fixture locale CSP; nessun errore JS non-CSP rilevato nelle prove. Differenza conteggio pulsanti da approfondire. Non QA Safari/iOS reale, non release. [Evidenza](orchestrator/evidence/2026-12-03-gecko-webkit-ui-audit/REPORT.md). |
