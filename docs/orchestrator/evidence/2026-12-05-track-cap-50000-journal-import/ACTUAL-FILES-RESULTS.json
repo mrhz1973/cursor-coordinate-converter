@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-05",
+  "status": "PASS",
+  "sourceSha256": "caf8b915bc326ac0296ec9c743f53a9f8069c6586c0399b7ebe320e78d178cda",
+  "scope": "Actual GPX/KMZ read only in local container; Python ElementTree plus JavaScript codec DOM fixture adapter, not native browser or IndexedDB QA. No coordinates, names, timestamps or original files published.",
+  "tests": [
+    {
+      "name": "GPX source point fields",
+      "pass": true,
+      "counts": [
+        166,
+        3930
+      ],
+      "total": 4096
+    },
+    {
+      "name": "GPX track 1 GPX point roundtrip and JSON equality",
+      "pass": true
+    },
+    {
+      "name": "GPX track 2 GPX point roundtrip and JSON equality",
+      "pass": true
+    },
+    {
+      "name": "KMZ source point fields",
+      "pass": true,
+      "counts": [
+        166,
+        3930
+      ],
+      "total": 4096
+    },
+    {
+      "name": "KMZ exact one-to-one alternate representations recognized",
+      "pass": true,
+      "deduplicated": 4096
+    },
+    {
+      "name": "KMZ track 1 GPX point roundtrip and JSON equality",
+      "pass": true
+    },
+    {
+      "name": "KMZ track 2 GPX point roundtrip and JSON equality",
+      "pass": true
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "priorBrowserAttempt": "INCOMPLETE: loopback navigation blocked by container administrator policy. No bypass; separate synthetic native Windows Edge tests."
+}

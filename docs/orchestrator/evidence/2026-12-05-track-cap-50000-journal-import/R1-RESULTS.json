@@ -1,0 +1,108 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-12-05T13:10:31.132Z",
+  "tests": [
+    {
+      "name": "native DB schema and unrelated storage preserved",
+      "pass": true
+    },
+    {
+      "name": "strict settings rejection before mutation",
+      "pass": true
+    },
+    {
+      "name": "single draft even with concurrent create",
+      "pass": true
+    },
+    {
+      "name": "explicit start creates one segment and excludes competing writer",
+      "pass": true
+    },
+    {
+      "name": "raw GPS altitude, zero, magnetic metadata and nulls preserved",
+      "pass": true
+    },
+    {
+      "name": "invalid batches, coercion, barometer and stale fix rejected atomically",
+      "pass": true
+    },
+    {
+      "name": "native transaction abort rolls back batch and metadata",
+      "pass": true
+    },
+    {
+      "name": "simulated quota failure keeps last committed recording",
+      "pass": true
+    },
+    {
+      "name": "concurrent append same revision has one winner",
+      "pass": true
+    },
+    {
+      "name": "pause and resume preserves segment boundary; no implicit resume",
+      "pass": true
+    },
+    {
+      "name": "interrupted active session is recoverable only by explicit takeover",
+      "pass": true
+    },
+    {
+      "name": "stop freezes data and save releases active slot",
+      "pass": true
+    },
+    {
+      "name": "portable JSON full data roundtrip and separate saved recordings",
+      "pass": true
+    },
+    {
+      "name": "strict import schema, sequence, stale dates and cap reject before mutation",
+      "pass": true
+    },
+    {
+      "name": "GPX XML valid, segments and time/altitude preserved without fabricated values",
+      "pass": true
+    },
+    {
+      "name": "CSV and GeoJSON preserve sample values and separate geometry",
+      "pass": true
+    },
+    {
+      "name": "8-hour 1 Hz recording retains every sample beyond legacy cap",
+      "pass": true
+    },
+    {
+      "name": "failed restore transaction preserves archive and draft slot",
+      "pass": true
+    },
+    {
+      "name": "draft restore stays paused and explicit discard removes only its samples",
+      "pass": true
+    },
+    {
+      "name": "unrelated local storage unchanged",
+      "pass": true
+    },
+    {
+      "name": "saved display selection independent of archive dialog",
+      "pass": true
+    },
+    {
+      "name": "real browser reload: long recording and archive retained",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "unexpectedRequests": [],
+  "scope": "native IndexedDB in fresh isolated Edge profile; loopback origin only, synthetic GPS points; no GIS runtime or personal browser profile",
+  "sourceSha256": "71d0550f647cd6e5b60dc43ccf21fae4826d3a74cd8f3446be37d54d4b5a4c13",
+  "testSha256": "f9bdb6e9908b4424eeef375efe881f1f682f7aab56ad6d6d72ef2c571f7e16fa",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "longRecording": {
+    "points": 28801,
+    "seconds": 28800
+  },
+  "error": "Error: ReferenceError: tests is not defined",
+  "finishedAt": "2026-12-05T13:11:07.957Z",
+  "originalReceiptSha256": "70a6a9b11f50b8cb0ca72b6d69f9fceb37665c9453f258ddbfd42ebcda6abe0f",
+  "localStackPathOmitted": true
+}

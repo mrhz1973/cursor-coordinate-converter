@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const d=__dirname,p=path.join(d,'base331.html');
+const b=fs.readFileSync(p);const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+if(sha(b)!=='f9e7d3c150769f91cbaf98ad78de8d101d85e63bcb2a32a3fda0a3f404a0e84d')throw Error('Base hash mismatch');
+const s=b.toString('utf8'),a='const TRACK_POINTS_CAP = 2000;',r='const TRACK_POINTS_CAP = 50000;';
+if(s.split(a).length!==2)throw Error('cap anchor mismatch');
+const out=s.replace(a,r);
+if(out.replace(r,a)!==s)throw Error('unexpected patch');
+const f=path.join(d,'cap50000-experiment.html');
+fs.writeFileSync(f,out,{flag:'wx'});
+const capRefs=s.split(/\r?\n/).filter(x=>x.includes('TRACK_POINTS_CAP')&&x.length<1000).length;
+console.log(JSON.stringify({base:sha(b),candidate:sha(Buffer.from(out)),bytes:Buffer.byteLength(out),change:'one constant only, experimental not a release',capReferences:capRefs}));

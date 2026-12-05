@@ -1,0 +1,164 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-05T13:11:29.250Z",
+  "tests": [
+    {
+      "name": "native DB schema and unrelated storage preserved",
+      "pass": true
+    },
+    {
+      "name": "strict settings rejection before mutation",
+      "pass": true
+    },
+    {
+      "name": "single draft even with concurrent create",
+      "pass": true
+    },
+    {
+      "name": "explicit start creates one segment and excludes competing writer",
+      "pass": true
+    },
+    {
+      "name": "raw GPS altitude, zero, magnetic metadata and nulls preserved",
+      "pass": true
+    },
+    {
+      "name": "invalid batches, coercion, barometer and stale fix rejected atomically",
+      "pass": true
+    },
+    {
+      "name": "native transaction abort rolls back batch and metadata",
+      "pass": true
+    },
+    {
+      "name": "simulated quota failure keeps last committed recording",
+      "pass": true
+    },
+    {
+      "name": "concurrent append same revision has one winner",
+      "pass": true
+    },
+    {
+      "name": "pause and resume preserves segment boundary; no implicit resume",
+      "pass": true
+    },
+    {
+      "name": "interrupted active session is recoverable only by explicit takeover",
+      "pass": true
+    },
+    {
+      "name": "stop freezes data and save releases active slot",
+      "pass": true
+    },
+    {
+      "name": "portable JSON full data roundtrip and separate saved recordings",
+      "pass": true
+    },
+    {
+      "name": "strict import schema, sequence, stale dates and cap reject before mutation",
+      "pass": true
+    },
+    {
+      "name": "GPX XML valid, segments and time/altitude preserved without fabricated values",
+      "pass": true
+    },
+    {
+      "name": "CSV and GeoJSON preserve sample values and separate geometry",
+      "pass": true
+    },
+    {
+      "name": "8-hour 1 Hz recording retains every sample beyond legacy cap",
+      "pass": true
+    },
+    {
+      "name": "failed restore transaction preserves archive and draft slot",
+      "pass": true
+    },
+    {
+      "name": "draft restore stays paused and explicit discard removes only its samples",
+      "pass": true
+    },
+    {
+      "name": "unrelated local storage unchanged",
+      "pass": true
+    },
+    {
+      "name": "saved display selection independent of archive dialog",
+      "pass": true
+    },
+    {
+      "name": "real browser reload: long recording and archive retained",
+      "pass": true
+    },
+    {
+      "name": "native DOMParser preserves GPSKit-sized distinct tracks and source time/altitude",
+      "pass": true
+    },
+    {
+      "name": "native KML gx and LineString unique pairs deduplicate; ambiguity retained",
+      "pass": true
+    },
+    {
+      "name": "50000 cap accepts exact boundary; 50001 rejects",
+      "pass": true
+    },
+    {
+      "name": "native parser rejects invalid coordinates and reports unsupported waypoints",
+      "pass": true
+    },
+    {
+      "name": "atomic file import stores separate GPSKit-sized tracks and 50000 point record",
+      "pass": true
+    },
+    {
+      "name": "full JSON and GPX point-level roundtrip at 50000 points",
+      "pass": true
+    },
+    {
+      "name": "another 50000 point record retained without pruning existing tracks",
+      "pass": true
+    },
+    {
+      "name": "visibility changes affect only view state and preserve points",
+      "pass": true
+    },
+    {
+      "name": "edit 50000 point record with revision guard preserves untouched measurements",
+      "pass": true
+    },
+    {
+      "name": "duplicate and oversized imports rejected without archive mutation",
+      "pass": true
+    },
+    {
+      "name": "IDB transaction abort rolls back entire new track import",
+      "pass": true
+    },
+    {
+      "name": "abort during replacement restores full existing geometry",
+      "pass": true
+    },
+    {
+      "name": "explicit imported track delete does not affect other records or GPS journal",
+      "pass": true
+    },
+    {
+      "name": "actual browser reload restores 104096 imported points and visibility",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "unexpectedRequests": [],
+  "scope": "native IndexedDB in fresh isolated Edge profile; loopback origin only, synthetic GPS points; no GIS runtime or personal browser profile",
+  "sourceSha256": "71d0550f647cd6e5b60dc43ccf21fae4826d3a74cd8f3446be37d54d4b5a4c13",
+  "testSha256": "d220e089cafa28572cabfd68d0bc57182e3e38774c41ef454059acf0734f0bb6",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "longRecording": {
+    "points": 28801,
+    "seconds": 28800
+  },
+  "importedPoints": 104096,
+  "passed": 36,
+  "total": 36,
+  "finishedAt": "2026-12-05T13:11:58.389Z"
+}
