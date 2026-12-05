@@ -1,0 +1,13 @@
+# Build333 — REVIEW GPT-SOSTITUTIVA
+
+06/12/2026. DELICATO, same GPS fix-forward workstream with the explicitly requested zoom correction. Source full SHA 58ba1097f21b91f6a3e9996e8a1eef05decc6d77 verified from the published Git ref; blob 7632fb821e933b43cf3d01437cabf11bdf737a2e, SHA256 e52aaa14c366621a5f37a3edd8bca9674e3e364e7bedb38f393b7a8a8abc3161, identical to all four passing test receipts.
+
+Regola B, scoped checks:
+- Lifecycle: explicit Start, single watcher, Pause/Stop and hidden/pagehide guards unchanged. Redundant X removed by operator request, minimize explicitly preserves an already started foreground recording. Cancel still interrupts. Nonmodal GIS, settings toggle and proportional resize checked through actual Chromium clicks/touch. Reduced motion respected.
+- Storage: existing journal, codec, sensor adapter, lifecycle and tile hydrator exact section comparison PASS (only immediate UI refresh for unavailable GPS). Existing layout mechanism reused; export remains explicit. No schema migration, coordinate-state change, or new persistence path.
+- Map math: retained basemap pixels reprojected from original tile indices into the target canonical view; wrap/fractional tests PASS. Vector/coordinate projection and tile fetching unchanged. Retained raster is noninteractive and never considered a target exact tile. Missing tile flags remain.
+- OPSEC: new module has no fetch, endpoint, cache write or geolocation activation. Cache-only adjacent level preparation bounded at 40 jobs total per scene, two concurrent reads across generations; bounded atlas 80 x 256px tiles and underlay 4 MP. URLs released; layer/policy invalidation tested. No new provider access. Existing rotated view restrictions remain.
+- QA exact SHA: Chromium 39/39, Gecko 11/11, WKWebView 11/11, total 61/61; synthetic data/isolated contexts only. No exceptions, console errors or blocked secondary requests in the two Chromium suites; Gecko/WebKit scripts confirm no unhandled JS errors. Syntax PASS. Intermediate Firefox translucent seams corrected and retested. Review GPT-sostitutiva PASS scoped; external post-hoc review pending.
+- Limits: actual physical iPhone/Android/Safari hardware and sensor accuracy not certified. No guarantee of filled imagery where neither prior raster nor cache provides coverage. Visual perceived fluidity and physical GPS remain operator checks after ABQA LIVE. Build332 preceding ABQA LIVE incomplete; operator reported defects, not a PASS.
+
+NEXT: integrate exact source, helper preflight/backup/deploy Build333, then scoped ABQA LIVE and operator QA. No closure asserted.
