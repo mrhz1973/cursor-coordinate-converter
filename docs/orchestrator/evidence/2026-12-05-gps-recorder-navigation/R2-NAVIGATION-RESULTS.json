@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-05T14:13:11.249Z",
+  "scope": "actual integrated monolith, isolated Windows Edge, local loopback only, mocked GPS and synthetic geometry",
+  "tests": [
+    {
+      "name": "WMM corrected model in actual monolith matches independent NOAA vector",
+      "pass": true
+    },
+    {
+      "name": "orientation opt-in: boot and panel open do not activate sensors",
+      "pass": true
+    },
+    {
+      "name": "explicit recording permits course mode and offline diagonal coverage",
+      "pass": true
+    },
+    {
+      "name": "rotation visual and inverse coordinates agree at 45/90/180/270 degrees",
+      "pass": true
+    },
+    {
+      "name": "rotated view blocks all legacy map clicks before capture handlers",
+      "pass": true
+    },
+    {
+      "name": "North button restores controls without stopping the recording",
+      "pass": true
+    },
+    {
+      "name": "course loss falls back to north without inventing a heading",
+      "pass": true
+    },
+    {
+      "name": "external GIS action sees north-up before its own listener",
+      "pass": true
+    },
+    {
+      "name": "forced-offline policy guard disables rotation without changing policy",
+      "pass": true
+    },
+    {
+      "name": "magnetic correction rejects invalid reference, missing altitude, date and weak field",
+      "pass": true
+    },
+    {
+      "name": "explicit mocked magnetic compass drives corrected true bearing",
+      "pass": true
+    },
+    {
+      "name": "close panel stops watcher and resets orientation",
+      "pass": true
+    },
+    {
+      "name": "reload restores recording but never restarts GPS or rotation",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "f3aa1174724db304aac4c5a6fc978daefc206e9caf010b20b17b936a2c22b5b3",
+  "testSha256": "73431ebc97fcf2df77e3bf3b4738dd8616d843891a3c5f6665f008308a94cbdc",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 1,
+  "passed": 13,
+  "total": 13,
+  "finishedAt": "2026-12-05T14:13:13.754Z"
+}

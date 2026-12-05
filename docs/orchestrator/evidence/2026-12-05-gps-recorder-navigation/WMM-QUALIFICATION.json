@@ -1,0 +1,810 @@
+{
+  "status": "PASS",
+  "source": "https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025_TEST_VALUES.txt",
+  "sourceConsulted": "2026-12-05",
+  "oldSha256": "c39dfed8f15dab82f35d884cca74efb255f862dd2a00e922dbabb4cead350327",
+  "patchedSha256": "8bc446d5e4a5d19f272e543559a7b28b9a2591cdd850d3deb1d6bcc28c9d5cf6",
+  "change": {
+    "anchor": "dpcup[i] = x * dpcup[i2] - z * dpcup[i2] - k * dpcup[i1];",
+    "replacement": "dpcup[i] = x * dpcup[i2] - z * pcup[i2] - k * dpcup[i1];"
+  },
+  "before": {
+    "vectors": 12,
+    "passed": 0,
+    "componentPassed": 19,
+    "componentTotal": 84,
+    "maxErrorNT": 3214.0811067149784,
+    "maxErrorDeg": 10.776361119759343
+  },
+  "after": {
+    "vectors": 12,
+    "passed": 12,
+    "componentPassed": 84,
+    "componentTotal": 84,
+    "maxErrorNT": 0.049993436216027476,
+    "maxErrorDeg": 0.004988257706585841
+  },
+  "vectors": [
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": 80,
+      "lon": 0,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6521.6,
+          "actual": 6521.599441612692,
+          "absError": 0.0005583873080468038,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 145.9,
+          "actual": 145.88695646250997,
+          "absError": 0.013043537490034396,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": 54791.5,
+          "actual": 54791.50766318363,
+          "absError": 0.007663183627300896,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 6523.2,
+          "actual": 6523.23096945899,
+          "absError": 0.030969458990512067,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 55178.5,
+          "actual": 55178.45462031008,
+          "absError": 0.04537968991644448,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": 83.21,
+          "actual": 83.21057954227042,
+          "absError": 0.0005795422704295561,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 1.28,
+          "actual": 1.2814821162481185,
+          "absError": 0.001482116248118448,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": 0,
+      "lon": 120,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 39677.8,
+          "actual": 39677.75500236646,
+          "absError": 0.04499763354397146,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": -109.6,
+          "actual": -109.60630481782216,
+          "absError": 0.006304817822169184,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -10580.2,
+          "actual": -10580.169831972153,
+          "absError": 0.03016802784804895,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 39677.9,
+          "actual": 39677.90639096111,
+          "absError": 0.006390961105353199,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 41064.3,
+          "actual": 41064.294091622294,
+          "absError": 0.005908377708692569,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -14.93,
+          "actual": -14.930601264937929,
+          "absError": 0.0006012649379290025,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": -0.16,
+          "actual": -0.15827414378105942,
+          "absError": 0.0017258562189405857,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 0,
+      "lat": -80,
+      "lon": 240,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6117.5,
+          "actual": 6117.54818637219,
+          "absError": 0.048186372189775284,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 15751.9,
+          "actual": 15751.905837781542,
+          "absError": 0.005837781542140874,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -52022.5,
+          "actual": -52022.51937765135,
+          "absError": 0.019377651347895153,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 16898.1,
+          "actual": 16898.134019320652,
+          "absError": 0.03401932065389701,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 54698.2,
+          "actual": 54698.16684069981,
+          "absError": 0.033159300190163776,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -72,
+          "actual": -72.00498825770659,
+          "absError": 0.004988257706585841,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 68.78,
+          "actual": 68.77538517527385,
+          "absError": 0.004614824726147049,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": 80,
+      "lon": 0,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6216,
+          "actual": 6216.016442543415,
+          "absError": 0.01644254341499618,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 92.4,
+          "actual": 92.44402304303466,
+          "absError": 0.044023043034655984,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": 52598.8,
+          "actual": 52598.83144199079,
+          "absError": 0.03144199078815291,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 6216.7,
+          "actual": 6216.703814029302,
+          "absError": 0.003814029301793198,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 52964.9,
+          "actual": 52964.936282169976,
+          "absError": 0.03628216997458367,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": 83.26,
+          "actual": 83.25943008977397,
+          "absError": 0.0005699102260336986,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 0.85,
+          "actual": 0.8520347346325472,
+          "absError": 0.0020347346325472193,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": 0,
+      "lon": 120,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 37688.6,
+          "actual": 37688.58487413681,
+          "absError": 0.015125863188586663,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": -96.2,
+          "actual": -96.23091600609766,
+          "absError": 0.030916006097655213,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -10152.1,
+          "actual": -10152.065292175781,
+          "absError": 0.03470782421936747,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 37688.7,
+          "actual": 37688.70772796819,
+          "absError": 0.007727968193648849,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 39032.1,
+          "actual": 39032.078088423754,
+          "absError": 0.021911576244747266,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -15.08,
+          "actual": -15.075724937044214,
+          "absError": 0.004275062955786169,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": -0.15,
+          "actual": -0.146293987486938,
+          "absError": 0.0037060125130619903,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2025,
+      "km": 100,
+      "lat": -80,
+      "lon": 240,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 5907.6,
+          "actual": 5907.58766655319,
+          "absError": 0.01233344681077142,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 14780.3,
+          "actual": 14780.259533429553,
+          "absError": 0.04046657044636959,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -49540.7,
+          "actual": -49540.7141337889,
+          "absError": 0.014133788899926003,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 15917.1,
+          "actual": 15917.149993436216,
+          "absError": 0.049993436216027476,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 52035,
+          "actual": 52034.96921109243,
+          "absError": 0.030788907570240553,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -72.19,
+          "actual": -72.18808317298723,
+          "absError": 0.0019168270127636333,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 68.21,
+          "actual": 68.2136842370205,
+          "absError": 0.003684237020507908,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": 80,
+      "lon": 0,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6500.8,
+          "actual": 6500.825519799692,
+          "absError": 0.025519799692119705,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 294.5,
+          "actual": 294.53383851546005,
+          "absError": 0.03383851546004735,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": 54869.4,
+          "actual": 54869.355449949544,
+          "absError": 0.044550050457473844,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 6507.5,
+          "actual": 6507.49434274895,
+          "absError": 0.0056572510502519435,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 55253.9,
+          "actual": 55253.901673219574,
+          "absError": 0.0016732195726945065,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": 83.24,
+          "actual": 83.2363265879524,
+          "absError": 0.0036734120475898635,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 2.59,
+          "actual": 2.5941340833543194,
+          "absError": 0.004134083354319529,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": 0,
+      "lon": 120,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 39701.6,
+          "actual": 39701.61515134801,
+          "absError": 0.015151348008657806,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": -167.4,
+          "actual": -167.369100039813,
+          "absError": 0.03089996018701413,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -10381.8,
+          "actual": -10381.784613380289,
+          "absError": 0.015386619710625382,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 39702,
+          "actual": 39701.967936632485,
+          "absError": 0.03206336751463823,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 41036.9,
+          "actual": 41036.90667923222,
+          "absError": 0.00667923221772071,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -14.65,
+          "actual": -14.654310277828746,
+          "absError": 0.004310277828745157,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": -0.24,
+          "actual": -0.24153894518029576,
+          "absError": 0.0015389451802957643,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 0,
+      "lat": -80,
+      "lon": 240,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6200.7,
+          "actual": 6200.729510392982,
+          "absError": 0.02951039298204705,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 15730.3,
+          "actual": 15730.289992897626,
+          "absError": 0.010007102373492671,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -51783.7,
+          "actual": -51783.65131849647,
+          "absError": 0.04868150352558587,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 16908.3,
+          "actual": 16908.313627376137,
+          "absError": 0.01362737613817444,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 54474.2,
+          "actual": 54474.19217939202,
+          "absError": 0.00782060797791928,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -71.92,
+          "actual": -71.91718825985862,
+          "absError": 0.0028117401413823018,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 68.49,
+          "actual": 68.48611653017588,
+          "absError": 0.003883469824117469,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": 80,
+      "lon": 0,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 6196.7,
+          "actual": 6196.738930347307,
+          "absError": 0.038930347307541524,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 233.8,
+          "actual": 233.77610159923424,
+          "absError": 0.02389840076577343,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": 52670.5,
+          "actual": 52670.4666805018,
+          "absError": 0.033319498201308306,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 6201.1,
+          "actual": 6201.147042004473,
+          "absError": 0.04704200447304174,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 53034.3,
+          "actual": 53034.25576906318,
+          "absError": 0.044230936822714284,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": 83.29,
+          "actual": 83.28520447963822,
+          "absError": 0.004795520361781769,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 2.16,
+          "actual": 2.1604968569260623,
+          "absError": 0.0004968569260621614,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": 0,
+      "lon": 120,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 37711.5,
+          "actual": 37711.543260297636,
+          "absError": 0.043260297636152245,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": -148.7,
+          "actual": -148.69762296162008,
+          "absError": 0.0023770383799046613,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -9969.8,
+          "actual": -9969.77759975286,
+          "absError": 0.02240024713864841,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 37711.8,
+          "actual": 37711.83641850891,
+          "absError": 0.03641850890562637,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 39007.4,
+          "actual": 39007.42328640676,
+          "absError": 0.02328640675841598,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -14.81,
+          "actual": -14.808351144269453,
+          "absError": 0.001648855730547183,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": -0.23,
+          "actual": -0.2259176191083981,
+          "absError": 0.0040823808916019,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "year": 2027.5,
+      "km": 100,
+      "lat": -80,
+      "lon": 240,
+      "checks": [
+        {
+          "key": "x",
+          "reference": 5984,
+          "actual": 5983.976049937384,
+          "absError": 0.02395006261576782,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "y",
+          "reference": 14760.1,
+          "actual": 14760.135976179834,
+          "absError": 0.03597617983359669,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "z",
+          "reference": -49317.7,
+          "actual": -49317.67061643591,
+          "absError": 0.02938356408412801,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "h",
+          "reference": 15927,
+          "actual": 15927.007986484545,
+          "absError": 0.007986484544744599,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "f",
+          "reference": 51825.7,
+          "actual": 51825.69071833784,
+          "absError": 0.009281662154535297,
+          "tolerance": 0.11,
+          "pass": true
+        },
+        {
+          "key": "incl",
+          "reference": -72.1,
+          "actual": -72.10227827752095,
+          "absError": 0.002278277520957772,
+          "tolerance": 0.011,
+          "pass": true
+        },
+        {
+          "key": "decl",
+          "reference": 67.93,
+          "actual": 67.931643231208,
+          "absError": 0.0016432312079928124,
+          "tolerance": 0.011,
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "scope": "isolated WMM model slice; 12 NOAA reference vectors, seven field components; no device readings or deployment"
+}
