@@ -1,3 +1,11 @@
+# Build335 — LIVE / ABQA PASS / QA operatore PENDING
+
+> Autosync GPT, non attestazione Cursor. FRONTIER prevale.
+
+06/12/2026. Source 91b534ac3bd17903aaa5805667ff608d044352e4; deploy ea7118b44c6775e338e3e1684326a2c10264b1a3; SHA256 8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa. Candidate 58/58 PASS, review GPT-sostitutiva PASS scoped, preflight/deploy PASS, backup Build334, ABQA HTTPS Mac 16/16 PASS con due hash completi. Sensori sintetici; nessun PASS operatore o hardware implicito. [Report](../orchestrator/evidence/2026-12-06-recorder-build335/LIVE-REPORT.md). NEXT QA operatore. Review esterna post-hoc e trasporto intermittente aperti.
+
+---
+
 # Build331 — CLOSED / QA operatore PASS
 
 > Autosync. FRONTIER prevale; esecuzione GPT, non attestazione Cursor.

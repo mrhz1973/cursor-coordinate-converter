@@ -1,3 +1,15 @@
+# TMAR GIS Tool — stato operativo corrente
+
+> FRONTIER.md unica LIVE STATE.
+
+Build335 GPS-TRACK-RECORDING-A-FIX4 LIVE, deploy ea7118b44c6775e338e3e1684326a2c10264b1a3; SHA256 8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa. Candidate QA 58/58, review GPT-sostitutiva PASS, deploy PASS, ABQA LIVE 16/16 scoped. QA operatore PENDING.
+
+[Build335 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=8a674292) · [Rapporto LIVE](evidence/2026-12-06-recorder-build335/LIVE-REPORT.md). Online ordinario, Offline esclusivamente manuale. Trasporto intermittente aperto; P0 non applicato, DTM HOLD.
+
+---
+
+## Storico precedente (non LIVE STATE)
+
 # TMAR GIS Tool - stato operativo corrente
 
 > FRONTIER.md unica LIVE STATE.
