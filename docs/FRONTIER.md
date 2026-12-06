@@ -4,15 +4,15 @@
 
 | Campo | Valore |
 | --- | --- |
-| **WORKSTREAM ATTIVO** | GPS-TRACK-RECORDING-A-FIX5 — Build336 LIVE; QA Windows 26/26, Mac 8/8 PASS scoped; deploy tecnico PASS, ABQA LIVE 8/8 PASS scoped; QA operatore PENDING. Trasporto intermittente storico, non riprodotto nel nuovo pass; P0 non applicato; DTM HOLD. |
+| **WORKSTREAM ATTIVO** | REC HUD R2 — qualificazione e review pre-release; Build336 GPS-TRACK-RECORDING-A-FIX5 LIVE/CLOSED. P0 non applicato; DTM HOLD. |
 | **WU ATTIVA** | — (nessuna WU attiva). |
-| **BLOCCO ATTIVO** | GPS-TRACK-RECORDING-A-FIX5 — DELICATO / Build336 LIVE. |
-| **STATO BLOCCO** | CANDIDATE_QA_26_OF_26_PASS_SCOPED / MAC_FINISH_QA_8_OF_8_PASS / REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / DEPLOY_TECHNICAL_PASS / ABQA_LIVE_8_OF_8_PASS_SCOPED / QA_OPERATORE_PENDING. |
-| **GATE CORRENTE** | QA FINALE CHATGPT — PENDING (Regola D2). ABQA LIVE Edge Mac HTTPS identity 8/8 PASS, due documenti completi con SHA esatto, zero eccezioni e zero errori console; precedenti INCOMPLETE preservati. [Evidenza](orchestrator/evidence/2026-12-06-build336-live-resume/REPORT.md). |
+| **BLOCCO ATTIVO** | REC HUD R2 — DELICATO (lifecycle REC/modale e sensori); denominazione di lavoro, release non assegnata. |
+| **STATO BLOCCO** | HUD_R2_LOCAL_QA_56_OF_56_PASS_SCOPED / RELEASE_CANDIDATE_NOT_PINNED / REVIEW_PENDING / DEPLOY_NOT_PERFORMED. |
+| **GATE CORRENTE** | Qualificare e riprodurre esattamente il delta HUD R2 sulla base Build336 chiusa; review Regola B prima del deploy. [Evidenza R2](orchestrator/evidence/2026-12-06-rec-hud-cross-engine/REPORT.md). |
 | **RUNTIME LIVE** | Build336 GPS-TRACK-RECORDING-A-FIX5; source 3cd472b37a1253d2dddc941213f4f21c3260525e; deploy 5db5309eea2b777bdf27ab44c5762b99b8545a12; SHA256 0217ce0383e0aee03619111c6f072cc4ce7938ad50eeb06d87419eba583ebf90; 11540008 byte; active; backup Build335 e integrità HTTPS lato VPS PASS. |
-| **RUNTIME CANDIDATE** | — (Build336 distribuita). |
-| **ULTIMO BLOCCO CHIUSO** | STORAGE-SESSION-GUARDS-A — Build331, QA operatore PASS ricevuto il 05/12/2026. [Chiusura](orchestrator/evidence/2026-12-05-qa331-closure/REPORT.md). |
-| **NEXT** | Acquisire QA operatore Build336 (Regola D2/H); poi qualificare HUD R2 locale SHA256 9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f, Edge 24/24 + Firefox 16/16 + WKWebView 16/16 PASS scoped, [cross-engine](orchestrator/evidence/2026-12-06-rec-hud-cross-engine/REPORT.md). Review residua, numero release e deploy solo dopo gate; sensori fisici PENDING, P0/DTM invariati. |
+| **RUNTIME CANDIDATE** | — (HUD R2 locale sperimentale, SHA256 9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f; nessuna candidata release pinnata). |
+| **ULTIMO BLOCCO CHIUSO** | GPS-TRACK-RECORDING-A-FIX5 — Build336, QA operatore PASS acquisito il 07/12/2026 ora Amman (06/12 UTC). [Chiusura](orchestrator/evidence/2026-12-07-qa336-closure/REPORT.md). |
+| **NEXT** | Riprodurre HUD R2 con base e patch pinnate, verificare hash e delta, formalizzare candidata/review (Regola B), poi release/deploy e ABQA LIVE. Conservare Edge 24/24 + Firefox 16/16 + WKWebView 16/16 PASS scoped sullo SHA sperimentale; sensori fisici PENDING; P0/DTM invariati. |
 | **PRIORITÀ OPERATORE 03/12** | 05/12: GPS prioritario, REC barra al posto Online, pannello compatto mobile, campionamento/stile/cursore/sensori, orientamento ed export, tracce visibili a modali chiuse. Operatore approva 50.000 punti/traccia import/edit/export, preservazione originali, registratore cap sperimentale 250.000. [Contratto](orchestrator/evidence/2026-12-05-gps-track-recording-contract/CONTRACT.md) · [Journal](orchestrator/evidence/2026-12-05-gps-recorder-journal/REPORT.md) · [Import esteso](orchestrator/evidence/2026-12-05-track-cap-50000-journal-import/REPORT.md). HTTPS e prestazioni differiti. |
 | **AUDIT UI 03/12** | Build329: avvio offline 8/8 in Chrome/Edge macOS; difetto nome accessibile selettore lingua riprodotto e correzione locale verificata 8/8 + 6/6 cambi lingua. Prova isolata, non candidate canonica né QA release. Runtime LIVE invariato; integrare in futuro bundle UI. [Evidenza](orchestrator/evidence/2026-12-03-ui-offline-a11y-audit/REPORT.md). |
 | **AUDIT GECKO/WEBKIT 03/12** | Build329: 8/8 casi avvio e menu Impostazioni su Firefox e WKWebView macOS, fixture locale CSP; nessun errore JS non-CSP rilevato nelle prove. Differenza conteggio pulsanti da approfondire. Non QA Safari/iOS reale, non release. [Evidenza](orchestrator/evidence/2026-12-03-gecko-webkit-ui-audit/REPORT.md). |
