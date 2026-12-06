@@ -1,0 +1,9 @@
+# Build336 — ABQA LIVE R3 e verifica Windows
+
+06/12/2026. Main c4d73749820f75d3b697e5bd1bba19fb59ee9a73 verificata con git ls-remote. Runtime LIVE Build336, deploy 5db5309eea2b777bdf27ab44c5762b99b8545a12, SHA256 0217ce0383e0aee03619111c6f072cc4ce7938ad50eeb06d87419eba583ebf90; helper status active e hash esatto confermati da Mac e Windows con account deploy autorizzato.
+
+Windows: curl HTTPS canonico exit 6 (risoluzione hostname non riuscita). Seconda verifica con --resolve limitato al processo, indirizzo Tailscale VPS già documentato e verifica TLS invariata: exit 28, connessione scaduta in circa 6 s, nessuna risposta HTTP. Nessuna modifica DNS/rete/ACL o configurazione client.
+
+Mac: driver R3 derivato dal precedente ABQA LIVE con acquisizione progressiva Network.streamResourceContent, preservando navigazione HTTPS diretta, profilo isolato, test originali e fixture sintetiche. Verifica hash/byte obbligatoria se documento completo; nessun replay/fulfill. HTTP 200, trasferiti 3557692/11540008 byte decodificati, ERR_INCOMPLETE_CHUNKED_ENCODING, DOM loading prima init, 0/8 test funzionali. Nessuna eccezione/console error osservata prima interruzione, due secondarie bloccate intenzionalmente. Nessuna attestazione di correttezza stream completa perché trasporto interrotto. Connettore Mac inizialmente disconnesso, recuperato prima del test. Driver e ricevuta allegati.
+
+Gate ABQA LIVE INCOMPLETE secondo D2bis: nessun PASS operatore richiesto, nessun nuovo deploy, nessuna modifica runtime. Non ripetere gli stessi tentativi su percorso invariato. NEXT: rendere disponibile un percorso Tailscale client funzionante e completare ABQA LIVE; poi QA operatore. Timer/HUD mobile e tema desktop restano backlog, non implementati da questo pass. Trasporto intermittente aperto; P0 non applicato; DTM HOLD.
