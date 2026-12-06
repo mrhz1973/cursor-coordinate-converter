@@ -1,0 +1,10 @@
+# Build336 — review scoped e qualificazione rilascio
+
+06/12/2026. Source GitHub verificata su full SHA 3cd472b37a1253d2dddc941213f4f21c3260525e, blob 6b8c098f96164a9f3fbf0d813a8ff764d4c815b2, SHA256 0217ce0383e0aee03619111c6f072cc4ce7938ad50eeb06d87419eba583ebf90, 11540008 byte. Base Build335 esatta, HEAD documentale e51685281ca31a9d75db3dbba4e8ee3d47f7781f. Riproduzione del builder canonico con receipt identica. Nessuna modifica ulteriore al runtime.
+
+Review GPT sostitutiva, Regola B, scope DELICATO fix-forward:
+- Diff 27 inserimenti, 18 eliminazioni: riposizionamento del riquadro di finalizzazione e scelta export, testo i18n, scroll esplicito su Stop/riapertura, CSS circoscritto e marker. Nessuna apertura o chiusura di nuovo dialogo; lifecycle GIS show/non-GIS showModal con aria-modal e toggle REC invariati. Azioni finali sempre e solo stopped, Start rimane protetto finche la traccia non viene finalizzata esplicitamente. Salva, esporta, cancella non diventano impliciti.
+- Confronto esatto delle sezioni journal, codec, adapter sensori, rotazione e hydrateMapTiles invariato. Nessuna nuova chiamata geolocation/fetch, nessun nuovo endpoint, nessuna modifica a whitelist, storage, coordinate o policy rete. OPSEC invariata.
+- QA Windows 26/26 canonica sullo stesso SHA; replay Mac 8/8 con test originale byte-identico e adattamento del runner limitato al path browser, piattaforma e filename ricevuta. Zero eccezioni, console errors, secondarie intercettate. Test su profili isolati, dati sintetici, CSP; verifica finalizzazione con impostazioni aperte, sessione vuota/non vuota, export, reload/save e nuova sessione, viewport 320/390/844 landscape. Nessuna prova hardware fisica. Il delta non modifica il lifecycle esterno del dialog; non dichiarare una nuova qualificazione completa non-GIS. Review GPT scoped PASS; esterna post-hoc resta aperta.
+- Il timer della barra mobile e l'uniformita tema non appartengono a questo fix: backlog operatore resta aperto, nessuna attestazione. Non confondere Tempo campioni con Tempo REC.
+NEXT deploy con backup, ABQA LIVE e QA operatore. Nessuna chiusura.
