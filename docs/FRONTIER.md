@@ -4,15 +4,15 @@
 
 | Campo | Valore |
 | --- | --- |
-| **WORKSTREAM ATTIVO** | REC HUD R2 — qualificazione e review pre-release; Build336 GPS-TRACK-RECORDING-A-FIX5 LIVE/CLOSED. P0 non applicato; DTM HOLD. |
+| **WORKSTREAM ATTIVO** | GPS-REC-HUD-A — Build337 candidata qualificata e review GPT-sostitutiva PASS scoped; Build336 LIVE/CLOSED. Deploy in attesa di preflight account autorizzato. |
 | **WU ATTIVA** | — (nessuna WU attiva). |
-| **BLOCCO ATTIVO** | REC HUD R2 — DELICATO (lifecycle REC/modale e sensori); denominazione di lavoro, release non assegnata. |
-| **STATO BLOCCO** | HUD_R2_LOCAL_QA_56_OF_56_PASS_SCOPED / RELEASE_CANDIDATE_NOT_PINNED / REVIEW_PENDING / DEPLOY_NOT_PERFORMED. |
-| **GATE CORRENTE** | Qualificare e riprodurre esattamente il delta HUD R2 sulla base Build336 chiusa; review Regola B prima del deploy. [Evidenza R2](orchestrator/evidence/2026-12-06-rec-hud-cross-engine/REPORT.md). |
+| **BLOCCO ATTIVO** | GPS-REC-HUD-A — DELICATO / Build337 candidata. |
+| **STATO BLOCCO** | CANDIDATE_QA_26_OF_26_PASS_SCOPED / REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / EXTERNAL_REVIEW_POST_HOC_PENDING / DEPLOY_NOT_PERFORMED / QA_OPERATORE_NOT_ISSUED. |
+| **GATE CORRENTE** | DEPLOY PRECHECK PENDING: SSH account dedicato via hostname Tailscale porta 22 timeout. Nessun comando remoto eseguito. [Review e QA](orchestrator/evidence/2026-12-07-rec-hud-337/REVIEW.md). |
 | **RUNTIME LIVE** | Build336 GPS-TRACK-RECORDING-A-FIX5; source 3cd472b37a1253d2dddc941213f4f21c3260525e; deploy 5db5309eea2b777bdf27ab44c5762b99b8545a12; SHA256 0217ce0383e0aee03619111c6f072cc4ce7938ad50eeb06d87419eba583ebf90; 11540008 byte; active; backup Build335 e integrità HTTPS lato VPS PASS. |
-| **RUNTIME CANDIDATE** | — (HUD R2 locale sperimentale, SHA256 9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f; nessuna candidata release pinnata). |
+| **RUNTIME CANDIDATE** | Build337 GPS-REC-HUD-A; source f9aa4e6b3689a8d5634b0f844838285f1e890a69; blob 073ec70d00d6131ba80739715e296c3b1057c2eb; SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960; 11557899 byte. Edge 26/26 PASS scoped, review GPT-sostitutiva PASS scoped. |
 | **ULTIMO BLOCCO CHIUSO** | GPS-TRACK-RECORDING-A-FIX5 — Build336, QA operatore PASS acquisito il 07/12/2026 ora Amman (06/12 UTC). [Chiusura](orchestrator/evidence/2026-12-07-qa336-closure/REPORT.md). |
-| **NEXT** | Riprodurre HUD R2 con base e patch pinnate, verificare hash e delta, formalizzare candidata/review (Regola B), poi release/deploy e ABQA LIVE. Conservare Edge 24/24 + Firefox 16/16 + WKWebView 16/16 PASS scoped sullo SHA sperimentale; sensori fisici PENDING; P0/DTM invariati. |
+| **NEXT** | Preflight via account/helper deploy autorizzati, backup e rilascio Build337; ABQA LIVE D2bis e QA operatore D2 solo dopo PASS. Non ripetere prove candidate consumate; sensori fisici PENDING; P0 non applicato; DTM HOLD. |
 | **PRIORITÀ OPERATORE 03/12** | 05/12: GPS prioritario, REC barra al posto Online, pannello compatto mobile, campionamento/stile/cursore/sensori, orientamento ed export, tracce visibili a modali chiuse. Operatore approva 50.000 punti/traccia import/edit/export, preservazione originali, registratore cap sperimentale 250.000. [Contratto](orchestrator/evidence/2026-12-05-gps-track-recording-contract/CONTRACT.md) · [Journal](orchestrator/evidence/2026-12-05-gps-recorder-journal/REPORT.md) · [Import esteso](orchestrator/evidence/2026-12-05-track-cap-50000-journal-import/REPORT.md). HTTPS e prestazioni differiti. |
 | **AUDIT UI 03/12** | Build329: avvio offline 8/8 in Chrome/Edge macOS; difetto nome accessibile selettore lingua riprodotto e correzione locale verificata 8/8 + 6/6 cambi lingua. Prova isolata, non candidate canonica né QA release. Runtime LIVE invariato; integrare in futuro bundle UI. [Evidenza](orchestrator/evidence/2026-12-03-ui-offline-a11y-audit/REPORT.md). |
 | **AUDIT GECKO/WEBKIT 03/12** | Build329: 8/8 casi avvio e menu Impostazioni su Firefox e WKWebView macOS, fixture locale CSP; nessun errore JS non-CSP rilevato nelle prove. Differenza conteggio pulsanti da approfondire. Non QA Safari/iOS reale, non release. [Evidenza](orchestrator/evidence/2026-12-03-gecko-webkit-ui-audit/REPORT.md). |
