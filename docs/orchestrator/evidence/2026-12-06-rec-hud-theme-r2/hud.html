@@ -1,0 +1,23 @@
+<section id="gpsMobileHud" hidden aria-label="REC">
+ <div class="gps-hud-top">
+  <button type="button" id="gpsHudToggle" data-gps-aria="minimize"><span class="gps-hud-dot" aria-hidden="true">●</span> REC</button>
+  <output id="gpsHudFix" data-quality="idle">—</output>
+  <button type="button" id="gpsHudOptions" data-gps-aria="settings" aria-expanded="false" aria-controls="gpsRecorderDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></button>
+ </div>
+ <div class="gps-hud-metrics" id="gpsHudMetrics">
+  <div class="gps-hud-metric" data-hud-field="speed"><small data-gps-i="hudSpeed">Velocità</small><output id="gpsHudSpeed">—</output></div>
+  <div class="gps-hud-metric" data-hud-field="elapsed"><small data-gps-i="hudTime">Tempo REC</small><output id="gpsHudTime" data-gps-aria="hudTimeHint"><span id="gpsHudTimeValue">—</span></output></div>
+  <div class="gps-hud-metric" data-hud-field="distance"><small data-gps-i="distance">Distanza</small><output id="gpsHudDistance">0 m</output></div>
+  <div class="gps-hud-metric" data-hud-field="altitude"><small data-gps-i="hudAltitude">Quota GPS</small><output id="gpsHudAltitude">—</output></div>
+  <div class="gps-hud-metric" data-hud-field="accuracy"><small data-gps-i="hudAccuracy">Precisione</small><output id="gpsHudAccuracy">—</output></div>
+  <div class="gps-hud-metric" data-hud-field="compass"><small data-gps-i="compass">Bussola</small><output id="gpsHudCompass">—</output></div>
+ </div>
+ <div class="gps-hud-actions">
+  <button type="button" id="gpsHudAction" data-action="start">Avvia</button>
+  <button type="button" id="gpsHudStop" data-gps-i="stop">Stop</button>
+  <button type="button" id="gpsHudFollow" data-gps-i="autoCenter" aria-pressed="false">Autocentro</button>
+  <button type="button" id="gpsHudNorth" data-gps-aria="navNorth" aria-pressed="true">N ↑</button>
+  <button type="button" id="gpsHudAuto" data-gps-i="hudAuto" data-gps-aria="navDirection" aria-pressed="false">Auto</button>
+ </div>
+ <div id="gpsHudHint" role="status" aria-live="polite"></div>
+</section>

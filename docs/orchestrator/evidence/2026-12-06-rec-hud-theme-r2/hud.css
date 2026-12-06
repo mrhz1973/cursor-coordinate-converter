@@ -1,0 +1,72 @@
+/* REC: inherit the shared GIS panel theme, without changing global tokens. */
+#gpsRecorderDialog,#gpsStyleDialog{background:color-mix(in srgb,var(--panel) 94%,var(--surface-page) 6%)!important;color:var(--text)!important;border-color:var(--border);border-radius:var(--radius-card);box-shadow:0 24px 60px rgba(0,0,0,.55),var(--shadow-inset-card)}
+#gpsRecorderHead,#gpsStyleDialog>header{background:linear-gradient(180deg,var(--surface-glass-hover),var(--panel2));color:var(--text);border-color:var(--border)}
+#gpsRecorderBody{color:var(--text)}
+#gpsRecorderDialog button,#gpsStyleDialog button{background:var(--btn-surface,var(--panel2));color:var(--text);border-color:var(--border-strong)}
+#gpsRecorderDialog input,#gpsRecorderDialog select,#gpsStyleDialog input,#gpsStyleDialog select{background:var(--surface-field);color:var(--text);border-color:var(--border-strong)}
+#gpsRecorderDialog #gpsRecorderHead .gps-head-control{background:var(--btn-surface,var(--panel2));border-color:var(--border-strong);color:var(--text)!important}
+#gpsRecorderDialog #gpsRecorderConfigBtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+#gpsRecorderDialog button.gps-primary{background:color-mix(in srgb,var(--panel2) 80%,var(--success) 20%);border-color:var(--success);color:var(--text)}
+#gpsRecorderDialog button.gps-stop{background:color-mix(in srgb,var(--panel2) 80%,var(--error) 20%);border-color:var(--error);color:var(--text)}
+#gpsRecorderStats>div,#gpsExportChooser,#gpsRecorderDialog #gpsFinish,#gpsStyleDialog .gps-style-body>svg{background:var(--surface-field);border-color:var(--border)}
+#gpsRecorderDialog #gpsExportChooser,#gpsRecorderSettings,#gpsRecorderSettings .gps-field-mask{border-color:var(--border)}
+#gpsRecorderStats small,#gpsRecorderDialog .gps-note,#gpsRecorderDialog #gpsFollowHint,#gpsCompassHint{color:var(--muted)}
+#gpsRecorderStatus,#gpsRecorderStats output,#gpsFixQuality{color:var(--text)}
+#gpsFixQuality[data-quality]{background:var(--surface-field)}
+#gpsFixQuality[data-quality="good"]{color:var(--success)}
+#gpsFixQuality[data-quality="fair"]{color:var(--warn)}
+#gpsFixQuality[data-quality="poor"]{color:var(--k-utm)}
+#gpsFixQuality:is([data-quality="bad"],[data-quality="denied"]){color:var(--error)}
+#gpsRecorderDialog #gpsCompassEnable[data-compass-state]{background:var(--btn-surface,var(--panel2));border-color:var(--border-strong);color:var(--text)}
+#gpsRecorderDialog #gpsCompassEnable[data-compass-state="available"] .gps-compass-dot{background:var(--success)}
+#gpsRecorderDialog #gpsCompassEnable[data-compass-state="waiting"] .gps-compass-dot{background:var(--warn)}
+#gpsRecorderDialog #gpsCompassEnable[data-compass-state="error"] .gps-compass-dot{background:var(--error)}
+#gpsStyleDialog #gpsCloseStyle,#gpsStyleDialog #gpsCloseStyle::before{color:var(--text)}
+#gpsRecorderDialog > .gis-panel-resize-handle{--gis-grip-stroke:var(--muted);--gis-grip-stroke-hi:var(--text)}
+#gpsMobileHud,#gpsMobileHud [hidden],#gpsMobileHud[hidden]{display:none!important}
+body.gis-mode.gps-rec-hud{--gis-mobile-header-est:var(--gps-rec-hud-height,180px)!important}
+body.gis-mode.gps-rec-hud>header{height:auto!important;min-height:0!important;padding:max(4px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 4px max(6px,env(safe-area-inset-left,0px))!important;overflow:visible}
+body.gis-mode.gps-rec-hud>header>.header-inner,body.gis-mode.gps-rec-hud>header>#gisMobileToolbarToggle,body.gis-mode.gps-rec-hud>header>#gisMinimizedDock,body.gis-mode.gps-rec-hud #appTopbar{display:none!important}
+body.gis-mode.gps-rec-hud #gpsMobileHud:not([hidden]){display:grid!important;gap:3px;min-width:0;max-width:100%;width:100%;box-sizing:border-box;color:var(--text);font:600 12px/1.15 system-ui,sans-serif}
+body.gis-mode.gps-rec-hud #gisMapMount{height:calc(100dvh - var(--gps-rec-hud-height,180px) - env(safe-area-inset-bottom,0px));min-height:120px}
+#gpsMobileHud .gps-hud-top{display:flex;align-items:center;gap:4px;min-width:0}
+#gpsMobileHud #gpsHudToggle{flex:none;white-space:nowrap}
+#gpsMobileHud .gps-hud-dot{color:var(--muted)}
+#gpsMobileHud[data-rec-state="recording"] .gps-hud-dot{color:var(--error);animation:gpsRecPulse 1.2s ease-in-out infinite}
+#gpsMobileHud[data-rec-state="paused"] .gps-hud-dot{color:var(--warn)}
+#gpsMobileHud #gpsHudFix{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
+#gpsMobileHud #gpsHudFix[data-quality="good"]{color:var(--success)}
+#gpsMobileHud #gpsHudFix[data-quality="fair"]{color:var(--warn)}
+#gpsMobileHud #gpsHudFix[data-quality="poor"]{color:var(--k-utm)}
+#gpsMobileHud #gpsHudFix:is([data-quality="bad"],[data-quality="denied"]){color:var(--error)}
+#gpsMobileHud button{box-sizing:border-box;min-height:44px;min-width:0;max-width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-control,8px);padding:3px 5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;font:inherit;background:var(--btn-surface,var(--panel2));color:var(--text);touch-action:manipulation;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#gpsMobileHud button:disabled{opacity:.45;cursor:default}
+#gpsMobileHud button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+#gpsMobileHud button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#gpsMobileHud #gpsHudOptions{width:44px;min-width:44px;flex:none}
+#gpsMobileHud #gpsHudOptions svg{width:19px;height:19px;pointer-events:none}
+#gpsMobileHud .gps-hud-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#gpsMobileHud .gps-hud-metric{min-width:0;background:var(--surface-field);border:1px solid var(--border);border-radius:6px;padding:3px 5px}
+#gpsMobileHud .gps-hud-metric small{display:block;font-size:10px;line-height:1.1;color:var(--muted);overflow-wrap:anywhere}
+#gpsMobileHud .gps-hud-metric output{display:block;min-width:0;font-weight:800;font-size:clamp(12px,3.7vw,17px);font-variant-numeric:tabular-nums;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
+#gpsMobileHud #gpsHudTime{white-space:nowrap;overflow-wrap:normal;line-height:1.25}
+#gpsMobileHud #gpsHudTimeValue{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(10px,3vw,13.6px);line-height:1.25}
+#gpsMobileHud .gps-hud-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#gpsMobileHud #gpsHudAction[data-action="start"]{border-color:var(--success)}
+#gpsMobileHud #gpsHudStop{border-color:var(--error)}
+#gpsHudHint{min-height:1em;color:var(--muted);font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+#gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:auto;min-width:44px;max-width:100%;padding-inline:.5em}
+#gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#gpsMobileHud .gps-hud-dot{animation:none!important}}
+@media(orientation:landscape) and (max-height:600px){
+ #gpsMobileHud .gps-hud-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #gpsMobileHud .gps-hud-metric output{font-size:13px}
+ #gpsMobileHud #gpsHudTimeValue{font-size:10.4px}
+}
+
+/* Give explicit details/finalization priority on short landscape screens. */
+@media(orientation:landscape) and (max-height:600px){
+ body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsMobileHud .gps-hud-metrics,
+ body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsMobileHud .gps-hud-actions,
+ body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsHudHint{display:none!important}
+}

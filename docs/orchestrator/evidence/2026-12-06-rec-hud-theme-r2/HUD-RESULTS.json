@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T12:44:58.215Z",
+  "scope": "Build336-derived HUD local QA, isolated macOS Edge, synthetic GPS",
+  "tests": [
+    {
+      "name": "local HUD build; boot never starts GPS or compass",
+      "pass": true
+    },
+    {
+      "name": "desktop REC and style dialog use shared dark and light palette",
+      "pass": true
+    },
+    {
+      "name": "non-GIS dialog remains native modal; cancel does not start acquisition",
+      "pass": true
+    },
+    {
+      "name": "mobile REC replaces title and toolbar; map not covered by modal",
+      "pass": true
+    },
+    {
+      "name": "north is actionable; Auto before Start has feedback without acquiring GPS",
+      "pass": true
+    },
+    {
+      "name": "true REC clock starts before samples; one explicit watcher",
+      "pass": true
+    },
+    {
+      "name": "six HUD metrics mirror canonical recorder values",
+      "pass": true
+    },
+    {
+      "name": "autocenter and direction reuse same state; North exits rotation",
+      "pass": true
+    },
+    {
+      "name": "settings field mask and Undo share canonical preferences; return preserves watcher",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 320x640",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 390x844",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 768x1024",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 844x390",
+      "pass": true
+    },
+    {
+      "name": "minimize restores header and reopen preserves recording",
+      "pass": true
+    },
+    {
+      "name": "pause/resume uses canonical recording controls",
+      "pass": true
+    },
+    {
+      "name": "Stop from HUD opens finalization; clock freezes; save retains sample",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f",
+  "testSha256": "c07af319f6f5e2a7c3dc700be313eab85a0618f7a256bef2d8296eabf138acd6",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "passed": 16,
+  "total": 16,
+  "finishedAt": "2026-12-06T12:45:07.712Z"
+}

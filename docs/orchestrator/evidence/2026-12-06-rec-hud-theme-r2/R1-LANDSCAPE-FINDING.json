@@ -1,0 +1,46 @@
+{
+  "status": "INCOMPLETE",
+  "startedAt": "2026-12-06T12:43:58.067Z",
+  "scope": "HUD local experiment; unmodified Build336 finalization tests, isolated macOS Edge, synthetic GPS",
+  "tests": [
+    {
+      "name": "idle and recording do not show final actions; empty Stop gives explicit resolution",
+      "pass": true
+    },
+    {
+      "name": "stopped empty draft stays visible in options and reopening; discard enables Start",
+      "pass": true
+    },
+    {
+      "name": "recording a sample, pause, stop and open settings retain final actions",
+      "pass": true
+    },
+    {
+      "name": "export from settings preserves stopped draft and point",
+      "pass": true
+    },
+    {
+      "name": "reloaded stopped draft saved; original point intact; new recording starts",
+      "pass": true
+    },
+    {
+      "name": "finalization visible without scrolling at 390x844",
+      "pass": true
+    },
+    {
+      "name": "finalization visible without scrolling at 320x640",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "78702f32c58f0bdfd90d077e614c0aaf9345a2bc0318f46cb6d68f3f75b4b595",
+  "testSha256": "eb108939e5482b383a2d1c81a581e6e8d7f3ece2d5e0aa2b834e70b6465b81ac",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 1,
+  "error": "Error: Error: FINISH_VIEWPORT {\"viewport\":[844,390],\"body\":[243.125,379],\"finish\":[274.15625,470.703125],\"discard\":[414.40625,458.40625]}\n    at checkBuildLabelViewport (<anonymous>:62:111)\n    at <anonymous>:1:1\n    at ev ([isolated-QA]/run-hud-finish-regression.cjs:6:200)\n    at async main ([isolated-QA]/run-hud-finish-regression.cjs:46:12)",
+  "passed": 7,
+  "total": 7,
+  "finishedAt": "2026-12-06T12:44:02.490Z"
+}
