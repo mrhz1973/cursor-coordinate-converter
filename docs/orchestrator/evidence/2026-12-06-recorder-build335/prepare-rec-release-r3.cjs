@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),cp=require('node:child_process');
+const root=__dirname,base=path.join(root,'REC-REWORK-R2'),out=path.join(root,'REC-REWORK-R3'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const b=fs.readFileSync(path.join(base,'gps-integration-local.html'));
+if(sha(b)!=='62ce93c101ea128ca53cff03dc3c5e5e4a1cad2812f0642f6818a45109b9bc10')throw Error('R2 exact base mismatch');
+let s=b.toString('utf8');const changes=[];
+function patch(a,z,l,n=1){if(s.split(a).length-1!==n)throw Error(l+' anchor count '+(s.split(a).length-1));s=s.split(a).join(z);changes.push(l)}
+patch('function openStyle(){if(!$("gpsStyleDialog").open){updateStylePreview();$("gpsStyleDialog").showModal()}}','function openStyle(){const d=$("gpsStyleDialog");if(!d.open){updateStylePreview();const gis=document.body.classList.contains("gis-mode");d.setAttribute("aria-modal",gis?"false":"true");if(gis)d.show();else d.showModal()}gisPanelBringToFront(d)}','context-aware style dialog');
+patch('class="gps-style-dialog" aria-labelledby="gpsStyleTitle"','class="gps-style-dialog" aria-labelledby="gpsStyleTitle" aria-modal="false"','explicit aria-modal');
+const anchor='<button type="button" id="gpsCloseStyle" data-gps-aria="closeStyle">';
+if(s.split(anchor).length!==2)throw Error('style close markup');
+const start=s.indexOf(anchor),end=s.indexOf('</button>',start);
+if(end<0||end-start>150)throw Error('style close length');
+patch(s.slice(start,end+9),'<button type="button" id="gpsCloseStyle" class="app-modal-close" data-gps-aria="closeStyle"></button>','canonical close control');
+patch('#gpsStyleDialog::backdrop{background:#0004}','#gpsStyleDialog::backdrop{background:#0004}\n#gpsStyleDialog{z-index:28}\n#gpsStyleDialog #gpsCloseStyle{position:relative;inset:auto;width:32px;height:32px;min-height:32px;flex:0 0 32px;color:#18212b;background:transparent}\n#gpsStyleDialog #gpsCloseStyle::before{color:#18212b}','style close and stack');
+patch('const ids = ["gpsRecorderDialog","convertModal"','const ids = ["gpsStyleDialog","gpsRecorderDialog","convertModal"','include style in scoped panel stacking',2);
+patch('on("gpsOpenStyle",openStyle);on("gpsCloseStyle",closeStyle);','on("gpsOpenStyle",openStyle);on("gpsCloseStyle",closeStyle);\n   $("gpsStyleDialog").addEventListener("cancel",e=>{e.preventDefault();closeStyle()});\n   gisPanelAttachBringToFront($("gpsStyleDialog"));','scoped cancel and stacking listener');
+patch('const APP_BUILD_ID = "GPS-TRACK-RECORDING-A-FIX4-LOCAL";','const APP_BUILD_ID = "GPS-TRACK-RECORDING-A-FIX4";','proposed candidate label');
+patch('const APP_BUILD_NUM = 334;','const APP_BUILD_NUM = 335;','proposed build increment');
+patch('const APP_BUILD_DETAIL = "REC: autocentro esplicito e stato bussola visibile.";','const APP_BUILD_DETAIL = "REC: navigazione online, stile e impostazioni live, docking e storico.";','accurate release detail');
+if(fs.existsSync(out))throw Error('R3 exists');
+fs.mkdirSync(out);fs.writeFileSync(path.join(out,'gps-integration-local.html'),s,{flag:'wx'});
+const tail=s.lastIndexOf('\n</script>'),init=s.lastIndexOf('document.addEventListener("DOMContentLoaded", init);',tail),starts=[...s.matchAll(/^<script(?: [^>\r\n]*)?>\r?$/gm)].map(m=>({index:m.index,end:m.index+m[0].length})),script=starts.filter(v=>v.index<init).at(-1);
+if(!script||tail<=script.end)throw Error('main script extraction');
+const js=path.join(out,'main-check.js');fs.writeFileSync(js,s.slice(script.end,tail));cp.execFileSync(process.execPath,['--check',js],{stdio:'inherit'});fs.unlinkSync(js);
+const receipt={scope:'proposed Build335 local, not published/deployed',baseSha256:sha(b),experimentSha256:sha(Buffer.from(s)),bytes:Buffer.byteLength(s),changes};fs.writeFileSync(path.join(out,'BUILD-RECEIPT.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));

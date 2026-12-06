@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T10:27:59.639Z",
+  "scope": "FIX4 REC rework local; Edge isolated loopback, synthetic GPS and compass, secondary network blocked, mobile emulation",
+  "tests": [
+    {
+      "name": "migrate old recorder preferences without deleting legacy saved track",
+      "pass": true
+    },
+    {
+      "name": "first auto-save creates durable history with migrated old style",
+      "pass": true
+    },
+    {
+      "name": "new live recorder accepts samples during real preference transaction",
+      "pass": true
+    },
+    {
+      "name": "aborted preference transaction rolls back history and draft, recorder stays active",
+      "pass": true
+    },
+    {
+      "name": "undo followed by new edit clears redo, invalid values rejected",
+      "pass": true
+    },
+    {
+      "name": "stop from open options exposes final actions and retains every point",
+      "pass": true
+    },
+    {
+      "name": "legacy and newly recorded tracks plus history survive reload",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa",
+  "testSha256": "84d4683a7120c942a8e955aa6d0ad672e6e5f6ec567cc0d5e8713eff077fe60f",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 4,
+  "passed": 7,
+  "total": 7,
+  "finishedAt": "2026-12-06T10:28:01.500Z"
+}

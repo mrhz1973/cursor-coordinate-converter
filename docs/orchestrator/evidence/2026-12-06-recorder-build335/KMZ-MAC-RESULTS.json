@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T10:32:58.147Z",
+  "scope": "actual integrated monolith, isolated Windows Edge, local loopback only, mocked GPS and synthetic geometry",
+  "tests": [
+    {
+      "name": "native bounded KMZ deflate import, exact duplicates removed",
+      "pass": true
+    },
+    {
+      "name": "KMZ CRC failure rejects entire import",
+      "pass": true
+    },
+    {
+      "name": "GPS permission denial disarms and preserves paused draft",
+      "pass": true
+    },
+    {
+      "name": "write abort retains pending sample, explicit retry commits and pauses",
+      "pass": true
+    },
+    {
+      "name": "full-reset guard refuses while GPS active; REC minimizes and explicit pause stops",
+      "pass": true
+    },
+    {
+      "name": "save recovered sample and archive backup roundtrip data",
+      "pass": true
+    },
+    {
+      "name": "journal reset and actual UI backup restore retains all records",
+      "pass": true
+    },
+    {
+      "name": "compact panel fits viewport 390x844",
+      "pass": true,
+      "rect": {
+        "width": 320,
+        "height": 500,
+        "left": 62,
+        "top": 105
+      }
+    },
+    {
+      "name": "compact panel fits viewport 320x640",
+      "pass": true,
+      "rect": {
+        "width": 304,
+        "height": 500,
+        "left": 8,
+        "top": 105
+      }
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa",
+  "testSha256": "52cb769784e6e4114e839f2bedb6afe567a9d1e2007fd0f4e3a7f8951cfc07f8",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 3,
+  "passed": 9,
+  "total": 9,
+  "finishedAt": "2026-12-06T10:33:00.549Z"
+}

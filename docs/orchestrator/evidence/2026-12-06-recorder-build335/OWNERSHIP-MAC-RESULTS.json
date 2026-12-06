@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T10:32:12.734Z",
+  "scope": "Two genuine Edge tabs, shared origin and native Web Locks/IndexedDB; synthetic GPS and explicitly simulated page visibility; isolated profile, no live data or provider requests",
+  "tests": [
+    {
+      "name": "two real same-origin tabs boot without GPS",
+      "pass": true
+    },
+    {
+      "name": "simultaneous explicit starts permit exactly one GPS watcher",
+      "pass": true
+    },
+    {
+      "name": "foreign recovery cannot take over a living recorder",
+      "pass": true
+    },
+    {
+      "name": "foreign reset is refused while recording; backup remains readable",
+      "pass": true
+    },
+    {
+      "name": "write abort retains exclusive lock until pending sample is committed",
+      "pass": true
+    },
+    {
+      "name": "another tab can explicitly resume committed paused draft without loss",
+      "pass": true
+    },
+    {
+      "name": "simulated hidden page clears GPS and releases lock after pause",
+      "pass": true
+    },
+    {
+      "name": "abrupt owner context closure does not allow silent sensor restart",
+      "pass": true
+    },
+    {
+      "name": "explicit stop/save retains every committed sample and segment",
+      "pass": true
+    },
+    {
+      "name": "reset reservation excludes concurrent writer and releases on abort",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "orphanRecovered": false,
+  "committedPoints": 4,
+  "finishedAt": "2026-12-06T10:32:15.280Z",
+  "passed": 10,
+  "total": 10
+}

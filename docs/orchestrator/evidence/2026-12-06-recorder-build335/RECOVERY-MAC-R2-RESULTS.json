@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T10:32:53.779Z",
+  "scope": "Isolated Edge tabs; synthetic orphan journal; native pointer/touch emulation, rollback to actual Build334, Web Locks capability fallback and confirmed full reset of fixtures",
+  "tests": [
+    {
+      "name": "orphan journal fixture: explicit recovery preserves committed points",
+      "pass": true
+    },
+    {
+      "name": "desktop pointer drag moves compact panel and persists position",
+      "pass": true
+    },
+    {
+      "name": "desktop pointer resize works through existing edge handles",
+      "pass": true
+    },
+    {
+      "name": "touch drag works in emulated 390x844 viewport",
+      "pass": true
+    },
+    {
+      "name": "rollback to actual Build334 preserves journal and legacy waypoint",
+      "pass": true
+    },
+    {
+      "name": "browser without Web Locks fails closed but permits reading existing backup",
+      "pass": true
+    },
+    {
+      "name": "simultaneous reset reservation is rejected before destructive operation",
+      "pass": true
+    },
+    {
+      "name": "actual reset tile failure preserves both archives and releases lock",
+      "pass": true
+    },
+    {
+      "name": "confirmed full local reset really clears journal and legacy store",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "finishedAt": "2026-12-06T10:32:58.039Z",
+  "passed": 9,
+  "total": 9
+}
