@@ -1,0 +1,5 @@
+# Build337 — qualificazione accesso R2
+
+07/12/2026 ora Amman. HEAD canonica pre-pass cf2159e5c1dd56d85968cb45544f5dfcf1a37f8b verificata. Tailscale Mac Running, peer del servizio GIS online. Rilevata presenza del file della chiave pubblica dedicata al deploy, senza leggere materiale privato. Il tentativo di preflight con identita dedicata e stato bloccato dai controlli della piattaforma prima dell'esecuzione: autenticazione SSH non verificata, nessuna revoca chiave dimostrata. Non tentare varianti per aggirare il blocco. I precedenti rifiuti sul percorso pubblico restano storici; la corrispondenza di tale indirizzo al VPS GIS corrente non e stata attestata. Nessuna modifica rete, chiavi, privilegi, runtime o VPS.
+
+Build336 LIVE/CLOSED, Build337 candidata SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960; QA 26/26 e review GPT-sostitutiva PASS scoped preservate. NEXT: normale canale ristretto autorizzato, preflight/backup/deploy e ABQA LIVE. P0 non applicato; DTM HOLD.
