@@ -1,0 +1,36 @@
+{
+  "diagnostics": [
+    {
+      "active": 0,
+      "events": [
+        {
+          "hidden": true,
+          "state": "hidden"
+        }
+      ],
+      "height": 640,
+      "hidden": true,
+      "status": "Pausa: pagina non visibile",
+      "visibility": "hidden",
+      "watches": 1,
+      "width": 320
+    }
+  ],
+  "error": "Error Domain=WKErrorDomain Code=4 \"A JavaScript exception occurred\" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=Error: resize changed watcher, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}",
+  "status": "INCOMPLETE",
+  "tests": [
+    "local HUD build; boot never starts GPS or compass",
+    "desktop REC and style dialog use shared dark and light palette",
+    "non-GIS dialog remains native modal; cancel does not start acquisition",
+    "mobile REC replaces title and toolbar; map not covered by modal",
+    "north is actionable; Auto before Start has feedback without acquiring GPS",
+    "true REC clock starts before samples; one explicit watcher",
+    "six HUD metrics mirror canonical recorder values",
+    "autocenter and direction reuse same state; North exits rotation",
+    "settings field mask and Undo share canonical preferences; return preserves watcher"
+  ],
+  "sha": "9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f",
+  "engine": "WKWebView macOS",
+  "scope": "HUD R2 exact HTML, nonpersistent WKWebView, synthetic GPS, resized viewport; not physical iOS Safari",
+  "processExit": 2
+}

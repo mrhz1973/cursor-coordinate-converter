@@ -1,0 +1,26 @@
+{
+  "sha": "9f6a8badc605f41af56caf42983da66870da277a5fa4e22a30c227c9f15d909f",
+  "status": "PASS",
+  "tests": [
+    "local HUD build; boot never starts GPS or compass",
+    "desktop REC and style dialog use shared dark and light palette",
+    "non-GIS dialog remains native modal; cancel does not start acquisition",
+    "mobile REC replaces title and toolbar; map not covered by modal",
+    "north is actionable; Auto before Start has feedback without acquiring GPS",
+    "true REC clock starts before samples; one explicit watcher",
+    "six HUD metrics mirror canonical recorder values",
+    "autocenter and direction reuse same state; North exits rotation",
+    "settings field mask and Undo share canonical preferences; return preserves watcher",
+    "timer and touch geometry 320x640",
+    "timer and touch geometry 390x844",
+    "timer and touch geometry 768x1024",
+    "timer and touch geometry 844x390",
+    "minimize restores header and reopen preserves recording",
+    "pause/resume uses canonical recording controls",
+    "Stop from HUD opens finalization; clock freezes; save retains sample"
+  ],
+  "engine": "Firefox macOS BiDi",
+  "scope": "HUD R2 exact HTML, isolated Firefox, synthetic GPS, resized viewport; not physical touch hardware",
+  "testSha256": "c07af319f6f5e2a7c3dc700be313eab85a0618f7a256bef2d8296eabf138acd6",
+  "errors": []
+}
