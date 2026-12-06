@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-06T08:59:24.192Z",
+  "scope": "actual integrated monolith, isolated Windows Edge, local loopback only, mocked GPS and synthetic geometry",
+  "tests": [
+    {
+      "name": "legacy mixed import commits waypoint, 3D track and styled polygon",
+      "pass": true
+    },
+    {
+      "name": "extended 50k import coexists with nonempty legacy archive",
+      "pass": true
+    },
+    {
+      "name": "extended overlay and legacy geometry overlays coexist",
+      "pass": true
+    },
+    {
+      "name": "legacy save/reload/export/reimport roundtrip preserves track elevation, polygon style, extended archive",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "sha256": "62ce93c101ea128ca53cff03dc3c5e5e4a1cad2812f0642f6818a45109b9bc10",
+  "testSha256": "ddd60a06e6989cf818f011849a0044302da84f424fd45168a8436a47677925c0",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "points": 50003,
+  "overlayPerformance": {
+    "points": 50000,
+    "redraws": 12,
+    "medianMs": 9.000000029802322,
+    "maxMs": 57.5,
+    "viewport": {
+      "width": 1414,
+      "height": 654
+    }
+  },
+  "passed": 4,
+  "total": 4,
+  "finishedAt": "2026-12-06T08:59:31.870Z"
+}
