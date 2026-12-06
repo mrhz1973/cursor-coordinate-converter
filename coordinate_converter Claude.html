@@ -2206,6 +2206,9 @@ html[data-theme="light"] .mini-map{background:#eef3f9}
 #gpsRecorderSettings .gps-step-buttons button{min-height:24px;padding:0;font-size:12px}
 #gpsFinish{padding:.45em;border:1px solid #cbd5e1;border-radius:5px;margin:.5em 0}
 #gpsFinish h3{margin:0 0 .4em;font-size:1em}
+#gpsRecorderDialog #gpsFinish{background:#f8fafc;border-color:#94a3b8}
+#gpsRecorderDialog #gpsFinishHint{margin:.25em 0 .5em;font-weight:600;overflow-wrap:anywhere}
+#gpsRecorderDialog #gpsExportChooser{margin:.4em 0 0;padding:.4em 0 0;border-top:1px solid #cbd5e1}
 #gpsFinish label{display:grid;gap:4px}
 #gpsFinish input{width:100%}
 #gpsStyleDialog{position:fixed;inset:0;margin:auto;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #a9b3bf;border-radius:8px;background:#fff;color:#18212b;box-shadow:0 8px 30px #0004;font:13px/1.4 system-ui,sans-serif;overflow:auto}
@@ -27057,10 +27060,10 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GPS-TRACK-RECORDING-A-FIX4";
-const APP_BUILD_DETAIL = "REC: navigazione online, stile e impostazioni live, docking e storico.";
+const APP_BUILD_ID = "GPS-TRACK-RECORDING-A-FIX5";
+const APP_BUILD_DETAIL = "REC: finalizzazione sempre accessibile dopo Stop.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 335;
+const APP_BUILD_NUM = 336;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -110867,6 +110870,8 @@ const tmarGpsIntegration=(()=>{
    finish:["Registrazione terminata","Recording finished","Enregistrement terminé"],
    settingsError:["Impostazione non salvata","Setting not saved","Réglage non enregistré"],
    panelSize:["Dimensione pannello","Panel size","Taille panneau"],
+   finishPending:["Salva o cancella la traccia terminata per avviarne una nuova.","Save or discard the finished track before starting a new one.","Enregistrez ou supprimez la trace terminée avant de démarrer."],
+   finishEmpty:["Nessun punto registrato. Premi Cancella per chiudere questa sessione e ripartire.","No points recorded. Select Discard to close this session and start again.","Aucun point enregistré. Appuyez sur Effacer pour clôturer cette session et repartir."],
    autoCenter:["Autocentro","Auto-center","Recentrage auto"],
    autoCenterOff:["Autocentro disattivato","Auto-center off","Recentrage auto désactivé"],
    autoCenterOn:["Segue la posizione durante REC","Follows position during REC","Suit la position pendant REC"],
@@ -111184,7 +111189,7 @@ const tmarGpsIntegration=(()=>{
  }
  function exportAvailable(){return !busy&&!!current?.pointCount&&watch===null&&current.status==="stopped"}
  function setExportChooser(show,focus=false){
-   const box=$("gpsExportChooser");show=!!show&&exportAvailable()&&!$("gpsRecorderMain").hidden;
+   const box=$("gpsExportChooser");show=!!show&&exportAvailable();
    box.hidden=!show;$("gpsExport").setAttribute("aria-expanded",String(show));
    if(show){$("gpsExportFormat").focus({preventScroll:true});box.scrollIntoView({block:"nearest"});}
    else if(focus&&!$("gpsExport").disabled)$("gpsExport").focus({preventScroll:true});
@@ -111228,7 +111233,8 @@ const tmarGpsIntegration=(()=>{
    $("gpsPause").disabled=busy||!rec;$("gpsStop").disabled=busy||!!writeFault||!(rec||m==="paused");
    $("gpsSave").disabled=busy||m!=="stopped"||!current?.pointCount||!!pending.length;
    $("gpsDiscard").disabled=busy||m!=="stopped"||!!pending.length;
-    $("gpsFinish").hidden=m!=="stopped";$("gpsName").disabled=busy||m!=="stopped";
+    const finished=m==="stopped";$("gpsFinish").hidden=!finished;$("gpsName").disabled=busy||!finished;
+    $("gpsFinishHint").textContent=finished?tr(current.pointCount?"finishPending":"finishEmpty"):"";
    $("gpsExport").disabled=!exportAvailable();if(!exportAvailable()&&!$("gpsExportChooser").hidden)setExportChooser(false);
    $("gpsRecover").hidden=m!=="recording"||own;$("gpsRecover").disabled=busy||refreshingPeer||!lockAvailable();
    $("gpsRetry").hidden=!writeFault;$("gpsRetry").disabled=busy;
@@ -111306,7 +111312,7 @@ const tmarGpsIntegration=(()=>{
    })
  }
  async function pause(reason="paused"){disarm(reason);await act(async()=>{await drain();if(current?.status==="recording"&&current.ownedByCaller)current=await j.pause(current.id,current.rev);pauseRequest=null;msg(reason);notify()})}
- async function stop(){disarm("stopped");await act(async()=>{await acquireLock();await drain();current=await j.stop(current.id,current.rev);if(!$("gpsRecorderSettings").hidden)toggleSettings();$("gpsName").value=current.config.name;pauseRequest=null;msg("stopped");notify()})}
+ async function stop(){disarm("stopped");await act(async()=>{await acquireLock();await drain();current=await j.stop(current.id,current.rev);if(!$("gpsRecorderSettings").hidden)toggleSettings();$("gpsRecorderBody").scrollTop=0;$("gpsName").value=current.config.name;pauseRequest=null;msg("stopped");notify()})}
  async function retry(){await act(async()=>{if(!writeFault)return;writeFault=null;await drain();if(current?.status==="recording"&&current.ownedByCaller)current=await j.pause(current.id,current.rev);pauseRequest=null;msg("paused");notify()})}
  async function save(){await act(async()=>{await acquireLock();await drain();current=await j.renameStopped(current.id,current.rev,$("gpsName").value.trim());const r=await j.save(current.id,current.rev);current=null;readDraft(null);applyRecorderSettings();disarm("saved");await refreshArchive();msg("saved",r.config.name);notify()})}
  async function recover(){if(!current||!confirm(tr("recoverQuestion")))return;await act(async()=>{await acquireLock();try{const actual=await j.currentDraft();if(!actual||actual.id!==current.id||actual.rev!==current.rev||actual.status!=="recording"){await loadDraft();throw Error("GPS_REFRESH_DRAFT_REQUIRED")}current=await j.recover(current.id,current.rev,current.id);readDraft(await j.snapshot(current.id));msg("paused");notify()}finally{await unlock()}})}
@@ -111463,6 +111469,7 @@ const tmarGpsIntegration=(()=>{
    const d=$("gpsRecorderDialog");if(!d)return;
    if(!d.open){const gis=document.body.classList.contains("gis-mode");d.setAttribute("aria-modal",gis?"false":"true");if(gis)d.show();else d.showModal();gisPanelApplyLayout(d,gpsRecorderPanelOpts())}
    gisPanelBringToFront(d);refreshPanelScale();applyDock();enableCompassForRecorder();
+    if(current?.status==="stopped")$("gpsRecorderBody").scrollTop=0;
     if(recenter){
      const p=currentCenterFix();
      if(p)centerOnFix(p,false);
@@ -111564,7 +111571,18 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
  </div>
  <div class="app-modal-body" id="gpsRecorderBody">
   <div id="gpsRecorderStatus" role="status" aria-live="polite" data-gps-i="initial">GPS inattivo</div>
-  <output id="gpsFixQuality" data-quality="idle" aria-live="off">Posizione inattiva</output>
+  <section id="gpsFinish" hidden aria-labelledby="gpsFinishTitle"><h3 id="gpsFinishTitle" data-gps-i="finish">Registrazione terminata</h3><p id="gpsFinishHint" class="gps-note"></p><label><span data-gps-i="name">Nome</span><input id="gpsName" maxlength="80" value="Traccia GPS"></label>
+   <div class="gps-row">
+    <button type="button" id="gpsSave" class="gps-primary" data-gps-i="save">Salva</button>
+   <button type="button" id="gpsExport" data-gps-i="export" aria-controls="gpsExportChooser" aria-expanded="false">Esporta</button>
+   <button type="button" id="gpsDiscard" data-gps-i="discard">Cancella</button>
+   </div><section id="gpsExportChooser" hidden aria-labelledby="gpsExportTitle">
+   <h3 id="gpsExportTitle" data-gps-i="format">Formato</h3>
+   <select id="gpsExportFormat" data-gps-aria="format"><option value="gpx">GPX</option><option value="json">JSON TMAR</option><option value="csv">CSV</option><option value="geojson">GeoJSON</option></select>
+   <div class="gps-row"><button type="button" id="gpsExportConfirm" data-gps-i="export">Esporta</button><button type="button" id="gpsExportCancel" data-gps-i="cancel">Annulla</button></div>
+  </section>
+   </section>
+   <output id="gpsFixQuality" data-quality="idle" aria-live="off">Posizione inattiva</output>
   <div class="gps-row">
    <button type="button" id="gpsStart" class="gps-primary" data-gps-i="start">Avvia</button>
    <button type="button" id="gpsPause" data-gps-i="pause">Pausa</button>
@@ -111605,20 +111623,11 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
    <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
    <button type="button" id="gpsRetry" hidden data-gps-i="retry">Riprova salvataggio</button>
   </div>
-   <section id="gpsFinish" hidden aria-labelledby="gpsFinishTitle"><h3 id="gpsFinishTitle" data-gps-i="finish">Registrazione terminata</h3><label><span data-gps-i="name">Nome</span><input id="gpsName" maxlength="80" value="Traccia GPS"></label>
-   <div class="gps-row">
-    <button type="button" id="gpsSave" data-gps-i="save">Salva</button>
-   <button type="button" id="gpsExport" data-gps-i="export" aria-controls="gpsExportChooser" aria-expanded="false">Esporta</button>
-   <button type="button" id="gpsDiscard" data-gps-i="discard">Cancella</button>
-   </div></section>
+
    <div id="gpsRecorderOrientationRow"><label for="gpsOrientation" data-gps-i="navOrientation">Orientamento mappa</label><select id="gpsOrientation"><option value="north" data-gps-i="navNorth">Nord in alto</option><option value="direction" data-gps-i="navDirection">Direzione in alto</option></select></div>
   <div id="gpsOrientationStatus" role="status" aria-live="polite" class="gps-note">Nord in alto</div>
   <div class="gps-note" data-gps-i="orientationNote">Solo consultazione in vista orientata. Quota barometrica non qualificata.</div>
-  <section id="gpsExportChooser" hidden aria-labelledby="gpsExportTitle">
-   <h3 id="gpsExportTitle" data-gps-i="format">Formato</h3>
-   <select id="gpsExportFormat" data-gps-aria="format"><option value="gpx">GPX</option><option value="json">JSON TMAR</option><option value="csv">CSV</option><option value="geojson">GeoJSON</option></select>
-   <div class="gps-row"><button type="button" id="gpsExportConfirm" data-gps-i="export">Esporta</button><button type="button" id="gpsExportCancel" data-gps-i="cancel">Annulla</button></div>
-  </section>
+  
   </div>
   <div class="gps-note" data-gps-i="foregroundNote">Solo in primo piano. Nessun invio automatico della posizione.</div>
  </div>
