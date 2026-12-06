@@ -1,0 +1,319 @@
+{
+  "scope": "Verified-response replay on actual HTTPS origin; locally fulfilled document, isolated profile and synthetic inputs; NOT direct LIVE transport",
+  "url": "https://ionos-n8n-new.tailc01234.ts.net/gis?v=e52aaa14",
+  "sha": "e52aaa14c366621a5f37a3edd8bca9674e3e364e7bedb38f393b7a8a8abc3161",
+  "tests": [
+    "decoded initial raster at level 12",
+    "first wider zoom has locally prepared parent coverage",
+    "first zoom out and return complete without retained plane",
+    "zoom in retains all sampled previous pixels during delayed cache",
+    "new tiles become visible and underlay retires after fade",
+    "zoom out reuses previous wider raster while exact tile cache delayed",
+    "zoom out completes and releases temporary plane",
+    "rapid zoom changes preserve only current generation",
+    "actual wheel zoom keeps decoded raster during commit",
+    "offline cache miss keeps old raster and existing missing flags",
+    "layer change invalidates retained raster",
+    "policy change invalidates retained raster",
+    "world wrap, fractional zoom and exact coverage math",
+    "mobile pinch performs zoom and maintains current raster generation",
+    "no sensor starts, no external requests, no unhandled errors"
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "status": "PASS",
+  "startedAt": "2026-12-06T00:01:47.816Z",
+  "replayedDocuments": 1,
+  "httpStatus": 200,
+  "documentRequestId": "E17E3A0C87B4D9B4B3AF6EC6276E3CF8",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "origin": "https://ionos-n8n-new.tailc01234.ts.net",
+  "secureContext": true,
+  "firstZoomOut": {
+    "zoom": 11,
+    "atlas": 69,
+    "w": 1432,
+    "h": 710,
+    "rects": 56,
+    "pixels": [
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        137,
+        83,
+        208,
+        255
+      ],
+      [
+        137,
+        83,
+        208,
+        255
+      ],
+      [
+        137,
+        83,
+        208,
+        255
+      ],
+      [
+        137,
+        83,
+        208,
+        255
+      ]
+    ],
+    "fading": 24
+  },
+  "zoomInUnderlay": {
+    "zoom": 13,
+    "atlas": 69,
+    "w": 1432,
+    "h": 710,
+    "rects": 12,
+    "pixels": [
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ]
+    ],
+    "fading": 24
+  },
+  "zoomOutUnderlay": {
+    "zoom": 12,
+    "atlas": 80,
+    "w": 1432,
+    "h": 710,
+    "rects": 56,
+    "pixels": [
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ],
+      [
+        39,
+        150,
+        78,
+        255
+      ]
+    ],
+    "fading": 24
+  },
+  "rapidUnderlay": {
+    "zoom": 13,
+    "atlas": 80,
+    "w": 1432,
+    "h": 710,
+    "rects": 36,
+    "pixels": [
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ]
+    ],
+    "fading": 24
+  },
+  "wheelUnderlay": {
+    "zoom": 14,
+    "atlas": 80,
+    "w": 1432,
+    "h": 710,
+    "rects": 16,
+    "pixels": [
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ],
+      [
+        73,
+        122,
+        204,
+        255
+      ]
+    ],
+    "fading": 28
+  },
+  "missingUnderlay": {
+    "zoom": 14,
+    "atlas": 80,
+    "w": 1432,
+    "h": 710,
+    "rects": 40,
+    "pixels": [
+      [
+        181,
+        88,
+        50,
+        255
+      ],
+      [
+        181,
+        88,
+        50,
+        255
+      ],
+      [
+        181,
+        88,
+        50,
+        255
+      ],
+      [
+        181,
+        88,
+        50,
+        255
+      ],
+      [
+        181,
+        88,
+        50,
+        255
+      ]
+    ],
+    "fading": 28
+  },
+  "mobilePinch": {
+    "zoom": 13.070389,
+    "underlay": {
+      "zoom": 13.070389,
+      "atlas": 32,
+      "w": 390,
+      "h": 749,
+      "rects": 12,
+      "pixels": [
+        [
+          73,
+          122,
+          204,
+          255
+        ],
+        [
+          73,
+          122,
+          204,
+          255
+        ],
+        [
+          73,
+          122,
+          204,
+          255
+        ],
+        [
+          73,
+          122,
+          204,
+          255
+        ],
+        [
+          73,
+          122,
+          204,
+          255
+        ]
+      ],
+      "fading": 8
+    }
+  },
+  "finishedAt": "2026-12-06T00:02:01.628Z",
+  "passed": 15,
+  "total": 15
+}
