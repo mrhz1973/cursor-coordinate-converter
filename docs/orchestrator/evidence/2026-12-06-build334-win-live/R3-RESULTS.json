@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "scope": "Canonical live HTTPS document; isolated Windows Edge profile; synthetic GPS and compass; block all secondary external requests; standard TLS; no content substitution",
+  "startedAt": "2026-12-06T07:33:25.456Z",
+  "url": "https://ionos-n8n-new.tailc01234.ts.net/gis?v=bfd11117",
+  "tests": [
+    {
+      "name": "Build334 live boots without automatic GPS",
+      "pass": true
+    },
+    {
+      "name": "REC opens without sensor activation and Autocentro is available",
+      "pass": true
+    },
+    {
+      "name": "Compass toggle shows waiting, valid reading and off",
+      "pass": true
+    },
+    {
+      "name": "Start creates one watcher; first fix centers without changing zoom",
+      "pass": true
+    },
+    {
+      "name": "Autocentro follows fixes independent of sampling interval",
+      "pass": true
+    },
+    {
+      "name": "Zoom plus preserves autocenter and existing recording",
+      "pass": true
+    },
+    {
+      "name": "Neutral map gesture suspends autocenter without stopping GPS",
+      "pass": true
+    },
+    {
+      "name": "Ricentra uses recent fix and preserves zoom",
+      "pass": true
+    },
+    {
+      "name": "Online policy blocks actual automatic centering and updates control",
+      "pass": true
+    },
+    {
+      "name": "Pause and stop preserve committed samples; save visible track",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "errors": [],
+  "blockedSecondary": 31,
+  "document": {
+    "status": 200,
+    "protocol": "http/1.1",
+    "securityState": "secure",
+    "encoding": "gzip",
+    "transferEncoding": "chunked",
+    "encodedLength": 2838982,
+    "decodedBytes": 11518393,
+    "sha256": "bfd11117674d17164d839875ed670008c2e54a360d84c0ce991dc8448d2debdd"
+  },
+  "secondaryGroups": {
+    "Stylesheet:fonts.googleapis.com": 1,
+    "Image:ionos-n8n-new.tailc01234.ts.net": 1,
+    "XHR:api.open-meteo.com": 4,
+    "Other:ionos-n8n-new.tailc01234.ts.net": 1,
+    "XHR:d.basemaps.cartocdn.com": 6,
+    "XHR:a.basemaps.cartocdn.com": 6,
+    "XHR:b.basemaps.cartocdn.com": 6,
+    "XHR:c.basemaps.cartocdn.com": 6
+  },
+  "transferMs": 1058,
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "testSha256": "d4511ecfe2e2cb11a0fe5c493aa94222fd8d4ae926a8fe5512b93cf41a61017c",
+  "passed": 10,
+  "total": 10,
+  "finishedAt": "2026-12-06T07:33:31.712Z"
+}

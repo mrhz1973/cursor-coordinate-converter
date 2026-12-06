@@ -1,0 +1,52 @@
+{
+  "dateUtc": "2026-12-06T07:27:09.8271500Z",
+  "source": "Windows read-only curl probes, canonical live document; no provider requests",
+  "url": "https://ionos-n8n-new.tailc01234.ts.net/gis?v=bfd11117",
+  "expectedDecodedSha256": "bfd11117674d17164d839875ed670008c2e54a360d84c0ce991dc8448d2debdd",
+  "probes": [
+    {
+      "mode": "gzip",
+      "httpStatus": 200,
+      "exit": 18,
+      "totalSeconds": 17.916364,
+      "ttfbSeconds": 1.751332,
+      "wireBytes": 1637331,
+      "decodedBytes": 7472636,
+      "integrity": "INCOMPLETE",
+      "headers": {
+        "contentEncoding": "gzip",
+        "transferEncoding": "chunked",
+        "cacheControl": "no-store"
+      }
+    },
+    {
+      "mode": "identity",
+      "httpStatus": 200,
+      "exit": 0,
+      "totalSeconds": 30.213761,
+      "ttfbSeconds": 0.288621,
+      "wireBytes": 11518393,
+      "decodedBytes": 11518393,
+      "integrity": "PASS",
+      "sha256": "bfd11117674d17164d839875ed670008c2e54a360d84c0ce991dc8448d2debdd",
+      "headers": {
+        "contentLength": 11518393,
+        "cacheControl": "no-store"
+      }
+    }
+  ],
+  "peerStatus": {
+    "online": true,
+    "active": true,
+    "directEndpointPresent": true,
+    "relay": "mad"
+  },
+  "subsequentPing": {
+    "attempts": 2,
+    "observedPath": "DERP Madrid",
+    "directEstablished": false,
+    "exit": 1
+  },
+  "conclusion": "Intermittent HTTPS transport issue reproduced on Windows; identity full transfer and subsequent normal gzip browser R3 succeeded. Root cause not established. iPhone not independently verified.",
+  "note": "Compact transcription of the actual probe receipt. Initial PowerShell serialization included unintended extended object metadata and oversized output; only primitive receipt fields and selected headers were subsequently extracted. No network, gateway or runtime mutation."
+}

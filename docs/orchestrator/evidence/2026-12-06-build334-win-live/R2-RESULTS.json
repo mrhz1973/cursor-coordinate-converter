@@ -1,0 +1,61 @@
+{
+  "status": "INCOMPLETE",
+  "scope": "Canonical live HTTPS document; isolated Windows Edge profile; synthetic GPS and compass; block all secondary external requests; standard TLS; no content substitution",
+  "startedAt": "2026-12-06T07:32:04.261Z",
+  "url": "https://ionos-n8n-new.tailc01234.ts.net/gis?v=bfd11117",
+  "tests": [
+    {
+      "name": "Build334 live boots without automatic GPS",
+      "pass": true
+    },
+    {
+      "name": "REC opens without sensor activation and Autocentro is available",
+      "pass": true
+    },
+    {
+      "name": "Compass toggle shows waiting, valid reading and off",
+      "pass": true
+    },
+    {
+      "name": "Start creates one watcher; first fix centers without changing zoom",
+      "pass": true
+    },
+    {
+      "name": "Autocentro follows fixes independent of sampling interval",
+      "pass": true
+    },
+    {
+      "name": "Zoom plus preserves autocenter and existing recording",
+      "pass": true
+    },
+    {
+      "name": "Neutral map gesture suspends autocenter without stopping GPS",
+      "pass": true
+    },
+    {
+      "name": "Ricentra uses recent fix and preserves zoom",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "errors": [],
+  "blockedSecondary": 55,
+  "document": {
+    "status": 200,
+    "protocol": "http/1.1",
+    "securityState": "secure",
+    "encoding": "gzip",
+    "transferEncoding": "chunked",
+    "encodedLength": 2839070,
+    "decodedBytes": 11518393,
+    "sha256": "bfd11117674d17164d839875ed670008c2e54a360d84c0ce991dc8448d2debdd"
+  },
+  "transferMs": 6081,
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "testSha256": "9e0d252d739de6b9b0e8a713a6579e1b66634e1fcc1eef29952038395fa106ed",
+  "error": "Error: Error: online follow guard",
+  "passed": 8,
+  "finishedAt": "2026-12-06T07:32:14.647Z",
+  "originalReceiptSha256": "832f5db1c0e8d8b306283eefd6813cf219e5ca4ee8a4b8756f0d272671eaf663",
+  "localStackPathOmitted": true
+}
