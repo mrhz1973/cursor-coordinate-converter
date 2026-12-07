@@ -1,0 +1,11 @@
+# Build337 — diagnosi cross-engine del trasporto HTTPS
+
+08/12/2026 ora Amman (07/12 UTC). HEAD pre-pass 2de0954f2425727a8195640362eb7961858a8acb verificata con git ls-remote. Runtime LIVE Build337, deploy 02b5a7b80305057300b66047eaa940a59127281e, SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960, 11.557.899 byte. Nessuna modifica runtime, server, rete o privilegi.
+
+[Diagnosi Build334](../2026-12-06-build334-transport/REPORT.md): risposta completa lato VPS anche throttled, interruzioni client. Tailscale Mac Running, peer online, inattivo alla lettura, relay indicato mad, CurAddr vuoto; non certifica percorso del singolo trasferimento. Netcheck UDP true, IPv4 true, IPv6 false, MappingVariesByDestIP false, CaptivePortal false.
+
+Firefox R1: profilo isolato, collector BiDi ristretto al contesto QA, TLS verificato, navigazione HTTPS diretta, proxy di isolamento altri host e intercettazione secondarie. Test HUD byte-identici SHA256 698eb1b74749b0deced83133892b89dc31861933b7618d5035603ca2e304b115. HTTP 200, 11.557.899 byte e SHA256 esatto mediante network.getData; 18/18 casi HUD positivi, zero errori JS catturati. Tuttavia 24 errori no such request nell'intercettazione e 102 tentativi secondari contati: guard non qualificato, nessun PASS complessivo. [R1](FIREFOX-R1-RESULTS.json). Riferimento tecnico [W3C WebDriver BiDi](https://www.w3.org/TR/webdriver-bidi/).
+
+Edge R3: nuovo tentativo dopo trasferimento completo Firefox, runner gzip byte-identico a R2. HTTP 200, 3.604.608 byte decodificati, ERR_INCOMPLETE_CHUNKED_ENCODING prima init, 0 casi. [Edge R3](EDGE-R3-RESULTS.json). Firefox R2: correzione guard del runner (protocolli rete, ack/cancellazioni/risposte), senza derogare ai check; NS_ERROR_NET_PARTIAL_TRANSFER prima di ottenere documento verificato, 0 casi. [Firefox R2](FIREFOX-R2-RESULTS.json). Driver finalizzazione R2 predisposto ma non eseguito.
+
+ABQA LIVE INCOMPLETE. Il problema non e esclusivo di Edge; causa precisa non accertata. Qualificare trasporto e guard Firefox o usare runner Edge canonico quando vi sia nuovo elemento; completare 18 HUD + 8 finalizzazione, poi QA operatore D2. Nessun PASS operatore, nessuna prova fisica sensori. P0 non applicato, DTM HOLD.
