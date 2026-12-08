@@ -1,0 +1,30 @@
+======================================================================
+ERROR: test_known_upstreams_are_fixed_and_old_http_candidate_is_unchanged (test_gis_same_origin_proxy.SameOriginProxyTests.test_known_upstreams_are_fixed_and_old_http_candidate_is_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/tmar-gis-cache-candidate.rXH38d/test_gis_same_origin_proxy.py", line 334, in test_known_upstreams_are_fixed_and_old_http_candidate_is_unchanged
+    html = candidate.read_text(encoding="utf-8")
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/routing-candidate-277-compare-snap.html'
+
+======================================================================
+FAIL: test_slow_headers_have_total_deadline_and_valid_headers_recover (test_gis_same_origin_proxy.SameOriginProxyTests.test_slow_headers_have_total_deadline_and_valid_headers_recover)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/tmar-gis-cache-candidate.rXH38d/test_gis_same_origin_proxy.py", line 1253, in test_slow_headers_have_total_deadline_and_valid_headers_recover
+    self.assertEqual(self.gh_state.count(), upstream_calls_before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 14 != 13
+
+----------------------------------------------------------------------
+Ran 22 tests in 26.652s
+
+FAILED (failures=1, errors=1, skipped=1)

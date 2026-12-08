@@ -1,0 +1,5 @@
+--- baseline/goi-gis-https443.locations.conf
++++ candidate/goi-gis-https443.locations.conf
+@@ -11,0 +12,2 @@
++    # Only the immutable-at-request GIS document may validate a private browser cache.
++    proxy_set_header If-None-Match $http_if_none_match;

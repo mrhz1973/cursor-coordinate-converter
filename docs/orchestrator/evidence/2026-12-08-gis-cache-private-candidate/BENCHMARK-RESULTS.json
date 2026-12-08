@@ -1,0 +1,176 @@
+{
+  "status": "PASS",
+  "error": null,
+  "scope": "Loopback synthetic HTTP cache benchmark; actual Build337 pinned HTML; no external providers; no production change",
+  "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+  "htmlBytes": 11557899,
+  "gzipBytes": 2119131,
+  "hits": [
+    {
+      "mode": "nostore",
+      "status": 200,
+      "bytes": 2119131,
+      "conditional": false,
+      "compressed": true
+    },
+    {
+      "mode": "nostore",
+      "status": 200,
+      "bytes": 2119131,
+      "conditional": false,
+      "compressed": true
+    },
+    {
+      "mode": "etag",
+      "status": 200,
+      "bytes": 2119131,
+      "conditional": false,
+      "compressed": true
+    },
+    {
+      "mode": "etag",
+      "status": 304,
+      "bytes": 0,
+      "conditional": true,
+      "compressed": true
+    }
+  ],
+  "results": [
+    {
+      "mode": "nostore",
+      "pass": 1,
+      "readyMs": 412,
+      "timings": {
+        "responseStart": 13.799999997019768,
+        "responseEnd": 84.10000000149012,
+        "domInteractive": 144.79999999701977,
+        "domContentLoadedEventEnd": 288,
+        "loadEventEnd": 320.20000000298023,
+        "transferSize": 2119431,
+        "encodedBodySize": 2119131,
+        "decodedBodySize": 11557899,
+        "responseStatus": 200
+      },
+      "requests": [
+        {
+          "mode": "nostore",
+          "status": 200,
+          "bytes": 2119131,
+          "conditional": false,
+          "compressed": true
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:49507/gis?mode=nostore",
+        "ready": "complete",
+        "build": 337,
+        "boot": false,
+        "archive": false,
+        "gps": 0,
+        "compass": 0
+      }
+    },
+    {
+      "mode": "nostore",
+      "pass": 2,
+      "readyMs": 344,
+      "timings": {
+        "responseStart": 2.8000000044703484,
+        "responseEnd": 95,
+        "domInteractive": 156.10000000149012,
+        "domContentLoadedEventEnd": 237.20000000298023,
+        "loadEventEnd": 261.80000000447035,
+        "transferSize": 2119431,
+        "encodedBodySize": 2119131,
+        "decodedBodySize": 11557899,
+        "responseStatus": 200
+      },
+      "requests": [
+        {
+          "mode": "nostore",
+          "status": 200,
+          "bytes": 2119131,
+          "conditional": false,
+          "compressed": true
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:49507/gis?mode=nostore",
+        "ready": "complete",
+        "build": 337,
+        "boot": false,
+        "archive": false,
+        "gps": 0,
+        "compass": 0
+      }
+    },
+    {
+      "mode": "etag",
+      "pass": 1,
+      "readyMs": 545,
+      "timings": {
+        "responseStart": 4.600000001490116,
+        "responseEnd": 64.30000000447035,
+        "domInteractive": 122.5,
+        "domContentLoadedEventEnd": 235.70000000298023,
+        "loadEventEnd": 270.8999999985099,
+        "transferSize": 2119431,
+        "encodedBodySize": 2119131,
+        "decodedBodySize": 11557899,
+        "responseStatus": 200
+      },
+      "requests": [
+        {
+          "mode": "etag",
+          "status": 200,
+          "bytes": 2119131,
+          "conditional": false,
+          "compressed": true
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:49507/gis?mode=etag",
+        "ready": "complete",
+        "build": 337,
+        "boot": false,
+        "archive": false,
+        "gps": 0,
+        "compass": 0
+      }
+    },
+    {
+      "mode": "etag",
+      "pass": 2,
+      "readyMs": 539,
+      "timings": {
+        "responseStart": 5.199999995529652,
+        "responseEnd": 65.10000000149012,
+        "domInteractive": 309.19999999552965,
+        "domContentLoadedEventEnd": 418.8999999985099,
+        "loadEventEnd": 448,
+        "transferSize": 300,
+        "encodedBodySize": 2119131,
+        "decodedBodySize": 11557899,
+        "responseStatus": 200
+      },
+      "requests": [
+        {
+          "mode": "etag",
+          "status": 304,
+          "bytes": 0,
+          "conditional": true,
+          "compressed": true
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:49507/gis?mode=etag",
+        "ready": "complete",
+        "build": 337,
+        "boot": false,
+        "archive": false,
+        "gps": 0,
+        "compass": 0
+      }
+    }
+  ]
+}

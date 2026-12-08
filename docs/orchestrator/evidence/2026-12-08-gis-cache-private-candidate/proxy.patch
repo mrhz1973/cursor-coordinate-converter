@@ -1,0 +1,62 @@
+--- baseline/gis_same_origin_proxy.py
++++ candidate/gis_same_origin_proxy.py
+@@ -10,0 +11 @@
++import hashlib
+@@ -46,0 +48,16 @@
++_GIS_DOCUMENT = "/coordinate_converter%20Claude.html"
++_GIS_DOCUMENT_CACHE = "private, no-cache, max-age=0, must-revalidate"
++_ETAG_TOKEN = r'(?:W/)?"[\x21\x23-\x7e\x80-\xff]*"'
++
++
++def _etag_matches(values: list[str], current: str) -> bool:
++    value = ",".join(values).strip()
++    if not value or len(value) > 4096:
++        return False
++    if value == "*":
++        return True
++    if re.fullmatch(_ETAG_TOKEN + r"(?:[ \t]*,[ \t]*" + _ETAG_TOKEN + ")*", value) is None:
++        return False
++    return any(tag.removeprefix("W/") == current.removeprefix("W/")
++               for tag in re.findall(_ETAG_TOKEN, value))
++
+@@ -661,0 +679,19 @@
++                self.wfile.write(payload)
++
++        def _reply_gis_document(self, payload: bytes, content_type: str) -> None:
++            # Validator identifies the identity representation; weak comparison
++            # remains valid when the existing HTTPS frontend applies gzip.
++            etag = 'W/"sha256-' + hashlib.sha256(payload).hexdigest() + '"'
++            not_modified = _etag_matches(self.headers.get_all("If-None-Match", []), etag)
++            self.send_response(304 if not_modified else 200)
++            self.send_header("ETag", etag)
++            self.send_header("Cache-Control", _GIS_DOCUMENT_CACHE)
++            self.send_header("Vary", "Accept-Encoding")
++            self.send_header("X-Content-Type-Options", "nosniff")
++            if not not_modified:
++                self.send_header("Content-Type", content_type)
++                self.send_header("Content-Length", str(len(payload)))
++            if self.close_connection:
++                self.send_header("Connection", "close")
++            self.end_headers()
++            if not not_modified and self.command == "GET":
+@@ -911 +947,7 @@
+-                conn.request(self.command, upstream.path, body=body, headers=headers)
++                is_gis_document = (
++                    upstream.name == "gis"
++                    and urlsplit(upstream.path).path == _GIS_DOCUMENT
++                    and self.command in ("GET", "HEAD")
++                )
++                upstream_method = "GET" if is_gis_document else self.command
++                conn.request(upstream_method, upstream.path, body=body, headers=headers)
+@@ -969,0 +1012,11 @@
++                if is_gis_document and response.status == 200:
++                    length = response.getheader("Content-Length", "")
++                    encoding = response.getheader("Content-Encoding", "identity").strip().lower()
++                    if (content_type.split(";", 1)[0].strip().lower() != "text/html"
++                            or not length.isascii() or not length.isdecimal()
++                            or int(length) != len(payload) or not payload
++                            or encoding != "identity"):
++                        self._error(502, "gis_document_incomplete")
++                        return
++                    self._reply_gis_document(payload, content_type)
++                    return
