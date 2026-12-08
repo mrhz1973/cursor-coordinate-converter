@@ -1,0 +1,27 @@
+--- cache-r1.py
++++ cache-r2.py
+@@ -606,0 +607 @@
++            self._header_watchdog_expired = False
+@@ -612,0 +614 @@
++                self._header_watchdog_expired = False
+@@ -630,0 +633 @@
++                self._header_watchdog_expired = True
+@@ -638 +641 @@
+-        def _stop_header_watchdog(self) -> None:
++        def _stop_header_watchdog(self) -> bool:
+@@ -644,0 +648 @@
++                return self._header_watchdog_expired
+@@ -655 +659 @@
+-                return super().parse_request()
++                parsed = super().parse_request()
+@@ -657,3 +661,7 @@
+-                # Request line and headers are fully parsed at this point.
+-                # Cancel before application routing/upstream work begins.
+-                self._stop_header_watchdog()
++                # Cancellation and expiry have a single winner under the lock.
++                # EOF caused by the deadline must not become a valid request.
++                expired = self._stop_header_watchdog()
++            if expired:
++                self.close_connection = True
++                return False
++            return parsed

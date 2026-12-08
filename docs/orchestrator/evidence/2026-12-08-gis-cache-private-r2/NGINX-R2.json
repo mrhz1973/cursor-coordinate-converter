@@ -1,0 +1,304 @@
+{
+  "status": "PASS",
+  "scope": "isolated unprivileged VPS Nginx TLS loopback only; synthetic HTML; production configuration hashes and active status unchanged",
+  "nginx": "nginx version: nginx/1.24.0 (Ubuntu)",
+  "fixture_sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+  "fixture_bytes": 11600062,
+  "test_cases": 17,
+  "results": [
+    {
+      "mode": "baseline",
+      "case": "cold_gzip",
+      "status": 200,
+      "encoded_bytes": 2318093,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 133.2,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding",
+        "cache-control": "no-store",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "baseline",
+      "case": "second_gzip",
+      "status": 200,
+      "encoded_bytes": 2318093,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 125.3,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding",
+        "cache-control": "no-store",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "cold_gzip",
+      "status": 200,
+      "encoded_bytes": 2318241,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 142.0,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding, Accept-Encoding",
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "warm_gzip",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 15.0,
+      "headers": {
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "weak_comparison",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 13.8,
+      "headers": {
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "identity",
+      "status": 200,
+      "encoded_bytes": 11600062,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 60.6,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "11600062",
+        "vary": "Accept-Encoding, Accept-Encoding",
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "head_identity",
+      "status": 200,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 14.0,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "11600062",
+        "vary": "Accept-Encoding, Accept-Encoding",
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "head_conditional",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 13.8,
+      "headers": {
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "cachebuster",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 13.9,
+      "headers": {
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "changed_release",
+      "status": 200,
+      "encoded_bytes": 2318269,
+      "decoded_bytes": 11600090,
+      "sha256": "757de9950891680812affa671b601bedeb519c4d783675af02285d801f707c67",
+      "elapsed_ms": 150.6,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding, Accept-Encoding",
+        "etag": "W/\"sha256-757de9950891680812affa671b601bedeb519c4d783675af02285d801f707c67\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "changed_warm",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 13.7,
+      "headers": {
+        "etag": "W/\"sha256-757de9950891680812affa671b601bedeb519c4d783675af02285d801f707c67\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "rollback",
+      "status": 200,
+      "encoded_bytes": 2318241,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 148.0,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding, Accept-Encoding",
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "upstream_error",
+      "status": 404,
+      "encoded_bytes": 2318093,
+      "decoded_bytes": 11600062,
+      "sha256": "f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295",
+      "elapsed_ms": 139.4,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "transfer-encoding": "chunked",
+        "vary": "Accept-Encoding",
+        "cache-control": "no-store",
+        "content-encoding": "gzip"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "api_no_store",
+      "status": 200,
+      "encoded_bytes": 16,
+      "decoded_bytes": 16,
+      "sha256": "ffbc2dfc402782325da71132100e74ff511d1585dd80e4ea196ed4bcace3fef2",
+      "elapsed_ms": 4.4,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "16",
+        "cache-control": "no-store"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "api_origin_rejected",
+      "status": 403,
+      "encoded_bytes": 27,
+      "decoded_bytes": 27,
+      "sha256": "2edf7a53b7f57498ee2e3cf0d15d9f10d39053f4703b7e283a1124ac0193febb",
+      "elapsed_ms": 3.1,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "27",
+        "cache-control": "no-store"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "host_rejected",
+      "status": 421,
+      "encoded_bytes": 25,
+      "decoded_bytes": 25,
+      "sha256": "6aa5deafc3ce16b8b77dcc1c81729b9edbdb6044e3e0e2cb2c4e82832c3c39d6",
+      "elapsed_ms": 2.7,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "25",
+        "cache-control": "no-store"
+      }
+    },
+    {
+      "mode": "candidate",
+      "case": "credentials_not_forwarded",
+      "status": 304,
+      "encoded_bytes": 0,
+      "decoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elapsed_ms": 13.6,
+      "headers": {
+        "etag": "W/\"sha256-f7be8865e794ff97f6d9884d3a5a8ef6e57d5b983bf4a2c1e6b87032392d6295\"",
+        "cache-control": "private, no-cache, max-age=0, must-revalidate",
+        "vary": "Accept-Encoding"
+      }
+    }
+  ],
+  "production_before": {
+    "/opt/goi-gis-https443/gis_same_origin_proxy.py": {
+      "sha256": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+      "writable": false
+    },
+    "/etc/nginx/snippets/goi-gis-https443.locations.conf": {
+      "sha256": "f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6",
+      "writable": false
+    },
+    "/etc/nginx/snippets/goi-gis-https443.common.conf": {
+      "sha256": "35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5",
+      "writable": false
+    },
+    "services": [
+      "active",
+      "active"
+    ]
+  },
+  "production_after": {
+    "/opt/goi-gis-https443/gis_same_origin_proxy.py": {
+      "sha256": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+      "writable": false
+    },
+    "/etc/nginx/snippets/goi-gis-https443.locations.conf": {
+      "sha256": "f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6",
+      "writable": false
+    },
+    "/etc/nginx/snippets/goi-gis-https443.common.conf": {
+      "sha256": "35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5",
+      "writable": false
+    },
+    "services": [
+      "active",
+      "active"
+    ]
+  },
+  "error": null
+}
