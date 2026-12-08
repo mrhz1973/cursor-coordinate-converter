@@ -1,0 +1,9 @@
+# Build337 — qualificazione guard Firefox R2
+
+08/12/2026. HEAD pre-pass 99a5cc2a601adfd5511ed22fdfb4be45f7fe3d6c verificata via git ls-remote dal Mac. Build337 LIVE, SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960; nessuna mutazione runtime/VPS/rete/firewall.
+
+Nuovo elemento: guard Firefox R2 verificato con fixture HTTP esclusivamente su loopback, profilo isolato, proxy di isolamento altri host, handler BiDi identico al runner LIVE. 7/7 PASS, documento sintetico 117 byte verificato via collector; 8 fetch secondari e immagine respinti, data/blob locali funzionanti, burst di 12 abort senza successi, 22 richieste negate con ack, zero unresolved, zero unexpected, zero errori di intercettazione; il server fixture ha ricevuto esclusivamente /gis. [Ricevuta](GUARD-RESULTS.json). Questo qualifica il guard nel perimetro sintetico osservato, non tutta la rete o ogni possibile protocollo e non costituisce ABQA LIVE.
+
+Ripresa LIVE Firefox R3 motivata dalla nuova qualifica: runner R2 byte-identico, runtime e test originali, navigazione HTTPS diretta. NS_ERROR_NET_PARTIAL_TRANSFER prima di ottenere un documento verificato; zero casi funzionali, nessuna verifica SHA del body LIVE in R3. [Ricevuta](FIREFOX-R3-RESULTS.json). Finalizzazione non avviata. Preservate le evidenze precedenti, incluso Firefox R1 con body esatto e 18 risultati funzionali positivi ma guard non qualificato in quel pass.
+
+Gate ABQA LIVE INCOMPLETE; causa trasporto non accertata. NEXT: percorso di trasporto autorizzato stabile o nuova evidenza diagnostica lato VPS/client, poi LIVE HUD 18 + finalizzazione 8 con guard qualificato; QA operatore D2 solo dopo PASS. Non ripetere identica prova senza nuovo elemento. Sensori fisici PENDING, P0 non applicato, DTM HOLD. Nessun intervento sull'evento LAN Desktop Commander, che resta separato.

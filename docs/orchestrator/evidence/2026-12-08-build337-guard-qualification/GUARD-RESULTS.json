@@ -1,0 +1,65 @@
+{
+  "sha": "7bb93790f4f20baeda4dc5e6d20aa332b3a6b442185acbafb544fddb80c951f0",
+  "status": "PASS",
+  "tests": [
+    "canonical document complete and hash exact",
+    "eight secondary fetches fail",
+    "secondary image fails",
+    "local data and blob remain usable",
+    "cancelled burst does not succeed",
+    "no secondary reaches loopback server",
+    "guard denies at least nine observed secondary requests"
+  ],
+  "engine": "Firefox macOS BiDi",
+  "scope": "Build337 Firefox R2 request guard qualification, local synthetic fixture only",
+  "blockedSecondary": 22,
+  "interceptErrors": [],
+  "verifiedDocuments": [
+    {
+      "sha256": "7bb93790f4f20baeda4dc5e6d20aa332b3a6b442185acbafb544fddb80c951f0",
+      "bytes": 117,
+      "httpStatus": 200
+    }
+  ],
+  "url": "loopback synthetic fixture",
+  "probe": {
+    "blocked": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "img": true,
+    "data": "fixture",
+    "blob": "local-blob",
+    "aborted": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "errors": [],
+  "requestGuard": {
+    "denied": 22,
+    "acknowledged": 22,
+    "cancelledWithEvent": 0,
+    "unresolved": 0,
+    "unexpected": []
+  },
+  "serverHits": [
+    "/gis"
+  ]
+}
