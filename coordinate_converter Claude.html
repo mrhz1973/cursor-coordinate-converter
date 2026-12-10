@@ -13823,6 +13823,25 @@ body.gis-mode.gps-rec-hud #gisMapMount{height:calc(100dvh - var(--gps-rec-hud-he
 #gpsHudHint{min-height:1em;color:var(--muted);font-size:10px;line-height:1.25;overflow-wrap:anywhere}
 #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:auto;min-width:44px;max-width:100%;padding-inline:.5em}
 #gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}
+/* GPS REC mobile UX — compact HUD and single settings exit. */
+body.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.3fr)}
+body.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions button{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(10px,3vw,12px);padding-inline:3px}
+body.gis-mode.gps-rec-hud #gpsRecorderHead{flex-wrap:nowrap;align-items:center}
+body.gis-mode.gps-rec-hud #gpsRecorderHead strong{flex:1 1 auto;font-size:clamp(12px,3.3vw,16px);overflow-wrap:normal}
+body.gis-mode.gps-rec-hud #gpsRecorderHead .gps-head-controls{flex:0 0 auto}
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;margin:0;padding:0}
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn.app-modal-close::before{content:"×"!important;display:block!important;color:var(--text);font-size:17px}
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderConfigBtn,
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderStatus,
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFixQuality,
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderControlRow,
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowRow,
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowHint{display:none!important}
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderCompassRow[data-compass-ready="true"],
+body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsCompassHint[data-compass-ready="true"]{display:none!important}
+body.gis-mode.gps-rec-hud #gpsRecorderSettings{border-top:0;margin-top:0;padding-top:0}
+body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsSamplingLabel{grid-template-columns:minmax(0,1fr);gap:3px}
+body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;max-width:100%;font-size:16px;padding-inline:5px}
 @media(prefers-reduced-motion:reduce){#gpsMobileHud .gps-hud-dot{animation:none!important}}
 @media(orientation:landscape) and (max-height:600px){
  #gpsMobileHud .gps-hud-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -13987,7 +14006,6 @@ body.gis-mode.gps-rec-hud #gisMapMount{height:calc(100dvh - var(--gps-rec-hud-he
   <button type="button" id="gpsHudStop" data-gps-i="stop">Stop</button>
   <button type="button" id="gpsHudFollow" data-gps-i="autoCenter" aria-pressed="false">Autocentro</button>
   <button type="button" id="gpsHudNorth" data-gps-aria="navNorth" aria-pressed="true">N ↑</button>
-  <button type="button" id="gpsHudAuto" data-gps-i="hudAuto" data-gps-aria="navDirection" aria-pressed="false">Auto</button>
  </div>
  <div id="gpsHudHint" role="status" aria-live="polite"></div>
 </section>
@@ -27158,9 +27176,9 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
 const APP_BUILD_ID = "GPS-REC-HUD-A";
-const APP_BUILD_DETAIL = "REC: HUD mobile, timer compatto e tema condiviso.";
+const APP_BUILD_DETAIL = "REC mobile: comandi e campionamento; continuità zoom out da cache.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 337;
+const APP_BUILD_NUM = 338;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -58380,7 +58398,11 @@ function ensureGisPanTileContinuity(root, context){
     m.lastError = kind;
     const wasGesture = !!(m.activeDrag || m.pendingCommit);
     if (kind === "budget") root._gisPanBudgetFallback = { signature:m.signature, reason:"budget", at:Date.now(), notified:wasGesture };
-    cancel(kind, wasGesture);
+    const wheelFallback = m.pendingCommit?.wheelFallback;
+    cancel(kind, wasGesture && !wheelFallback);
+    // A cache miss/timeout during a wheel zoom uses the canonical render.
+    // Explicit cancellation never invokes this fallback.
+    if (wheelFallback) wheelFallback();
   }
   function isRequired(s){ return m.required.has(s.key) || m.front.has(s.key); }
   function skipOptional(s){
@@ -58781,13 +58803,13 @@ function ensureGisPanTileContinuity(root, context){
     if (queueFrame(frame)){ m.phase="dragging-wait"; present(drag); }
     return true;
   };
-  m.finish = (drag, target, commit) => {
+  m.finish = (drag, target, commit, wheelFallback = null) => {
     if (drag._gisPanFailed || !live() || drag._gisPanEpoch !== m.epoch) return true;
     clearSceneGate(false);
     clearCommit();
     const ox=lonToTileX(normalizeLon(target.lon),target.zoom)*256-m.width/2;
     const oy=latToTileY(Math.max(-85.05,Math.min(85.05,target.lat)),target.zoom)*256-m.height/2;
-    m.pendingCommit={epoch:m.epoch,commit,target};
+    m.pendingCommit={epoch:m.epoch,commit,target,wheelFallback};
     m.phase="commit-pending";
     m.commitTimer=setTimeout(() => { if (m.pendingCommit && live()) fail("timeout"); },limits.commitMs);
     if (queueFrame(makeFrame(target.zoom,ox,oy,1,0,0))) checkCommit();
@@ -75435,6 +75457,14 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
   // MAP-FRACTIONAL-ZOOM-A T1: visual-only wheel preview owned by this map root.
   // Canonical camera, tile level and overlay hit-testing remain integer until flush.
   let wheelPreview = null;
+  let wheelCommit = null;
+  const cancelPendingWheelCommit = () => {
+    const pending = wheelCommit;
+    wheelCommit = null;
+    if (pending && pending.manager.pendingCommit && pending.manager.activeDrag === pending.drag){
+      pending.manager.cancel();
+    }
+  };
   const clearWheelPreview = () => {
     const p = wheelPreview;
     wheelPreview = null;
@@ -75452,6 +75482,7 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
     }
   };
   const cancelWheel = () => {
+    cancelPendingWheelCommit();
     if (st.idleTimer != null) clearTimeout(st.idleTimer);
     st.idleTimer = null;
     st.acc = 0;
@@ -75475,7 +75506,7 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
     // Cancel before pointer handlers consume a transformed scene: no false hit-test.
     for (const type of ["pointerdown", "mousedown", "touchstart", "click", "dblclick"]){
       root.addEventListener(type, () => {
-        if (root._gisWheelPreviewActive && typeof root._gisWheelCancel === "function")
+        if ((root._gisWheelPreviewActive || wheelCommit) && typeof root._gisWheelCancel === "function")
           root._gisWheelCancel();
       }, true);
     }
@@ -75518,7 +75549,8 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
     const delta = -Math.sign(st.acc) * Math.min(1, Math.abs(st.acc) / 120);
     const visualZ = gisFractionalZoomAllowed() ? gisNormalizeViewZoom(z + delta, layer.maxZoom) : Math.max(2, Math.min(layer.maxZoom, z + delta));
     const factor = Math.pow(2, visualZ - z);
-    if (!Number.isFinite(factor) || Math.abs(factor - 1) < 0.002){
+    // Zoom-out preview cannot shrink the only ready raster plane.
+    if (!Number.isFinite(factor) || factor < 1 || Math.abs(factor - 1) < 0.002){
       clearWheelPreview();
       return;
     }
@@ -75603,10 +75635,36 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
     const newLon = normalizeLon(tileX2Lon(newVtx, newZoom));
     const newLat = tileY2Lat(newVty, newZoom);
 
-    state.viewCenter = { lat: newLat, lon: newLon };
-    state.mapZoom    = newZoom;
-    saveStore();
-    renderTileMap(anchor.lat, anchor.lon, newZoom);
+    const commitZoom = () => {
+      if (!wheelSceneCurrent(scene)) return;
+      state.viewCenter = { lat: newLat, lon: newLon };
+      state.mapZoom    = newZoom;
+      saveStore();
+      renderTileMap(anchor.lat, anchor.lon, newZoom);
+    };
+    // Reuse the existing bounded, cache-only pan preparation and exact tile
+    // handoff. Do not change the camera until the wider cached view is ready.
+    const manager = root._gisPanTileContinuity;
+    if (step < 0 && gisFractionalZoomAllowed() && manager && !manager.disposed &&
+        !manager.pendingCommit && !manager.activeDrag &&
+        scene.tileMap.dataset.gpsNavOverscan !== "1" &&
+        manager.generation === scene.generation &&
+        manager.width === root.clientWidth && manager.height === root.clientHeight){
+      const drag = {};
+      if (manager.begin(drag)){
+        const pending = {manager,drag};
+        wheelCommit = pending;
+        const finish = () => {
+          if (wheelCommit !== pending) return;
+          wheelCommit = null;
+          if (!wheelSceneCurrent(scene)){ releaseGisPanPreparedTiles(root); return; }
+          commitZoom();
+        };
+        manager.finish(drag,{lat:newLat,lon:newLon,zoom:newZoom},finish,finish);
+        return;
+      }
+    }
+    commitZoom();
   };
 
   root.addEventListener("wheel", (ev) => {
@@ -75651,6 +75709,8 @@ function attachWheelZoom(root, lat, lon, zoom, layer){
     ev.preventDefault();
 
     const rect = tileMap.getBoundingClientRect();
+    // A new accepted gesture supersedes any pending cache-only wheel commit.
+    cancelPendingWheelCommit();
     // A stale-scene cancellation also clears lastCursor: reassign it afterwards.
     if (st.scene && !wheelSceneCurrent(st.scene)) cancelWheel();
     st.lastCursor = {
@@ -111265,11 +111325,21 @@ const tmarGpsIntegration=(()=>{
    const width=v.getBoundingClientRect().width,available=box.clientWidth-1,base=parseFloat(getComputedStyle(v).fontSize);
    if(width>available&&available>0&&finite(base))v.style.fontSize=Math.floor(base*available/width*100)/100+"px";
  }
+ function fitHudActionLabels(){
+   if(!hudActive)return;
+   for(const b of $("gpsMobileHud").querySelectorAll(".gps-hud-actions button")){
+     if(!b.clientWidth)continue;
+     b.style.removeProperty("font-size");
+     const c=getComputedStyle(b),range=document.createRange();range.selectNodeContents(b);
+     const actual=range.getBoundingClientRect().width,available=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-1,base=parseFloat(c.fontSize);
+     if(actual>available&&available>0&&finite(base))b.style.fontSize=Math.floor(base*available/actual*100)/100+"px";
+   }
+ }
  function refreshHudGeometry(force=false){
    if(hudActive){
      const h=Math.ceil($("gpsMobileHud").parentElement.getBoundingClientRect().height);
      if(h>0&&h!==hudHeight){hudHeight=h;document.body.style.setProperty("--gps-rec-hud-height",h+"px");force=true}
-     fitHudTime();
+     fitHudTime();fitHudActionLabels();
    }
    if(force)hudReflow=true;
    if(!hudReflow||hudFrame)return;
@@ -111294,6 +111364,7 @@ const tmarGpsIntegration=(()=>{
  }
  function dismissHudDetails(){
    closeStyle();setExportChooser(false);
+   $("gpsRecorderBody").scrollTop=0;
    const d=$("gpsRecorderDialog");if(d.open){minimizeClosures++;d.close()}
    document.body.classList.remove("gps-rec-hud-details");
    if(hudActive)refreshHudGeometry(true);
@@ -111322,8 +111393,14 @@ const tmarGpsIntegration=(()=>{
    hudText("gpsHudAction",m==="stopped"?tr("hudFinish"):rec?tr("pause"):tr(m==="paused"?"resume":"start"));
    $("gpsHudStop").disabled=$("gpsStop").disabled;
    $("gpsHudFollow").disabled=$("gpsFollow").disabled;$("gpsHudFollow").setAttribute("aria-pressed",String($("gpsFollow").checked));
-   $("gpsHudNorth").setAttribute("aria-pressed",String(nav.mode()==="north"));
-   $("gpsHudAuto").setAttribute("aria-pressed",String(nav.mode()==="direction"));
+   const north=nav.mode()==="north",orientation=$("gpsHudNorth");
+   orientation.setAttribute("aria-pressed",String(north));
+   orientation.setAttribute("aria-label",tr(north?"navNorth":"navDirection"));
+   orientation.title=tr(north?"navNorth":"navDirection");
+   hudText("gpsHudNorth",north?"N \u2191":tr("navDirection").split(/\s+/)[0]+" \u2191");
+   const compassReady=$("gpsCompassEnable").dataset.compassState==="available";
+   $("gpsRecorderCompassRow").dataset.compassReady=String(compassReady);
+   $("gpsCompassHint").dataset.compassReady=String(compassReady);
    const details=hudActive&&$("gpsRecorderDialog").open;
    $("gpsHudOptions").setAttribute("aria-expanded",String(details));
    document.body.classList.toggle("gps-rec-hud-details",details);
@@ -111704,13 +111781,12 @@ const tmarGpsIntegration=(()=>{
    const on=(id,fn)=>$(id).addEventListener("click",fn);
    on("btnGpsRecorder",()=>{if(d.open||hudActive)minimize();else open(true)});
    on("gpsHudToggle",minimize);
-   on("gpsHudOptions",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(current?.status!=="stopped");update()}});
+   on("gpsHudOptions",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(true);update()}});
    on("gpsHudReturn",()=>{dismissHudDetails();$("gpsHudOptions").focus();update()});
    on("gpsHudAction",()=>{const action=$("gpsHudAction").dataset.action;if(action==="pause")void pause();else if(action==="details"){showHudDetails(false);update()}else void start()});
    on("gpsHudStop",()=>void stop());
    on("gpsHudFollow",()=>{if(!$("gpsFollow").disabled)$("gpsFollow").click()});
-   on("gpsHudNorth",()=>{nav.north();update()});
-   on("gpsHudAuto",()=>{if(watch===null||current?.status!=="recording"){nav.north();msg("navStartRequired")}else{enableCompassForRecorder();nav.choose("direction")}update()});
+   on("gpsHudNorth",()=>{if(nav.mode()==="direction"){nav.north()}else if(watch===null||current?.status!=="recording"){nav.north();msg("navStartRequired")}else{enableCompassForRecorder();nav.choose("direction")}update()});
    if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(hudActive)refreshHudGeometry()});observer.observe($("gpsMobileHud").parentElement)}
    d.addEventListener("cancel",e=>{e.preventDefault();close()});
    d.addEventListener("close",()=>{if(minimizeClosures>0)minimizeClosures--;else if(watch!==null)interrupt("closedPause");update()});
@@ -111776,7 +111852,7 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
  <div id="gpsRecorderHead" class="app-modal-head">
   <strong id="gpsRecorderTitle" data-gps-i="title">REGISTRA TRACCIA GPS</strong>
   <div class="gps-head-controls" data-no-drag>
-   <button type="button" id="gpsHudReturn" class="gps-head-control" hidden data-gps-i="hudReturn">Torna mappa</button>
+   <button type="button" id="gpsHudReturn" class="gps-head-control app-modal-close" hidden data-gps-aria="hudReturn"></button>
    <button type="button" id="gpsRecorderConfigBtn" class="gps-head-control" data-gps-aria="settings" aria-expanded="false" aria-controls="gpsRecorderSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></button>
   </div>
  </div>
@@ -111794,18 +111870,18 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
   </section>
    </section>
    <output id="gpsFixQuality" data-quality="idle" aria-live="off">Posizione inattiva</output>
-  <div class="gps-row">
+  <div class="gps-row" id="gpsRecorderControlRow">
    <button type="button" id="gpsStart" class="gps-primary" data-gps-i="start">Avvia</button>
    <button type="button" id="gpsPause" data-gps-i="pause">Pausa</button>
    <button type="button" id="gpsStop" class="gps-stop" data-gps-i="stop">Stop</button>
   </div>
   <div id="gpsFollowRow"><label class="gps-check"><input id="gpsFollow" type="checkbox" aria-describedby="gpsFollowHint"><span data-gps-i="autoCenter">Autocentro</span></label><button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button></div>
   <div id="gpsFollowHint" role="status" class="gps-note">Autocentro disattivato</div>
-  <div class="gps-row"><button type="button" id="gpsCompassEnable" data-compass-state="idle" aria-pressed="false" aria-describedby="gpsCompassHint"><span class="gps-compass-dot" aria-hidden="true"></span><span data-gps-i="enableCompass">Bussola</span><span id="gpsCompassStateLabel">Disattivata</span></button></div>
+  <div class="gps-row" id="gpsRecorderCompassRow"><button type="button" id="gpsCompassEnable" data-compass-state="idle" aria-pressed="false" aria-describedby="gpsCompassHint"><span class="gps-compass-dot" aria-hidden="true"></span><span data-gps-i="enableCompass">Bussola</span><span id="gpsCompassStateLabel">Disattivata</span></button></div>
   <div id="gpsCompassHint" data-gps-i="compassHint">Abilita o disabilita la bussola; per orientare la mappa scegli Direzione in alto (offline forzato).</div>
   <section id="gpsRecorderSettings" hidden aria-labelledby="gpsSettingsTitle">
    <h3 id="gpsSettingsTitle" data-gps-i="settings">Impostazioni</h3>
-<label><span data-gps-i="sampling">Campionamento</span><select id="gpsMode"><option value="time" data-gps-i="timeOnly">Tempo</option><option value="distance" data-gps-i="distanceOnly">Distanza</option><option value="and" selected data-gps-i="both">Tempo E distanza</option><option value="or" data-gps-i="either">Tempo O distanza</option></select></label>
+<label id="gpsSamplingLabel"><span data-gps-i="sampling">Campionamento</span><select id="gpsMode"><option value="time" data-gps-i="timeOnly">Tempo</option><option value="distance" data-gps-i="distanceOnly">Distanza</option><option value="and" selected data-gps-i="both">Tempo E distanza</option><option value="or" data-gps-i="either">Tempo O distanza</option></select></label>
    <label><span data-gps-i="seconds">Intervallo (s)</span><span class="gps-stepper"><input id="gpsSeconds" type="number" min="1" max="3600" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsSeconds" data-gps-dir="1" aria-label="Increase">▲</button><button type="button" data-gps-step="gpsSeconds" data-gps-dir="-1" aria-label="Decrease">▼</button></span></span></label>
    <label><span data-gps-i="metres">Intervallo (m)</span><span class="gps-stepper"><input id="gpsMetres" type="number" min="1" max="100000" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsMetres" data-gps-dir="1" aria-label="Increase">▲</button><button type="button" data-gps-step="gpsMetres" data-gps-dir="-1" aria-label="Decrease">▼</button></span></span></label>
    <label><span data-gps-i="maxAccuracy">Precisione max (m)</span><input id="gpsAccuracy" type="number" min="1" max="10000" placeholder="—"></label>

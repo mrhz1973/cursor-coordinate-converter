@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-10T15:15:44.488Z",
+  "scope": "Build338 mobile UX experimental candidate, isolated Windows Edge, synthetic GPS",
+  "tests": [
+    {
+      "name": "local HUD build; boot never starts GPS or compass",
+      "pass": true
+    },
+    {
+      "name": "desktop REC and style dialog use shared dark and light palette",
+      "pass": true
+    },
+    {
+      "name": "non-GIS dialog remains native modal; cancel does not start acquisition",
+      "pass": true
+    },
+    {
+      "name": "review: GIS REC and style dialogs non-modal, explicit close and map remains interactive",
+      "pass": true
+    },
+    {
+      "name": "review: non-GIS REC and style modal; ESC closes only active dialog without GPS",
+      "pass": true
+    },
+    {
+      "name": "mobile REC replaces title and toolbar; map not covered by modal",
+      "pass": true
+    },
+    {
+      "name": "north is actionable; Auto before Start has feedback without acquiring GPS",
+      "pass": true
+    },
+    {
+      "name": "true REC clock starts before samples; one explicit watcher",
+      "pass": true
+    },
+    {
+      "name": "six HUD metrics mirror canonical recorder values",
+      "pass": true
+    },
+    {
+      "name": "autocenter and direction reuse same state; North exits rotation",
+      "pass": true
+    },
+    {
+      "name": "settings field mask and Undo share canonical preferences; return preserves watcher",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 320x640",
+      "pass": true
+    },
+    {
+      "name": "one-line four-button HUD 320x640",
+      "pass": true
+    },
+    {
+      "name": "settings-only layout, X and gear reset scroll 320x640",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 390x844",
+      "pass": true
+    },
+    {
+      "name": "one-line four-button HUD 390x844",
+      "pass": true
+    },
+    {
+      "name": "settings-only layout, X and gear reset scroll 390x844",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 768x1024",
+      "pass": true
+    },
+    {
+      "name": "one-line four-button HUD 768x1024",
+      "pass": true
+    },
+    {
+      "name": "settings-only layout, X and gear reset scroll 768x1024",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 844x390",
+      "pass": true
+    },
+    {
+      "name": "one-line four-button HUD 844x390",
+      "pass": true
+    },
+    {
+      "name": "settings-only layout, X and gear reset scroll 844x390",
+      "pass": true
+    },
+    {
+      "name": "minimize restores header and reopen preserves recording",
+      "pass": true
+    },
+    {
+      "name": "pause/resume uses canonical recording controls",
+      "pass": true
+    },
+    {
+      "name": "Stop from HUD opens finalization; clock freezes; save retains sample",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 0,
+  "interceptErrors": [],
+  "sha256": "ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0",
+  "testSha256": "33c44fd8459ce85f21f215edef15b360fb01797855d30b35bb6b47bf44150e00",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "passed": 26,
+  "total": 26,
+  "finishedAt": "2026-12-10T15:15:56.834Z"
+}

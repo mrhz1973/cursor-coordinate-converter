@@ -1,0 +1,102 @@
+[
+  {
+    "before": "if (!Number.isFinite(factor) || Math.abs(factor - 1) < 0.002){",
+    "after": "// Zoom-out preview cannot shrink the only ready raster plane.\n    if (!Number.isFinite(factor) || factor < 1 || Math.abs(factor - 1) < 0.002){"
+  },
+  {
+    "before": "    cancel(kind, wasGesture);\n  }\n  function isRequired(s)",
+    "after": "    const wheelFallback = m.pendingCommit?.wheelFallback;\n    cancel(kind, wasGesture && !wheelFallback);\n    // A cache miss/timeout during a wheel zoom uses the canonical render.\n    // Explicit cancellation never invokes this fallback.\n    if (wheelFallback) wheelFallback();\n  }\n  function isRequired(s)"
+  },
+  {
+    "before": "  m.finish = (drag, target, commit) => {",
+    "after": "  m.finish = (drag, target, commit, wheelFallback = null) => {"
+  },
+  {
+    "before": "    m.pendingCommit={epoch:m.epoch,commit,target};",
+    "after": "    m.pendingCommit={epoch:m.epoch,commit,target,wheelFallback};"
+  },
+  {
+    "before": "  let wheelPreview = null;\n  const clearWheelPreview",
+    "after": "  let wheelPreview = null;\n  let wheelCommit = null;\n  const cancelPendingWheelCommit = () => {\n    const pending = wheelCommit;\n    wheelCommit = null;\n    if (pending && pending.manager.pendingCommit && pending.manager.activeDrag === pending.drag){\n      pending.manager.cancel();\n    }\n  };\n  const clearWheelPreview"
+  },
+  {
+    "before": "  const cancelWheel = () => {\n    if (st.idleTimer != null)",
+    "after": "  const cancelWheel = () => {\n    cancelPendingWheelCommit();\n    if (st.idleTimer != null)"
+  },
+  {
+    "before": "if (root._gisWheelPreviewActive && typeof root._gisWheelCancel === \"function\")\n          root._gisWheelCancel();",
+    "after": "if ((root._gisWheelPreviewActive || wheelCommit) && typeof root._gisWheelCancel === \"function\")\n          root._gisWheelCancel();"
+  },
+  {
+    "before": "    state.viewCenter = { lat: newLat, lon: newLon };\n    state.mapZoom    = newZoom;\n    saveStore();\n    renderTileMap(anchor.lat, anchor.lon, newZoom);\n  };\n\n  root.addEventListener(\"wheel\",",
+    "after": "    const commitZoom = () => {\n      if (!wheelSceneCurrent(scene)) return;\n      state.viewCenter = { lat: newLat, lon: newLon };\n      state.mapZoom    = newZoom;\n      saveStore();\n      renderTileMap(anchor.lat, anchor.lon, newZoom);\n    };\n    // Reuse the existing bounded, cache-only pan preparation and exact tile\n    // handoff. Do not change the camera until the wider cached view is ready.\n    const manager = root._gisPanTileContinuity;\n    if (step < 0 && gisFractionalZoomAllowed() && manager && !manager.disposed &&\n        !manager.pendingCommit && !manager.activeDrag &&\n        scene.tileMap.dataset.gpsNavOverscan !== \"1\" &&\n        manager.generation === scene.generation &&\n        manager.width === root.clientWidth && manager.height === root.clientHeight){\n      const drag = {};\n      if (manager.begin(drag)){\n        const pending = {manager,drag};\n        wheelCommit = pending;\n        const finish = () => {\n          if (wheelCommit !== pending) return;\n          wheelCommit = null;\n          if (!wheelSceneCurrent(scene)){ releaseGisPanPreparedTiles(root); return; }\n          commitZoom();\n        };\n        manager.finish(drag,{lat:newLat,lon:newLon,zoom:newZoom},finish,finish);\n        return;\n      }\n    }\n    commitZoom();\n  };\n\n  root.addEventListener(\"wheel\","
+  },
+  {
+    "before": "    // A stale-scene cancellation also clears lastCursor: reassign it afterwards.\n    if (st.scene && !wheelSceneCurrent(st.scene)) cancelWheel();",
+    "after": "    // A new accepted gesture supersedes any pending cache-only wheel commit.\n    cancelPendingWheelCommit();\n    // A stale-scene cancellation also clears lastCursor: reassign it afterwards.\n    if (st.scene && !wheelSceneCurrent(st.scene)) cancelWheel();"
+  },
+  {
+    "before": "#gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}\n",
+    "after": "#gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}\n/* GPS REC mobile UX — compact HUD and single settings exit. */\nbody.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.3fr)}\nbody.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions button{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(10px,3vw,12px);padding-inline:3px}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead{flex-wrap:nowrap;align-items:center}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead strong{flex:1 1 auto;font-size:clamp(12px,3.3vw,16px);overflow-wrap:normal}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead .gps-head-controls{flex:0 0 auto}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderConfigBtn,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderStatus,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFixQuality,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderControlRow,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowRow,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowHint{display:none!important}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderCompassRow[data-compass-ready=\"true\"],\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsCompassHint[data-compass-ready=\"true\"]{display:none!important}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings{border-top:0;margin-top:0;padding-top:0}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsSamplingLabel{grid-template-columns:minmax(0,1fr);gap:3px}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;max-width:100%;font-size:16px;padding-inline:5px}\n"
+  },
+  {
+    "before": "  <button type=\"button\" id=\"gpsHudNorth\" data-gps-aria=\"navNorth\" aria-pressed=\"true\">N ↑</button>\n  <button type=\"button\" id=\"gpsHudAuto\" data-gps-i=\"hudAuto\" data-gps-aria=\"navDirection\" aria-pressed=\"false\">Auto</button>\n",
+    "after": "  <button type=\"button\" id=\"gpsHudNorth\" data-gps-aria=\"navNorth\" aria-pressed=\"true\">N ↑</button>\n"
+  },
+  {
+    "before": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control\" hidden data-gps-i=\"hudReturn\">Torna mappa</button>",
+    "after": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control\" hidden data-gps-aria=\"hudReturn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>"
+  },
+  {
+    "before": "  <div class=\"gps-row\">\n   <button type=\"button\" id=\"gpsStart\"",
+    "after": "  <div class=\"gps-row\" id=\"gpsRecorderControlRow\">\n   <button type=\"button\" id=\"gpsStart\""
+  },
+  {
+    "before": "<div class=\"gps-row\"><button type=\"button\" id=\"gpsCompassEnable\"",
+    "after": "<div class=\"gps-row\" id=\"gpsRecorderCompassRow\"><button type=\"button\" id=\"gpsCompassEnable\""
+  },
+  {
+    "before": "<label><span data-gps-i=\"sampling\">Campionamento</span><select id=\"gpsMode\">",
+    "after": "<label id=\"gpsSamplingLabel\"><span data-gps-i=\"sampling\">Campionamento</span><select id=\"gpsMode\">"
+  },
+  {
+    "before": " function refreshHudGeometry(force=false){",
+    "after": " function fitHudActionLabels(){\n   if(!hudActive)return;\n   for(const b of $(\"gpsMobileHud\").querySelectorAll(\".gps-hud-actions button\")){\n     if(!b.clientWidth)continue;\n     b.style.removeProperty(\"font-size\");\n     const c=getComputedStyle(b),range=document.createRange();range.selectNodeContents(b);\n     const actual=range.getBoundingClientRect().width,available=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-1,base=parseFloat(c.fontSize);\n     if(actual>available&&available>0&&finite(base))b.style.fontSize=Math.floor(base*available/actual*100)/100+\"px\";\n   }\n }\n function refreshHudGeometry(force=false){"
+  },
+  {
+    "before": "     fitHudTime();",
+    "after": "     fitHudTime();fitHudActionLabels();"
+  },
+  {
+    "before": "   closeStyle();setExportChooser(false);\n   const d=$(\"gpsRecorderDialog\");if(d.open){minimizeClosures++;d.close()}",
+    "after": "   closeStyle();setExportChooser(false);\n   $(\"gpsRecorderBody\").scrollTop=0;\n   const d=$(\"gpsRecorderDialog\");if(d.open){minimizeClosures++;d.close()}"
+  },
+  {
+    "before": "   $(\"gpsHudNorth\").setAttribute(\"aria-pressed\",String(nav.mode()===\"north\"));\n   $(\"gpsHudAuto\").setAttribute(\"aria-pressed\",String(nav.mode()===\"direction\"));",
+    "after": "   const north=nav.mode()===\"north\",orientation=$(\"gpsHudNorth\");\n   orientation.setAttribute(\"aria-pressed\",String(north));\n   orientation.setAttribute(\"aria-label\",tr(north?\"navNorth\":\"navDirection\"));\n   orientation.title=tr(north?\"navNorth\":\"navDirection\");\n   hudText(\"gpsHudNorth\",north?\"N \\u2191\":tr(\"navDirection\").split(/\\s+/)[0]+\" \\u2191\");\n   const compassReady=$(\"gpsCompassEnable\").dataset.compassState===\"available\";\n   $(\"gpsRecorderCompassRow\").dataset.compassReady=String(compassReady);\n   $(\"gpsCompassHint\").dataset.compassReady=String(compassReady);"
+  },
+  {
+    "before": "on(\"gpsHudOptions\",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(current?.status!==\"stopped\");update()}});",
+    "after": "on(\"gpsHudOptions\",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(true);update()}});"
+  },
+  {
+    "before": "   on(\"gpsHudNorth\",()=>{nav.north();update()});\n   on(\"gpsHudAuto\",()=>{if(watch===null||current?.status!==\"recording\"){nav.north();msg(\"navStartRequired\")}else{enableCompassForRecorder();nav.choose(\"direction\")}update()});",
+    "after": "   on(\"gpsHudNorth\",()=>{if(nav.mode()===\"direction\"){nav.north()}else if(watch===null||current?.status!==\"recording\"){nav.north();msg(\"navStartRequired\")}else{enableCompassForRecorder();nav.choose(\"direction\")}update()});"
+  },
+  {
+    "before": "const APP_BUILD_NUM = 337;",
+    "after": "const APP_BUILD_NUM = 338;"
+  },
+  {
+    "before": "const APP_BUILD_DETAIL = \"REC: HUD mobile, timer compatto e tema condiviso.\";",
+    "after": "const APP_BUILD_DETAIL = \"REC mobile: comandi e campionamento; continuità zoom out da cache.\";"
+  },
+  {
+    "before": "body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}",
+    "after": "body.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;margin:0;padding:0}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn.app-modal-close::before{content:\"×\"!important;display:block!important;color:var(--text);font-size:17px}"
+  },
+  {
+    "before": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control\" hidden data-gps-aria=\"hudReturn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>",
+    "after": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control app-modal-close\" hidden data-gps-aria=\"hudReturn\"></button>"
+  }
+]
