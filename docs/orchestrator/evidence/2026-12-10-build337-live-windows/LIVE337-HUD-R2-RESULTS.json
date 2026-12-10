@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-10T08:49:58.157Z",
+  "scope": "Build337 direct HTTPS LIVE HUD QA, isolated Windows Edge, synthetic GPS",
+  "tests": [
+    {
+      "name": "local HUD build; boot never starts GPS or compass",
+      "pass": true
+    },
+    {
+      "name": "desktop REC and style dialog use shared dark and light palette",
+      "pass": true
+    },
+    {
+      "name": "non-GIS dialog remains native modal; cancel does not start acquisition",
+      "pass": true
+    },
+    {
+      "name": "review: GIS REC and style dialogs non-modal, explicit close and map remains interactive",
+      "pass": true
+    },
+    {
+      "name": "review: non-GIS REC and style modal; ESC closes only active dialog without GPS",
+      "pass": true
+    },
+    {
+      "name": "mobile REC replaces title and toolbar; map not covered by modal",
+      "pass": true
+    },
+    {
+      "name": "north is actionable; Auto before Start has feedback without acquiring GPS",
+      "pass": true
+    },
+    {
+      "name": "true REC clock starts before samples; one explicit watcher",
+      "pass": true
+    },
+    {
+      "name": "six HUD metrics mirror canonical recorder values",
+      "pass": true
+    },
+    {
+      "name": "autocenter and direction reuse same state; North exits rotation",
+      "pass": true
+    },
+    {
+      "name": "settings field mask and Undo share canonical preferences; return preserves watcher",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 320x640",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 390x844",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 768x1024",
+      "pass": true
+    },
+    {
+      "name": "timer and touch geometry 844x390",
+      "pass": true
+    },
+    {
+      "name": "minimize restores header and reopen preserves recording",
+      "pass": true
+    },
+    {
+      "name": "pause/resume uses canonical recording controls",
+      "pass": true
+    },
+    {
+      "name": "Stop from HUD opens finalization; clock freezes; save retains sample",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "blockedSecondary": 76,
+  "interceptErrors": [],
+  "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+  "testSha256": "698eb1b74749b0deced83133892b89dc31861933b7618d5035603ca2e304b115",
+  "url": "https://ionos-n8n-new.tailc01234.ts.net/gis?v=40e2c85f",
+  "documentRequestId": "5CACE521A827563C533098C0C60DB9AE",
+  "httpStatus": 200,
+  "docEncoding": "gzip",
+  "documentFinished": true,
+  "documentFailed": null,
+  "decodedBytes": 11557899,
+  "readiness": {
+    "ready": "complete",
+    "build": 337,
+    "boot": false,
+    "gps": "object",
+    "archive": false
+  },
+  "liveCapture": {
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "bytes": 11557899
+  },
+  "verifiedDocuments": [
+    {
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "bytes": 11557899
+    }
+  ],
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "passed": 18,
+  "total": 18,
+  "finishedAt": "2026-12-10T08:50:09.451Z"
+}
