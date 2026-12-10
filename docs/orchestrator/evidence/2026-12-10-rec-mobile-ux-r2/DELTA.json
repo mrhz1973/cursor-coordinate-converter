@@ -1,0 +1,50 @@
+[
+  {
+    "before": "#gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}\n",
+    "after": "#gpsHudDetailsStats{margin:.5em 0;color:var(--muted);font-variant-numeric:tabular-nums}\n/* GPS REC mobile UX — compact HUD and single settings exit. */\nbody.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.3fr)}\nbody.gis-mode.gps-rec-hud #gpsMobileHud .gps-hud-actions button{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(10px,3vw,12px);padding-inline:3px}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead{flex-wrap:nowrap;align-items:center}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead strong{flex:1 1 auto;font-size:clamp(12px,3.3vw,16px);overflow-wrap:normal}\nbody.gis-mode.gps-rec-hud #gpsRecorderHead .gps-head-controls{flex:0 0 auto}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderHead #gpsHudReturn{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderConfigBtn,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderStatus,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFixQuality,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderControlRow,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowRow,\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsFollowHint{display:none!important}\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsRecorderCompassRow[data-compass-ready=\"true\"],\nbody.gis-mode.gps-rec-hud #gpsRecorderDialog #gpsCompassHint[data-compass-ready=\"true\"]{display:none!important}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings{border-top:0;margin-top:0;padding-top:0}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsSamplingLabel{grid-template-columns:minmax(0,1fr);gap:3px}\nbody.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;max-width:100%;font-size:16px;padding-inline:5px}\n"
+  },
+  {
+    "before": "  <button type=\"button\" id=\"gpsHudNorth\" data-gps-aria=\"navNorth\" aria-pressed=\"true\">N ↑</button>\n  <button type=\"button\" id=\"gpsHudAuto\" data-gps-i=\"hudAuto\" data-gps-aria=\"navDirection\" aria-pressed=\"false\">Auto</button>\n",
+    "after": "  <button type=\"button\" id=\"gpsHudNorth\" data-gps-aria=\"navNorth\" aria-pressed=\"true\">N ↑</button>\n"
+  },
+  {
+    "before": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control\" hidden data-gps-i=\"hudReturn\">Torna mappa</button>",
+    "after": "<button type=\"button\" id=\"gpsHudReturn\" class=\"gps-head-control\" hidden data-gps-aria=\"hudReturn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>"
+  },
+  {
+    "before": "  <div class=\"gps-row\">\n   <button type=\"button\" id=\"gpsStart\"",
+    "after": "  <div class=\"gps-row\" id=\"gpsRecorderControlRow\">\n   <button type=\"button\" id=\"gpsStart\""
+  },
+  {
+    "before": "<div class=\"gps-row\"><button type=\"button\" id=\"gpsCompassEnable\"",
+    "after": "<div class=\"gps-row\" id=\"gpsRecorderCompassRow\"><button type=\"button\" id=\"gpsCompassEnable\""
+  },
+  {
+    "before": "<label><span data-gps-i=\"sampling\">Campionamento</span><select id=\"gpsMode\">",
+    "after": "<label id=\"gpsSamplingLabel\"><span data-gps-i=\"sampling\">Campionamento</span><select id=\"gpsMode\">"
+  },
+  {
+    "before": " function refreshHudGeometry(force=false){",
+    "after": " function fitHudActionLabels(){\n   if(!hudActive)return;\n   for(const b of $(\"gpsMobileHud\").querySelectorAll(\".gps-hud-actions button\")){\n     if(!b.clientWidth)continue;\n     b.style.removeProperty(\"font-size\");\n     const c=getComputedStyle(b),range=document.createRange();range.selectNodeContents(b);\n     const actual=range.getBoundingClientRect().width,available=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-1,base=parseFloat(c.fontSize);\n     if(actual>available&&available>0&&finite(base))b.style.fontSize=Math.floor(base*available/actual*100)/100+\"px\";\n   }\n }\n function refreshHudGeometry(force=false){"
+  },
+  {
+    "before": "     fitHudTime();",
+    "after": "     fitHudTime();fitHudActionLabels();"
+  },
+  {
+    "before": "   closeStyle();setExportChooser(false);\n   const d=$(\"gpsRecorderDialog\");if(d.open){minimizeClosures++;d.close()}",
+    "after": "   closeStyle();setExportChooser(false);\n   $(\"gpsRecorderBody\").scrollTop=0;\n   const d=$(\"gpsRecorderDialog\");if(d.open){minimizeClosures++;d.close()}"
+  },
+  {
+    "before": "   $(\"gpsHudNorth\").setAttribute(\"aria-pressed\",String(nav.mode()===\"north\"));\n   $(\"gpsHudAuto\").setAttribute(\"aria-pressed\",String(nav.mode()===\"direction\"));",
+    "after": "   const north=nav.mode()===\"north\",orientation=$(\"gpsHudNorth\");\n   orientation.setAttribute(\"aria-pressed\",String(north));\n   orientation.setAttribute(\"aria-label\",tr(north?\"navNorth\":\"navDirection\"));\n   orientation.title=tr(north?\"navNorth\":\"navDirection\");\n   hudText(\"gpsHudNorth\",north?\"N \\u2191\":tr(\"navDirection\").split(/\\s+/)[0]+\" \\u2191\");\n   const compassReady=$(\"gpsCompassEnable\").dataset.compassState===\"available\";\n   $(\"gpsRecorderCompassRow\").dataset.compassReady=String(compassReady);\n   $(\"gpsCompassHint\").dataset.compassReady=String(compassReady);"
+  },
+  {
+    "before": "on(\"gpsHudOptions\",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(current?.status!==\"stopped\");update()}});",
+    "after": "on(\"gpsHudOptions\",()=>{if(d.open){dismissHudDetails();update()}else{showHudDetails(true);update()}});"
+  },
+  {
+    "before": "   on(\"gpsHudNorth\",()=>{nav.north();update()});\n   on(\"gpsHudAuto\",()=>{if(watch===null||current?.status!==\"recording\"){nav.north();msg(\"navStartRequired\")}else{enableCompassForRecorder();nav.choose(\"direction\")}update()});",
+    "after": "   on(\"gpsHudNorth\",()=>{if(nav.mode()===\"direction\"){nav.north()}else if(watch===null||current?.status!==\"recording\"){nav.north();msg(\"navStartRequired\")}else{enableCompassForRecorder();nav.choose(\"direction\")}update()});"
+  }
+]
