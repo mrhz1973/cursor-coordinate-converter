@@ -1,0 +1,18 @@
+# Build337 — zoom-out: riproduzione e candidato R2
+
+10/12/2026. HEAD pre-pass 68a93ed65cabd4d2123d0bd2b3f88d02b2c14a01 verificata tramite git ls-remote Windows. Operatore segnala riquadri vuoti dopo zoom out con CyclOSM. Build337 LIVE invariata. Nessuna modifica VPS, proxy, rete, dati operativi o runtime canonico.
+
+## Riproduzione
+Edge Windows isolato, profilo temporaneo, HTML Build337 SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960, nessun accesso provider o coordinate operatore. Getter cache sostituito esclusivamente nel runner da immagini sintetiche; GPS simulato. Viewport mappa 1574x654. Misura campionata dei rettangoli di immagini caricate e visibili, non pixel screenshot; non conta il canvas underlay. Baseline iniziale 100%; durante anteprima wheel-out scale(0.5) copertura 35,8%; dopo commit z14, 21 tile esatte pending, copertura immagini esatte 0%, underlay presente; a completamento 100%. La riproduzione dimostra un difetto transitorio di contrazione e attesa, non accerta la durata o causa dei vuoti nello specifico browser operatore. [Baseline](ZOOM-BASELINE-RESULTS.json).
+
+## Candidato
+R1: impedire scale<1 nella sola anteprima wheel; 100% durante gesto, ma non risolve intervallo pending dopo commit. [R1](ZOOM-CANDIDATE-RESULTS.json).
+R2: riusare il manager bounded cache-only del pan per preparare il nuovo campo visivo prima di modificare camera/persistenza. Handoff esatto di tile gia decodificate; nessun endpoint o fetch aggiunto. Fallback alla normale renderizzazione se la cache manca o il manager fallisce; cancellazione esplicita non invoca fallback. Zoom-in mantiene preview. Delta reversibile 9 sostituzioni, SHA candidato d19a17dcb74acddfa50cc7c3ecfcc262e8b65914f97bf99acbb2c194edc7257c. Riproduzione da blob Build337 in gps-integration-local.html mediante prepare-zoom-r2.cjs; marker build invariato, non e un runtime da distribuire.
+
+## Evidenze
+R2 cache ritardata con disponibilita globale dopo 850 ms: 100% iniziale, 100% anteprima, 100% durante commit-pending (camera z15 ancora canonica), 100% a z14. Il pattern di latenza R2 differisce dal ritardo per-read della baseline; la metrica di preview e il mantenimento della vecchia scena sono verificati, non e un benchmark comparativo di tempo. [R2](ZOOM-R2-RESULTS.json). Receipt R2 ricostruita dal RESULT JSON osservato PID4160 exit0, poiche il runner supplementare aveva sovrascritto il file locale; supplemento preservato byte per byte. I runner originali hanno nome di output condiviso: archiviare separatamente ogni esito prima del successivo.
+Supplemento PASS: cancellazione durante preparazione, nessun commit tardivo o frame residuo; cache miss -> zoom canonico con 21 tile mancanti esplicite; fractional out 14.5 ->14 con copertura 100%; zoom-in preview conservata (scale 1.41421) e commit 14.5 copertura 100%. Zero eccezioni, errori intercettazione e chiamate GPS in tutte le prove. [Supplemento](ZOOM-R2-SUPPLEMENT-RESULTS.json).
+Limiti: prova cache sintetica su desktop, campionamento discreto; non dimostra continuita frame-by-frame o immagini quando cache/provider indisponibili. Il ramo online non in cache conserva l idratazione normale. Pan/pinch, resize, gesture rapida e review completa del bundle DELICATO restano da qualificare.
+
+## Gate
+CANDIDATE_ZOOM_OUT_R2_SCOPED_PASS, NOT LIVE. Nessuna chiusura GPS o cartografia; priorita cartografia HTTPS e relativo pacchetto amministrativo invariati, cache HTTP separata. NEXT: review del delta e regressione dei controlli pan/pinch/resize, gestione del bundle runtime canonico con build bump e gate; nessun deploy del candidato diagnostico.
