@@ -1,0 +1,26 @@
+{
+  "head": "66af66a6aaa8a460e4921a09b7d7edbd32792499",
+  "status": "COMPOSED_CANDIDATE_NOT_INSTALLED",
+  "baseline": {
+    "cartoProxy": "9b5043243988ba8dfe53921cd13c9929ad6682072d877ef926dbbee4381dc430",
+    "cartoLocations": "4d6ea66262160fdee8b49fe05e19c86916d1c88eb0253e8895d9a73e663b499b",
+    "cacheProxy": "ce9c316bf1cb72493568cde4525d97123a2e7d82026284587ff09206c1530561",
+    "cacheLocations": "61eebc8692c396b8bf3b328a5a00b50d0986c108f2282af41c5d0b396b2ceeb9",
+    "liveProxy": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+    "liveLocations": "f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6",
+    "liveCommon": "35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5"
+  },
+  "composition": {
+    "proxySha256": "1376fe849be231985ffdfc46407dc5424b2051436c0ebfb60982a9f7a825459c",
+    "locationsSha256": "ebe7163585f1ab3f7ac64414295a087bd9bf7de470e6fc23a5f2db04f6fd0dc1"
+  },
+  "checks": [
+    "common watchdog byte-identical",
+    "cache delta reversible; tile validation and watchdog retained",
+    "cache validator header confined to GIS document location",
+    "cartography-only variant retains no-store",
+    "tile route and origin checks identical",
+    "tile MIME/length/signature validation identical"
+  ],
+  "activation": "Cartography first; cache optional only after OPSEC review. No production writes."
+}

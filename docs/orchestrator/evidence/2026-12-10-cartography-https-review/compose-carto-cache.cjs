@@ -1,0 +1,43 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=__dirname,git=path.join(process.env.ProgramFiles,'Git','cmd','git.exe'),head='66af66a6aaa8a460e4921a09b7d7edbd32792499';
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const get=p=>cp.execFileSync(git,['cat-file','blob',head+':'+p],{cwd:root,maxBuffer:40*1024*1024,windowsHide:true,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
+const cart='docs/orchestrator/evidence/2026-12-10-cartography-https-candidate/',cache='docs/orchestrator/evidence/2026-12-08-gis-cache-private-r2/',base='docs/orchestrator/evidence/2026-11-09-gpt-routing-280/infra/';
+const c=get(cart+'gis_same_origin_proxy.py'),n=get(cart+'goi-gis-https443.locations.conf'),r=get(cache+'gis_same_origin_proxy.py'),rn=get(cache+'goi-gis-https443.locations.conf'),b=get(base+'proxy/gis_same_origin_proxy.py'),bn=get(base+'nginx/goi-gis-https443.locations.conf'),common=get(base+'nginx/goi-gis-https443.common.conf');
+const expected={'cartoProxy':'9b5043243988ba8dfe53921cd13c9929ad6682072d877ef926dbbee4381dc430','cartoLocations':'4d6ea66262160fdee8b49fe05e19c86916d1c88eb0253e8895d9a73e663b499b','cacheProxy':'ce9c316bf1cb72493568cde4525d97123a2e7d82026284587ff09206c1530561','cacheLocations':'61eebc8692c396b8bf3b328a5a00b50d0986c108f2282af41c5d0b396b2ceeb9','liveProxy':'ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d','liveLocations':'f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6','liveCommon':'35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5'};
+for(const [k,v] of Object.entries({cartoProxy:c,cartoLocations:n,cacheProxy:r,cacheLocations:rn,liveProxy:b,liveLocations:bn,liveCommon:common}))assert.equal(sha(v),expected[k],k);
+const carto=c.toString('utf8'),cacheText=r.toString('utf8'),cartoLoc=n.toString('utf8'),cacheLoc=rn.toString('utf8'),baseLoc=bn.toString('utf8');
+function segment(s,a,z){let i=s.indexOf(a),j=s.indexOf(z,i+a.length);assert(i>=0&&j>i,a);return s.slice(i,j)}
+const checks=[];
+const wdA='        def setup(self) -> None:',wdZ='        def finish(self) -> None:';
+assert.equal(segment(carto,wdA,wdZ),segment(cacheText,wdA,wdZ));checks.push('common watchdog byte-identical');
+let p=carto;const ops=[];
+function patch(a,v){assert.equal(p.split(a).length,2,a.slice(0,90));assert(a!==v);p=p.replace(a,()=>v);ops.push([a,v]);}
+patch('import http.client\n','import hashlib\nimport http.client\n');
+const constants=segment(cacheText,'_GIS_DOCUMENT =','MAX_REQUEST_BYTES =');
+patch('MAX_REQUEST_BYTES =',constants+'MAX_REQUEST_BYTES =');
+const reply=segment(cacheText,'        def _reply_gis_document(','        def _error(');
+patch('        def _error(',reply+'        def _error(');
+const upstream=segment(cacheText,'                is_gis_document = (','                remember_response_socket(');
+patch('                conn.request(self.command, upstream.path, body=body, headers=headers)\n',upstream);
+const response=segment(cacheText,'                if is_gis_document and response.status == 200:','                self._reply(response.status, payload, content_type)');
+patch('                self._reply(response.status, payload, content_type)\n',response+'                self._reply(response.status, payload, content_type)\n');
+let reverse=p;
+for(const [a,v] of [...ops].reverse()){assert.equal(reverse.split(v).length,2);reverse=reverse.replace(v,()=>a)}
+assert.equal(reverse,carto);checks.push('cache delta reversible; tile validation and watchdog retained');
+const baseAnchor='    proxy_pass http://127.0.0.1:18080/coordinate_converter%20Claude.html;';
+assert.equal(baseLoc.split(baseAnchor).length,2);assert.equal(cartoLoc.split(baseAnchor).length,2);
+const addition=segment(cacheLoc,'    # Only the immutable-at-request GIS document','    proxy_pass http://127.0.0.1:18080/coordinate_converter%20Claude.html;');
+assert.equal(cacheLoc.replace(addition,''),baseLoc);
+assert(cartoLoc.startsWith(baseLoc));
+const mergedLoc=cartoLoc.replace(baseAnchor,addition+baseAnchor);
+assert.equal(mergedLoc.replace(addition,''),cartoLoc);checks.push('cache validator header confined to GIS document location');
+assert(!carto.includes('_GIS_DOCUMENT_CACHE')&&!cartoLoc.includes('If-None-Match'));checks.push('cartography-only variant retains no-store');
+assert.equal(segment(p,'            if path == TILE_PREFIX or path.startswith(TILE_PREFIX + "/"):','            is_api ='),segment(carto,'            if path == TILE_PREFIX or path.startswith(TILE_PREFIX + "/"):','            is_api ='));checks.push('tile route and origin checks identical');
+assert.equal(segment(p,'                if upstream.name == "tile":\n                    is_jpeg','                if upstream.name == "ors_status"'),segment(carto,'                if upstream.name == "tile":\n                    is_jpeg','                if upstream.name == "ors_status"'));checks.push('tile MIME/length/signature validation identical');
+const d=path.join(root,'cartography-cache-composition');fs.mkdirSync(d,{recursive:false});
+fs.writeFileSync(path.join(d,'gis_same_origin_proxy.py'),p);fs.writeFileSync(path.join(d,'goi-gis-https443.locations.conf'),mergedLoc);fs.writeFileSync(path.join(d,'baseline-common.conf'),common);
+const m={head,status:'COMPOSED_CANDIDATE_NOT_INSTALLED',baseline:expected,composition:{proxySha256:sha(Buffer.from(p)),locationsSha256:sha(Buffer.from(mergedLoc))},checks,activation:'Cartography first; cache optional only after OPSEC review. No production writes.'};
+fs.writeFileSync(path.join(d,'COMPOSITION.json'),JSON.stringify(m,null,2)+'\n');
+console.log('COMPOSITION_CHECKS='+checks.length+'/'+checks.length);console.log(JSON.stringify(m));
