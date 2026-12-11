@@ -53,6 +53,46 @@ class RelayBoundaryTests(unittest.TestCase):
         conn.connect.assert_not_called()
 
 
+class RecoveryBoundaryTests(unittest.TestCase):
+    def results(self,socket_changes=None,service_changes=None):
+        from types import SimpleNamespace
+        base=dict(LoadState="loaded",ActiveState="inactive",SubState="dead",
+                  ControlPID="0",Job="")
+        values=[dict(base,**(socket_changes or {})),
+                dict(base,MainPID="0",**(service_changes or {}))]
+        return [SimpleNamespace(returncode=0,stdout=
+                 ("\n".join(f"{k}={v}" for k,v in row.items())+"\n").encode())
+                for row in values]
+
+    def test_recovery_quiescent(self):
+        with patch.object(ingress.subprocess,"run",side_effect=self.results()) as run, \
+             patch.object(ingress.os,"lstat",side_effect=FileNotFoundError):
+            ingress.recovery_quiescence()
+        self.assertEqual(run.call_count,2)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0][:4],["/usr/bin/systemctl","show","--all","--no-pager"])
+
+    def test_recovery_refuses_active_or_pending(self):
+        for changes in ({"ActiveState":"active"},{"Job":"123"},{"ControlPID":"4"},
+                        {"LoadState":"not-found"},{"SubState":"stop-sigterm"}):
+            with self.subTest(changes=changes), \
+                 patch.object(ingress.subprocess,"run",side_effect=self.results(socket_changes=changes)):
+                with self.assertRaises(m.Stop):ingress.recovery_quiescence()
+
+    def test_recovery_refuses_remaining_socket(self):
+        with patch.object(ingress.subprocess,"run",side_effect=self.results()), \
+             patch.object(ingress.os,"lstat",return_value=Mock()):
+            with self.assertRaises(m.Stop):ingress.recovery_quiescence()
+
+    def test_recovery_refuses_missing_or_unexpected_properties(self):
+        from types import SimpleNamespace
+        for output in (b"ActiveState=inactive\n",b"unexpected\n",b"Job=\nJob=\n"):
+            with self.subTest(output=output), \
+                 patch.object(ingress.subprocess,"run",return_value=SimpleNamespace(
+                     returncode=0,stdout=output)):
+                with self.assertRaises(m.Stop):ingress.recovery_quiescence()
+
+
 class StaticServiceTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory(prefix="tmar-static-service-test-")
