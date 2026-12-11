@@ -86,6 +86,7 @@ class AuthorityObservation:
 class Approval:
     # Must be supplied by a separate, authenticated, qualified authority.
     identity: Identity
+    baseline: Identity
     candidate_qa: str
     review: str
     evidence_ref: str
@@ -129,7 +130,7 @@ def candidate_identity(manifest, content):
     return result
 
 
-def authorize(manifest, content, observation, approval):
+def authorize(manifest, content, observation, approval, baseline):
     snap = candidate_identity(manifest, content)
     require(type(observation) is AuthorityObservation and type(approval) is Approval,
             "separate authority and approval required")
@@ -141,6 +142,11 @@ def authorize(manifest, content, observation, approval):
             observation.main_sha == manifest["observed_local_main"], "HEAD drift")
     require(observation.identity == snap.identity == approval.identity,
             "authority/candidate/approval mismatch")
+    require(type(baseline) is Identity and type(approval.baseline) is Identity,
+            "approved baseline identity required")
+    baseline.validate()
+    approval.baseline.validate()
+    require(approval.baseline == baseline, "approved baseline mismatch")
     require(approval.allowed is True and approval.candidate_qa == "PASS_SCOPED"
             and approval.review in ("EXTERNAL_PASS", "GPT_SUBSTITUTE_PASS_SCOPED")
             and isinstance(approval.evidence_ref, str) and approval.evidence_ref
@@ -175,7 +181,7 @@ class ReleaseModel:
 
     def begin(self, manifest, content, observation, approval):
         require(self.phase == "IDLE", "transaction already active")
-        target = authorize(manifest, content, observation, approval)
+        target = authorize(manifest, content, observation, approval, self.active.identity)
         self.active.validate()
         require(target.identity.build > self.active.identity.build, "build not increasing")
         require(target.identity.sha256 != self.active.identity.sha256, "unchanged runtime")

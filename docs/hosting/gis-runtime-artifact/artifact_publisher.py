@@ -51,6 +51,97 @@ def identity(data):
     return i
 
 
+def read_approval_records(record_bytes, evidence):
+    check(type(record_bytes) is bytes and 0 < len(record_bytes) <= MAX_JSON,
+          "approval record size")
+    check(type(evidence) is bytes and 0 < len(evidence) <= m.MAX_BYTES,
+          "approval evidence size")
+    record = decoded(record_bytes)
+    check(type(record) is dict and set(record) ==
+          set(m.Approval.__dataclass_fields__), "approval fields")
+    approval = m.Approval(**dict(record, identity=identity(record["identity"]),
+                                baseline=identity(record["baseline"])))
+    check(m.sha(evidence) == approval.evidence_sha256, "evidence bytes mismatch")
+    return approval
+
+
+def read_owned_record(fd, name, owner, modes, limit):
+    # Read fixed authority records through a dirfd, never a request path.
+    check(name in (APPROVAL, EVIDENCE), "unexpected authority record")
+    f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    try:
+        def verify(s):
+            check(stat.S_ISREG(s.st_mode) and s.st_uid == owner and
+                  s.st_nlink == 1 and stat.S_IMODE(s.st_mode) in modes,
+                  "unsafe authority record metadata")
+            check(0 < s.st_size <= limit, "authority record size")
+        a = os.fstat(f)
+        verify(a)
+        chunks = []
+        remaining = a.st_size
+        while remaining:
+            part = os.read(f, min(remaining, 1024*1024))
+            check(bool(part), "short authority record")
+            chunks.append(part)
+            remaining -= len(part)
+        check(os.read(f, 1) == b"", "authority record grew")
+        b = os.fstat(f)
+        verify(b)
+        check((a.st_dev,a.st_ino,a.st_size,a.st_mtime_ns,a.st_ctime_ns) ==
+              (b.st_dev,b.st_ino,b.st_size,b.st_mtime_ns,b.st_ctime_ns),
+              "authority record changed while reading")
+        return b"".join(chunks)
+    finally:
+        os.close(f)
+
+
+class ProtectedApprovalReader:
+    """Read-only authority adapter candidate, not an approval issuer.
+
+    The service's trusted configuration fixes an absolute path and a
+    different authority UID. All path components must be root/issuer-owned
+    real directories and not group/other writable. Actual ACL/mount/UID
+    separation still requires production qualification. No write operations.
+    """
+    def __init__(self, directory, issuer_uid):
+        check(os.geteuid() != 0, "publisher must not run as root")
+        check(type(issuer_uid) is int and issuer_uid >= 0 and
+              issuer_uid != os.geteuid(), "authority must have a distinct UID")
+        path = os.fspath(directory)
+        check(isinstance(path,str) and path.startswith("/") and
+              all(part not in ("", ".", "..") for part in path[1:].split("/")),
+              "authority directory must be an exact absolute path")
+        self.parts = tuple(path[1:].split("/"))
+        self.issuer_uid = issuer_uid
+
+    def _directory_check(self, fd, leaf=False):
+        s = os.fstat(fd)
+        check(stat.S_ISDIR(s.st_mode) and
+              s.st_uid in (0,self.issuer_uid) and
+              not stat.S_IMODE(s.st_mode) & 0o022,
+              "authority directory is not protected")
+        if leaf:
+            check(s.st_uid == self.issuer_uid, "authority directory owner mismatch")
+
+    def __call__(self):
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        fd = os.open("/",flags)
+        try:
+            self._directory_check(fd)
+            for part in self.parts:
+                nxt = os.open(part,flags,dir_fd=fd)
+                os.close(fd)
+                fd = nxt
+                self._directory_check(fd)
+            self._directory_check(fd,leaf=True)
+            modes = (0o440,0o444,0o640,0o644)
+            record = read_owned_record(fd,APPROVAL,self.issuer_uid,modes,MAX_JSON)
+            evidence = read_owned_record(fd,EVIDENCE,self.issuer_uid,modes,m.MAX_BYTES)
+            return read_approval_records(record,evidence)
+        finally:
+            os.close(fd)
+
+
 class Publisher:
     """Filesystem transaction engine for publisher-owned directories.
 
@@ -59,11 +150,13 @@ class Publisher:
     directories must be provisioned outside the submitter's write access.
     The module uses dirfds; it does not grant permissions or create a service.
     """
-    def __init__(self, root, authority, readiness):
+    def __init__(self, root, authority, readiness, approval_reader):
         check(os.geteuid() != 0, "publisher must not run as root")
         self.uid = os.geteuid()
         self.authority = authority
         self.readiness = readiness
+        check(callable(approval_reader), "separate approval reader required")
+        self.approval_reader = approval_reader
         self.root = os.fspath(root)
 
     @contextmanager
@@ -180,13 +273,9 @@ class Publisher:
     def _active(self, public):
         return self._read(public, RUNTIME, m.MAX_BYTES, 0o644)
 
-    def _approval(self, private):
-        record = self._json(private, APPROVAL)
-        check(type(record) is dict and set(record) ==
-              set(m.Approval.__dataclass_fields__), "approval fields")
-        approval = m.Approval(**dict(record, identity=identity(record["identity"])))
-        evidence = self._read(private, EVIDENCE, m.MAX_BYTES)
-        check(m.sha(evidence) == approval.evidence_sha256, "evidence bytes mismatch")
+    def _approval(self):
+        approval = self.approval_reader()
+        check(type(approval) is m.Approval, "qualified approval reader result")
         return approval
 
     def _backup(self, private, snapshot):
@@ -238,10 +327,10 @@ class Publisher:
             old = m.Snapshot(self._current(private), self._active(public))
             old.validate()
             check(self._ready(old), "baseline readiness")
-            approval = self._approval(private)
+            approval = self._approval()
             # Observe independent canonical Git source via trusted adapter.
             observation = self.authority.observe(manifest, content)
-            target = m.authorize(manifest, content, observation, approval)
+            target = m.authorize(manifest, content, observation, approval, old.identity)
             check(target.identity.build > old.identity.build and
                   target.identity.sha256 != old.identity.sha256, "build progression")
             backup = self._backup(private, old)
@@ -251,7 +340,7 @@ class Publisher:
             self._atomic(private, private, JOURNAL, encoded(record), 0o600)
             # Recheck trusted authority and approval immediately before switch.
             check(self.authority.fresh_main() == observation.main_sha, "HEAD drift")
-            check(self._approval(private) == approval, "approval changed")
+            check(self._approval() == approval, "approval changed")
             self._atomic(private, public, RUNTIME, target.content, 0o644, old.content)
             if not self._ready(target):
                 return self._recover_locked(private, public)

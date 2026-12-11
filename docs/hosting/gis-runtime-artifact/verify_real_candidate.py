@@ -11,6 +11,7 @@ import os
 import subprocess
 import tempfile
 import artifact_publisher as p
+from fixture_approval import FixtureApprovalReader
 import git_authority as a
 import prepare_artifact as prep
 import publication_model as m
@@ -42,7 +43,7 @@ def run():
             public=d/"public";public.mkdir(mode=0o755);public.chmod(0o755)
             active=public/m.RUNTIME;active.write_bytes(old.content);active.chmod(0o644)
             evidence=b'{"fixture_only":true,"not_a_live_release_approval":true}\n'
-            approval=m.Approval(new.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
+            approval=m.Approval(new.identity,old.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
                                 "fixture-only",m.sha(evidence),True)
             for name,content in [(p.STATE,p.encoded(asdict(old.identity))),
                                  (p.APPROVAL,p.encoded(asdict(approval))),(p.EVIDENCE,evidence)]:
@@ -54,7 +55,7 @@ def run():
                 return m.EndpointProof(200,503 if fail_new and s.identity==new.identity else 200,
                                        h,h,len(b),len(b),True,True)
 
-            pub=p.Publisher(d,authority,proof)
+            pub=p.Publisher(d,authority,proof,FixtureApprovalReader(private))
             outcome=pub.publish(manifest,data)
             expected=old if fail_new else new
             m.require(outcome==("ROLLED_BACK_VERIFIED" if fail_new else

@@ -15,6 +15,7 @@ import tempfile
 import threading
 
 import artifact_publisher as p
+from fixture_approval import FixtureApprovalReader
 import git_authority as a
 import prepare_artifact as prep
 import publication_model as m
@@ -70,7 +71,7 @@ def run():
             # Fixture-only trusted approval, derived from checked evidence but
             # not issued by any production authority.
             ev=p.encoded(receipt)
-            app=m.Approval(new.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
+            app=m.Approval(new.identity,old.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
                            "fixture-only-not-production",m.sha(ev),True)
             write(private/p.STATE,p.encoded(asdict(old.identity)),0o600)
             write(private/p.EVIDENCE,ev,0o600)
@@ -99,7 +100,7 @@ def run():
                     status,body=get(static.RUNTIME_PATH)
                     m.require(status==200 and body==expected.content,"served runtime mismatch")
                 assert_runtime(old)
-                pub=p.Publisher(root,observer,proof)
+                pub=p.Publisher(root,observer,proof,FixtureApprovalReader(private))
                 frame=intake.encode_request(manifest,data)
                 outcome=intake.submit(pub,io.BytesIO(frame))
                 expected=old if fail_new else new

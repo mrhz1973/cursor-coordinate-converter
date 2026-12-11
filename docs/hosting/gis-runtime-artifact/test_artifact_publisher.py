@@ -9,6 +9,7 @@ import unittest
 
 import artifact_publisher as p
 import publication_model as m
+from fixture_approval import FixtureApprovalReader
 
 
 OLD = m.Snapshot(m.Identity("1"*40,"2"*40,m.sha(b"fixture old"),11,1,"TEST"),
@@ -39,7 +40,7 @@ def proof(s):
 
 
 def make_approval():
-    return asdict(m.Approval(NEW.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
+    return asdict(m.Approval(NEW.identity,OLD.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
                            "synthetic-evidence",m.sha(EVIDENCE_BYTES),True))
 
 
@@ -50,7 +51,7 @@ def put(path, data, mode=0o600):
 
 def child_attempt_lock(root, conn):
     try:
-        with p.Publisher(root,Authority(),proof).locked():
+        with p.Publisher(root,Authority(),proof,FixtureApprovalReader(Path(root)/"private")).locked():
             conn.send("UNEXPECTED")
     except m.Stop:
         conn.send("STOP")
@@ -70,7 +71,7 @@ def child_interrupt(root, phase):
             super()._atomic(src_dir,dst_dir,name,data,mode,expected_old)
             if phase == "before_switch" and name == p.JOURNAL:
                 os._exit(75)
-    Interrupted(root,Authority(),proof).publish(MANIFEST,NEW.content)
+    Interrupted(root,Authority(),proof,FixtureApprovalReader(Path(root)/"private")).publish(MANIFEST,NEW.content)
 
 
 class PublisherTests(unittest.TestCase):
@@ -89,7 +90,7 @@ class PublisherTests(unittest.TestCase):
         put(self.private/p.APPROVAL,p.encoded(make_approval()))
         put(self.private/p.EVIDENCE,EVIDENCE_BYTES)
         self.authority=Authority()
-        self.pub=p.Publisher(self.root,self.authority,proof)
+        self.pub=p.Publisher(self.root,self.authority,proof,FixtureApprovalReader(self.private))
 
     def publish(self,manifest=None,content=None):
         return self.pub.publish(MANIFEST if manifest is None else manifest,
@@ -117,6 +118,18 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(backup.read_bytes(),OLD.content)
         self.assertEqual(backup.stat().st_mode & 0o777,0o600)
         self.assertEqual(set(x.name for x in self.public.iterdir()),{p.RUNTIME})
+
+    def test_wrong_approved_baseline(self):
+        app=make_approval();app["baseline"]=asdict(NEW.identity)
+        put(self.private/p.APPROVAL,p.encoded(app))
+        with self.assertRaises(m.Stop):self.publish()
+        self.assert_old()
+
+    def test_missing_approved_baseline(self):
+        app=make_approval();del app["baseline"]
+        put(self.private/p.APPROVAL,p.encoded(app))
+        with self.assertRaises(m.Stop):self.publish()
+        self.assert_old()
 
     def test_denied_approval(self):
         app=make_approval();app["allowed"]=False

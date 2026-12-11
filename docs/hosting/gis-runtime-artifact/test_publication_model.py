@@ -30,7 +30,7 @@ class ModelTests(unittest.TestCase):
         self.observation=m.AuthorityObservation(
             m.REPO,"a"*40,self.new.identity,True,True,True)
         self.approval=m.Approval(
-            self.new.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
+            self.new.identity,self.old.identity,"PASS_SCOPED","GPT_SUBSTITUTE_PASS_SCOPED",
             "synthetic-evidence","b"*64,True)
         self.model=m.ReleaseModel(self.old,proof(self.old))
 
@@ -74,6 +74,9 @@ class ModelTests(unittest.TestCase):
 
     def test_missing_approval(self):
         self.fail_begin(approval={})
+
+    def test_other_approved_baseline(self):
+        self.fail_begin(approval=replace(self.approval,baseline=self.new.identity))
 
     def test_approval_denied(self):
         self.fail_begin(approval=replace(self.approval,allowed=False))
