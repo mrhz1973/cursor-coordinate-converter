@@ -23,3 +23,7 @@ PHASE2_SIGNER_OWNER_APPROVED / PHASE2_SIGNER_ENROLLMENT_PENDING. Nessun trust an
 L'operatore ha generato la chiave nel proprio Terminale Mac. Verifica indipendente della sola chiave pubblica tramite TMAR Desktop Commander Mac: Ed25519 256 bit, fingerprint `SHA256:llK/x5saD6RBr+okvnSAiSpn43x5YB0z1vMX2mBMuSk`, coincidente con l'output fornito. Formato wire Ed25519 valido; file privato con permessi 0600, nessuna lettura del contenuto. La presenza di una passphrase non vuota non è accertabile dall'output; rimane responsabilità e conferma dell'operatore.
 
 Candidato [release-allowed-signers.public-candidate](release-allowed-signers.public-candidate), 108 byte, SHA256 `cfbdc7fe87e822f4c78e375524ff33b20e8aa25467cf283f3b52083a11b09450`, derivato esclusivamente dalla chiave pubblica. Nessuna installazione sul VPS e nessuna firma di rilascio. Gate PHASE2_SIGNER_PUBLIC_KEY_VERIFIED / PHASE2_TRUST_PROVISIONING_PENDING. Restano la qualifica amministrativa effettiva, la transizione legacy e la verifica dei gate di produzione. Fase1 e Build337 invariate; zero Actions.
+
+### Conferma operatore
+
+12/12/2026: l'operatore conferma esplicitamente passphrase non vuota sulla chiave Ed25519 dedicata. È attestazione dell'operatore, non ispezione del contenuto privato. Nessuna richiesta della passphrase, firma di prova o caricamento agente. PHASE2_SIGNER_PASSPHRASE_CONFIRMED_OPERATOR; trust pubblico ancora non provisionato sul VPS.

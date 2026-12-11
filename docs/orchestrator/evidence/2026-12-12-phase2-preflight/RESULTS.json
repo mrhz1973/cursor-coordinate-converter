@@ -1,0 +1,44 @@
+{
+  "schema": "TMAR_GIS_PHASE2_PREFLIGHT_SCOPED_V1",
+  "entry_head": "c1c396a982c05a951a7f2e97cc645720c1214a48",
+  "signer": {
+    "operator_confirmed_nonempty_passphrase": true,
+    "private_content_read": false,
+    "public_key_verified_prior": true,
+    "production_anchor_installed": false
+  },
+  "preflight": {
+    "new_paths_absent": 10,
+    "role_names_free": 3,
+    "ancestors": {
+      "count": 10,
+      "root_owned": true,
+      "mode": "0755",
+      "symlink": false,
+      "posix_acl_attributes_visible": false
+    },
+    "proposer": {
+      "uid": 1002,
+      "gid": 1002,
+      "supplementary_gid": 100
+    },
+    "filesystems": {
+      "data": "ext4 /",
+      "runtime": "tmpfs /run"
+    },
+    "tools": {
+      "git": true,
+      "python3": true,
+      "ssh_keygen": true,
+      "systemd_analyze": true,
+      "getfacl": false
+    },
+    "acl_method": "os.listxattr for existing ancestors only",
+    "phase1_active": true,
+    "scope": "ordinary SSH read only; no new object qualification"
+  },
+  "production_authorized": false,
+  "legacy_grant_modified": false,
+  "hosted_actions": 0,
+  "next": "Specific operator decision on GIS-only legacy grant retirement; qualify administrative transition, actual roles and trust, rollback phase1."
+}

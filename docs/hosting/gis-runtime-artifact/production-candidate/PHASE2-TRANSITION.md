@@ -52,3 +52,7 @@ mediante test_phase2_transition.py. Le prove precedenti dei moduli
 invariati restano storiche e valide nel loro scope; non estenderle alla
 nuova configurazione. La fase 1 resta LIVE. Nessun nuovo workflow Actions,
 nessuna mutazione VPS, nessun rilascio 339/340.
+
+## Preflight e decisioni aggiornati — 12/12/2026
+
+Identità firmataria approvata, chiave pubblica verificata e passphrase non vuota confermata dall'operatore. Nessuna firma o trust installato. [Enrollment](SIGNER-ENROLLMENT.md). Inventario degli oggetti esistenti tramite canale ordinario Mac: dieci percorsi nuovi assenti, tre nomi identità liberi, dieci antenati root:root 0755 senza symlink o attributi ACL POSIX visibili, filesystem ext4 per i dati e tmpfs per /run; `getfacl` assente, nessun pacchetto aggiunto. [Rapporto](../../../orchestrator/evidence/2026-12-12-phase2-preflight/REPORT.md). Non è qualifica dei nuovi oggetti. Serve la specifica decisione di dismettere la sola delega GIS già censita con backup e rollback qualificati; non è autorizzata una modifica generale di sudo o SSH. Fase1 resta LIVE e tutti i rilasci congelati.

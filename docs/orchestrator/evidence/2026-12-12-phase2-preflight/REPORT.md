@@ -1,0 +1,13 @@
+# GIS — conferma firmatario e preflight fase 2
+
+12/12/2026. HEAD ingresso c1c396a982c05a951a7f2e97cc645720c1214a48, git ls-remote nativo Mac. Operatore conferma passphrase non vuota della chiave dedicata; non acquisita passphrase o parte privata. Candidato pubblico già verificato; nessun nuovo materiale di firma, trust installato o autorizzazione di rilascio.
+
+## Inventario reale in sola lettura
+Canale ordinario SSH dedicato, strict host key, TMAR Desktop Commander Mac. Assenti dieci percorsi nuovi: /opt/tmar-gis-artifact, /var/lib/tmar-gis-artifact, /var/backups/tmar-gis-artifact, /run/tmar-gis-artifact, nuovo drop-in GIS e cinque unità/socket/timer di fase 2. Nomi issuer, publisher e static liberi in passwd/group. UID/GID proponente 1002, gruppo supplementare users GID100; gruppo GIS primario senza membri espliciti aggiuntivi nel record getent. Non prova assenza di ogni altro utente con GID primario 1002. Nessuna modifica account o gruppi.
+
+Antenati /, /opt, /var, /var/lib, /var/backups, /run, /etc, /etc/systemd, /etc/systemd/system, drop-in dir GIS: root:root 0755, directory reali, nessun attributo system.posix_acl_access o system.posix_acl_default restituito da os.listxattr, nessun errore. Verifica circoscritta agli antenati esistenti e visibili all'account; non attesta ACL dei nuovi oggetti. /opt, /var/lib e /var/backups su ext4 montato a /; /run tmpfs nosuid/nodev/noexec. Git, Python3, ssh-keygen e systemd-analyze presenti; getfacl assente, nessun pacchetto aggiunto. Fase1 attiva, DynamicUser yes, NoNewPrivileges yes, WorkingDirectory nuova; RequiresMountsFor osservato /var/tmp e directory fase1, da valutare nella unit effettiva fase2. Nessuna mutazione o nuova prova browser/endpoint.
+
+## Gate e decisione reale
+PHASE2_SIGNER_PASSPHRASE_CONFIRMED_OPERATOR / PHASE2_EXISTING_ANCESTORS_PREFLIGHT_PASS_SCOPED. LEGACY_TRANSITION_DECISION_REQUIRED: prima di predisporre il nuovo canale serve decisione specifica dell'operatore per dismettere esclusivamente il grant GIS noto in /etc/sudoers.d/tmar-gis-deploy, preservando esattamente helper e checkout, verificando contenuto integrale, metadata, dipendenze, assenza di altre concessioni e rollback. Non modificare grant condivisi, altri utenti o credenziali; non ritentare operazioni specificamente rifiutate in precedenza. Nessun installer qualificato è stato eseguito. Restano trust pubblico root-controlled, ruoli effettivi, source/cache, isolamento, configurazione, rollback fase1, review indipendente e canale amministrativo consentito. Fase1 LIVE 337, candidata 339 immutata, 340 separata; rilasci congelati. Nessuna Actions.
+
+[Receipt](RESULTS.json).

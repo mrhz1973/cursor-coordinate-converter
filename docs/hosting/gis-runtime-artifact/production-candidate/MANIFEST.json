@@ -265,7 +265,16 @@
     "decision_path": "docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json",
     "signature_path": "docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json.sig",
     "authority_timer": "tmar-gis-artifact-issuer.timer",
-    "timer_authorized": false
+    "timer_authorized": false,
+    "public_candidate": {
+      "path": "docs/hosting/gis-runtime-artifact/production-candidate/release-allowed-signers.public-candidate",
+      "fingerprint": "SHA256:llK/x5saD6RBr+okvnSAiSpn43x5YB0z1vMX2mBMuSk",
+      "sha256": "cfbdc7fe87e822f4c78e375524ff33b20e8aa25467cf283f3b52083a11b09450",
+      "bytes": 108,
+      "private_key_held_by_operator": true,
+      "nonempty_passphrase_operator_confirmed": true,
+      "installed": false
+    }
   },
   "first_release": {
     "build": 339,
@@ -289,7 +298,7 @@
     "dropin_policy": "replace only exact phase1 drop-in under qualified administrative maintenance; never stack the two GIS drop-ins",
     "release_hold": true,
     "legacy_grant": "existing GIS-specific grant identified, still present; retirement/restore requires separate authorized procedure",
-    "signer": "operator-controlled independent signing identity not yet explicitly approved or provisioned",
+    "signer": "Operator-owned dedicated Ed25519 key; public fingerprint verified and non-empty passphrase confirmed by operator; actual trust installation and qualification pending",
     "candidate_code_snapshot_scope": "historical Linux-qualified base; static_runtime.py and GIS unit adapted after LIVE phase1",
     "notice_storage_policy": "storage_path overrides path for filesystem only; source Git path and public URL remain path"
   }
