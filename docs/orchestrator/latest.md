@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: inventario amministrativo operatore attestato, nuovo vincolo assoluto GIS-only registrato. Nessuna modifica VPS, nuovo preflight o deploy. [Piano](../hosting/gis-runtime-artifact/MIGRATION-PLAN.md) · [Evidenza](evidence/2026-12-11-artifact-admin-inventory/REPORT.md) · [Inbox](inbox/2026-12-11_1349_riepilogo_gis-artifact-admin-inventory.md). NEXT preflight read-only e qualifica del manifest/configurazione/canale con isolamento, rollback e confronto servizi estranei. PRODUCTION_CHANNEL_BLOCKED precedente e DEPLOY HOLD preservati. Task commit b2d85ff527f2240b469261194f506ca36abc507c verificato prima del container, PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: GIS-ARTIFACT-RELEASE-A candidato integrato, Mac intake/static/evidenze 17/14/4 PASS scoped, sandbox Linux locale 64/64 PASS scoped, pipeline reale GitHub+HTTP locale publish338/rollback337 esatti. PRODUCTION_CHANNEL_BLOCKED; staging VPS e nuovo probe remoto rifiutati, installer amministrativo non qualificato. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. Build337 attiva all'ultimo status, 338 candidata invariata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Candidato integrato](../hosting/gis-runtime-artifact/INTEGRATION-CANDIDATE.md) · [Rapporto](evidence/2026-12-11-artifact-pipeline-integration/REPORT.md) · [Inbox](inbox/2026-12-11_1301_riepilogo_gis-artifact-pipeline-integration.md). NEXT qualifica effettiva trust/trasporto/entrypoint, inventario/review, canale amministrativo consentito, parità origin e isolamento produzione; non ripetere test locali senza delta, nessun bypass. Task commit 985a97baef519f2c94af23ed4ec970e71709638c verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
