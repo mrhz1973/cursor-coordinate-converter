@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: hardening autorità/baseline implementato, Mac 38/35/14/17 PASS scoped, pipeline locale aggiornata PASS; nuovo delta Linux e separazione autorità reale non qualificati. Migrazione definitiva confermata; PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-approval-hardening/REPORT.md) · [Inbox](inbox/2026-12-11_1448_riepilogo_gis-artifact-approval-hardening.md). NEXT come FRONTIER; handoff nuova chat, CORE BOOT minimo, RDC-first e GIS-only. Task 455512354eaf10e6aba7fac14ead6641d192feb8, container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: regola [RDC-first](../hosting/gis-deploy-access.md#rdc-first--regola-operativa-11122026) pubblicata; intervento manuale solo se necessario. [Inbox](inbox/2026-12-11_1431_riepilogo_gis-rdc-first.md). Gate produzione e NEXT invariati. Nessuna operazione VPS. Task 230128be1a6f264a7c0624971e40339b1f3d8f7d; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---

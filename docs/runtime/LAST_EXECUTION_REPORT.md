@@ -1,92 +1,54 @@
 # LAST_EXECUTION_REPORT
 
-> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE.
+> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE. [Rapporto precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/b4c0a09a4a45c6e6dfa1314a75cf1f67c7a2acf7/docs/runtime/LAST_EXECUTION_REPORT.md).
 
 ## A. Header sintetico
 
 | Campo | Valore |
 | --- | --- |
 | BLOCK | GPS-REC-HUD-A; GIS-ARTIFACT-RELEASE-A |
-| GATE | RDC-FIRST_DOCUMENTED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD |
-| NEXT | Come FRONTIER; qualifica autorità/trasporto di rilascio, review e manifest GIS-only |
-| Runtime LIVE | Build337, ultimo preflight operatore attestato |
+| GATE | AUTHORITY_BASELINE_BINDING_PASS_SCOPED / PROTECTED_APPROVAL_READER_MAC_FIXTURE_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD |
+| NEXT | Qualifica reale autorità/trasporto/entrypoint, review intero candidato e Linux delta, manifest GIS-only/rollback/parità |
+| Runtime LIVE | Build337, ultimo preflight operatore attestato, nessuna nuova readiness |
 | Candidate FULL SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
 | Build / ID / blob | 338 / GPS-REC-HUD-A / a67f7f688f66fb585745c20ed01c4b02ac9acbe4 |
-| Result | Regola RDC-first registrata; nessuna mutazione VPS |
+| Result | Hardening approvazione, Mac 38/35/14/17 PASS scoped; pipeline locale PASS; nessuna mutazione VPS |
 | Working tree | Pulito prima del container |
 | RUNTIME_CANDIDATE_SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
-| REMOTE_HEAD_AT_EVIDENCE_TIME | 230128be1a6f264a7c0624971e40339b1f3d8f7d |
-| real_task_commit | 230128be1a6f264a7c0624971e40339b1f3d8f7d |
+| REMOTE_HEAD_AT_EVIDENCE_TIME | 455512354eaf10e6aba7fac14ead6641d192feb8 |
+| real_task_commit | 455512354eaf10e6aba7fac14ead6641d192feb8 |
 | current_report_container | PENDING_SELF_REFERENCE |
 | final_remote_head_after_report_push | EXTERNAL_ONLY |
+
+Evidence: [Rapporto](../orchestrator/evidence/2026-12-11-artifact-approval-hardening/REPORT.md) · [Inbox](../orchestrator/inbox/2026-12-11_1448_riepilogo_gis-artifact-approval-hardening.md).
 
 ## B. RIEPILOGO
 
-# GIS — RDC-first
+# GIS-ARTIFACT-RELEASE-A — hardening autorità e handoff
 
-Data UTC: 2026-12-11T14:31:17+00:00. Decisione operatore: evitare richieste manuali e verifiche ripetitive quando RDC può eseguire l'attività. [Regola canonica](../hosting/gis-deploy-access.md#rdc-first--regola-operativa-11122026), richiamata da FRONTIER.
+Data UTC: 2026-12-11T14:48:03+00:00. [Rapporto](../orchestrator/evidence/2026-12-11-artifact-approval-hardening/REPORT.md) · [Candidato](../hosting/gis-runtime-artifact/INTEGRATION-CANDIDATE.md).
 
-- Sessione SSH ordinaria gestita da RDC verificata nel pass precedente; preferire tale canale per le operazioni consentite. Distinguere trasporto, privilegi e ammissibilità. Riutilizzare evidenze valide; intervento operatore solo se indispensabile.
-- Nessuna nuova esecuzione VPS, nessuna modifica a runtime, accessi o servizi. Il canale amministrativo e i precedenti rifiuti non sono superati. GIS-only assoluto, DEPLOY HOLD invariato; NEXT come FRONTIER.
-- Task commit 230128be1a6f264a7c0624971e40339b1f3d8f7d verificato; working tree pulito. F3 container PENDING_SELF_REFERENCE, push/HEAD finale EXTERNAL_ONLY.
-
-## C. Rapporto precedente — storico
-
-# LAST_EXECUTION_REPORT
-
-> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE. [Rapporto precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/a61afac9eec2c340e7b2625d6af275d911695d41/docs/runtime/LAST_EXECUTION_REPORT.md).
-
-## A. Header sintetico
-
-| Campo | Valore |
-| --- | --- |
-| BLOCK | GPS-REC-HUD-A; GIS-ARTIFACT-RELEASE-A |
-| GATE | MANUAL_PREFLIGHT_ATTESTED / SESSION_TRANSPORT_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD |
-| NEXT | Qualifica autorità/trasporto di rilascio/entrypoint, review, manifest GIS-only e rollback |
-| Runtime LIVE | Build337, checkout/hash attestati da operatore; nessuna nuova readiness |
-| Candidate FULL SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
-| Build / ID / blob | 338 / GPS-REC-HUD-A / a67f7f688f66fb585745c20ed01c4b02ac9acbe4 |
-| Deployed state | Build338 non LIVE |
-| Result esecuzione | Preflight verificato e SSH ordinario interattivo PASS scoped; nessuna mutazione VPS |
-| Working tree | Pulito prima del container |
-
-| Identità SHA | Valore |
-| --- | --- |
-| RUNTIME_CANDIDATE_SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
-| REMOTE_HEAD_AT_EVIDENCE_TIME | e7da10454e5339270d2bc15fe9a3429b71c67a4a |
-| docs/report HEAD | PENDING_SELF_REFERENCE |
-| real_task_commit | e7da10454e5339270d2bc15fe9a3429b71c67a4a |
-| current_report_container | PENDING_SELF_REFERENCE |
-| final_remote_head_after_report_push | EXTERNAL_ONLY |
-
-Evidence: [Rapporto](../orchestrator/evidence/2026-12-11-artifact-preflight-ssh/REPORT.md) · [Inbox](../orchestrator/inbox/2026-12-11_1426_riepilogo_gis-artifact-preflight-ssh.md).
-
-## B. RIEPILOGO COMPLETO
-
-# GIS-ARTIFACT-RELEASE-A — preflight operatore e trasporto SSH
-
-Data UTC: 2026-12-11T14:26:47+00:00. [Evidenza](../orchestrator/evidence/2026-12-11-artifact-preflight-ssh/REPORT.md).
-
-1. Ricevuta manuale 14:20:03 UTC: HEAD VPS 02b5a7b80305057300b66047eaa940a59127281e, nessuna riga status riportata, Build337 e quattro asset hash Git 5/5 concordi, helper v2 hash esatto. Hash unità acquisito come baseline, layout proposto libero (quattro path/due utenti assenti). Baseline preliminare 39 servizi e 37 listener; necessaria nuova baseline pre-cutover.
-2. Test separato RDC Windows ordinario su richiesta operatore: OpenSSH, chiave esistente, strict host checking, BatchMode, sessione senza PTY con stdin/stdout interattivo. Identità tmar-gis-deploy, Linux, marker iniziale/finale ricevuti, exit0. SESSION_TRANSPORT_PASS_SCOPED. Nessun sudo, comando mutante, accesso root o nuova chiave. Sessione test chiusa. Non controllo della sessione amministrativa manuale.
-3. PRODUCTION_CHANNEL_BLOCKED precedente preservato: successo trasporto ordinario non qualifica operazioni amministrative/produzione. Nessuna nuova readiness HTTP/HTTPS, suite Linux VPS o installazione. NEXT autorità/trasporto autenticato di rilascio/entrypoint, review e manifest GIS-only, backup/rollback e parità produzione tramite percorso consentito. Nessuna ripetizione di prove locali senza delta, nessun bypass, nessun intervento sugli altri servizi. Build338 SHA256 ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0 invariato, DEPLOY HOLD.
-4. Task commit e7da10454e5339270d2bc15fe9a3429b71c67a4a pubblicato e verificato; working tree pulito prima del container. F3 container PENDING_SELF_REFERENCE; verifica finale EXTERNAL_ONLY.
+1. Decisione operatore: completare migrazione definitiva, eliminare debito tecnico, nessun workaround; GIS-only e RDC-first vincolanti. Handoff dopo questo pass, non ricominciare.
+2. Approval ora lega identità candidata e baseline completa; publisher richiede reader esplicito separato, senza fallback a record nella propria directory scrivibile. ProtectedApprovalReader controlla UID emittente distinto, path assoluto e antenati, dirfd/O_NOFOLLOW, metadata e digest record. FixtureApprovalReader same-UID esclusivamente test-only, da escludere da produzione. Non emette approvazioni reali o installa servizi.
+3. Mac scoped: modello 38/38, publisher 35/35, confine autorità 14/14 (metadata foreign-UID simulati), intake 17/17; integrazione locale GitHub reale e HTTP loopback publish338/rollback337 SHA/byte esatti, quattro asset e sei path privati negati per scenario. Approvazione/readiness HTTPS sintetiche. Precedenti Linux sandbox 64/64 riferiti a codice precedente; nuovo delta Linux e reale separazione UID/ACL/mount non qualificati. Review GPT in-pass circoscritta, non review indipendente o sostitutiva completa.
+4. Gate AUTHORITY_BASELINE_BINDING_PASS_SCOPED / PROTECTED_APPROVAL_READER_MAC_FIXTURE_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. NEXT: qualificare reale autorità/UID/ACL/mount, trasporto autenticato/entrypoint, review intero candidato e Linux del delta, manifest configurazione GIS-only, backup/rollback e parità dei due origin; nessun intervento fuori scope o bypass delle precedenti restrizioni. Preflight amministrativo e SSH ordinario interattivo già acquisiti; non ripetere senza necessità di freschezza. Migrazione inizialmente 337 immutata, poi 338 e QA prevista, solo dopo gate PASS.
+5. Nessuna modifica al VPS o al runtime; Build338 SHA ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0 invariato. Cartografie/cache HOLD separate; P0 non applicato, DTM HOLD. Primo controllo pubblicazione arrestato prima di scrivere per parser porcelain; corretto, perimetro esatto verificato. Task commit 455512354eaf10e6aba7fac14ead6641d192feb8, HEAD/origin/main/ls-remote identici, hash codice e runtime verificati, working tree pulito prima del container. F3 container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ## C. OUTPUT GIT PRE-CONTAINER
 
 ```text
 git log -5 --oneline
+4555123 feat(gis): bind release approval to baseline and separate authority reader
+b4c0a09 docs: autosync RDC-first rule
+230128b docs(gis): adopt RDC-first operator interaction rule
+bed2878 docs: autosync operator preflight and ordinary SSH transport evidence
 e7da104 docs(gis): attest operator preflight and ordinary interactive RDC SSH test
-a61afac docs: autosync manual GIS preflight next gate
-5d73d91 docs(gis): define read-only operator migration preflight
-e2ed1e1 docs: autosync GIS-only migration scope and operator inventory
-b2d85ff docs(gis): record operator inventory and strict VPS isolation scope
 git rev-parse HEAD
-e7da10454e5339270d2bc15fe9a3429b71c67a4a
+455512354eaf10e6aba7fac14ead6641d192feb8
 git rev-parse origin/main
-e7da10454e5339270d2bc15fe9a3429b71c67a4a
+455512354eaf10e6aba7fac14ead6641d192feb8
 git ls-remote origin refs/heads/main
-e7da10454e5339270d2bc15fe9a3429b71c67a4a	refs/heads/main
+455512354eaf10e6aba7fac14ead6641d192feb8	refs/heads/main
 git branch --show-current
 main
 git status --short
