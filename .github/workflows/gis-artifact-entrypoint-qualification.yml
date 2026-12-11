@@ -1,0 +1,39 @@
+name: GIS authority and ingress qualification (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-artifact-entrypoint-20261211
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'd917b65ba39f119ad5e6741ffb50ecbbec7676d8'
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Verify pinned candidate and run delta tests
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'd917b65ba39f119ad5e6741ffb50ecbbec7676d8'
+          test "$(id -u)" -ne 0
+          python3 --version
+          uname -srm
+          for file in release_config.py approval_issuer.py release_entrypoint.py verify_build338_evidence.py test_approval_issuer.py test_release_entrypoint.py; do
+            sha256sum "$file"
+          done
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for pair in test_approval_issuer:26 test_release_entrypoint:18 test_verify_build338_evidence:4; do
+            module="${pair%:*}"
+            expected="${pair#*:}"
+            python3 -m unittest -v "$module" 2>&1 | tee "$log"
+            grep -Eq "^Ran ${expected} tests in " "$log"
+            grep -qx 'OK' "$log"
+            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          done
