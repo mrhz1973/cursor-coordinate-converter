@@ -1,0 +1,25 @@
+name: GIS source lifecycle delta (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-source-lifecycle-20261211
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Single integrated lifecycle fixture
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(id -u)" -ne 0
+          python3 -m unittest -v test_source_lifecycle
+          sha256sum source_lifecycle.py test_source_lifecycle.py
