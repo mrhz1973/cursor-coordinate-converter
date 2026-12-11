@@ -23,6 +23,7 @@ import publication_model as m
 import release_config as c
 import source_lifecycle as source
 import verify_build338_evidence as v
+import verify_build339_evidence as first
 
 DECISION="docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json"
 SIGNATURE=DECISION+".sig"
@@ -141,9 +142,11 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
     baseline=p.identity(decision["baseline"])
     m.require(target.build>baseline.build>=337 and target.sha256!=baseline.sha256,
               "release progression")
+    m.require(baseline.build==337 or baseline.build>=339,
+              "superseded Build338 cannot be a release baseline")
+    first_receipt=None
     if baseline.build==337:
-        m.require(baseline==records.BASELINE and target==records.CANDIDATE,
-                  "first release after migration must be Build338")
+        first.require_identity(target,baseline,decision)
     m.require(v.git("rev-parse","HEAD",checkout=repo).decode().strip()==head and
               v.git("rev-parse","refs/remotes/origin/main",checkout=repo).decode().strip()==head,
               "source cache stale")
@@ -160,10 +163,13 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
         data=pinned_blob(repo,decision["evidence_commit"],head,path,digest,
                          MAX_EVIDENCE_BYTES-total)
         total+=len(data)
-    # Retain the established semantic Build338 verifier for the first release.
-    if target==records.CANDIDATE:
-        receipt=v.verify(repo)
-        m.require(receipt["observed_main"]==head,"Build338 evidence HEAD drift")
+    # The corrected Build339 is the sole pinned first release. The 338
+    # verifier is consumed historically, never as authority to publish 338.
+    if baseline.build==337:
+        first_receipt=first.verify(repo,head)
+        m.require(first_receipt["observed_main"]==head and
+                  first_receipt["release_authorized"] is False,
+                  "Build339 evidence HEAD drift")
     data,manifest=prep.candidate(repo,target.source_commit,head,target.git_blob_oid,
                                   target.sha256,target.size_bytes,target.build,target.block_id)
     m.require(m.candidate_identity(manifest,data).identity==target,"candidate identity")
@@ -177,11 +183,14 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
     snap.validate()
     proof=prove(snap)
     m.require(type(proof) is m.EndpointProof and proof.matches(snap),"baseline readiness")
-    evidence_bytes=p.encoded({
+    evidence_record={
         "schema":"TMAR_GIS_SIGNED_AUTHORITY_EVIDENCE_V2","observed_main":head,
         "decision":decision,"decision_sha256":m.sha(raw),
         "signature_sha256":m.sha(signature),"trust_sha256":m.sha(trust),
-        "migration_receipt":gate,"baseline_readiness":asdict(proof)})
+        "migration_receipt":gate,"baseline_readiness":asdict(proof)}
+    if first_receipt is not None:
+        evidence_record["first_release_observation"]=first_receipt
+    evidence_bytes=p.encoded(evidence_record)
     ref=f'{head}:{decision["decision_id"]}:{decision["expires_at"]}'
     approval=m.Approval(target,baseline,decision["candidate_qa"],decision["review"],
                         ref,m.sha(evidence_bytes),True)
