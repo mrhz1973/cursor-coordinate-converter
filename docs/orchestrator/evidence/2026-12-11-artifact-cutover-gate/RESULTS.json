@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-11",
+  "entry_head": "ccaf0bd8d47381754bd21a2b9dabfae0b8fa0e6d",
+  "operator_instruction": "massimo un test; non fermarsi fino alla migrazione, salvo gate reali non aggirabili",
+  "tests_this_pass": 1,
+  "probe": {
+    "transport": "RDC Windows OpenSSH existing dedicated identity",
+    "exit": 0,
+    "uid": 1002,
+    "gid": 1002,
+    "primary_group": "tmar-gis-deploy",
+    "supplementary_groups": [
+      100
+    ],
+    "legacy_command_grant": "/usr/local/sbin/tmar-gis-release",
+    "scope": "specific command grant listing only; not execution or complete privilege inventory",
+    "administrative_channel_qualified": false
+  },
+  "migration_executed": false,
+  "production_mutations": false,
+  "new_live_readiness": false,
+  "gate": "PRODUCTION_CHANNEL_BLOCKED",
+  "deploy": "HOLD",
+  "last_attested_live": 337,
+  "candidate": 338
+}
