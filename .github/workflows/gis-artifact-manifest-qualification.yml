@@ -1,0 +1,58 @@
+name: GIS production manifest candidate (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-artifact-manifest-20261211
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '9a0a0e929d038464dee24f3d7cbc7dce2beb3296'
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Delta and entrypoint regression
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '9a0a0e929d038464dee24f3d7cbc7dce2beb3296'
+          test "$(id -u)" -ne 0
+          python3 --version
+          uname -srm
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for pair in test_production_candidate:22 test_release_entrypoint:19; do
+            module="${pair%:*}"
+            expected="${pair#*:}"
+            python3 -m unittest -v "$module" 2>&1 | tee "$log"
+            grep -Eq "^Ran ${expected} tests in " "$log"
+            grep -qx 'OK' "$log"
+            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          done
+      - name: Unit syntax and immutable candidate inventory
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          cp -r production-candidate/units/. "$tmp/"
+          printf '[Unit]\nDescription=GIS fixture base (not production)\n[Service]\nExecStart=/usr/bin/true\n' >"$tmp/goi-gis-app.service"
+          systemd-analyze --version | head -n1
+          SYSTEMD_UNIT_PATH="$tmp:/usr/lib/systemd/system:/lib/systemd/system" systemd-analyze verify --man=no "$tmp/goi-gis-app.service" "$tmp/tmar-gis-artifact-publisher.socket" "$tmp/tmar-gis-artifact-publisher.service" "$tmp/tmar-gis-artifact-issuer.service" "$tmp/tmar-gis-artifact-recovery.service"
+          echo 'PASS_SCOPED systemd_unit_syntax_fixture_only'
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path(".")
+          manifest=json.loads((root/"production-candidate/MANIFEST.json").read_text())
+          paths=manifest["code_files"]+["production-candidate/units/"+f for f in manifest["unit_files"]]
+          for name in paths:
+              data=(root/name).read_bytes()
+              print("CANDIDATE_SHA256",hashlib.sha256(data).hexdigest(),name)
+          PY
