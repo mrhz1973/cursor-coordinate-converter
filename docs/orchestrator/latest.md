@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026 15:33 UTC: candidato emittente Build338 e ingress Unix autenticato con latch persistente, 27/27 issuer/config + 19/19 ingress + 4/4 regressione evidenze PASS scoped su due run; fixture kernel multi-UID e transazione sintetica PASS. Nessun permit reale o operazione VPS; Build338 e runtime invariati. ARTIFACT_AUTHORITY_ENTRYPOINT_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-authority-entrypoint/REPORT.md) · [Inbox](inbox/2026-12-11_1533_riepilogo_gis-artifact-authority-entrypoint.md). NEXT come FRONTIER. Task c7454dfa8188f91eef4c968a5059596beb06820e; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026, 15:12 UTC: Linux delta 104/104 PASS scoped (38/35/14/17), fixture Linux UID effettivi distinti con record sintetici PASS scoped. Primo harness spawn e prima fixture /opt 0777 falliti; corretti esclusivamente gli harness, nessun indebolimento reader. Nessuna nuova operazione VPS, runtime/candidato invariati. ARTIFACT_LINUX_DELTA_PASS_SCOPED / ARTIFACT_UID_FIXTURE_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-linux-qualification/REPORT.md) · [Inbox](inbox/2026-12-11_1512_riepilogo_gis-artifact-linux-qualification.md). NEXT come FRONTIER. Task d8c35abd87635e4c4952a4ddd7d43dfa70685974; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
