@@ -1,6 +1,6 @@
 ---
 description: QA-HUMAN-NO-OPSEC
-alwaysApply: true
+scope: "Binding guardrail; consult on demand, no bootstrap preload"
 ---
 
 # QA-HUMAN-NO-OPSEC (stub → OM §4)

@@ -3,7 +3,7 @@
 
 **Ruolo:** seed/pointer di handoff tra chat. **Non** è stato operativo vivo. **Non** aggiornare a ogni `finito` con gate/runtime/SHA/history.
 
-Stato vivo → [`docs/FRONTIER.md`](FRONTIER.md). Metodo → [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) **§4**. Audit → WU / inbox / `LAST_CURSOR_REPORT` / git history.
+Stato vivo → [`docs/FRONTIER.md`](FRONTIER.md). Metodo → [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) **§4**. Audit → WU / inbox / `LAST_EXECUTION_REPORT` / git history.
 
 ---
 
@@ -30,7 +30,7 @@ Poi: materiale ulteriore **solo on demand** (OM §4 Regola I).
 
 ## Principio context-safe
 
-- Nessun preload di OM §4 intero, roadmap, WU body, QA-CHECKLIST, questo file oltre il protocollo, LAST_CURSOR_REPORT, inbox, monolite.
+- Nessun preload di OM §4 intero, roadmap, WU body, QA-CHECKLIST, questo file oltre il protocollo, LAST_EXECUTION_REPORT, inbox, monolite.
 - §7.2 / §7.3 = on-demand.
 - AUTO-VIA invariata: passo tecnicamente determinato → procedere senza nuovo `vai`.
 
@@ -51,7 +51,7 @@ Un handoff vecchio resta solo seed: dopo riconciliazione, il repo vivo prevale.
 | Metodo (F/G/H/I/D2/…) | OM §4 — sola Regola necessaria |
 | Piano / backlog | roadmap / WU body |
 | Gate QA | [`QA-CHECKLIST.md`](QA-CHECKLIST.md) |
-| Evidence post-push | [`runtime/LAST_CURSOR_REPORT.md`](runtime/LAST_CURSOR_REPORT.md) |
+| Evidence post-push | [`runtime/LAST_EXECUTION_REPORT.md`](runtime/LAST_EXECUTION_REPORT.md) |
 | History intervento | `docs/orchestrator/inbox/` · `latest.md` |
 | Runtime | monolite — symbol / range / diff / FULL SHA |
 

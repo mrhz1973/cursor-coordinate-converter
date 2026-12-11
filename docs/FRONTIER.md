@@ -337,4 +337,4 @@ Le prove consumate delle build precedenti non sono state ripetute. Questo pass h
 - [Checkpoint precedenti, preservati senza modifiche](FRONTIER_HISTORY_20261115.md).
 - [Build303 â€” conservazione quote e QA storica](orchestrator/evidence/2026-11-15-gpx-elevation-303/REPORT.md).
 - [Build302 â€” DTM bidirezionale e limiti](orchestrator/evidence/2026-11-14-local-dtm-direction-302/REPORT.md).
-- [Ultimo rapporto completo](runtime/LAST_CURSOR_REPORT.md), evidenza; questa tabella prevale.
+- [Ultimo rapporto completo](runtime/LAST_EXECUTION_REPORT.md), evidenza; questa tabella prevale.

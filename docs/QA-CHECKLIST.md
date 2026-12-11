@@ -54,22 +54,22 @@
 
 ## Principi
 
-- **Tre gate distinti.** (1) **PASS tecnico** (hash, deploy VPS, byte-match, `node --check`, `git ls-remote`); (2) **Automated Browser QA** (`AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`) — Cursor, post-deploy, metodo `AUTOMATED-BROWSER-QA-PREOP` / OM §4 Regola D2bis; (3) **PASS operatore** (`QA <BLOCK-ID> PASS operatore`) — persona, QA umana residua.
-- **Automated Browser QA ≠ PASS operatore.** Cursor può attestare solo Automated Browser QA (prove automatiche realmente eseguite). Cursor **non** attesta la QA umana/percettiva e **non** prepara/emette le istruzioni QA operatore (Regola D2).
+- **Tre gate distinti.** (1) **PASS tecnico** (hash, deploy VPS, byte-match, `node --check`, `git ls-remote`); (2) **Automated Browser QA** (`AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`) — ChatGPT, post-deploy, metodo `AUTOMATED-BROWSER-QA-PREOP` / OM §4 Regola D2bis; (3) **PASS operatore** (`QA <BLOCK-ID> PASS operatore`) — persona, QA umana residua.
+- **Automated Browser QA ≠ PASS operatore.** ChatGPT attesta Automated Browser QA soltanto per prove automatiche realmente eseguite. Non attesta la QA umana/percettiva; emette il messaggio umano separatamente dalla fase tecnica (Regola D2).
 - **Sequenza viva:** deploy tecnico PASS → Automated Browser QA → **solo se PASS/N/A** → fatti tecnici + URL + Automated Browser QA esito + `QA FINALE CHATGPT — PENDING` → ChatGPT emette QA umana residua.
 - **Formato vivo QA umana: `QA-HUMAN-SHORT-TARGETED`.** Automated Browser QA fa il lavoro tecnico approfondito; la QA operatore verifica **solo** il residuo operativo/percettivo, in forma **corta e mirata** (normalmente 3–6 casi). Dettaglio: OM §4 Regola D2 + procedura sotto. Il precedente `QA-CHATGPT-3LINE-HANDOFF-PREF` (`Dove:` / `Azione:` / `Risultato atteso:` obbligatori) è **SUPERSEDED** per il formato.
 - **Autore QA umana:** **ChatGPT** prepara ed emette **un unico** messaggio QA operatore (aspetti non affidabili da automatizzare).
 - **Fail-closed.** Senza attestazione esplicita dell'operatore, l'esito resta **QA operatore non eseguita / non attestata**. Non si inferisce PASS operatore da PASS tecnico, Automated Browser QA PASS, diff pulito o `node --check`. Su Automated Browser QA FAIL: **non** dichiarare `QA FINALE CHATGPT — PENDING`.
 - **Lingua IT (QA-OPERATOR-IT-ONLY-PREF CLOSED).** Istruzioni QA operatore **solo in italiano**, salvo blocchi il cui oggetto è la verifica i18n/localizzazione. Runtime app resta IT/EN/FR.
 - **Etichette UI visibili.** Usare testi/percorsi realmente visibili (etichetta, tooltip se unico ID, icona/posizione, nome pannello, sequenza concreta). **Vietato** come percorso UI: nomi interni, ID DOM, «Workbench», «Import Hub» (salvo nota tecnica separata). Preferire **«Oggetti GIS»** / **«Import GIS»** quando sono le etichette visibili. Prima di emettere: verificare nel monolite corrente; non inventare menu.
-- **Attestazione in Cursor (umana):** solo la riga finale `QA <BLOCK-ID> PASS operatore` oppure `QA <BLOCK-ID> FAIL operatore — <errore preciso>`; dubbi/FAIL intermedi con ChatGPT.
+- **Attestazione in ChatGPT (umana):** solo la riga finale `QA <BLOCK-ID> PASS operatore` oppure `QA <BLOCK-ID> FAIL operatore — <errore preciso>`; dubbi/FAIL intermedi con ChatGPT.
 
 ## Automated Browser QA PRE-OPERATORE (`AUTOMATED-BROWSER-QA-PREOP`)
 
 **Vincolo vivo (OM §4 Regola D2bis; adozione `DOCS-AUTOMATED-BROWSER-QA-PREOP-A`).**
 
 1. Obbligatoria di default dopo deploy tecnico PASS se il blocco ha acceptance browser verificabili.
-2. Cursor esegue browser automation / CDP (o equivalenti) scoped al blocco: load URL `?v=<runtime-short-sha>`, Console, Network, UI, interazioni, pan/zoom/overlay, OPSEC/offline se pertinente, ecc. (capability, non checklist universale).
+2. ChatGPT esegue browser automation / CDP (o equivalenti) scoped al blocco: load URL `?v=<runtime-short-sha>`, Console, Network, UI, interazioni, pan/zoom/overlay, OPSEC/offline se pertinente, ecc. (capability, non checklist universale).
 3. Attestazioni ammesse: `AUTOMATED BROWSER QA <BLOCK-ID> PASS` · `FAIL — <finding>` · `NOT APPLICABLE — <motivo>` (N/A solo senza superficie browser reale).
 4. Report minimo: URL; metodo; casi eseguiti; PASS/FAIL per caso; Console; Network se pertinente; evidenze; anomalie; gate.
 5. Login: una richiesta operatore; dopo `login fatto` proseguire. Vietato chiedere secret/token. Segreti mai in docs/repo/report.
@@ -80,14 +80,14 @@
 **Vincolo vivo (OM §4 Regola D2 + D2bis; adozione `DOCS-QA-HUMAN-SHORT-TARGETED-A`).**  
 Precedente **`QA-CHATGPT-3LINE-HANDOFF-PREF`** (obbligo `Dove:` / `Azione:` / `Risultato atteso:`): **SUPERSEDED** per il formato.
 
-1. Un solo messaggio QA da **ChatGPT** **dopo** che Cursor ha dichiarato deploy PASS + Automated Browser QA PASS|N/A + URL + `QA FINALE CHATGPT — PENDING`.
-2. Cursor **non** emette istruzioni QA umane (né post-deploy né nel report `finito`); **deve** aver eseguito Automated Browser QA quando applicabile.
+1. Un solo messaggio QA da **ChatGPT** **dopo** che ChatGPT ha registrato deploy PASS + Automated Browser QA PASS|N/A + URL + `QA FINALE CHATGPT — PENDING`.
+2. La fase tecnica non emette istruzioni QA umane nel report post-deploy/`finito`; ChatGPT **deve** aver eseguito Automated Browser QA quando applicabile.
 3. La QA umana **non** ripete controlli già affidabilmente coperti da statici, selftest, Console, Network, DOM, HTTP/status, hash, contatori interni, smoke API o Automated Browser QA — salvo osservazione umana necessaria o gate ad alto rischio.
 4. Struttura normale del messaggio: apertura breve → `Apri:` + URL esatto → `Verifica questi N casi:` (di solito **3–6**) → riga PASS/FAIL → nota Regola H → eventuale NEXT noto.
 5. Ogni caso: titolo umano breve; azioni in bullet; bullet finale `atteso:` con esito inequivocabile. **Non** è obbligatorio ripetere le etichette `Dove:` / `Azione:` / `Risultato atteso:`.
 6. Niente tabelle né spiegazioni tecniche lunghe. Eccezione proporzionata solo per OPSEC, rete, cache/storage, migrazioni o rischi non automatizzabili.
 7. L’operatore riferisce a **ChatGPT** errori, punti non chiari o FAIL circoscritti; ChatGPT chiarisce prima dell’attestazione.
-8. `QA <BLOCK-ID> PASS operatore` in Cursor → auto-`finito` Regola H (nessun secondo «finito»). Su FAIL: non PASS; non `finito`.
+8. `QA <BLOCK-ID> PASS operatore` in ChatGPT → auto-`finito` Regola H (nessun secondo «finito»). Su FAIL: non PASS; non `finito`.
 
 ### Template ChatGPT (canonico)
 
@@ -111,7 +111,7 @@ Verifica questi N casi:
 
 …
 
-Se tutti sono corretti, incolla in Cursor soltanto:
+Se tutti sono corretti, attesta in ChatGPT soltanto:
 
 QA <BLOCK-ID> PASS operatore
 
@@ -1435,9 +1435,9 @@ http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=0a51379
 
 ## Template coda prompt bundle runtime (canonico)
 
-**Casa canonica:** [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 — *Template coda prompt bundle runtime* (+ Regola DELTA / `METHOD-CURSOR-PROMPT-DELTA`, Regola H, D2, D2bis).
+**Casa canonica:** [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 — *Template coda prompt bundle runtime* (+ Regola DELTA / `METHOD-TASK-DELTA`, Regola H, D2, D2bis).
 
-Questo checklist **non** duplica la coda. Prompt GPT→Cursor: dichiarare `CLOSURE: STANDARD_RUNTIME_BUNDLE`. Cursor applica automaticamente closure/gate da OM §4 + [`.cursor/rules/30-output-workflow.mdc`](../.cursor/rules/30-output-workflow.mdc).
+Questo checklist **non** duplica la coda. Nel TASK DELTA dichiarare `CLOSURE: STANDARD_RUNTIME_BUNDLE`. ChatGPT applica automaticamente closure/gate da OM §4 + [`docs/method-rules/30-output-workflow.md`](method-rules/30-output-workflow.md).
 
 ## TRACK-ELEVATION-PROFILE-A (+ FIX1 + FIX2 + FIX3) — CLOSED / PASS end-to-end
 
@@ -1648,22 +1648,20 @@ Questo checklist **non** duplica la coda. Prompt GPT→Cursor: dichiarare `CLOSU
 
 **Backlog UX residuo (non implementato):** ROUTING-PROFILE-EDIT-A; QA-OPERATOR-IT-ONLY-PREF. **MAP-CENTER** poi CLOSED tip `d0688ea`.
 
-## Istruzioni per Cursor dopo deploy (e per `finito`)
+## Fase tecnica dopo deploy (e per `finito`)
 
-Quando il deploy tecnico è **PASS** e la QA operatore è ancora **pending**, Cursor deve:
+Quando il deploy tecnico è **PASS** e la QA operatore è ancora **pending**, ChatGPT deve:
 
 - riportare i **risultati tecnici già verificati** (PASS tecnico);
 - riportare l’**URL** con runtime short SHA reale;
-- dichiarare il gate **`QA FINALE CHATGPT — PENDING`**;
-- **non** emettere istruzioni QA, template umano, né «QA minima narrativa»;
-- **non** dichiarare PASS operatore;
-- attendere in sessione Cursor solo l’attestazione finale.
+- dichiarare il gate **`QA FINALE CHATGPT — PENDING`** solo dopo ABQA PASS/N/A giustificato;
+- non attribuire PASS operatore né confondere il report tecnico con la QA umana;
+- emettere il messaggio QA unico **corto e mirato** (OM §4 Regola D2) per il residuo applicabile.
 
-**ChatGPT** (non Cursor) emette il messaggio QA unico **corto e mirato** (`QA-HUMAN-SHORT-TARGETED` / OM §4 Regola D2).
+**Checklist estesa**: solo da ChatGPT, un solo messaggio; le verifiche OPSEC/rete/cache/storage automatizzabili restano gate tecnici, mai trasferite all'operatore come sostituto (QA-HUMAN-NO-OPSEC).
 
-**Checklist estesa** (OPSEC/rete/cache/storage/migrazioni/alto rischio): solo da ChatGPT, un solo messaggio; Cursor non emette.
+**Dopo attestazione QA PASS (bundle con coda pre-autorizzata):** la riga `QA <BLOCK-ID> PASS operatore` **innesca automaticamente** il workflow `finito` in ChatGPT (OM §4 Regola H) — **non** serve un secondo messaggio o comando.
 
-**Dopo attestazione QA PASS (bundle con coda pre-autorizzata):** la riga `QA <BLOCK-ID> PASS operatore` **innesca automaticamente** il workflow `finito` in Cursor (OM §4 Regola H) — **non** serve un secondo messaggio «ora lancia finito» da GPT/orchestratore.
 <!-- AUTO-VIA-FOOTER: NON RIMUOVERE -->
 > **PROMEMORIA FINALE — AUTO-VIA.** In assenza di una decisione reale da sottoporre all’operatore, procedere direttamente al passo successivo senza chiedere conferme. Non trasformare raccomandazioni tecniche, preferenze già ratificate o gate già risolti in false scelte utente. Il nuovo `vai` si chiede soltanto quando esistono alternative sostanziali che richiedono davvero la scelta dell’operatore.
 <!-- /AUTO-VIA-FOOTER -->

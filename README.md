@@ -6,7 +6,7 @@
 
 **Repo:** `mrhz1973/cursor-coordinate-converter` · **File operativo:** `coordinate_converter Claude.html` (HTML standalone, vanilla JS; no framework/npm/bundler).
 
-**Routing vigente dal 27/10/2026:** ChatGPT opera come orchestratore e implementatore tramite gli strumenti disponibili; Cursor è un supporto facoltativo e non va avviato senza incarico esplicito. Il nome storico del file HTML non indica un esecutore AI attivo.
+**Routing vigente dal 10/12/2026 (decisione operatore):** ChatGPT è orchestratore e implementatore diretto tramite gli strumenti autorizzati: GitHub, TMAR Desktop Commander Windows/Mac, terminali nativi e canale VPS autorizzato. Nessun IDE o agente di sviluppo esterno è richiesto. Il reviewer AI esterno resta disciplinato dai gate di OM §4. Il nome storico del file HTML e il nome del repository non indicano un esecutore AI attivo.
 
 ### Autorità remota
 `git ls-remote origin refs/heads/main` = autorità **finale** su HEAD. Lo stato operativo è nei documenti **pinnati a quella HEAD**, non nella memoria dell’agente. RAW/CDN possono essere stale.
@@ -42,15 +42,15 @@ Vietate in CORE BOOT le discovery query: `fetch`, `file`, `code`, `search`, `bra
 
 ### Principi
 - **[`docs/FRONTIER.md`](docs/FRONTIER.md)** = unica fonte canonica **LIVE STATE**. Non persistire HEAD remota in FRONTIER.
-- **Regola I** (`METHOD-CONTEXT-SAFE-BOOTSTRAP`): acquisizione **progressiva**; niente preload di OM §4, roadmap, WU body, QA-CHECKLIST, HANDOFF, LAST_CURSOR_REPORT, inbox, monolite. **CORE BOOT resta a 4 passi** (niente preload report).
+- **Regola I** (`METHOD-CONTEXT-SAFE-BOOTSTRAP`): acquisizione **progressiva**; niente preload di OM §4, roadmap, WU body, QA-CHECKLIST, HANDOFF, LAST_EXECUTION_REPORT, inbox, monolite. **CORE BOOT resta a 4 passi** (niente preload report).
 - **CONTEXT GUARD:** lean; dettagli in OM §4 (`CONTEXT-BUDGET-GUARD` + `CONNECTOR-SCHEMA-GUARD` + `CONNECTOR-DISCOVERY-HARD-GUARD` + `TOOL-PAYLOAD-GUARD`).
 - **AUTO-VIA:** passo tecnicamente determinato → procedere senza nuovo `vai` (unica copia canonica: questo blocco). AUTO-VIA **non amplia lo scope**: un NEXT di altra chat/task/workstream si riconosce ma **non si prende in carico**.
-- **`agg`:** Cursor ha concluso → refresh minimo HEAD + FRONTIER + WU hot-header **solo se** `WU ATTIVA` non è N/A; poi [`docs/runtime/LAST_CURSOR_REPORT.md`](docs/runtime/LAST_CURSOR_REPORT.md) **una sola volta**. Se BLOCK/CANDIDATE del report coincidono con FRONTIER → handoff completo dell’ultimo pass; se il gate serve RAW/review/deploy, leggere **solo** l’evidence puntata dal report; poi AUTO-VIA. **Mai** chiedere all’operatore di copiare/incollare il riepilogo Cursor se GitHub contiene il report. Se report e FRONTIER confliggono → **FRONTIER prevale**; dichiarare report stale/conflict; non inventare stato. **`agg` ≠ `aggio`**.
-- **Nuova chat:** dopo CORE BOOT, se il gate/NEXT dipende da un pass Cursor già completato, `LAST_CURSOR_REPORT` si può leggere **una volta**, on-demand, prima di agire. Niente preload sistematico, niente aumento stabile del context.
+- **`agg`:** pass corrente concluso / aggiornamento da verificare → refresh minimo HEAD + FRONTIER + WU hot-header **solo se** `WU ATTIVA` non è N/A; poi [`docs/runtime/LAST_EXECUTION_REPORT.md`](docs/runtime/LAST_EXECUTION_REPORT.md) **una sola volta**. Se BLOCK/CANDIDATE del report coincidono con FRONTIER → handoff completo dell’ultimo pass; se il gate serve RAW/review/deploy, leggere **solo** l’evidence puntata dal report; poi AUTO-VIA. **Mai** chiedere all’operatore di copiare/incollare il riepilogo di esecuzione se GitHub contiene il report. Se report e FRONTIER confliggono → **FRONTIER prevale**; dichiarare report stale/conflict; non inventare stato. **`agg` ≠ `aggio`**.
+- **Nuova chat:** dopo CORE BOOT, se il gate/NEXT dipende da un pass operativo già completato, `LAST_EXECUTION_REPORT` si può leggere **una volta**, on-demand, prima di agire. Niente preload sistematico, niente aumento stabile del context.
 - **§7.2 / §7.3** (OM): on-demand recent/history, **non** bootstrap.
 
 ### Precedenza
-GitHub / documenti vivi pinnati allo SHA remoto **>** seed handoff chat. In conflitto: documento più specifico e più recente (di solito FRONTIER). Classificazione: README AI BOOT = INDEX/BOOTLOADER · OM §4 = METHOD · **docs/FRONTIER.md = LIVE STATE** · WU hot-header = LOCAL WU INDEX · roadmap = STRATEGY/PLAN/BACKLOG · HANDOFF = STABLE SEED · LAST_CURSOR_REPORT / inbox = EVIDENCE · monolite = RUNTIME.
+GitHub / documenti vivi pinnati allo SHA remoto **>** seed handoff chat. In conflitto: documento più specifico e più recente (di solito FRONTIER). Classificazione: README AI BOOT = INDEX/BOOTLOADER · OM §4 = METHOD · **docs/FRONTIER.md = LIVE STATE** · WU hot-header = LOCAL WU INDEX · roadmap = STRATEGY/PLAN/BACKLOG · HANDOFF = STABLE SEED · LAST_EXECUTION_REPORT / inbox = EVIDENCE · monolite = RUNTIME.
 
 ### ON DEMAND (aprire solo se il gate/task lo richiede)
 | Fonte | Quando |
@@ -59,7 +59,8 @@ GitHub / documenti vivi pinnati allo SHA remoto **>** seed handoff chat. In conf
 | Roadmap / WU body | strategia/planning/backlog/out-of-scope — **mai** CORE BOOT · WU body: spec/acceptance |
 | [`docs/QA-CHECKLIST.md`](docs/QA-CHECKLIST.md) | solo al gate QA |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | seed/protocollo; **non** bootstrap se seed chat già fornito |
-| [`docs/runtime/LAST_CURSOR_REPORT.md`](docs/runtime/LAST_CURSOR_REPORT.md) | **una volta**, on-demand: dopo CORE BOOT / in `agg`, se il gate/NEXT dipende dall’ultimo pass Cursor. Handoff completo **evidence** — **non** LIVE STATE (prevale FRONTIER). Inbox puntata dal report: solo se il gate lo richiede |
+| [`docs/runtime/LAST_EXECUTION_REPORT.md`](docs/runtime/LAST_EXECUTION_REPORT.md) | **una volta**, on-demand: dopo CORE BOOT / in `agg`, se il gate/NEXT dipende dall’ultimo pass operativo. Handoff completo **evidence** — **non** LIVE STATE (prevale FRONTIER). Inbox puntata dal report: solo se il gate lo richiede |
+| [`docs/method-rules/`](docs/method-rules/) | guardrail e istruzioni di esecuzione pertinenti al task, su richiesta; **mai** preload directory |
 | Monolite | solo task runtime/review; symbol/range/diff/FULL SHA — **mai** preload |
 | `plain` / `thin` discovery | solo se search/compare necessari al gate (expected count = 1) |
 
@@ -133,9 +134,9 @@ Repository structure
 │   ├── PROJECT_notes.md                   # Technical project notes
 │   ├── roadmap.md                         # Strategic roadmap and architecture constraints
 │   ├── requests/                          # Small documentation change requests
-│   └── cursor-workflow.md                 # Cursor workflow companion
-└── .cursor/
-    └── rules/                             # Cursor project rules
+│   ├── method-rules/                      # Execution guards / on-demand pointers
+│   └── runtime/                          # Rolling execution evidence
+└── LLMS.md                                # LLM wiki index
 How to run
 Option 1 — Open directly
 

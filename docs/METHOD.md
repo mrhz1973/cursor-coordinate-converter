@@ -1,6 +1,6 @@
 # GIS Tool — Project Method Overlay
 
-> **STATO: STORICO.** Il metodo vivo è [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 (indice regole + esecuzione in `.cursor/rules/`). Questo file resta come overlay dev-method per audit; non è fonte primaria.
+> **STATO: STORICO.** Il metodo vivo è [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 (indice regole + esecuzione diretta in [`docs/method-rules/`](method-rules/)). Questo file resta come overlay dev-method per audit; non è fonte primaria.
 
 ## Method source
 
@@ -81,13 +81,13 @@ See: [core/03-autonomy-levels.md](https://github.com/mrhz1973/dev-method/blob/v0
 
 ---
 
-## Active roles
+## Active roles (historical snapshot; current routing in AI-BOOT / OM §4)
 
 | Role | Tool / System | Status |
 |---|---|---|
 | Source of truth | GitHub (`mrhz1973/cursor-coordinate-converter`) | Active |
 | Orchestratore/implementatore principale | ChatGPT con strumenti disponibili | Attivo |
-| Supporto eventuale | Cursor CLI / Cursor Agent | Solo su incarico esplicito dell'utente |
+| Supporto eventuale (storico) | IDE/agente di sviluppo precedente | Dismesso per decisione operatore 10/12/2026; nessun esecutore esterno richiesto |
 | Classifier / router / risk scorer | Ollama | Future optional |
 | Human gate channel | Telegram | Future optional |
 | Control plane | n8n | Future optional |

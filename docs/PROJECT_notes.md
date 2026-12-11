@@ -4,7 +4,7 @@
 
 Documento operativo per allineamento umano/LLM. **Aggiornare** quando cambiano file canonici, sezioni principali del monolite, o backlog documentato in `docs/`.
 
-Fonti usate per questa stesura: `coordinate_converter Claude.html`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/checkpoint.md`, `.cursor/rules/*.mdc`, `repomix.config.json`. Nessun `TODO`/`FIXME` trovato nel file HTML (ricerca testuale su quei token).
+Fonti di consultazione (per il routing attuale prevalgono AI-BOOT e OM §4; la provenienza delle stesure precedenti resta in git history): `coordinate_converter Claude.html`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/checkpoint.md`, `docs/method-rules/*.md`, `repomix.config.json`. Nessun `TODO`/`FIXME` trovato nel file HTML (ricerca testuale su quei token).
 
 ---
 
@@ -18,13 +18,13 @@ Fonti usate per questa stesura: `coordinate_converter Claude.html`, `docs/sessio
 | **Dipendenze runtime** | **Nessun** `<script src="…">` esterno: un solo blocco `<script>` inline. In rete (solo con azione utente / contesto online): tile raster **Carto** (`*.basemaps.cartocdn.com`), geocoding **Nominatim** (default `nominatim.openstreetmap.org`; endpoint configurabile), link esterni mappa (Google Maps, OSM, ArcGIS Map Viewer / servizi Esri), e chiamate ausiliarie documentate in sessione (es. metadati immagine satellitare Esri). |
 | **Persistenza** | `localStorage` **`coordconv_v2`** (stato app), **`coordconv_ui_v1`** (layout pannelli); legacy **`coordconv_v1`** non letta al boot. **IndexedDB** `CoordConvMapTiles` / store **`tiles`**: tile offline + record geocoding/dataset (chiavi `geo:*`). Dettaglio tabellare: §**Persistenza, IndexedDB e cap array** (Pass 2). |
 | **Come aprirla** | Aprire il file `.html` nel browser (doppio click o *Open with*). Per **Geolocation API** serve contesto sicuro: **HTTPS** o **localhost** (`window.isSecureContext`); su `file://` o HTTP non sicuro la geo è disabilitata come da documentazione in `docs/session-geolocalizzazione-e-mappa.md`. Opzionale: server statico locale se preferisci non usare `file://`. |
-| **Workspace** | `Cursor.code-workspace` presente in root. **Non** c’è `package.json` in root (il progetto non è un monorepo Node per l’app). |
+| **Workspace** | `TMAR-GIS.code-workspace` presente in root (configurazione editor facoltativa, non requisito operativo). **Non** c’è `package.json` in root (il progetto non è un monorepo Node per l’app). |
 
 **Nota dimensione file (`docs/roadmap.md` §4.8):** il monolite supera la **soft threshold ~22 000 righe** documentata in roadmap: ciò **richiede una valutazione** pianificata su scenari di distribuzione e tier di split; **non** implica split automatico né decisione Tier 1 in questo passaggio. Questo aggiornamento è solo **riallineamento numerico** della documentazione.
 
 ### Standard UI/UX (modali, tabelle, preset, map-first) — 2026-04-29
 
-Vincoli operativi per **nuovi** modal, pannelli GIS, tabelle operative e strumenti map-first: tabelle con colonne ridimensionabili dove c’è testo/dati variabili, **preset** che precompilano (senza sostituire) input tecnici con i18n, gerarchia pulsanti (primary/danger/ghost), flusso **primario** mappa-centrato senza toccare OPSEC/offline/geo opt-in. **Notifiche interne** al pannello per errori, successi e stati temporanei (pick, modifica, conferme). **Import/Export** per dati operativi: comandi visibili nel pannello, **import locale/file-first**, **GeoJSON** come formato preferito per dati GIS interni ove coerente, distinzione export singolo / selezionati / totale, esiti in notifica in-pannello. Nelle **liste operative**, se l’oggetto ha proprietà editabili oltre al nome, prevedere azione esplicita **«Modifica»** (il rename inline da solo non basta). **Eliminazioni**: conferma in-pannello (danger + annulla), senza `confirm` nativo per il flusso standard. Oggetti **map-first**: spostamento geometrico solo con comando esplicito (es. pick del centro in modifica), annullabile. Dettaglio autoritativo: [`.cursor/rules/10-html-architecture.mdc`](../.cursor/rules/10-html-architecture.mdc) sezione **GIS & tools UI/UX standards** (incluso §6 liste / Modifica, §7 Import/Export); riferimento in [`.cursor/rules/00-project-core.mdc`](../.cursor/rules/00-project-core.mdc).
+Vincoli operativi per **nuovi** modal, pannelli GIS, tabelle operative e strumenti map-first: tabelle con colonne ridimensionabili dove c’è testo/dati variabili, **preset** che precompilano (senza sostituire) input tecnici con i18n, gerarchia pulsanti (primary/danger/ghost), flusso **primario** mappa-centrato senza toccare OPSEC/offline/geo opt-in. **Notifiche interne** al pannello per errori, successi e stati temporanei (pick, modifica, conferme). **Import/Export** per dati operativi: comandi visibili nel pannello, **import locale/file-first**, **GeoJSON** come formato preferito per dati GIS interni ove coerente, distinzione export singolo / selezionati / totale, esiti in notifica in-pannello. Nelle **liste operative**, se l’oggetto ha proprietà editabili oltre al nome, prevedere azione esplicita **«Modifica»** (il rename inline da solo non basta). **Eliminazioni**: conferma in-pannello (danger + annulla), senza `confirm` nativo per il flusso standard. Oggetti **map-first**: spostamento geometrico solo con comando esplicito (es. pick del centro in modifica), annullabile. Dettaglio autoritativo: [`docs/method-rules/10-html-architecture.md`](method-rules/10-html-architecture.md) sezione **GIS & tools UI/UX standards** (incluso §6 liste / Modifica, §7 Import/Export); riferimento in [`docs/method-rules/00-project-core.md`](method-rules/00-project-core.md).
 
 - **2026-04-30 (Import/Export):** per modali/pannelli con **collezioni** o dati esportabili, controlli **Import/Export** visibili nello stesso flusso; import **file-first** (nessuna rete implicita); **GeoJSON** come formato **preferito** per geometrie/dati GIS interni quando coerente; esiti tramite **notifiche in-pannello** (no `alert`/`confirm` per flussi ordinari). Vedi regole §7 in `10-html-architecture.mdc`.
 
@@ -150,7 +150,7 @@ La colonna **Fine stimata** della tabella SECTION è derivata dalla **riga immed
 
 | Componente | Dove / come appare nel codice |
 |------------|-------------------------------|
-| **Stack** | HTML5 + **JavaScript vanilla** (nessun framework; vincolo in `.cursor/rules/00-project-core.mdc`). Nessun build step. |
+| **Stack** | HTML5 + **JavaScript vanilla** (nessun framework; vincolo in `docs/method-rules/00-project-core.md`). Nessun build step. |
 | **Vincenty (1975)** | `vincentyInverse`, `vincentyDirect` su ellissoide **WGS84**; fallback **Haversine** se l’iterazione Vincenty non converge. |
 | **Area poligono** | `sphericalPolygonArea` — commento nel codice: formula **Bevis–Cambareri** su sfera raggio medio WGS84. |
 | **WMM-2025** | Coefficienti `WMM2025_COF`, funzioni `WMM_*`, `wmmGetModel`, `wmmMagneticField` — blocco introdotto da commento *World Magnetic Model 2025*. |
@@ -265,7 +265,7 @@ Testo **consolidato** qui; autorità normativa resta in **`docs/roadmap.md`** §
 
 ## 4. Stato attuale delle feature principali
 
-Sintesi allineata a `.cursor/rules/20-domain-knowledge.mdc`, `99-known-state.mdc`, e alla cronaca in `docs/session-geolocalizzazione-e-mappa.md` (ultimi checkpoint **2026-04-24 — GIS-first layout pivot**):
+Sintesi allineata a `docs/method-rules/20-domain-knowledge.md`, `99-known-state.md`, e alla cronaca in `docs/session-geolocalizzazione-e-mappa.md` (ultimi checkpoint **2026-04-24 — GIS-first layout pivot**):
 
 Le voci sotto descrivono ciò che è **attivo nel monolite corrente**, salvo dove è esplicitamente marcato **REMOVED** o rimando alla cronaca in §9.
 
@@ -327,7 +327,7 @@ Sintesi **non esaustiva** (il dettaglio è nella sessione lunga). Tutto quanto s
 | **Sicurezza locale** | Web Crypto opzionale, modalità «mil», encryption-at-rest come feasibility. |
 | **Core / Field / Net** | **Solo proposta strategica** (Core = monolite offline-first + CoT file + tool + report + DEM locale; Field = sensori/PWA/serial; Net = bridge/live) — **non** decisione di roadmap; **Field/Net** non entrano nel Core senza approvazione. |
 
-**Modifiche a `docs/roadmap.md` o `.cursor/rules/*.mdc`:** solo dopo **proposta esplicita** e **ok utente** (in questa sessione docs sono state aggiunte solo *proposte future* in coda al checkpoint sessione).
+**Modifiche a `docs/roadmap.md` o `docs/method-rules/*.md`:** solo dopo **proposta esplicita** e **ok utente** (in questa sessione docs sono state aggiunte solo *proposte future* in coda al checkpoint sessione).
 
 Da **sessione — limiti noti** (non sono TODO nel codice ma vincoli noti)
 
@@ -340,10 +340,10 @@ Da **sessione — limiti noti** (non sono TODO nel codice ma vincoli noti)
 **Dump Repomix per analisi LLM esterna** (come richiesto):
 
 ```bash
-cd /Users/martinotuso/Documents/Ai/Cursor && npx repomix
+cd <checkout-GIS-verificato> && npx repomix
 ```
 
-Configurazione attuale (`repomix.config.json`): output **`repomix-output.xml`**, stile **xml**, include `*.html`, `*.md`, `docs/**`, `.cursor/rules/**`; esclude tra l’altro `repomix-output.xml` ricorsivo e `*.code-workspace`.
+Configurazione attuale (`repomix.config.json`): output **`repomix-output.xml`**, stile **xml**, include `*.html`, `*.md`, `docs/**` (include le regole neutrali); esclude tra l’altro `repomix-output.xml` ricorsivo e `*.code-workspace`.
 
 ---
 

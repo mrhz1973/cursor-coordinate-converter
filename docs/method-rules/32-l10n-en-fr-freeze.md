@@ -1,6 +1,6 @@
 ---
 description: L10N — freeze EN/FR
-alwaysApply: true
+scope: "Binding guardrail; consult on demand, no bootstrap preload"
 ---
 
 # L10N — freeze EN/FR (stub → OM §4)

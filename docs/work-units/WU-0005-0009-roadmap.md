@@ -6,7 +6,7 @@
 **Ambito:** GOI GIS Tool / GIS monolite  
 **File operativo:** `coordinate_converter Claude.html`  
 **Fonte backlog:** `docs/OPERATING_MEMORY.md` §7  
-**Nota:** questo documento è piano/backlog/workstream. Non apre automaticamente una WU runtime; alcuni blocchi sono **PASS**, altri restano candidati. Stato operativo vivo: OM §7.
+**Nota:** questo documento è piano/backlog/workstream. Non apre automaticamente una WU runtime; alcuni blocchi sono **PASS**, altri restano candidati. Stato operativo vivo: FRONTIER. Le sezioni di adozione metodo già qualificate e i log CLOSED conservano nomi e attribuzioni storici; per il routing vigente dal 10/12/2026 prevalgono AI-BOOT e OM §4. Nessun re-sync del pin frozen.
 
 ---
 
@@ -28,9 +28,9 @@ Il piano rispetta i vincoli del GIS Tool:
 - nessun live tracking GPS senza decisione esplicita;
 - OPSEC strict e forced-offline restano gate di rete;
 - `state.mapWaypoints[]` resta fonte canonica dei waypoint;
-- i prompt Cursor vengono scritti da GPT, non dal reviewer AI esterno;
+- il TASK DELTA e l’esecuzione diretta sono responsabilità di ChatGPT, non del reviewer AI esterno;
 - i comandi manuali all'operatore vanno dati uno alla volta;
-- i prompt-task per Cursor restano completi.
+- i contratti TASK DELTA restano completi.
 
 ---
 
@@ -208,7 +208,7 @@ Aprire WU-0006. Definire che il primo blocco è **read-only**: nessuna modifica 
 
 ### B1 — Diagnosi read-only
 
-Cursor deve leggere il monolite e produrre mappa tecnica:
+ChatGPT deve leggere il monolite e produrre mappa tecnica:
 
 - funzioni legate a poligoni;
 - pulsanti/menu che attivano poligoni;
@@ -1325,7 +1325,7 @@ Ridurre ingombro e disordine della toolbar laterale, correggere allineamenti e r
 
 **Misto.**
 
-- B1-B3 sono prevalentemente **cosmetici / Cursor diretto**, salvo impatto JS.
+- B1-B3 sono prevalentemente **cosmetici / esecuzione diretta**, salvo impatto JS.
 - B4-B8 sono **sensibili / layering UI + state wiring — pipeline.**
 
 ### Stato finale WU-0007 — Toolbar GIS
@@ -1370,7 +1370,7 @@ Aprire WU-0007. Prima analisi read-only:
 
 Obiettivo: ridurre dimensione o padding dei pulsanti laterali che coprono la barra cache al cambio zoom.
 
-Classificazione: **cosmetico / Cursor diretto**, se limitato a CSS.
+Classificazione: **cosmetico / esecuzione diretta**, se limitato a CSS.
 
 Dipendenze: B0.
 
@@ -1385,7 +1385,7 @@ Decisione da bloccare:
 
 Correggere allineamento visivo del pulsante Layers.
 
-Classificazione: **cosmetico / Cursor diretto**, se solo CSS.
+Classificazione: **cosmetico / esecuzione diretta**, se solo CSS.
 
 Dipendenze: B0.
 

@@ -1,8 +1,8 @@
-# LAST_CURSOR_REPORT template
+# LAST_EXECUTION_REPORT template
 
-> Copiare/istanziare come `LAST_CURSOR_REPORT.md` a ogni autosync Cursor (contratto A/B/C). **Non** fonte viva primaria — prevale [`docs/FRONTIER.md`](../FRONTIER.md).
+> Copiare/istanziare come `LAST_EXECUTION_REPORT.md` a ogni autosync di esecuzione (contratto A/B/C). **Non** fonte viva primaria — prevale [`docs/FRONTIER.md`](../FRONTIER.md).
 >
-> **Home canonica:** OM §4 (LAST_CURSOR_REPORT / `agg`) · [`.cursor/rules/30-output-workflow.mdc`](../../.cursor/rules/30-output-workflow.mdc).
+> **Home canonica:** OM §4 (LAST_EXECUTION_REPORT / `agg`) · [`docs/method-rules/30-output-workflow.md`](../method-rules/30-output-workflow.md).
 
 ## A. Header sintetico
 
@@ -15,7 +15,7 @@
 | **Candidate FULL SHA** | |
 | **Build / ID / blob** | |
 | **Deployed state** | |
-| **Result Cursor** | |
+| **Result esecuzione** | |
 | **Working tree** | |
 
 ### Identità SHA (non autoreferenziali)
@@ -34,10 +34,10 @@ Evidence puntata (se il gate la richiede): `<path inbox>`
 
 ## B. RIEPILOGO COMPLETO
 
-Il testo completo mostrato all’operatore a fine pass (numerato), non una sintesi. Includere: autosync; git status; diff stat; file modificati; regioni; cosa fatto; funzioni; i18n; non toccato; lint/selftest/ABQA se applicabile; commit runtime/docs; evidence; limiti/backlog; `STATO FRESCO DA CURSOR`.
+Il testo completo mostrato all’operatore a fine pass (numerato), non una sintesi. Includere: autosync; git status; diff stat; file modificati; regioni; cosa fatto; funzioni; i18n; non toccato; lint/selftest/ABQA se applicabile; commit runtime/docs; evidence; limiti/backlog; `STATO FRESCO DA ORIGIN`.
 
 ```text
-STATO FRESCO DA CURSOR
+STATO FRESCO DA ORIGIN
 origin/main HEAD:
 working tree:
 ultimo blocco PASS:
@@ -71,7 +71,7 @@ PASS remoto del container corrente: **EXTERNAL_ONLY** — `git ls-remote origin 
 - **`current_report_container`** resta **`PENDING_SELF_REFERENCE`** nel commit che contiene questo file.
 - **Non** amendare il commit autosync/report per inserire il proprio SHA.
 - **Non** creare commit finalize-hash né terzo commit dedicato al backfill del container corrente.
-- Il **HEAD finale** post-push del container corrente va attestato nel **report Cursor in chat** e nel seed handoff (Regola F) — non nel file come fatto già verificato.
+- Il **HEAD finale** post-push del container corrente va attestato nel **report di esecuzione in chat** e nel seed handoff (Regola F) — non nel file come fatto già verificato.
 - Un container precedente può essere backfillato in **HISTORY** soltanto da un report **successivo**.
 
 ## HISTORY

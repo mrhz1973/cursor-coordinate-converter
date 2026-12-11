@@ -1,6 +1,6 @@
 ---
 description: "REQUEST THIS RULE if the task involves: CRS/datum conversions (UTM/MGRS/PlusCodes/Italian datums + extra datums), geocoding (Nominatim + OPSEC strict + offline fallback), offline tile packs/coverage overlay/IndexedDB, track builder, import/export (GPX/KML/GeoJSON/CSV), or map measurement tools."
-alwaysApply: false
+scope: "On demand"
 ---
 
 # GOI GIS Tool — Domain Knowledge (On Demand)

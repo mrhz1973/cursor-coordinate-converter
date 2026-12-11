@@ -4,7 +4,7 @@
 > Gli agenti devono leggere questo file prima di modificare il GIS Tool.  
 > **CORE BOOT:** `git ls-remote` → `README.md` blocco `AI-BOOT` → [`docs/FRONTIER.md`](FRONTIER.md) → hot-header WU **solo se** `WU ATTIVA` non è N/A. Resto on demand (Regola I).  
 > Questo file riguarda il **GIS monolite**, non il control-plane e non Planet-Clone.
-> **Routing 27/10/2026:** ChatGPT è l'operatore principale; Cursor solo supporto eventuale, su incarico esplicito. Nessun agente esterno è assunto attivo. Il nome `coordinate_converter Claude.html` è un filename legacy: non rinominarlo nell'ambito del cambio di ruoli.
+> **Routing 10/12/2026:** ChatGPT orchestra e implementa direttamente mediante GitHub, TMAR Desktop Commander Windows/Mac, terminali nativi e canale VPS autorizzato. Nessun IDE/agente di sviluppo esterno è richiesto; il reviewer AI esterno resta disciplinato dalla Regola B. Filename e repository storici invariati. Le regole di esecuzione sono ora documenti neutrali in `docs/method-rules/`, non un preload; il metodo stabile resta OM §4.
 > **Autorizzazione permanente circoscritta — 2026-11-03:** per ogni nuova versione GIS completa, l'utente autorizza commit e push su GitHub `main` e deploy del solo runtime GIS sul VPS, senza chiedere conferma a ogni rilascio. Si applica solo dopo PASS dei gate pertinenti e note di rilascio aggiornate. Non comprende Firebase/public hosting, proxy, configurazione provider, infrastruttura o servizi non GIS. In caso di gate FAIL o NON_VERIFICATO non pubblicare né distribuire la candidata.
 
 ---
@@ -45,19 +45,19 @@
 
 ## 4. Protocollo orchestratore minimo
 
-- ChatGPT e Cursor usano lo stesso **CORE BOOT**: README `AI-BOOT` → [`docs/FRONTIER.md`](FRONTIER.md) → hot-header WU **solo se** FRONTIER espone path WU / `WU ATTIVA` non N/A; roadmap/WU body/QA/HANDOFF solo on demand.
-- Prompt Cursor = **TASK DELTA** (`METHOD-CURSOR-PROMPT-DELTA`): istruzioni esterne fuori dal prompt; nel prompt solo scope/acceptance/rischio task-specific + profilo di chiusura breve (es. `CLOSURE: STANDARD_RUNTIME_BUNDLE`). Il metodo stabile (session guard, deploy, ABQA, autosync, F3, finito) resta nel repo — Cursor lo applica da OM §4 / rule 30; **non** va ricopiato nel prompt.
+- ChatGPT usa il **CORE BOOT**: README `AI-BOOT` → [`docs/FRONTIER.md`](FRONTIER.md) → hot-header WU **solo se** FRONTIER espone path WU / `WU ATTIVA` non N/A; roadmap/WU body/QA/HANDOFF solo on demand.
+- **TASK DELTA** (`METHOD-TASK-DELTA`) = contratto di esecuzione diretta: scope/acceptance/rischio task-specific + profilo di chiusura breve (es. `CLOSURE: STANDARD_RUNTIME_BUNDLE`). Il metodo stabile (session guard, deploy, ABQA, autosync, F3, finito) resta nel repo — ChatGPT lo applica da OM §4 / rule 30; **non** va ricopiato nel contratto.
 - Procedere per **bundle** coerenti (default METHOD-BUNDLING-DEFAULT); non frammentare il lavoro routine in micro-blocchi separati salvo categorie delicate (OM §4 Regola G).
 - Non toccare aree non correlate.
-- `finito` è un workflow interno a Cursor, **non** un comando PowerShell che l'operatore esegue a mano; nei bundle runtime con profilo `CLOSURE: STANDARD_RUNTIME_BUNDLE` (o equivalente) la coda `finito` è **pre-autorizzata dal metodo** e si **innesca automaticamente** dalla riga `QA <BLOCK-ID> PASS operatore` (Regola H); resta manuale/non automatico per eccezioni in Regola A. GPT **non** reinietta la coda nel prompt.
+- `finito` è un workflow interno a ChatGPT, **non** un comando PowerShell che l'operatore esegue a mano; nei bundle runtime con profilo `CLOSURE: STANDARD_RUNTIME_BUNDLE` (o equivalente) la coda `finito` è **pre-autorizzata dal metodo** e si **innesca automaticamente** dalla riga `QA <BLOCK-ID> PASS operatore` (Regola H); resta manuale/non automatico per eccezioni in Regola A. GPT **non** reinietta la coda nel prompt.
 - Nessun GPS silenzioso.
 - Nessun live tracking GPS senza decisione esplicita.
 - Modifiche runtime: commit separati — codice / docs operative / autosync.
 - Blocchi docs-only: non toccare il monolite.
-- **Session / repo guard:** prima di patch non read-only, verificare repo root, branch e `git status --short`; se workspace atteso pulito risulta sporco all’avvio o repo/cartella non coerenti, fermarsi e riportare lo stato. Cursor non decide autonomamente se procedere; la decisione spetta alla review.
-- **Remote hash / PASS tecnico:** dopo push, il PASS remoto richiede output verbatim coerente di `HEAD`, tracking locale `origin/main` e `git ls-remote origin main`; l’autorità finale è `git ls-remote`, mentre RAW GitHub è secondario/best-effort e può essere stale. Se `origin/main` locale diverge da `ls-remote`, non è PASS. Se gli output mancano o sono ambigui, prima prompt Cursor verify-only; shell manuale utente solo fallback finale. Distinto da PASS operatore / QA runtime.
-- **QA evidence / tre gate distinti:** (1) **PASS tecnico remoto** (hash/deploy/`ls-remote`); (2) **`AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`** — attestabile da Cursor dopo prove browser automatiche realmente eseguite (metodo **`AUTOMATED-BROWSER-QA-PREOP`**, Regola D2bis); (3) **PASS operatore** — attestazione umana esplicita `QA <BLOCK-ID> PASS operatore`. Cursor **non** può inferire PASS operatore da PASS tecnico, Automated Browser QA PASS, diff pulito o `node --check`. In assenza di attestazione umana, default fail-closed: QA operatore non eseguita/non attestata.
-- **LAST_CURSOR_REPORT (Fase F3 + handoff completo):** `docs/runtime/LAST_CURSOR_REPORT.md` è il **rolling handoff completo** dell’ultimo pass Cursor concluso e pushato (obbligatorio post-push per task reale GIS-only; anche per pass docs/method con autosync). **Non** è LIVE STATE: prevale sempre [`docs/FRONTIER.md`](FRONTIER.md). Contratto del file: (A) header sintetico BLOCK/GATE/NEXT/LIVE/candidate/result/working tree; (B) RIEPILOGO COMPLETO finale Cursor (non abbreviato); (C) output git verbatim pre-container. Distinguere sempre **`RUNTIME_CANDIDATE_SHA`**, **`REMOTE_HEAD_AT_EVIDENCE_TIME`**, **docs/report HEAD** (`PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY`). **Non** tentare di far coincidere in modo autoreferenziale il contenuto del file con il commit che lo contiene. Mapping F3 invariato: commit principale = task; autosync = report; nessun terzo commit/finalize-hash; **`real_task_commit`** = anchor stabile; container corrente **`PENDING_SELF_REFERENCE`**; HEAD finale e PASS remoto = verifica esterna `git ls-remote`. **Home:** questa sezione + `docs/runtime/LAST_CURSOR_REPORT.template.md` + rule 30. **Ambito esteso F3** su inbox/`latest.md` nel commit autosync corrente: SHA/push/HEAD del container = **`EXTERNAL_ONLY`**; *published = immutable*.
+- **Session / repo guard:** prima di patch non read-only, verificare repo root, branch e `git status --short`; se workspace atteso pulito risulta sporco all’avvio o repo/cartella non coerenti, fermarsi e riportare lo stato. ChatGPT non decide autonomamente se procedere; la decisione spetta alla review.
+- **Remote hash / PASS tecnico:** dopo push, il PASS remoto richiede output verbatim coerente di `HEAD`, tracking locale `origin/main` e `git ls-remote origin main`; l’autorità finale è `git ls-remote`, mentre RAW GitHub è secondario/best-effort e può essere stale. Se `origin/main` locale diverge da `ls-remote`, non è PASS. Se gli output mancano o sono ambigui, prima verifica-only diretta con gli strumenti autorizzati; shell manuale utente solo fallback finale. Distinto da PASS operatore / QA runtime.
+- **QA evidence / tre gate distinti:** (1) **PASS tecnico remoto** (hash/deploy/`ls-remote`); (2) **`AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`** — attestabile da ChatGPT dopo prove browser automatiche realmente eseguite (metodo **`AUTOMATED-BROWSER-QA-PREOP`**, Regola D2bis); (3) **PASS operatore** — attestazione umana esplicita `QA <BLOCK-ID> PASS operatore`. ChatGPT **non** può inferire PASS operatore da PASS tecnico, Automated Browser QA PASS, diff pulito o `node --check`. In assenza di attestazione umana, default fail-closed: QA operatore non eseguita/non attestata.
+- **LAST_EXECUTION_REPORT (Fase F3 + handoff completo):** `docs/runtime/LAST_EXECUTION_REPORT.md` è il **rolling handoff completo** dell’ultimo pass operativo concluso e pushato (obbligatorio post-push per task reale GIS-only; anche per pass docs/method con autosync). **Non** è LIVE STATE: prevale sempre [`docs/FRONTIER.md`](FRONTIER.md). Contratto del file: (A) header sintetico BLOCK/GATE/NEXT/LIVE/candidate/result/working tree; (B) RIEPILOGO COMPLETO finale di esecuzione (non abbreviato); (C) output git verbatim pre-container. Distinguere sempre **`RUNTIME_CANDIDATE_SHA`**, **`REMOTE_HEAD_AT_EVIDENCE_TIME`**, **docs/report HEAD** (`PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY`). **Non** tentare di far coincidere in modo autoreferenziale il contenuto del file con il commit che lo contiene. Mapping F3 invariato: commit principale = task; autosync = report; nessun terzo commit/finalize-hash; **`real_task_commit`** = anchor stabile; container corrente **`PENDING_SELF_REFERENCE`**; HEAD finale e PASS remoto = verifica esterna `git ls-remote`. **Home:** questa sezione + `docs/runtime/LAST_EXECUTION_REPORT.template.md` + rule 30. **Ambito esteso F3** su inbox/`latest.md` nel commit autosync corrente: SHA/push/HEAD del container = **`EXTERNAL_ONLY`**; *published = immutable*.
 
 ### Indice regole §4 (una riga per regola — caricare on-demand solo quella richiesta dal gate)
 
@@ -72,49 +72,49 @@
 | G | Bundling di default (`METHOD-BUNDLING-DEFAULT`) | un bundle / un commit / una QA |
 | H | QA-PASS auto-innesca `finito` (`METHOD-QA-PASS-AUTO-FINITO`) | trigger chiusura |
 | I | Context-safe bootstrap (`METHOD-CONTEXT-SAFE-BOOTSTRAP`) | CORE BOOT / no front-loading |
-| DELTA | `METHOD-CURSOR-PROMPT-DELTA` | prompt GPT→Cursor = task delta + profilo chiusura |
+| DELTA | `METHOD-TASK-DELTA` | contratto task delta + profilo chiusura |
 | CBG | `CONTEXT-BUDGET-GUARD` + `CONNECTOR-SCHEMA-GUARD` + `CONNECTOR-DISCOVERY-HARD-GUARD` + `TOOL-PAYLOAD-GUARD` | budget contesto / connector discovery / tool payload |
-| AGG | alias `agg` (reacquire post-Cursor) | distinto da `aggio` |
+| AGG | alias `agg` (reacquire post-pass) | distinto da `aggio` |
 | Mini-regole | L10N-FREEZE · QA-HUMAN-NO-OPSEC | governance trasversale |
 
-Metodo di esecuzione Cursor (RIEPILOGO, ricezione TASK DELTA, autosync sequenza, session guard, remote PASS): [`.cursor/rules/00-project-core.mdc`](../.cursor/rules/00-project-core.mdc) e [`.cursor/rules/30-output-workflow.mdc`](../.cursor/rules/30-output-workflow.mdc) (stub puntatori a questa sezione). Template QA: [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md).
+Metodo di esecuzione diretta (RIEPILOGO, ricezione TASK DELTA, autosync sequenza, session guard, remote PASS): [`docs/method-rules/00-project-core.md`](method-rules/00-project-core.md) e [`docs/method-rules/30-output-workflow.md`](method-rules/30-output-workflow.md) (stub puntatori a questa sezione). Template QA: [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md).
 
 ### Handoff & Close Discipline — minimizzazione copia-incolla
 
-Disciplina di handoff e chiusura blocco orientata a ridurre il copia-incolla manuale tra Cursor, GPT e il **reviewer AI esterno** (quando previsto). Sostituisce integralmente ogni precedente catena fissa di revisione nominale tra modelli specifici e Cursor. La governance review è **model-agnostic**: non dipende dal nome/provider del reviewer.
+Disciplina di handoff e chiusura blocco orientata a ridurre il copia-incolla manuale tra operatore, ChatGPT e il **reviewer AI esterno** (quando previsto). La governance review è **model-agnostic**: non dipende dal nome/provider del reviewer.
 
-**Regola DELTA — CURSOR-PROMPT-DELTA (`METHOD-CURSOR-PROMPT-DELTA`).** I prompt GPT → Cursor **non** ricopiano il metodo stabile già nel repository.
+**Regola DELTA — TASK DELTA (`METHOD-TASK-DELTA`).** ChatGPT esegue direttamente il task, senza ricopiare il metodo stabile già nel repository.
 
 Modello:
-- GPT → Cursor = **TASK DELTA**
-- Repo / rules → Cursor = **METODO STABILE**
-- Cursor → GitHub = **EVIDENCE PERSISTENTE**
-- operatore → GPT dopo Cursor = **`agg`**
-- GPT → GitHub = reacquire minimo on-demand
+- ChatGPT = **TASK DELTA** + esecuzione diretta
+- Repo / rules = **METODO STABILE**
+- ChatGPT → GitHub = **EVIDENCE PERSISTENTE**
+- operatore → ChatGPT dopo un pass / aggiornamento = **`agg`** (solo se necessario per riacquisire)
+- ChatGPT → GitHub = reacquire minimo on-demand
 
-Un prompt operativo è completo se contiene il **delta** del task. Campi minimi quando applicabili: `BLOCK-ID`; categoria (`ROUTINE` / `DELICATO` / `DIAGNOSTIC` / `DOCS`); BASE / candidate solo se necessari; `OBIETTIVO`; `SCOPE` specifico; invarianti specifici; `ACCEPTANCE` specifica; `STOP` conditions specifiche; profilo di chiusura (es. `CLOSURE: STANDARD_RUNTIME_BUNDLE`).
+Un contratto operativo è completo se contiene il **delta** del task. Campi minimi quando applicabili: `BLOCK-ID`; categoria (`ROUTINE` / `DELICATO` / `DIAGNOSTIC` / `DOCS`); BASE / candidate solo se necessari; `OBIETTIVO`; `SCOPE` specifico; invarianti specifici; `ACCEPTANCE` specifica; `STOP` conditions specifiche; profilo di chiusura (es. `CLOSURE: STANDARD_RUNTIME_BUNDLE`).
 
 **`CLOSURE: STANDARD_RUNTIME_BUNDLE`** (profilo canonico breve) significa: applicare Regola H; deploy standard se previsto; Automated Browser QA pre-operatore se applicabile; fermarsi a `QA FINALE CHATGPT — PENDING` dopo ABQA PASS; QA umana resta ChatGPT; riga QA operatore PASS → auto-`finito` quando autorizzato; autosync / F3 / remote PASS secondo metodo; eccezioni fail-closed esistenti restano valide. Per blocco delicato: review richiesta completata/loggata prima delle fasi che la richiedono.
 
-Il prompt **non** ricopia, salvo override realmente specifico: session guard; comandi git; remote PASS; deploy GIS; ABQA generica; autosync; F3; LAST_CURSOR_REPORT; `/tmp`; formato RIEPILOGO; procedura/`coda` finito completa; boilerplate già in OM §4 / rule 30. Cursor li applica dalle case canoniche del repo.
+Il contratto **non** ricopia, salvo override realmente specifico: session guard; comandi git; remote PASS; deploy GIS; ABQA generica; autosync; F3; LAST_EXECUTION_REPORT; `/tmp`; formato RIEPILOGO; procedura/`coda` finito completa; boilerplate già in OM §4 / rule 30. ChatGPT li applica dalle case canoniche del repo.
 
 **Delta ≠ ambiguo.** Scope, acceptance, rischio, finding, decisioni prodotto, FULL SHA necessari e stop condition restano espliciti. Override del metodo standard → scritto nel prompt. Assenza di boilerplate canonico **non** rende il prompt incompleto; assenza di informazione **decisionale** task-specific → STOP.
 
-Ritorno Cursor → GPT (workflow umano standard): Cursor termina → persiste il RIEPILOGO COMPLETO in [`docs/runtime/LAST_CURSOR_REPORT.md`](runtime/LAST_CURSOR_REPORT.md) + evidence inbox se prevista → operatore scrive solo **`agg`** in ChatGPT → GPT legge `origin/main` (FRONTIER poi il report **una volta**). **Mai** chiedere all’operatore di copiare/incollare il riepilogo Cursor se GitHub contiene il report. Paste manuale solo se il report manca, contraddice FRONTIER senza poter procedere, o l’operatore lo chiede esplicitamente. FAIL di prodotto **non** giustifica il paste se il report è su GitHub.
+Ritorno dell'esecuzione (workflow diretto): ChatGPT termina il pass → persiste il RIEPILOGO COMPLETO in [`docs/runtime/LAST_EXECUTION_REPORT.md`](runtime/LAST_EXECUTION_REPORT.md) + evidence inbox se prevista → verifica origin/main e segue AUTO-VIA; se l'operatore scrive **`agg`**, ChatGPT legge `origin/main` (FRONTIER poi il report **una volta** quando richiesto). **Mai** chiedere all’operatore di copiare/incollare il riepilogo se GitHub contiene il report. Paste manuale solo se il report manca, contraddice FRONTIER senza poter procedere, o l’operatore lo chiede esplicitamente. FAIL di prodotto **non** giustifica il paste se il report è su GitHub.
 
-**Regola A — `finito` condizionale (bundle: pre-autorizzato dal metodo).** Ogni prompt Cursor **bundle runtime** con profilo `CLOSURE: STANDARD_RUNTIME_BUNDLE` (o equivalente) attiva la coda `finito` **pre-autorizzata** definita una sola volta in *Template coda prompt bundle runtime* sotto (vedi **Regola H**). GPT **non** copia la coda nel prompt: dichiara solo il profilo. Per blocchi non-bundle o senza profilo di chiusura runtime, la clausola classica resta:
+**Regola A — `finito` condizionale (bundle: pre-autorizzato dal metodo).** Ogni task **bundle runtime** con profilo `CLOSURE: STANDARD_RUNTIME_BUNDLE` (o equivalente) attiva la coda `finito` **pre-autorizzata** definita una sola volta in *Template coda prompt bundle runtime* sotto (vedi **Regola H**). GPT **non** copia la coda nel prompt: dichiara solo il profilo. Per blocchi non-bundle o senza profilo di chiusura runtime, la clausola classica resta:
 
 > Se tutti i controlli statici risultano PASS e il diff resta nello scope dichiarato, esegui il workflow `finito`. Se un controllo fallisce o il diff esce dallo scope, NON eseguire `finito`: fermati e riporta il problema.
 
-Il workflow `finito` resta **manuale o non automatico** per: diagnosi; attività read-only; blocchi delicati in attesa di **review esterna** (se richiesta e non ancora completata); **REVIEW GPT-SOSTITUTIVA** non ancora loggata (bundle delicato); QA visiva pre-registrazione; errori; scope drift; workspace sporco; repository o branch incoerenti; **deploy non eseguito**; **smoke fallito**; prompt che **non** ha dichiarato un profilo di chiusura che autorizza la coda `finito`. `finito` è un workflow interno a Cursor, **non** un comando PowerShell da far eseguire all'operatore — e **non** un secondo giro separato dopo QA PASS di un bundle autorizzato.
+Il workflow `finito` resta **manuale o non automatico** per: diagnosi; attività read-only; blocchi delicati in attesa di **review esterna** (se richiesta e non ancora completata); **REVIEW GPT-SOSTITUTIVA** non ancora loggata (bundle delicato); QA visiva pre-registrazione; errori; scope drift; workspace sporco; repository o branch incoerenti; **deploy non eseguito**; **smoke fallito**; prompt che **non** ha dichiarato un profilo di chiusura che autorizza la coda `finito`. `finito` è un workflow interno a ChatGPT, **non** un comando PowerShell da far eseguire all'operatore — e **non** un secondo giro separato dopo QA PASS di un bundle autorizzato.
 
 **Regola B — Review tiered (a livello BUNDLE).** La review graduata sostituisce integralmente la disciplina precedente. Il gate (review, deploy, QA) vale per **intero bundle**, mai per singolo item. Vedi anche **Regola G — Bundling di default**. Il reviewer esterno, quando usato, è il **reviewer AI esterno** (seconda AI disponibile) — **mai** hardcodato per nome/modello/provider nella regola.
 
-- **Bundle ROUTINE** (mega-bundle: CSS, HTML, attributi, i18n, UI, cosmetico, Ramo A, JS a basso rischio che **non** tocca categorie delicate): flusso `GPT emette prompt TASK DELTA (Regola DELTA) → Cursor esegue + metodo stabile da repo → controlli statici → deploy → Automated Browser QA PRE-OPERATORE (Regola D2bis) → solo se PASS/N/A: ChatGPT emette QA umana residua (Regola D2) → attestazione QA PASS operatore in Cursor → finito automatico` (Regola H). **Nessun reviewer AI esterno richiesto** — vai sempre, zero attese.
-- **Bundle DELICATO** (sanitizer/whitelist, OPSEC, rete/tile/proxy, cache/storage, nuovo campo persistito, nuovo create-path, lifecycle modale/dialog area −/× — possono stare insieme tra loro, **mai** nel bundle routine), **quando un reviewer AI esterno è disponibile:** reviewer AI esterno **upstream** (sostanza, rischi, gate; **non** scrive il prompt Cursor) → GPT redige prompt → Cursor implementa → reviewer AI esterno **downstream** verifica diff **intero bundle** da `raw@FULL_SHA` (**una** review) **prima** del deploy.
+- **Bundle ROUTINE** (mega-bundle: CSS, HTML, attributi, i18n, UI, cosmetico, Ramo A, JS a basso rischio che **non** tocca categorie delicate): flusso `ChatGPT definisce TASK DELTA (Regola DELTA) → implementa + metodo stabile da repo → controlli statici → deploy → Automated Browser QA PRE-OPERATORE (Regola D2bis) → solo se PASS/N/A: ChatGPT emette QA umana residua (Regola D2) → attestazione QA PASS operatore in ChatGPT → finito automatico` (Regola H). **Nessun reviewer AI esterno richiesto** — vai sempre, zero attese.
+- **Bundle DELICATO** (sanitizer/whitelist, OPSEC, rete/tile/proxy, cache/storage, nuovo campo persistito, nuovo create-path, lifecycle modale/dialog area −/× — possono stare insieme tra loro, **mai** nel bundle routine), **quando un reviewer AI esterno è disponibile:** reviewer AI esterno **upstream** (sostanza, rischi, gate; **non** scrive il contratto di esecuzione) → ChatGPT definisce il contratto e implementa → reviewer AI esterno **downstream** verifica diff **intero bundle** da `raw@FULL_SHA` (**una** review) **prima** del deploy.
 - **Bundle DELICATO, reviewer AI esterno NON disponibile** (limite token / attesa inaccettabile / seconda AI assente): il deploy **non** si blocca. Procedere con **REVIEW GPT-SOSTITUTIVA** — valida **solo** se esegue esplicitamente la checklist per-categoria da `raw@FULL_SHA` (non un «PASS» a occhio) + QA operatore della categoria + **review esterna post-hoc** come backstop quando il reviewer AI esterno torna disponibile (rollback/fix-forward se finding; build bump + git rendono il rollback pulito). Etichettare «REVIEW GPT-SOSTITUTIVA», **mai** attribuire la review a un reviewer che non l’ha eseguita, e loggarla nel report. Una sostitutiva dichiarata senza eseguire i check è errore di gate documentato (es. Help/QR).
 
-In entrambi i tier: il **reviewer AI esterno non scrive** il prompt Cursor; il prompt Cursor resta responsabilità di GPT.
+In entrambi i tier: il **reviewer AI esterno non scrive** il contratto di esecuzione; resta responsabilità di ChatGPT.
 
 **Regola G — Bundling di default (METHOD-BUNDLING-DEFAULT).** Sostituisce ogni default precedente di separazione per-blocco/micro-blocco.
 
@@ -136,11 +136,11 @@ In entrambi i tier: il **reviewer AI esterno non scrive** il prompt Cursor; il p
 
 1. **Nei prompt bundle runtime**, il profilo `CLOSURE: STANDARD_RUNTIME_BUNDLE` (o equivalente) **pre-autorizza** la coda `finito` definita in *Template coda* sotto — GPT **non** reinietta la coda nel prompt.
 2. **Trigger:** la riga di attestazione operatore esatta `QA <BLOCK-ID> PASS operatore` (stesso `<BLOCK-ID>` del bundle).
-3. **Quando Cursor riceve quella riga**, se il profilo di chiusura era dichiarato (o implicito per bundle runtime standard), il **deploy tecnico è PASS**, nessuna eccezione attiva (Regola A) e la review richiesta (se bundle delicato) è già completata e loggata, Cursor **esegue automaticamente** senza chiedere un comando separato:
+3. **Quando ChatGPT riceve quella riga**, se il profilo di chiusura era dichiarato (o implicito per bundle runtime standard), il **deploy tecnico è PASS**, nessuna eccezione attiva (Regola A) e la review richiesta (se bundle delicato) è già completata e loggata, ChatGPT **esegue automaticamente** senza chiedere un comando separato:
    - chiusura docs [`docs/FRONTIER.md`](FRONTIER.md) (+ OM §7.2 se previsto);
    - aggiornamento roadmap/work-unit se previsto;
    - aggiornamento `docs/QA-CHECKLIST.md` solo se il metodo del blocco lo richiede; **`docs/HANDOFF.md` non** si aggiorna a ogni `finito` (seed stabile);
-   - autosync orchestratore (`latest.md` + `inbox` + `LAST_CURSOR_REPORT.md` se task reale);
+   - autosync orchestratore (`latest.md` + `inbox` + `LAST_EXECUTION_REPORT.md` se task reale);
    - commit/push selettivi;
    - verifica `HEAD` = `origin/main` = `git ls-remote origin main`;
    - workspace pulito;
@@ -150,9 +150,9 @@ In entrambi i tier: il **reviewer AI esterno non scrive** il prompt Cursor; il p
 6. **Bundle ROUTINE:** regola applicata normalmente; un solo gate; nessun reviewer AI esterno richiesto.
 7. **Bundle DELICATO:** **non** auto-innescare `finito` prima della review esterna se richiesta; se il reviewer AI esterno non è disponibile e il metodo consente REVIEW GPT-SOSTITUTIVA → applicare solo **dopo** review sostitutiva completata e loggata, deploy PASS e QA operatore PASS della categoria.
 
-**Regola C — Report a un solo destinatario.** Blocco delicato → report Cursor destinato al **reviewer AI esterno** previsto dal gate (se disponibile); se non disponibile → report nel flusso **REVIEW GPT-SOSTITUTIVA** previsto dal metodo. Blocco di routine → report nel flusso Cursor/GPT. Il destinatario va **dichiarato nel prompt**. Non duplicare lo stesso report verso più destinatari; l'operatore non ricopia lo stesso riepilogo tra GPT, reviewer AI esterno e Cursor salvo escalation reale.
+**Regola C — Report a un solo destinatario.** Blocco delicato → report di esecuzione destinato al **reviewer AI esterno** previsto dal gate (se disponibile); se non disponibile → report nel flusso **REVIEW GPT-SOSTITUTIVA** previsto dal metodo. Blocco di routine → report nel flusso ChatGPT. Il destinatario va **dichiarato nel contratto**. Non duplicare lo stesso report verso più destinatari; l'operatore non ricopia il riepilogo tra ChatGPT e reviewer AI esterno salvo escalation reale.
 
-**Regola D — QA operatore unica (superseded nel formato vivo da Regola D2 + D2bis).** Resta valido: **un'unica** QA umana per blocco; risposta operatore **una sola volta** come attestazione finale; **fail-closed** senza attestazione; URL con runtime short SHA; distinzione PASS tecnico / Automated Browser QA / PASS operatore; Cursor **non** attesta la QA umana/percettiva. Il **formato vivo** delle istruzioni QA umane è Regola **D2**; il gate browser automatico pre-operatore è Regola **D2bis**. Checklist estesa: solo OPSEC/rete/cache/storage/migrazioni/alto rischio — sempre emessa da **ChatGPT**, non da Cursor — vedi [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md).
+**Regola D — QA operatore unica (superseded nel formato vivo da Regola D2 + D2bis).** Resta valido: **un'unica** QA umana per blocco; risposta operatore **una sola volta** come attestazione finale; **fail-closed** senza attestazione; URL con runtime short SHA; distinzione PASS tecnico / Automated Browser QA / PASS operatore; ChatGPT **non** attesta la QA umana/percettiva. Il **formato vivo** delle istruzioni QA umane è Regola **D2**; il gate browser automatico pre-operatore è Regola **D2bis**. Checklist estesa: solo OPSEC/rete/cache/storage/migrazioni/alto rischio — sempre emessa da **ChatGPT** — vedi [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md).
 
 **Regola D1 — QA operatore IT + etichette UI visibili (QA-OPERATOR-IT-ONLY-PREF CLOSED).** Decisione docs-only vincolante (2026-08-01):
 1. Tutte le future istruzioni di QA operatore sono **solo in italiano**, salvo blocchi il cui oggetto specifico sia la verifica i18n/localizzazione in altre lingue. Il runtime resta IT/EN/FR.
@@ -163,22 +163,22 @@ In entrambi i tier: il **reviewer AI esterno non scrive** il prompt Cursor; il p
 
 **Regola D2bis — AUTOMATED BROWSER QA PRE-OPERATORE (`AUTOMATED-BROWSER-QA-PREOP`, adozione `DOCS-AUTOMATED-BROWSER-QA-PREOP-A` CLOSED).** Decisione docs-only vincolante (2026-08-11). Gate **permanente** tra deploy tecnico PASS e QA umana finale.
 
-1. **Default obbligatorio** per ogni blocco runtime con acceptance criteria osservabili/esercitabili via browser: dopo **deploy tecnico PASS**, Cursor esegue **Automated Browser QA** (browser automation / CDP o equivalenti disponibili) **prima** di dichiarare `QA FINALE CHATGPT — PENDING`.
+1. **Default obbligatorio** per ogni blocco runtime con acceptance criteria osservabili/esercitabili via browser: dopo **deploy tecnico PASS**, ChatGPT esegue **Automated Browser QA** (browser automation / CDP o equivalenti disponibili) **prima** di dichiarare `QA FINALE CHATGPT — PENDING`.
 2. Ambito = **capability scoped al blocco** (non checklist universale): apertura URL con cache-buster; load; Console errori rilevanti; Network attese/inattese; UI visibile; click/input/toggle; pannelli; pan/zoom; overlay; DOM; etichette verificabili; enabled/disabled; show/hide; responsive misurabile; errori; regressioni del blocco; OPSEC/offline (`forceOffline`/`opsecStrict`/assenza chiamata bloccata) se tocca rete; cache/storage se verificabile; Console/Network post-interazione; screenshot diagnostici.
-3. Cursor può attestare **solo**:
+3. ChatGPT può attestare **solo**:
    - `AUTOMATED BROWSER QA <BLOCK-ID> PASS`
    - `AUTOMATED BROWSER QA <BLOCK-ID> FAIL — <finding>`
    - `AUTOMATED BROWSER QA <BLOCK-ID> NOT APPLICABLE — <motivo>` (solo se nessuna acceptance browser reale, es. puro backend/infra senza superficie browser; motivo esplicito)
-4. Cursor **non** può emettere `QA <BLOCK-ID> PASS operatore` né fingere percezioni umane (leggibilità, ergonomia, qualità cartografica percepita, giudizio operativo finale).
+4. ChatGPT **non** può emettere `QA <BLOCK-ID> PASS operatore` né fingere percezioni umane (leggibilità, ergonomia, qualità cartografica percepita, giudizio operativo finale).
 5. **Fail-closed:** su FAIL → **non** dichiarare `QA FINALE CHATGPT — PENDING`; **non** chiedere all’operatore di collaudare una build già fallita; riportare finding riproducibile; percorso FIX/review. Su BLOCKED/INCOMPLETE tecnico → **non** convertire in PASS; riportare blocker + minimo fallback.
-6. **Login:** se serve sessione autenticata, Cursor apre/sblocca il browser, chiede **una volta** il login normale; dopo `login fatto` prosegue. Vietato chiedere password/bearer/cookie/token o analisi manuale request-per-request se automatizzabile. Segreti: solo memoria temporanea; mai in report/docs/repo/log persistenti; evitare negli screenshot.
+6. **Login:** se serve sessione autenticata, ChatGPT apre/sblocca il browser, chiede **una volta** il login normale; dopo `login fatto` prosegue. Vietato chiedere password/bearer/cookie/token o analisi manuale request-per-request se automatizzabile. Segreti: solo memoria temporanea; mai in report/docs/repo/log persistenti; evitare negli screenshot.
 7. **Evidenze minime del report:** URL/runtime; metodo browser; casi eseguiti; PASS/FAIL per caso; Console; Network se pertinente; screenshot/evidenze; anomalie; gate finale. Non inventare test non eseguiti. Screenshot = evidenza tecnica, non sostituto della valutazione umana; preferire `tmp`/fuori repo; non auto-committare artefatti pesanti.
 8. **Stato/dati test:** evitare effetti distruttivi; preferire session-only, dati isolati, snapshot/rollback, cleanup; non cancellare dati operativi reali solo per QA.
 9. **Backend/API** che alimentano il browser: test tecnici/API automatici pertinenti restano; se c’è integrazione browser nello stesso blocco, Automated Browser QA torna obbligatoria.
 
 **Regola D2 — QA umana corta e mirata (`QA-HUMAN-SHORT-TARGETED`; adozione `DOCS-QA-HUMAN-SHORT-TARGETED-A`).** Decisione docs-only vincolante (2026-08-13); **prevale** su Regola D per autore e struttura delle istruzioni QA **umane**. Timing post-deploy da D2bis. Il precedente formato **`QA-CHATGPT-3LINE-HANDOFF-PREF`** (obbligo `Dove:` / `Azione:` / `Risultato atteso:` per passaggio) è **SUPERSEDED** per il formato — resta storia CLOSED; **non** è più lo standard vivo.
-1. Dopo **deploy tecnico PASS**, Cursor esegue **Automated Browser QA** (Regola D2bis). **Solo se** esito `PASS` o `NOT APPLICABLE` giustificato, Cursor dichiara: deploy PASS; URL runtime; Automated Browser QA PASS|N/A; gate **`QA FINALE CHATGPT — PENDING`** — poi **si ferma**.
-2. Cursor **non** prepara e **non** emette istruzioni QA operatore (né nel report post-deploy né nel `finito`). **Può e deve** eseguire/attestare Automated Browser QA.
+1. Dopo **deploy tecnico PASS**, ChatGPT esegue **Automated Browser QA** (Regola D2bis). **Solo se** esito `PASS` o `NOT APPLICABLE` giustificato, ChatGPT registra: deploy PASS; URL runtime; Automated Browser QA PASS|N/A; gate **`QA FINALE CHATGPT — PENDING`** — poi passa alla QA umana residua secondo il gate applicabile, senza nuove esenzioni.
+2. La fase tecnica di esecuzione **non** prepara né emette istruzioni QA operatore nel report post-deploy o nel `finito`: esegue e attesta Automated Browser QA. La fase successiva di ChatGPT emette il messaggio QA umano unico, secondo il punto 3.
 3. **ChatGPT** prepara ed emette **tutta** la QA umana residua in **un unico messaggio**. Principio: Automated Browser QA = controllo tecnico approfondito; QA operatore = residuo **umano corto, percettivo e operativo**. **Non** ripetere controlli già affidabilmente coperti da statici/selftest/Console/Network/DOM/HTTP/hash/contatori/smoke API/Automated Browser QA, salvo osservazione umana realmente necessaria o gate ad alto rischio.
 4. Formato canonico del messaggio (dettaglio + template: [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md)):
    - apertura breve preferita: «Quindi ora la QA umana è molto corta e mirata.»;
@@ -187,30 +187,15 @@ In entrambi i tier: il **reviewer AI esterno non scrive** il prompt Cursor; il p
    - **non** è obbligatorio ripetere le etichette `Dove:` / `Azione:` / `Risultato atteso:`;
    - niente tabelle né dump tecnici lunghi; eccezione proporzionata solo per OPSEC/rete/storage/migrazioni/rischi non automatizzabili.
 5. Casi: solo residui post Automated Browser QA; etichette UI visibili; italiano (D1); specifici del blocco; sufficienti a distinguere PASS da FAIL; eseguibili senza strumenti developer salvo reale necessità.
-6. L’operatore comunica a **ChatGPT** (non a Cursor) dubbi, istruzioni non comprese, comportamenti inattesi e FAIL circoscritti; ChatGPT chiarisce o gestisce prima dell’attestazione finale.
-7. Nella sessione **Cursor** arriva **solo** la riga finale di attestazione: `QA <BLOCK-ID> PASS operatore` oppure `QA <BLOCK-ID> FAIL operatore — <errore preciso>`. Su FAIL: **non** PASS; **non** `finito`.
+6. L’operatore comunica a **ChatGPT** dubbi, istruzioni non comprese, comportamenti inattesi e FAIL circoscritti; ChatGPT chiarisce o gestisce prima dell’attestazione finale.
+7. L’operatore comunica a **ChatGPT** la riga finale di attestazione: `QA <BLOCK-ID> PASS operatore` oppure `QA <BLOCK-ID> FAIL operatore — <errore preciso>`. Su FAIL: **non** PASS; **non** `finito`.
 8. La riga PASS continua a innescare **automaticamente** `finito` (Regola H); **non** è richiesto un secondo comando `finito`. ChatGPT lo spiega in sintesi dopo la riga PASS.
 9. Se noto dalle fonti vive, una sola frase di chiusura sul prossimo blocco (`Dopo la chiusura di questo gate, il prossimo blocco sarà: <NEXT>.`); **non** inventare NEXT.
 10. Restano invariati: fail-closed; PASS tecnico ≠ Automated Browser QA ≠ PASS operatore; IT (D1); etichette UI visibili; verifica monolite prima dei percorsi UI; URL runtime reale; divieto di inventare PASS operatore.
-**Regola E — Tutto copiabile e fenced.** Questi artefatti vanno forniti ciascuno dentro **un unico fenced code block** contiguo: prompt Cursor; workflow/comando `finito` quando fornito separatamente; URL QA; checklist QA; seed handoff; sostanza reviewer AI esterno → GPT. Ogni blocco: completo; selezionabile in un'unica operazione; senza testo estraneo all'interno; non frammentato inutilmente. I prompt Cursor usano i delimitatori `=== INIZIO PROMPT CURSOR ===` / `=== FINE PROMPT CURSOR ===`. Le indicazioni per l'operatore (modalità Cursor, AI consigliata, documenti da allegare, azioni successive) restano **fuori** dal prompt.
+**Regola E — Tutto copiabile e fenced.** Gli artefatti destinati alla copia (contratto TASK DELTA se richiesto, workflow/comando `finito` quando fornito separatamente, URL QA, checklist QA, seed handoff, sostanza reviewer AI esterno → ChatGPT) vanno forniti ciascuno in **un unico fenced code block** contiguo: completo, selezionabile in un'unica operazione, senza testo estraneo, non frammentato inutilmente. Le indicazioni per l'operatore restano fuori dal blocco. Nessun trasferimento obbligatorio a un IDE/agente di sviluppo.
 
-**Modalità Cursor esplicita — PLAN / AGENT.** Ogni prompt Cursor emesso dall'orchestratore deve essere preceduto, **fuori** dal fenced code block del prompt (e fuori dai delimitatori `=== INIZIO PROMPT CURSOR ===` / `=== FINE PROMPT CURSOR ===`), da un'indicazione esplicita:
+**Pianificazione ed esecuzione esplicite.** Se l'obiettivo è esclusivamente un piano o analisi read-only, non modificare file/repository/runtime, non fare commit/push, deploy o QA esecutiva. Per attività operative (audit con strumenti, diagnosi, patch, memoria persistente, commit/push, deploy, ABQA), ChatGPT esegue direttamente entro lo scope e i gate autorizzati. Un piano già approvato si esegue senza reintrodurre una fase di pianificazione obbligatoria.
 
-```text
-MODALITÀ CURSOR: PLAN
-```
-
-oppure:
-
-```text
-MODALITÀ CURSOR: AGENT
-```
-
-- **PLAN:** usare esclusivamente quando l'obiettivo richiesto a Cursor è produrre un piano / analisi di pianificazione e **non** deve eseguire modifiche a file/repository/runtime, commit/push, deploy o QA.
-- **AGENT:** usare per ogni intervento operativo/esecutivo, incluso: audit o diagnosi operativa; lettura/esecuzione di comandi sul repository; modifica file; aggiornamento docs persistente; implementazione runtime; commit/push; deploy; Automated Browser QA; verifiche operative richieste dal task.
-- Se esiste già un piano approvato e Cursor deve eseguirlo: modalità = **AGENT**.
-- L'indicazione PLAN/AGENT è istruzione per l'operatore; coerente con questa Regola E resta **fuori** dai delimitatori del prompt.
-- ChatGPT/orchestratore **non** lascia implicita la modalità: ogni prompt Cursor operativo futuro la dichiara.
 **Regola F — Seed handoff minimo e freschezza.** Dopo la pubblicazione, `finito` emette in chat (fenced) un seed **piccolissimo**, tipicamente:
 
 ```text
@@ -230,7 +215,7 @@ CORE BOOT: README AI-BOOT → docs/FRONTIER.md → WU hot-header (solo se WU ATT
    3. [`docs/FRONTIER.md`](FRONTIER.md) (lettura completa ammessa);
    4. hot-header WU **solo se** FRONTIER indica esplicitamente una WU attiva (path valido). Se `WU ATTIVA` = `—` / `NONE` / `N/A` → step 4 = **N/A**, CORE BOOT **COMPLETO**. Se WU implicata ma path assente → **STOP**. Vietato listing/search WU per inferire il path.
    Con questi passi: workstream, blocco, stato, gate, SHA semantiche, NEXT. **OM §4 / §7.2 / §7.3 non** sono bootstrap obbligatorio.
-2. **No front-loading.** **Non** leggere integralmente OM §4, roadmap, WU body, QA-CHECKLIST, HANDOFF, LAST_CURSOR_REPORT, inbox, monolite **in CORE BOOT**. OM §4 = sola Regola necessaria al gate/task. Roadmap **non** obbligatoria se FRONTIER + hot-header determinano già il gate. HANDOFF **non** è seconda memoria. QA-CHECKLIST solo al gate QA. WU body solo nelle sezioni necessarie dopo l’hot-header. **Dopo** CORE BOOT: se il gate/NEXT dipende da un pass Cursor già completato, `LAST_CURSOR_REPORT` può essere letto **una sola volta**, on-demand, prima di agire — non è preload, non amplia il CORE BOOT.
+2. **No front-loading.** **Non** leggere integralmente OM §4, roadmap, WU body, QA-CHECKLIST, HANDOFF, LAST_EXECUTION_REPORT, inbox, monolite **in CORE BOOT**. OM §4 = sola Regola necessaria al gate/task. Roadmap **non** obbligatoria se FRONTIER + hot-header determinano già il gate. HANDOFF **non** è seconda memoria. QA-CHECKLIST solo al gate QA. WU body solo nelle sezioni necessarie dopo l’hot-header. **Dopo** CORE BOOT: se il gate/NEXT dipende da un pass operativo già completato, `LAST_EXECUTION_REPORT` può essere letto **una sola volta**, on-demand, prima di agire — non è preload, non amplia il CORE BOOT.
 3. **Strumenti preferiti.** Per file grandi o review runtime: ricerca per simbolo/testo; range di linee; `compare_commits`; diff/patch; blob pinnati a FULL SHA. **Mai** preload del monolite. Estensione operativa in sessione: **`CONTEXT-BUDGET-GUARD`** sotto.
 4. **AUTO-VIA preservata.** Questa regola **non** introduce un nuovo gate; **non** richiede un nuovo `vai`; **non** obbliga a fermarsi dopo la sola riconciliazione. Passo tecnicamente determinato → **acquisizione progressiva** delle evidenze ed esecuzione.
 5. **Review DELICATE.** Ridurre il contesto in bootstrap **non** riduce checklist né profondità della review. **Vietato** dichiarare PASS per il solo fatto di aver ridotto le letture iniziali.
@@ -238,7 +223,7 @@ CORE BOOT: README AI-BOOT → docs/FRONTIER.md → WU hot-header (solo se WU ATT
 7. **Output iniziale.** Sintesi: HEAD remoto; blocco; gate; NEXT; conflitti reali. Poi, se AUTO-VIA, procedere senza nuovo `vai`.
 8. **Connector discovery (CORE BOOT).** Se `GitHub.fetch_file` già disponibile → discovery **0**. Altrimenti unica key ammessa: **`omitted`** (expected count = 1 → `GitHub.fetch_file`). count ≠ 1 → **CONNECTOR-SCHEMA-GUARD FAIL → STOP**. Registry completo in README AI-BOOT; dettagli: `CONNECTOR-DISCOVERY-HARD-GUARD` sotto.
 
-**Regola CONTEXT-BUDGET-GUARD (`METHOD-CONTEXT-BUDGET-GUARD`).** Disciplina di **contenimento del contesto** nelle chat operative ChatGPT/Cursor. Integra Regola I (bootstrap lean) e la lettura progressiva wiki-LLM: qui si governa ciò che avviene **durante** la sessione, non solo all’apertura. **Non** introduce un nuovo gate prodotto e **non** indebolisce AUTO-VIA.
+**Regola CONTEXT-BUDGET-GUARD (`METHOD-CONTEXT-BUDGET-GUARD`).** Disciplina di **contenimento del contesto** nelle chat operative ChatGPT. Integra Regola I (bootstrap lean) e la lettura progressiva wiki-LLM: qui si governa ciò che avviene **durante** la sessione, non solo all’apertura. **Non** introduce un nuovo gate prodotto e **non** indebolisce AUTO-VIA.
 
 Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 
@@ -247,7 +232,7 @@ Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 3. **Monolite / review.** Ordine preferito: `compare` commit → diff candidate → ricerca simboli → range mirati. **Non** recuperare lo stesso diff ripetutamente in forme sovrapposte. Lettura ampia del monolite **solo** come ultima risorsa (coerente con Regola I §3).
 4. **Fonti storiche.** Niente inbox / `latest` / report / checkpoint / session / HANDOFF / roadmap / WU body salvo **necessità esplicita** del gate corrente. **Non** usare lo storico per confermare uno stato già determinato da CORE BOOT / FRONTIER + hot-header.
 5. **Output connector.** Schema tool, payload JSON, diff e documenti recuperati **consumano contesto** anche se non sono mostrati integralmente all’operatore. Preferire output stretti e mirati; **non** accumulare grandi payload non necessari.
-6. **Chiusura chat.** Quando un gate sostanziale è concluso e la conversazione è diventata pesante: assicurarsi che lo stato sia **persistito su GitHub**, poi aprire una **nuova** chat. La nuova chat riparte dal **CORE BOOT invariato** (4 passi; niente preload report). Se dopo CORE BOOT il gate/NEXT dipende da un pass Cursor già completato, leggere [`docs/runtime/LAST_CURSOR_REPORT.md`](runtime/LAST_CURSOR_REPORT.md) **una volta**, on-demand, poi AUTO-VIA. **Nessun** mega-handoff / chat dump / copia-incolla del riepilogo Cursor.
+6. **Chiusura chat.** Quando un gate sostanziale è concluso e la conversazione è diventata pesante: assicurarsi che lo stato sia **persistito su GitHub**, poi aprire una **nuova** chat. La nuova chat riparte dal **CORE BOOT invariato** (4 passi; niente preload report). Se dopo CORE BOOT il gate/NEXT dipende da un pass operativo già completato, leggere [`docs/runtime/LAST_EXECUTION_REPORT.md`](runtime/LAST_EXECUTION_REPORT.md) **una volta**, on-demand, poi AUTO-VIA. **Nessun** mega-handoff / chat dump / copia-incolla del riepilogo di esecuzione.
 7. **Precedenza.** Integra, **non** sostituisce, CORE BOOT, wiki-LLM lean, Regola I e lettura progressiva. In conflitto di metodo sul budget contesto, prevale questa regola sul «rileggi per sicurezza»; restano invariati AUTO-VIA, gate di review/QA e fail-closed.
 
 **Estensione CONNECTOR-SCHEMA-GUARD (parte integrante di `CONTEXT-BUDGET-GUARD`).** Governa il costo di schema e payload dei connector:
@@ -276,7 +261,7 @@ Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 7. Payload già acquisito → **mai** refetch «per sicurezza».
 8. Response **ampia o troncata** = **finding di metodo**: considerarla già acquisita; **non** reread/search multipli sullo stesso payload; restringere path/range/topN nelle chiamate successive.
 9. Generic discovery / namespace expansion → **ultima risorsa** (vietata in CORE BOOT).
-10. Tool output grande → **non** copiarlo integralmente nella risposta GPT e **non** copiarlo nel prompt Cursor se basta conclusione / pointer / FULL SHA.
+10. Tool output grande → **non** copiarlo integralmente nella risposta GPT e **non** copiarlo nel contratto operativo se basta conclusione / pointer / FULL SHA.
 11. Evidence già persistita su GitHub → leggere la conclusione canonica/pointer; **non** ricostruire automaticamente tutta la catena web/tool precedente.
 12. Web/research già conclusa e canonizzata su GitHub → **non** riaprire le fonti esterne nei turni successivi salvo gate che richieda nuova verifica.
 13. Budget conversazione → valutare schema + payload + risultati tool come **costo reale**, non soltanto righe documentali visibili.
@@ -289,7 +274,7 @@ Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 - **WU:** `fetch_file` fino a `<!-- /WU-HOT-HEADER -->`; path da FRONTIER.
 - **Vietati in CORE BOOT:** dir listing, search, code search, roadmap, OM completo/§4/§7.2–§7.3, WU body, report/inbox/latest, HANDOFF, monolite.
 
-### Chiusura blocco (dopo l'esecuzione Cursor)
+### Chiusura blocco (dopo l'esecuzione diretta)
 
 - Verifica esito: diff, controlli automatici pertinenti e gate OPSEC
   mirato se il blocco tocca rete, tile, proxy, cache, storage o fetch.
@@ -313,37 +298,38 @@ Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 
 ### Sequenza blocco runtime GIS
 
-1. implementazione in Cursor;
+1. implementazione diretta da ChatGPT;
 2. controlli tecnici / QA pre-commit a schermo sul file locale (`coordinate_converter Claude.html`), opzionale;
 3. **per ogni nuova versione GIS completa**, commit selettivo e push del runtime verificato e delle relative note su `origin/main`; la standing authorization 2026-11-03 non richiede una nuova conferma per ogni versione;
 4. **deploy VPS** GIS-only dopo PASS dei gate pertinenti — **modalità deploy:**
-   - eseguito via SSH sull'alias corrente `ionos-n8n-new`, in **un unico prompt** (non far digitare comandi manuali all'operatore per deploy ordinario);
-   - il prompt deploy deve coprire: `git pull origin main`; `systemctl restart goi-gis-app`; smoke HTTP (status, Content-Length, build label);
+   - eseguito direttamente da ChatGPT sul canale SSH e con l'helper di rilascio ristretto già autorizzati in [`docs/hosting/gis-deploy-access.md`](hosting/gis-deploy-access.md), senza far digitare comandi manuali all'operatore per il deploy ordinario;
+   - preservare i gate di origine canonica, fast-forward, backup, restart del solo servizio GIS, smoke HTTP/HTTPS (status, Content-Length, build label e identità runtime), readiness e rollback; non sostituire l'helper con root o comandi privilegiati non autorizzati;
    - clone GIS VPS: `/root/local-files/handoff-runtime/cursor-coordinate-converter`;
-   - **GIS-only** per blocchi GIS-only; Planet-Clone/proxy **solo** se cambia il proxy;
-   - riferimento: [`docs/INFRA_VPS.md`](INFRA_VPS.md);
-5. **Automated Browser QA PRE-OPERATORE** (Regola D2bis / `AUTOMATED-BROWSER-QA-PREOP`) sull’URL deployato — eseguita da **Cursor**; attestazione `AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`;
-6. **solo se** Automated Browser QA = PASS (o N/A giustificato): Cursor dichiara deploy PASS + URL + Automated Browser QA esito + gate **`QA FINALE CHATGPT — PENDING`** — **non** emette istruzioni QA umane;
+   - **GIS-only** per blocchi GIS-only; Planet-Clone/proxy **solo** se cambia il proxy e se autorizzato;
+   - riferimento infrastruttura: [`docs/INFRA_VPS.md`](INFRA_VPS.md); FRONTIER resta LIVE STATE.
+
+5. **Automated Browser QA PRE-OPERATORE** (Regola D2bis / `AUTOMATED-BROWSER-QA-PREOP`) sull’URL deployato — eseguita da **ChatGPT**; attestazione `AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE`;
+6. **solo se** Automated Browser QA = PASS (o N/A giustificato): ChatGPT registra deploy PASS + URL + Automated Browser QA esito + gate **`QA FINALE CHATGPT — PENDING`** — la fase tecnica termina; la QA umana segue come messaggio unico;
 7. **QA umana residua (Regola D2 / `QA-HUMAN-SHORT-TARGETED`):**
    - **ChatGPT** emette **un unico** messaggio QA corto e mirato (casi residui; template in [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md)); formato `Dove:`/`Azione:`/`Risultato atteso:` = **SUPERSEDED**;
-   - dubbi e FAIL circoscritti tra **operatore ↔ ChatGPT**; in Cursor arriva solo l’attestazione finale `QA <BLOCK-ID> PASS|FAIL operatore`;
+   - dubbi e FAIL circoscritti tra **operatore ↔ ChatGPT**; a ChatGPT arriva l’attestazione finale `QA <BLOCK-ID> PASS|FAIL operatore`;
    - tailnet `:8000`; cache-buster `?v=<hash runtime>`; **non** usare etichette `*-local` per QA su VPS;
    - attestazione onesta: PASS operatore copre solo ciò che l'operatore ha verificato; esito mai inventato da AI;
    - PASS finale → auto-`finito` Regola H (nessun secondo comando `finito`);
 8. **registrazione in [`docs/FRONTIER.md`](FRONTIER.md)** (+ OM §7.2 se rotola): hash runtime, HEAD deploy, smoke, Automated Browser QA, link QA, esito PASS/FAIL operatore — **verifica pubblicazione / published = verified:**
-   - dopo ogni `finito`/push e dopo ogni deploy, la chiusura **non** basa solo su self-report Cursor; Cursor dichiara, la prova è su **origin**, indipendente;
+   - dopo ogni `finito`/push e dopo ogni deploy, la chiusura **non** basa solo su self-report dell’esecuzione; la prova è su **origin**, indipendente;
    - autorità: `git ls-remote origin main` (arbitro del ref); lettura SHA-pinned / raw vincolato al commit (non `main` mutevole); per docs delicati, confronto blob SHA del file vs commit precedente per provare byte-identità delle parti non-target (es. mega-bullet §7, B5.5A);
    - post-deploy VPS: byte-match Content-Length servito su `:8000` vs `wc -c` del file allo stesso commit su origin — conferma che il VPS serve quel commit, non clone stale;
-   - motivo: in sessione Cursor ha riportato hash/repo errati; ref/blob/byte su origin è l'arbitro.
+   - motivo: in sessioni precedenti sono stati riportati hash/repo errati; ref/blob/byte su origin è l'arbitro.
 
 **Nota chiave:** push su GitHub ≠ app aggiornata. `:8000` mostra solo ciò che il clone VPS ha pullato.
 
 ### Ruolo reviewer AI esterno (consigliere) — limiti
 
-- Il **reviewer AI esterno** NON scrive prompt per Cursor. Mai. Nemmeno comandi git, nemmeno "una riga".
-- Lavora solo a monte (**upstream**: sostanza, rischi, gate per GPT) e a valle (**downstream**: legge gli esiti su origin / diff da FULL SHA e dà verdetti).
-- I prompt per Cursor li scrive sempre GPT.
-- Se il reviewer AI esterno sta per produrre testo destinato a Cursor, deve fermarsi e passare la sostanza a GPT, non il prompt.
+- Il **reviewer AI esterno** NON scrive contratti di esecuzione, prompt o comandi operativi per un esecutore. Mai. Nemmeno comandi git, nemmeno "una riga".
+- Lavora solo a monte (**upstream**: sostanza, rischi, gate per ChatGPT) e a valle (**downstream**: legge gli esiti su origin / diff da FULL SHA e dà verdetti).
+- Il contratto e l'esecuzione restano responsabilità di ChatGPT.
+- Se il reviewer sta per produrre istruzioni esecutive, deve fermarsi e passare la sostanza a ChatGPT.
 - Non attribuire una review a un reviewer/modello che non l’ha realmente eseguita.
 
 ### Comandi all'operatore — uno alla volta
@@ -353,44 +339,25 @@ Principio in dubbio: **meno fonti, più specifiche, una sola volta, on-demand.**
 - Motivo: l'operatore li esegue manualmente; sequenze multiple causano errori pratici, per esempio copia parziale, cartella sbagliata o comando saltato.
 - Prima di comandi git/percorso, indicare sempre la cartella corretta:
   `C:\Users\mrhz\Documents\AI\GitHub\cursor-coordinate-converter`
-- **Eccezione:** i prompt per Cursor Agent restano **completi**. Cursor esegue il blocco intero; non spezzettare i prompt-task di Cursor.
-- La regola “uno alla volta” vale solo per i comandi eseguiti a mano dall'operatore, non per i prompt-task destinati a Cursor.
+- **Eccezione:** il TASK DELTA eseguito direttamente da ChatGPT resta completo; non spezzettare l'intervento in micro-comandi all'operatore.
+- La regola “uno alla volta” vale solo per i comandi eseguiti a mano dall'operatore, non per l'esecuzione diretta tramite strumenti autorizzati.
 
-### Formato prompt Cursor e blocchi sostanza — copiabili in un colpo solo
+### Formato TASK DELTA e blocchi sostanza — copiabili in un colpo solo
 
-Quando ChatGPT prepara un prompt destinato a Cursor, il prompt deve essere un unico blocco contiguo, dentro un fence di codice, con delimitatori espliciti:
-
-````text
-=== INIZIO PROMPT CURSOR ===
-...
-=== FINE PROMPT CURSOR ===
-````
-
-Tutto ciò che Cursor deve eseguire deve stare dentro il blocco delimitato. Niente che l'operatore non deve incollare in Cursor deve stare dentro il blocco.
-
-Le meta-istruzioni per l'operatore devono restare fuori dal blocco, sopra o sotto. Esempi:
-- modalità Cursor consigliata;
-- AI consigliata;
-- documenti da allegare;
-- cosa riportare dopo l'esecuzione;
-- note operative rivolte all'utente.
-
-L'operatore deve poter selezionare l'intero blocco e incollarlo in Cursor senza tagliare parti utili e senza includere testo estraneo.
-
-Lo stesso formato vale per la "sostanza" che il reviewer AI esterno passa a GPT: blocco unico, delimitato, copiabile, senza testo estraneo dentro il blocco.
+Quando è necessario mostrare un contratto operativo o una sostanza del reviewer, fornire un unico blocco contiguo e completo, delimitato secondo Regola E. Nel contratto: solo il TASK DELTA, senza duplicare il metodo stabile. Fuori: note, decisioni e istruzioni effettivamente rivolte all'operatore. ChatGPT esegue direttamente e non richiede copia/incolla verso un IDE.
 
 ### Template coda prompt bundle runtime (canonico)
 
-**Home:** questa sezione (comportamento normativo **una sola volta**) + [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md) § *Template coda prompt bundle runtime* se presente. **GPT non incolla** questa coda nei prompt ordinari: dichiara `CLOSURE: STANDARD_RUNTIME_BUNDLE` (Regola DELTA); **Cursor** applica la coda da qui.
+**Home:** questa sezione (comportamento normativo **una sola volta**) + [`docs/QA-CHECKLIST.md`](QA-CHECKLIST.md) § *Template coda prompt bundle runtime* se presente. **GPT non incolla** questa coda nei prompt ordinari: dichiara `CLOSURE: STANDARD_RUNTIME_BUNDLE` (Regola DELTA); **ChatGPT** applica la coda da qui.
 
 ````text
-GATE / CHIUSURA (coda finito pre-autorizzata — applicata da Cursor, non reiniettata da GPT):
+GATE / CHIUSURA (coda finito pre-autorizzata — applicata direttamente da ChatGPT, non duplicata nel TASK DELTA):
 Dopo deploy tecnico PASS, esegui AUTOMATED BROWSER QA PRE-OPERATORE (Regola D2bis / AUTOMATED-BROWSER-QA-PREOP).
 Se Automated Browser QA = FAIL o BLOCKED/INCOMPLETE: NON dichiarare QA FINALE CHATGPT — PENDING; riporta finding; NON eseguire finito.
 Solo se Automated Browser QA = PASS (o NOT APPLICABLE giustificato), fermati e riporta:
 deploy PASS, URL runtime, Automated Browser QA PASS|N/A, gate «QA FINALE CHATGPT — PENDING».
-Non preparare e non emettere istruzioni QA operatore (Regola D2 — ChatGPT emette la QA umana residua).
-Quando l'operatore (via ChatGPT) attesta esattamente in Cursor:
+Concludere la fase tecnica e poi emettere la QA umana residua in un unico messaggio ChatGPT (Regola D2), senza ripetere le prove automatiche.
+Quando l'operatore attesta esattamente in ChatGPT:
 QA <BLOCK-ID> PASS operatore
 esegui automaticamente la coda finito già autorizzata:
 chiusura docs FRONTIER (+ OM §7.2 / roadmap/checklist solo se previsti; HANDOFF non rolling) + autosync orchestratore + commit/push + verifica HEAD = origin/main = ls-remote + workspace pulito + conferma monolite invariato se docs-only.
@@ -399,45 +366,43 @@ Se QA operatore fallisce o deploy/smoke non PASS o Automated Browser QA non PASS
 Eccezioni: diagnosi/read-only; review esterna pendente (bundle delicato); REVIEW GPT-SOSTITUTIVA non loggata; workspace sporco; scope drift.
 ````
 
-Sostituire `<BLOCK-ID>` con l'ID reale del bundle (es. `ROUTINE-CLEANUP-BUNDLE`) — nel prompt delta basta il campo `BLOCK-ID`; Cursor lo collega a questa coda.
+Sostituire `<BLOCK-ID>` con l'ID reale del bundle (es. `ROUTINE-CLEANUP-BUNDLE`) — nel prompt delta basta il campo `BLOCK-ID`; ChatGPT lo collega a questa coda.
 
-**Mini-regole di governance trasversale (casa canonica qui; le rules `.cursor` ne sono puntatori):**
+**Mini-regole di governance trasversale (casa canonica qui; i documenti `docs/method-rules/` ne sono puntatori):**
 
 - **L10N-FREEZE (`L10N-EN-FR-FREEZE-A`):** l'italiano è la lingua attiva per nuove stringhe UI; espansione e manutenzione evolutiva EN/FR congelate; dizionari/selettore/meccanismi i18n esistenti preservati in runtime; backfill/traduzioni fittizie vietati; unfreeze solo con decisione esplicita dell'operatore. Prevalenza su ogni richiesta di parità IT/EN/FR per nuove feature.
 - **QA-HUMAN-NO-OPSEC:** la QA operatore **non include** test OPSEC/offline/rete: quelle verifiche sono coperte **prima**, tecnicamente (Automated Browser QA, selftest, Console/Network, review). Se una proprietà OPSEC non è tecnicamente verificabile con affidabilità, il gate resta `BLOCKED` / `FAIL` / `INCOMPLETE` — non diventa mai un caso QA umano. La QA operatore resta il residuo percettivo/operativo (UX visiva, leggibilità, interazioni, performance percepita).
 
 ---
 
-## 5. Modalità Cursor consigliata
+## 5. Esecuzione diretta
 
-- Default per blocchi docs/governance: **Agent + Auto**.
-- Per blocchi runtime, architettura, OPSEC, storage, offline/cache, import/export o modifiche multi-area, la modalità viene fissata dal prompt approvato volta per volta.
-- **GPT-5.5** è escalation: usarlo solo se Auto si incarta, propone scope troppo largo o il rischio è alto.
-
----
+- ChatGPT usa gli strumenti autorizzati entro il TASK DELTA e i gate applicabili, senza richiedere il passaggio a un IDE/agente di sviluppo.
+- Pianificazione read-only ed esecuzione sono distinte secondo Regola E; per rischi o scope non determinati valgono STOP e review già previsti.
+- Nessun cambio alle regole di autonomia, review tiered, QA o rilascio.
 
 ## 6. Alias scoped memoria GIS
 
-### Alias `agg` — reacquire / continue dopo pass Cursor (≠ `aggio`)
+### Alias `agg` — reacquire / continue dopo un pass (≠ `aggio`)
 
 Trigger: l'operatore scrive esattamente **`agg`** (case-insensitive, da solo).
 
-Significato: «Cursor ha terminato il pass corrente. Verifica e continua da GitHub.»
+Significato: «Il pass corrente è terminato oppure c’è un aggiornamento da verificare. Verifica e continua da GitHub.»
 
 GPT deve:
 1. verificare `origin/main` (`git ls-remote` / autorità remota);
 2. se AI-BOOT **già** acquisito nella chat: **non** rifare CORE BOOT completo — refresh minimo = HEAD + [`docs/FRONTIER.md`](FRONTIER.md) + active WU hot-header (path da FRONTIER; riusare path/range noti);
 3. se AI-BOOT **non** ancora acquisito: CORE BOOT completo (con discovery 0 se `fetch_file` già disponibile);
-4. fetch di [`docs/runtime/LAST_CURSOR_REPORT.md`](runtime/LAST_CURSOR_REPORT.md) **una sola volta**;
+4. fetch di [`docs/runtime/LAST_EXECUTION_REPORT.md`](runtime/LAST_EXECUTION_REPORT.md) **una sola volta**;
 5. verificare che BLOCK / CANDIDATE (e, se presenti, GATE/NEXT) del report siano **coerenti** con FRONTIER;
-6. se coerente: usare il report come **handoff completo** dell’ultimo pass Cursor; se il gate richiede RAW/review/deploy/ABQA evidence specifica, leggere **solo** il file puntato dal report (nessuna search inbox);
+6. se coerente: usare il report come **handoff completo** dell’ultimo pass operativo; se il gate richiede RAW/review/deploy/ABQA evidence specifica, leggere **solo** il file puntato dal report (nessuna search inbox);
 7. se report e FRONTIER **confliggono**: **FRONTIER prevale**; dichiarare report stale/conflict; non inventare stato; non usare il report come LIVE STATE;
-8. **non** chiedere mai all’operatore di copiare/incollare il riepilogo Cursor se GitHub contiene il report;
+8. **non** chiedere mai all’operatore di copiare/incollare il riepilogo di esecuzione se GitHub contiene il report;
 9. determinare gate / NEXT e seguire AUTO-VIA entro lo scope della chat.
 
 Se il report manca o l’evidence puntata è assente: non inventare; chiedere/ottenere soltanto l’output mancante necessario.
 
-**`agg` ≠ `aggio` ≠ `aggio gis`.** `agg` = reacquire/continue post-Cursor. `aggio` / `aggio gis` = aggiornamento memoria GIS (semantica sotto).
+**`agg` ≠ `aggio` ≠ `aggio gis`.** `agg` = reacquire/continue post-pass. `aggio` / `aggio gis` = aggiornamento memoria GIS (semantica sotto).
 
 ### Alias `aggio` / `aggio gis` — aggiornamento memoria GIS
 
@@ -477,7 +442,7 @@ Se il report manca o l’evidence puntata è assente: non inventare; chiedere/ot
 - **WU chiuse (PASS/CLOSED):** WU-0001–0004 · WU-0011 (INFRA-GH-1A+1B) · **WU-0013** · **WU-0014** · **WU-0015** · **WU-0016** · **WU-0017 (ATM09 VISUAL PARITY)** · **WU-0018 (ATM09 LEGEND UX)** · **WU-0019 (PANEL SIDE-BY-SIDE / candidato E)** · **WU-0020 (BRANDING TMART / candidato H)** — [`work-units/`](work-units/)
 - **WU open:** WU-0021 · WU-0012 · WU-0010 — dettaglio in [`work-units/`](work-units/)
 - **Blocchi runtime storici** (POLY-PARITY, TRACK-BRUSH, ROUTING-GH, CARTO-IGM, OFFLINE, D-Flight A–H/VISUAL-READY, …): dettaglio in WU e [`docs/orchestrator/inbox/`](orchestrator/inbox/)
-- **Evidence rolling post-push:** [`docs/runtime/LAST_CURSOR_REPORT.md`](runtime/LAST_CURSOR_REPORT.md)
+- **Evidence rolling post-push:** [`docs/runtime/LAST_EXECUTION_REPORT.md`](runtime/LAST_EXECUTION_REPORT.md)
 - **Legacy (non stato vivo):** `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/orchestrator/chatgpt-checkpoint.md`
 - **Piano/backlog:** [`docs/work-units/WU-0005-0009-roadmap.md`](work-units/WU-0005-0009-roadmap.md)
 - **Backlog 2026-08-17 (NOT OPENED):** `MAP-TARGET-SCALE-A` · `MAP-FRACTIONAL-ZOOM-A` · `MAP-PAN-TILE-OVERSCAN-A` — **non** aperti; `D-FLIGHT-DETAILS-CONTENT-CLEANUP-A (+ FIX1 + FIX2)` **CLOSED / PASS** LIVE `d899cff` / **238** (2026-08-21)
@@ -512,4 +477,4 @@ Stato vivo WU: [`docs/FRONTIER.md`](FRONTIER.md) (campo *ALTRI WORKSTREAM* + wor
 
 ## 9. Pattern nomi inbox orchestratore
 
-Pattern `AAAA-MM-GG_HHMM_<tipo>_<slug>.md` (`tipo` = `plan`/`riepilogo`/`handoff`/`qa`; slug kebab-case; sempre `HHMM`; niente doppio underscore). Template: [`orchestrator/templates/`](orchestrator/templates/). Esecuzione autosync: [`.cursor/rules/30-output-workflow.mdc`](../.cursor/rules/30-output-workflow.mdc).
+Pattern `AAAA-MM-GG_HHMM_<tipo>_<slug>.md` (`tipo` = `plan`/`riepilogo`/`handoff`/`qa`; slug kebab-case; sempre `HHMM`; niente doppio underscore). Template: [`orchestrator/templates/`](orchestrator/templates/). Esecuzione autosync: [`docs/method-rules/30-output-workflow.md`](method-rules/30-output-workflow.md).

@@ -1,6 +1,6 @@
 # Cursor Workflow — How to Use `docs/roadmap.md`
 
-> **STATO: STORICO.** Il workflow vivo è [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 + [`.cursor/rules/`](../.cursor/rules/). Questo companion resta per riferimento; non è fonte primaria.
+> **STATO: STORICO.** Il workflow vivo è [`docs/OPERATING_MEMORY.md`](OPERATING_MEMORY.md) §4 + [`docs/method-rules/`](method-rules/). Questo companion resta immutato nel corpo come riferimento storico del precedente IDE; i comandi, i percorsi e le modalità sotto non sono istruzioni operative.
 
 **Companion document to**: `docs/roadmap.md` rev. 2
 **Purpose**: operational guidance for leveraging the strategic roadmap in daily Cursor work without wasting tokens or introducing noise.

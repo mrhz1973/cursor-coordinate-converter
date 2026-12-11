@@ -1,6 +1,6 @@
 ---
 description: "GOI GIS Tool core guard: identità, invarianti minimi, pointer a CORE BOOT/metodo/esecuzione."
-alwaysApply: true
+scope: "Binding guardrail; consult on demand, no bootstrap preload"
 ---
 
 # GOI GIS Tool — Core (guard)
@@ -16,8 +16,8 @@ alwaysApply: true
 ## Pointer
 
 - **CORE BOOT / navigazione / AUTO-VIA (scope-bound):** README `AI-BOOT` → [`docs/FRONTIER.md`](../../docs/FRONTIER.md) (LIVE STATE) → WU hot-header. Metodo: [`docs/OPERATING_MEMORY.md`](../../docs/OPERATING_MEMORY.md) §4 (on-demand). Template QA: [`docs/QA-CHECKLIST.md`](../../docs/QA-CHECKLIST.md).
-- **Esecuzione Cursor** (RIEPILOGO, autosync, session guard): [`.cursor/rules/30-output-workflow.mdc`](30-output-workflow.mdc). Architettura HTML/monolite + standard UI/UX GIS: [`.cursor/rules/10-html-architecture.mdc`](10-html-architecture.mdc).
-- **Checkpoint/Finito:** metodo canonico OM §4; esecuzione Cursor rule 30.
+- **Esecuzione diretta ChatGPT** (RIEPILOGO, autosync, session guard): [`docs/method-rules/30-output-workflow.md`](30-output-workflow.md). Architettura HTML/monolite + standard UI/UX GIS: [`docs/method-rules/10-html-architecture.md`](10-html-architecture.md).
+- **Checkpoint/Finito:** metodo canonico OM §4; esecuzione diretta rule 30.
 
 ## Response style
 

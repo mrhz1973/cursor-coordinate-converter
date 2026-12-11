@@ -9,11 +9,15 @@ TMART GIS tool is a single-file HTML GIS utility. The deliverable is `coordinate
 | Need | Go to |
 |---|---|
 | Operational bootstrap (CORE BOOT) | [`README.md`](README.md) — AI-BOOT block |
-| Current live state | [`docs/OPERATING_MEMORY.md`](docs/OPERATING_MEMORY.md) §7.1 |
+| Current live state | [`docs/FRONTIER.md`](docs/FRONTIER.md) |
 | Project method | [`docs/OPERATING_MEMORY.md`](docs/OPERATING_MEMORY.md) §4 |
+| Execution guards (on demand) | [`docs/method-rules/`](docs/method-rules/) — not a bootstrap preload |
+| Execution evidence (on demand) | [`docs/runtime/LAST_EXECUTION_REPORT.md`](docs/runtime/LAST_EXECUTION_REPORT.md) — FRONTIER prevails |
 | Architecture constraints | [`docs/OPERATING_MEMORY.md`](docs/OPERATING_MEMORY.md) §2 · [`docs/roadmap.md`](docs/roadmap.md) §4 |
 | Plan / backlog | [`docs/work-units/WU-0005-0009-roadmap.md`](docs/work-units/WU-0005-0009-roadmap.md) |
 | Legacy history (audit only) | `docs/checkpoint.md` · `docs/session-geolocalizzazione-e-mappa.md` |
+
+Historical evidence and generated context dumps (including `repomix-output.xml`) are audit-only, not current operational instructions.
 
 ## Key constraints for implementers
 

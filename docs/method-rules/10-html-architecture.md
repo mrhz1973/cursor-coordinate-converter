@@ -1,5 +1,5 @@
 ---
-alwaysApply: true
+scope: "Binding guardrail; consult on demand, no bootstrap preload"
 ---
 # GOI GIS Tool — HTML Architecture Guardrails
 
@@ -41,7 +41,7 @@ alwaysApply: true
   - `data-i18n` → updates via `textContent` (default, safe)
   - `data-i18n-html` → updates via `innerHTML` (only for explicitly allowed rich-text help content)
 - Do not expand `innerHTML` usage beyond the intended rich-text areas.
-- **L10N freeze:** [`.cursor/rules/32-l10n-en-fr-freeze.mdc`](32-l10n-en-fr-freeze.mdc) (`alwaysApply`) — IT attiva per nuove stringhe; espansione/manutenzione evolutiva EN/FR congelata; sistema i18n esistente preservato. **La rule 32 prevale** su ogni riferimento successivo in questo file (o in altre rule) che richieda nuove stringhe EN/FR o parità IT/EN/FR.
+- **L10N freeze:** [`docs/method-rules/32-l10n-en-fr-freeze.md`](32-l10n-en-fr-freeze.md) (vincolo applicabile) — IT attiva per nuove stringhe; espansione/manutenzione evolutiva EN/FR congelata; sistema i18n esistente preservato. **La rule 32 prevale** su ogni riferimento successivo in questo file (o in altre rule) che richieda nuove stringhe EN/FR o parità IT/EN/FR.
 
 ## Event handlers / cleanup
 - Handlers for map tools (bbox draw, draggable panels, pick modes) are designed to be **idempotent** (install once) and provide explicit cleanup on cancel/Esc.
@@ -76,7 +76,7 @@ alwaysApply: true
 
 **Scope:** ogni **nuovo** o **esteso in modo sostanziale** modal `<dialog>`, pannello GIS (drawer, floating, sezione in Strumenti), **tabella operativa** a più colonne, o strumento con interazione **map-first** — salvo deroga esplicita nel prompt o vincolo tecnico documentato.
 
-**Check (Cursor, prima di progettare o implementare la UI):** elenco sotto; deve essere considerato **attivamente** e non come suggerimento generico.
+**Check (ChatGPT, prima di progettare o implementare la UI):** elenco sotto; deve essere considerato **attivamente** e non come suggerimento generico.
 
 ### 1) Tabelle operative in modal / pannelli
 
@@ -107,7 +107,7 @@ Per strumenti il cui senso operativo è **sulla mappa** (pick punto, aree, tracc
 
 - Il percorso **primario** deve partire dalla **mappa** quando fattibile: CTA/azione principale **evidente** e orientata alla mappa.
 - Input manuale (coordinate, testo) resta **secondario** ma accessibile nello stesso flusso.
-- Rispettare invariati: **nessun** GPS all’avvio, **nessuna** `watchPosition`, nessuna rete/Geo **silenziosa** — come da §*Geolocation* / *Map + offline* in questo file e da [`.cursor/rules/00-project-core.mdc`](00-project-core.mdc) (OPSEC, offline-first).
+- Rispettare invariati: **nessun** GPS all’avvio, **nessuna** `watchPosition`, nessuna rete/Geo **silenziosa** — come da §*Geolocation* / *Map + offline* in questo file e da [`docs/method-rules/00-project-core.md`](00-project-core.md) (OPSEC, offline-first).
 
 ### 4) Coerenza pulsanti in modal e pannelli
 
@@ -147,7 +147,7 @@ Per **tabelle / liste operative** dentro modal, drawer o pannelli floating:
 Ogni **modal** o **pannello operativo** che gestisce **collezioni** o **oggetti serializzabili** (traccia, anelli, waypoint, aree, ecc.) deve prevedere **comandi Import / Export coerenti e visibili** nello stesso contesto, salvo vincolo tecnico documentato o strumento puramente monoesito.
 
 - **Mai** nascondere import/export di dati operativi dietro *solo* azioni contestuali o menù globale, se l’utente lavora su quella collezione nel pannello.
-- **File-first e locale** per l’**import** (input file, drag dove già supportato, paste esplicito): **niente** rete, URL o fetch implicite salvo strumento esplicitamente online e allineato a **OPSEC** in [`.cursor/rules/00-project-core.mdc`](00-project-core.mdc).
+- **File-first e locale** per l’**import** (input file, drag dove già supportato, paste esplicito): **niente** rete, URL o fetch implicite salvo strumento esplicitamente online e allineato a **OPSEC** in [`docs/method-rules/00-project-core.md`](00-project-core.md).
 - Se servono **più formati** o più varianti d’esportazione, usare un **sotto-menu compatto** (`<details>`, `dialog` dedicato, o gruppo in toolbar) invece di file di pulsanti non ordinati in pagina.
 - Distinguere chiaramente: **export riga / oggetto singolo**, **export selezionati**, **export “tutti” o visibili**; etichette e **i18n** IT/EN/FR.
 - **GeoJSON** è il formato **preferito** per dati **GIS interni** (layer, anelli, geometrie native app) ove coerente; **GPX / KML / KMZ / CSV** dove il tipo dato o l’interoperabilità li giustificano già nel monolite.
