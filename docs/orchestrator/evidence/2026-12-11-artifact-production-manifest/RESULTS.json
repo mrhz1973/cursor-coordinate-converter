@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-11",
+  "observed_utc": "2026-12-11T15:54:39.8231925Z",
+  "entry_head": "9c71675568495aa08221de038e5ad340faabca2c",
+  "tested_snapshot": "d03e25487ff2152e6d9c732eb7efb0fd94adccec",
+  "branch": "qualification/gis-artifact-manifest-20261211",
+  "final_run": 48818876401,
+  "job": 150101948367,
+  "suites": {
+    "production_candidate": {
+      "passed": 26,
+      "total": 26
+    },
+    "entrypoint_regression": {
+      "passed": 19,
+      "total": 19
+    },
+    "total": {
+      "passed": 45,
+      "total": 45
+    }
+  },
+  "systemd": {
+    "version": "255 (255.4-1ubuntu8.19)",
+    "candidate_files": 5,
+    "syntax": "PASS_SCOPED",
+    "base_unit": "synthetic",
+    "actual_activation": false
+  },
+  "fd_fixture": {
+    "run": 48818210386,
+    "job": 150099584876,
+    "snapshot": "9a0a0e929d038464dee24f3d7cbc7dce2beb3296",
+    "result": "PASS_SCOPED",
+    "checks": [
+      "relay_refused_unsafe_socket_mode",
+      "inherited_fd3_and_proposer_peer",
+      "relay_authenticated_root_listener",
+      "root_listener_fixture_no_systemd_install"
+    ],
+    "final_delta": "recovery guard only, relay and activation functions unchanged"
+  },
+  "earlier_run": {
+    "id": 48818012735,
+    "passed": 41,
+    "total": 41
+  },
+  "production_files_sha256": {
+    "artifact_publisher.py": "2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f",
+    "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
+    "release_intake.py": "f2656b16db247ff4e1a3e2fd16ef67d6f9d704ed4215f2dbc4412bd7416f1d42",
+    "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
+    "git_authority.py": "8e09eb0692cbcb2f99ef24004dba6852c90078b4d7976dec39deafad6cc95fbf",
+    "prepare_artifact.py": "6445b5c28d28eab493a9d3f02f6a116094bf048aff12feafa75a02e97d75a5d1",
+    "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
+    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "release_config.py": "6a4c8bbb56b4325b1e63305900e56a87629105e9238eceaf5950bddeb3b8d384",
+    "approval_issuer.py": "ad9a3a264c04f4811f472fd1c84cc75ea59b1c050366820a741c21065bc27fbf",
+    "release_entrypoint.py": "1606c0f2319b1b6628b43bc83e91265761bbf68f21a35c2947120e30703939ec",
+    "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
+    "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "c312a5b8603fa60958cc8965008cae183f3fb445012e674423af0efd95af59cd",
+    "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
+    "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
+    "production-candidate/units/tmar-gis-artifact-issuer.service": "c6e1660fa1e11c4a746b0684b2002cc15c9c88fa546468753a39721165f19170",
+    "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9"
+  },
+  "production": {
+    "authorized": false,
+    "operations": 0,
+    "live_last_attested": 337,
+    "candidate": 338,
+    "gate": "PRODUCTION_CHANNEL_BLOCKED",
+    "migration": "INFRA_MIGRATION_NOT_QUALIFIED",
+    "deploy": "HOLD"
+  },
+  "open_findings": [
+    "LEGACY_CHANNEL_TRANSITION_REQUIRED",
+    "TRUSTED_SOURCE_LIFECYCLE_REQUIRED",
+    "full review and resolved effective configuration"
+  ]
+}

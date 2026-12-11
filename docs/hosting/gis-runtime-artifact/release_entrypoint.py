@@ -12,6 +12,7 @@ import signal
 import socket
 import stat
 import struct
+import subprocess
 import sys
 import time
 
@@ -200,6 +201,29 @@ def serve(listener,publisher,allowed_uid,latch):
             handle(conn,publisher,allowed_uid,latch)
 
 
+def socket_identity():
+    """Root-controlled filesystem endpoint; no path supplied by the caller."""
+    m.require(c.SOCKET==c.RUN+"/submit.sock","fixed socket path")
+    with c.protected_directory(c.RUN,0,(0o755,0o750)) as fd:
+        s=os.stat("submit.sock",dir_fd=fd,follow_symlinks=False)
+        m.require(stat.S_ISSOCK(s.st_mode) and s.st_uid==0 and
+                  stat.S_IMODE(s.st_mode)==0o660,"socket metadata")
+        return (s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_ctime_ns)
+
+
+def connect_relay(conn):
+    """Authenticate the systemd-created listener, not a request-supplied peer.
+
+    SO_PEERCRED on the connecting side records the credentials of the
+    listener. Root-owned systemd activation is a required production gate.
+    """
+    prior=socket_identity()
+    conn.settimeout(5)
+    conn.connect(c.SOCKET)
+    m.require(peer_uid(conn)==0,"listener must be root-controlled activation")
+    m.require(socket_identity()==prior,"socket changed during connection")
+
+
 def activated_socket():
     m.require(os.environ.get("LISTEN_PID")==str(os.getpid()) and
               os.environ.get("LISTEN_FDS")=="1",
@@ -212,10 +236,7 @@ def activated_socket():
                   listener.getsockopt(socket.SOL_SOCKET,socket.SO_TYPE)==socket.SOCK_STREAM and
                   listener.getsockopt(socket.SOL_SOCKET,socket.SO_ACCEPTCONN)==1 and
                   listener.getsockname()==c.SOCKET,"wrong activated socket")
-        with c.protected_directory(c.RUN,0,(0o755,0o750)) as fd:
-            s=os.stat("submit.sock",dir_fd=fd,follow_symlinks=False)
-            m.require(stat.S_ISSOCK(s.st_mode) and s.st_uid==0 and
-                      stat.S_IMODE(s.st_mode)==0o660,"socket metadata")
+        socket_identity()
         return listener
     except BaseException:
         listener.close()
@@ -242,6 +263,44 @@ def publisher_main():
             serve(listener,publisher,roles.proposer_uid,TransactionLatch(fd))
 
 
+def recovery_quiescence():
+    """Read-only fixed systemd checks; never stop/start services here.
+
+    The administrator must already have established exclusive maintenance
+    control. A pending job, unknown state or remaining socket fails closed.
+    The private transaction latch remains the additional activation interlock.
+    """
+    common=("LoadState","ActiveState","SubState","ControlPID","Job")
+    for unit,fields in (
+        ("tmar-gis-artifact-publisher.socket",common),
+        ("tmar-gis-artifact-publisher.service",common+("MainPID",)),
+    ):
+        result=subprocess.run(
+            ["/usr/bin/systemctl","show","--all","--no-pager",
+             *("--property="+field for field in fields),unit],
+            stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,check=False,timeout=5,
+        )
+        m.require(result.returncode==0,"maintenance state unavailable")
+        rows={}
+        for line in result.stdout.decode("utf-8").splitlines():
+            key,sep,value=line.partition("=")
+            m.require(sep and key in fields and key not in rows,
+                      "unexpected maintenance state")
+            rows[key]=value
+        m.require(set(rows)==set(fields) and rows["LoadState"]=="loaded" and
+                  rows["ActiveState"] in ("inactive","failed") and
+                  rows["SubState"] in ("dead","failed") and
+                  rows["ControlPID"]=="0" and rows["Job"] in ("","0") and
+                  rows.get("MainPID","0")=="0",
+                  "publisher and socket not quiescent")
+    try:
+        os.lstat(c.SOCKET)
+    except FileNotFoundError:
+        return
+    raise m.Stop("publication socket still present")
+
+
 def recover_main():
     # Only a qualified local publisher service identity can invoke this.
     # Operator must stop the GIS socket/consumer before explicit recovery.
@@ -251,6 +310,7 @@ def recover_main():
     with c.protected_directory(c.STATE+"/private",roles.publisher_uid,(0o700,)) as fd:
         latch=TransactionLatch(fd)
         latch.verify()
+        recovery_quiescence()
         with transaction_limit(TRANSACTION_SECONDS):
             print(publisher.recover())
 
@@ -289,8 +349,7 @@ def relay_main():
     roles=c.load_config()
     m.require(os.geteuid()==roles.proposer_uid,"proposer UID required")
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
-        conn.settimeout(5)
-        conn.connect(c.SOCKET)
+        connect_relay(conn)
         response=relay_stream(conn,sys.stdin.fileno())
     sys.stdout.buffer.write(response)
     sys.stdout.buffer.flush()
