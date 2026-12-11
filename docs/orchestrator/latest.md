@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026 15:54 UTC: manifest candidato con 12 moduli, 5 unit/config, 13 directory e 5 file pubblici, inventario SHA256, static service limitato e guard recovery; Linux 45/45, syntax unit e fixture FD3/UID PASS scoped. ARTIFACT_PRODUCTION_MANIFEST_PASS_SCOPED / LEGACY_CHANNEL_TRANSITION_REQUIRED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-production-manifest/REPORT.md) · [Inbox](inbox/2026-12-11_1554_riepilogo_gis-artifact-production-manifest.md). NEXT come FRONTIER. Task eef90b0a52e0819fca46f0867555e0b255c0f60e, main identica via API; ls-remote post-task non disponibile (RDC non inizializzato, container DNS). Container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026 15:33 UTC: candidato emittente Build338 e ingress Unix autenticato con latch persistente, 27/27 issuer/config + 19/19 ingress + 4/4 regressione evidenze PASS scoped su due run; fixture kernel multi-UID e transazione sintetica PASS. Nessun permit reale o operazione VPS; Build338 e runtime invariati. ARTIFACT_AUTHORITY_ENTRYPOINT_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-authority-entrypoint/REPORT.md) · [Inbox](inbox/2026-12-11_1533_riepilogo_gis-artifact-authority-entrypoint.md). NEXT come FRONTIER. Task c7454dfa8188f91eef4c968a5059596beb06820e; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
