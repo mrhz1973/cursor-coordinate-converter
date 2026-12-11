@@ -1,0 +1,57 @@
+{
+  "deployment": false,
+  "filesystem": {
+    "/var/backups": {
+      "fstype": "ext4",
+      "mount": "/"
+    },
+    "/var/lib": {
+      "fstype": "ext4",
+      "mount": "/"
+    },
+    "available_human": "193G",
+    "used_percent": 17
+  },
+  "gis_service": {
+    "drop_ins": [],
+    "fragment": "/etc/systemd/system/goi-gis-app.service",
+    "group": "",
+    "user": "",
+    "working_directory": "/root/local-files/handoff-runtime/cursor-coordinate-converter"
+  },
+  "limitations": [
+    "no new runtime hash or checkout status in operator output",
+    "no fresh HTTP/HTTPS readiness in operator output",
+    "future directories, accounts, unit hashes, effective ACL/mount and authority integration not verified",
+    "administrative console access is not installation qualification",
+    "previous platform restrictions on specific automated operations remain"
+  ],
+  "listeners": [
+    {
+      "address": "100.99.54.93",
+      "port": 8000
+    },
+    {
+      "address": "127.0.0.1",
+      "port": 18080
+    }
+  ],
+  "metadata": {
+    "installed_helper": "root:root 0755 regular",
+    "repo_ancestors": "root:root 0755 below /root",
+    "root_home": "root:root 0700"
+  },
+  "observed_at_utc": "2026-12-11T13:43:52Z (timestamp banner login)",
+  "operator_admin_login": {
+    "gid": 0,
+    "kernel": "6.8.0-151-generic x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "success": true,
+    "uid": 0
+  },
+  "operator_scope": "GIS-only; no change to the remainder of the VPS",
+  "pending_system_restart_reported": true,
+  "production_mutations_reported": false,
+  "recorded_at_utc": "2026-12-11T13:48:04+00:00",
+  "source": "output console amministrativa fornito dall'operatore; non rilevazione automatica GPT"
+}
