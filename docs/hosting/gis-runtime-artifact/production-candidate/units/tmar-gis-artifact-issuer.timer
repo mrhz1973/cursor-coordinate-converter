@@ -1,0 +1,12 @@
+# CANDIDATE ONLY. Do not enable before the qualified cutover and trust provisioning.
+[Unit]
+Description=TMAR GIS refresh independent release authority
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=10s
+Unit=tmar-gis-artifact-issuer.service
+
+[Install]
+WantedBy=timers.target

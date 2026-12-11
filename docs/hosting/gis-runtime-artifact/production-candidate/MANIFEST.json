@@ -32,7 +32,12 @@
     "static": "tmar-gis-static",
     "proposer_existing": "tmar-gis-deploy",
     "proposer_group_required_existing": "tmar-gis-deploy",
-    "uid_resolution": null
+    "uid_resolution": null,
+    "proposer_observed": {
+      "uid": 1002,
+      "gid": 1002,
+      "scope": "ordinary account and primary group observed 2026-12-11; not fresh administrative inventory"
+    }
   },
   "directories": [
     {
@@ -55,8 +60,8 @@
     },
     {
       "path": "/var/lib/tmar-gis-artifact/source",
-      "owner": "root",
-      "group": "root",
+      "owner": "tmar-gis-issuer",
+      "group": "tmar-gis-issuer",
       "mode": "0755"
     },
     {
@@ -126,7 +131,9 @@
     "release_config.py",
     "approval_issuer.py",
     "release_entrypoint.py",
-    "static_service.py"
+    "static_service.py",
+    "source_lifecycle.py",
+    "release_authority.py"
   ],
   "code_destination": "/opt/tmar-gis-artifact",
   "code_owner": "root:root",
@@ -136,7 +143,8 @@
     "tmar-gis-artifact-publisher.socket",
     "tmar-gis-artifact-publisher.service",
     "tmar-gis-artifact-issuer.service",
-    "tmar-gis-artifact-recovery.service"
+    "tmar-gis-artifact-recovery.service",
+    "tmar-gis-artifact-issuer.timer"
   ],
   "unit_destination": "/etc/systemd/system",
   "unit_owner": "root:root",
@@ -218,7 +226,9 @@
     "baseline identity, backup inventory, readiness on both origins and other services/listeners",
     "independent review of whole candidate and qualified administrative channel",
     "retire legacy release capability without altering shared sudo configuration or widening privileges; preserve exact helper and rollback capability; separate qualified transition decision",
-    "qualify sustained trusted source synchronization and authority issuance beyond Build338; no per-build privileged workaround"
+    "qualify sustained trusted source synchronization and authority issuance beyond Build338; no per-build privileged workaround",
+    "Independent signer identity and public trust anchor explicitly approved, private key never transferred, no actual trust/permit/receipt provisioned",
+    "Resolve exact installed configuration digest independently; qualify source permissions including Git internal objects and legacy grant retirement; signed decision semantic review and revocation/rearm including decision replacement after rollback"
   ],
   "excluded": [
     "shared Nginx/HTTPS gateway",
@@ -232,5 +242,21 @@
     "P0/DTM"
   ],
   "initial_state_policy": "Only Build337 exact bytes; no real permit or approval. No automatic install or activation.",
-  "sha256_inventory": "SHA256.json"
+  "sha256_inventory": "PENDING_CANDIDATE_DELTA_QUALIFICATION",
+  "source_policy": "Issuer-owned no-checkout cache; publisher read-only; no checkout of code or runtime; fixed fast-forward ref transaction",
+  "trust_candidate": {
+    "scheme": "OpenSSH detached Ed25519 signature",
+    "principal": "tmar-gis-release-authority",
+    "namespace": "tmar-gis-release-v2",
+    "public_key_path": "/opt/tmar-gis-artifact/release-allowed-signers",
+    "qualified_configuration_path": "/opt/tmar-gis-artifact/qualified-configuration.sha256",
+    "owner": "root:root",
+    "mode": "0444",
+    "private_key_provisioned": false,
+    "actual_anchor_qualified": false,
+    "decision_path": "docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json",
+    "signature_path": "docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json.sig",
+    "authority_timer": "tmar-gis-artifact-issuer.timer",
+    "timer_authorized": false
+  }
 }

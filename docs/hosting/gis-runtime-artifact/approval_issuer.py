@@ -144,7 +144,7 @@ def _replace(fd,name,data,uid,gid):
             pass
 
 
-def write_pair(fd,approval,evidence):
+def write_pair(fd,approval,evidence,*,candidate=None,baseline=None):
     """Caller holds issuer_lock in a separately protected directory.
 
     Evidence first, approval last. An interrupted pair cannot authorize a
@@ -155,7 +155,10 @@ def write_pair(fd,approval,evidence):
     m.require(uid>0 and stat.S_ISDIR(d.st_mode) and d.st_uid==uid and
               stat.S_IMODE(d.st_mode)==0o2750,"issuer directory mode")
     record=p.read_approval_records(approval,evidence)
-    m.require(record.identity==CANDIDATE and record.baseline==BASELINE and
+    candidate=CANDIDATE if candidate is None else candidate
+    baseline=BASELINE if baseline is None else baseline
+    m.require(type(candidate) is m.Identity and type(baseline) is m.Identity and
+              record.identity==candidate and record.baseline==baseline and
               record.allowed is True,"issuer identity")
     for name in (p.APPROVAL,p.EVIDENCE):
         _existing(fd,name,uid,d.st_gid)

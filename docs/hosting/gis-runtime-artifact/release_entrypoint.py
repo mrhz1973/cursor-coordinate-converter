@@ -21,6 +21,7 @@ import endpoint_readiness as readiness
 import git_authority
 import publication_model as m
 import release_config as c
+import release_authority as durable_authority
 import release_intake as intake
 
 PEER = struct.Struct("3i")
@@ -246,13 +247,14 @@ def activated_socket():
 def configured_publisher(roles):
     m.require(os.geteuid()==roles.publisher_uid,"publisher UID required")
     c.configure_git_environment()
-    with c.protected_directory(c.SOURCE,0):
+    with c.protected_directory(c.SOURCE,roles.issuer_uid,(0o755,)):
         pass
     with c.protected_directory(c.STATE,roles.publisher_uid):
         pass
-    return p.Publisher(c.STATE,git_authority.GitAuthority(c.SOURCE),
-                       readiness.EndpointReadiness(),
-                       p.ProtectedApprovalReader(c.APPROVALS,roles.issuer_uid))
+    observer=git_authority.GitAuthority(c.SOURCE)
+    reader=durable_authority.BoundApprovalReader(
+        p.ProtectedApprovalReader(c.APPROVALS,roles.issuer_uid),observer.fresh_main)
+    return p.Publisher(c.STATE,observer,readiness.EndpointReadiness(),reader)
 
 
 def publisher_main():
