@@ -1,5 +1,39 @@
 # LAST_EXECUTION_REPORT
 
+> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE.
+
+## A. Header sintetico
+
+| Campo | Valore |
+| --- | --- |
+| BLOCK | GPS-REC-HUD-A; GIS-ARTIFACT-RELEASE-A |
+| GATE | RDC-FIRST_DOCUMENTED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD |
+| NEXT | Come FRONTIER; qualifica autorità/trasporto di rilascio, review e manifest GIS-only |
+| Runtime LIVE | Build337, ultimo preflight operatore attestato |
+| Candidate FULL SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
+| Build / ID / blob | 338 / GPS-REC-HUD-A / a67f7f688f66fb585745c20ed01c4b02ac9acbe4 |
+| Result | Regola RDC-first registrata; nessuna mutazione VPS |
+| Working tree | Pulito prima del container |
+| RUNTIME_CANDIDATE_SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 |
+| REMOTE_HEAD_AT_EVIDENCE_TIME | 230128be1a6f264a7c0624971e40339b1f3d8f7d |
+| real_task_commit | 230128be1a6f264a7c0624971e40339b1f3d8f7d |
+| current_report_container | PENDING_SELF_REFERENCE |
+| final_remote_head_after_report_push | EXTERNAL_ONLY |
+
+## B. RIEPILOGO
+
+# GIS — RDC-first
+
+Data UTC: 2026-12-11T14:31:17+00:00. Decisione operatore: evitare richieste manuali e verifiche ripetitive quando RDC può eseguire l'attività. [Regola canonica](../hosting/gis-deploy-access.md#rdc-first--regola-operativa-11122026), richiamata da FRONTIER.
+
+- Sessione SSH ordinaria gestita da RDC verificata nel pass precedente; preferire tale canale per le operazioni consentite. Distinguere trasporto, privilegi e ammissibilità. Riutilizzare evidenze valide; intervento operatore solo se indispensabile.
+- Nessuna nuova esecuzione VPS, nessuna modifica a runtime, accessi o servizi. Il canale amministrativo e i precedenti rifiuti non sono superati. GIS-only assoluto, DEPLOY HOLD invariato; NEXT come FRONTIER.
+- Task commit 230128be1a6f264a7c0624971e40339b1f3d8f7d verificato; working tree pulito. F3 container PENDING_SELF_REFERENCE, push/HEAD finale EXTERNAL_ONLY.
+
+## C. Rapporto precedente — storico
+
+# LAST_EXECUTION_REPORT
+
 > EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE. [Rapporto precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/a61afac9eec2c340e7b2625d6af275d911695d41/docs/runtime/LAST_EXECUTION_REPORT.md).
 
 ## A. Header sintetico
