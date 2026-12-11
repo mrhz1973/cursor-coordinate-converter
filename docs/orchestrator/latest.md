@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Questa è evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: candidato helper v3 circoscritto, scope 25/25 PASS isolato e staging verificato. ADMIN_INSTALLER_TEST_BLOCKED dalla piattaforma. Nessuna installazione o deploy. Build337 LIVE attestata, Build338 candidata. [Evidenza](evidence/2026-12-11-helper-migration-candidate/REPORT.md) · [Rapporto](inbox/2026-12-11_0724_riepilogo_helper-migration-candidate.md). NEXT qualificazione e review sicurezza installatore, canale amministrativo separato autorizzato; nessun bypass. Task commit ae7a239f3f64eeacdc6c920565447626bca73e92 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Questa è evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: SSH/status/helper PASS; preflight Build338 PREFLIGHT_SCOPE_FAIL (14 path non ammessi nel diff dalla base VPS, conseguenza della migrazione documentale). Build337 ancora attiva e hash invariato dopo STOP; Build338 candidata non LIVE. [Evidenza](evidence/2026-12-11-build338-preflight-scope/REPORT.md) · [Rapporto](inbox/2026-12-11_0713_riepilogo_build338-preflight-scope.md). NEXT: riconciliazione amministrativa separata/autorizzata del canale di rilascio; nessun bypass. Task commit 8d28e6026ae4130579106fc989009ecad039d907 verificato prima del container. Container PENDING_SELF_REFERENCE; verifica finale EXTERNAL_ONLY. Cartografie/cache HOLD separate.
 
 ---
