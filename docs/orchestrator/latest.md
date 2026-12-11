@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026 19:28 UTC: autorità candidata riallineata alla Build339 esatta, rifiuto 338 superseded e pin obbligatori verificati su Git reale; unico caso integrato 1/1 PASS scoped dopo correzione del ref storico abbreviato (primo tentativo ERROR). Firma/migrazione mock nel percorso decisione in memoria, readiness sintetica, firma invalida respinta dal guard reale. Inventory 21 file, nessuna modifica monolite, VPS, chiavi o approvazioni. RELEASE_AUTHORITY_REPIN_339_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-first-release-339/REPORT.md) · [Inbox](inbox/2026-12-11_1928_riepilogo_gis-artifact-first-release-339.md). Task 8ebc058bf0bf42d273d2d547b23383b6fb834e67, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 19:12 UTC: Build339 candidata su main, fix apertura passiva REC + marker, identità c6294bad03619dbd0a669bbea17b5aae48a583ab, SHA256 305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608; reverse intero bundle fino a 337 esatto, 2/2 sintassi, unico test integrato 15/15 PASS scoped e review cumulativa GPT scoped. Build338 superseded storica immutata. Nessun deploy o VPS. BUILD339_CANDIDATE_DELTA_QA_PASS_SCOPED / BUILD339_REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / RELEASE_AUTHORITY_REPIN_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-build339-rec-consent/REPORT.md) · [Inbox](inbox/2026-12-11_1912_riepilogo_gis-build339-rec-consent.md). NEXT come FRONTIER. Task 21884f2ea410f2577b28e2ae6c3d6b5c3d61b208, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
