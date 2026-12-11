@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-11",
+  "last_observed_utc": "2026-12-11T15:33:51.8536334Z",
+  "base_head": "6399f7c64951e67d6cd5d5cedd0af64c60fa906f",
+  "branch": "qualification/gis-artifact-entrypoint-20261211",
+  "tested_source_hashes": {
+    "release_config.py": "6a4c8bbb56b4325b1e63305900e56a87629105e9238eceaf5950bddeb3b8d384",
+    "approval_issuer.py": "ad9a3a264c04f4811f472fd1c84cc75ea59b1c050366820a741c21065bc27fbf",
+    "release_entrypoint.py": "74dd83b383ecffd21c3dd361489b6ba07542ee8ff60f84ef5c7cd1989d999f93",
+    "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
+    "test_approval_issuer.py": "073ee5511f920079566e98ab315cca4ba30049b815248fa9705833d303cc95a2",
+    "test_release_entrypoint.py": "27b4f3d96808163532e40a8c2471205c9f542f96ffac4c1ced68853730d1f061"
+  },
+  "suites": {
+    "issuer_config": {
+      "pass": 27,
+      "total": 27,
+      "run": 48814446897,
+      "job": 150086211841
+    },
+    "entrypoint_relay": {
+      "pass": 19,
+      "total": 19,
+      "run": 48814446897,
+      "job": 150086211841
+    },
+    "evidence_regression": {
+      "pass": 4,
+      "total": 4,
+      "run": 48814909729,
+      "job": 150087871969
+    }
+  },
+  "prior_harness_runs": [
+    {
+      "id": 48814073825,
+      "finding": "expected ingress count 18; actual 19 passed"
+    },
+    {
+      "id": 48814446897,
+      "finding": "46 tests passed; evidence checkout shallow; suite setup error"
+    },
+    {
+      "id": 48814763208,
+      "finding": "direct SHA fetch unsupported; multi UID skipped"
+    }
+  ],
+  "uid_fixture": {
+    "status": "PASS_SCOPED",
+    "run": 48814909729,
+    "job": 150087871969,
+    "commit": "babea4886b648820fc59650a548b673f4e5e7a00",
+    "checks": [
+      "issuer_real_uid_protected_pair",
+      "unauthorized_kernel_peer_denied",
+      "proposer_relay_and_private_denial",
+      "foreign_uid_denied_and_authorized_relay_publisher_transaction",
+      "issuer_pair_unchanged"
+    ],
+    "actual_production": false
+  },
+  "production": {
+    "status": "PRODUCTION_CHANNEL_BLOCKED",
+    "migration": "INFRA_MIGRATION_NOT_QUALIFIED",
+    "deploy": "HOLD",
+    "operations_this_pass": 0,
+    "permit_issued": false,
+    "candidate": 338,
+    "last_attested_live": 337
+  }
+}

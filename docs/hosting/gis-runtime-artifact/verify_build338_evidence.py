@@ -92,30 +92,34 @@ def verify_bytes(files):
     }
 
 
-def git(*args):
+def git(*args, checkout=ROOT):
     return subprocess.check_output(
-        ["git","-C",str(ROOT),*args],stderr=subprocess.DEVNULL)
+        ["git","-C",str(checkout),*args],stdin=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,timeout=30)
 
 
-def verify():
-    authority=a.GitAuthority(ROOT)
+def verify(checkout=ROOT):
+    checkout=Path(checkout).resolve(strict=True)
+    authority=a.GitAuthority(checkout)
+    def local_git(*args):
+        return git(*args,checkout=checkout)
     head=authority.fresh_main()
-    m.require(git("rev-parse","HEAD").decode().strip()==head and
-              git("rev-parse","refs/remotes/origin/main").decode().strip()==head,
+    m.require(local_git("rev-parse","HEAD").decode().strip()==head and
+              local_git("rev-parse","refs/remotes/origin/main").decode().strip()==head,
               "local source is stale")
-    git("merge-base","--is-ancestor",EVIDENCE_COMMIT,head)
-    git("merge-base","--is-ancestor",SOURCE,head)
+    local_git("merge-base","--is-ancestor",EVIDENCE_COMMIT,head)
+    local_git("merge-base","--is-ancestor",SOURCE,head)
     entry=("100644 blob "+BLOB+"\t"+m.RUNTIME+"\0").encode()
     for ref in (SOURCE,head):
-        m.require(git("ls-tree","-z",ref,"--",m.RUNTIME)==entry,
+        m.require(local_git("ls-tree","-z",ref,"--",m.RUNTIME)==entry,
                   "runtime blob mismatch")
-    data=git("cat-file","blob",BLOB)
+    data=local_git("cat-file","blob",BLOB)
     m.require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA,"runtime identity")
     files={}
     for name in PINNED:
         path=PREFIX+name
-        pinned=git("show",EVIDENCE_COMMIT+":"+path)
-        current=git("show",head+":"+path)
+        pinned=local_git("show",EVIDENCE_COMMIT+":"+path)
+        current=local_git("show",head+":"+path)
         m.require(pinned==current,"historical evidence changed: "+name)
         files[name]=pinned
     result=verify_bytes(files)
