@@ -1,0 +1,733 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-11T21:05:24.100Z",
+  "scope": "Build340 isolated routine candidate, exact Build339 base, differential REC accessibility verification on local Mac; no deploy",
+  "baseHead": "7ba78f392407faa5af4f3cc0134382d055c8a28c",
+  "baseSha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
+  "candidateSha256": "18fd5da01b97cba0366c5a7c6697b9004c64563e3e3f55ea79a1430da36240c5",
+  "baseBytes": 11562742,
+  "candidateBytes": 11564297,
+  "markupChanges": 20,
+  "metadataChanges": 3,
+  "inlineSyntaxPass": 2,
+  "reverseExact": true,
+  "metrics": 16,
+  "stepperFields": 3,
+  "variants": [
+    {
+      "variant": "base",
+      "mode": "desktop",
+      "lang": "it",
+      "names": {
+        "kind": "desktop",
+        "visible": 8,
+        "named": 0,
+        "linked": 0,
+        "quiet": 0,
+        "missing": [
+          {
+            "id": "gpsStatSpeed",
+            "expected": "Velocità GPS",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatDistance",
+            "expected": "Distanza",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatTime",
+            "expected": "Tempo campioni",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatCount",
+            "expected": "Punti salvati",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatAltitude",
+            "expected": "Quota GPS (ellissoide)",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatAccuracy",
+            "expected": "Precisione orizzontale",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatCourse",
+            "expected": "Rotta GPS (N vero)",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsStatCompass",
+            "expected": "Bussola",
+            "actual": "",
+            "ignored": false
+          }
+        ]
+      },
+      "detail": null,
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervallo (s) Increase Decrease",
+          "expected": "Intervallo (s)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervallo (m) Increase Decrease",
+          "expected": "Intervallo (m)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Lunghezza proiezione (m) Increase Decrease",
+          "expected": "Lunghezza proiezione (m)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": null,
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "base",
+      "mode": "mobile",
+      "lang": "it",
+      "names": {
+        "kind": "mobile",
+        "visible": 6,
+        "named": 0,
+        "linked": 0,
+        "quiet": 0,
+        "missing": [
+          {
+            "id": "gpsHudSpeed",
+            "expected": "Velocità",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudTime",
+            "expected": "Tempo REC",
+            "actual": "Tempo dall’avvio in questa pagina, pause incluse; non ricostruito dopo ricaricamento",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudDistance",
+            "expected": "Distanza",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudAltitude",
+            "expected": "Quota GPS",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudAccuracy",
+            "expected": "Precisione",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudCompass",
+            "expected": "Bussola",
+            "actual": "",
+            "ignored": false
+          }
+        ]
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 0,
+        "linked": 0,
+        "quiet": 0,
+        "missing": [
+          {
+            "id": "gpsHudSavedCount",
+            "expected": "Punti salvati",
+            "actual": "",
+            "ignored": false
+          },
+          {
+            "id": "gpsHudSampleTime",
+            "expected": "Tempo campioni",
+            "actual": "",
+            "ignored": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervallo (s) Increase Decrease",
+          "expected": "Intervallo (s)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervallo (m) Increase Decrease",
+          "expected": "Intervallo (m)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Lunghezza proiezione (m) Increase Decrease",
+          "expected": "Lunghezza proiezione (m)",
+          "descriptions": [
+            "",
+            ""
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": null,
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "desktop",
+      "lang": "it",
+      "names": {
+        "kind": "desktop",
+        "visible": 8,
+        "named": 8,
+        "linked": 8,
+        "quiet": 8,
+        "missing": []
+      },
+      "detail": null,
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervallo (s)",
+          "expected": "Intervallo (s)",
+          "descriptions": [
+            "Intervallo (s)",
+            "Intervallo (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervallo (m)",
+          "expected": "Intervallo (m)",
+          "descriptions": [
+            "Intervallo (m)",
+            "Intervallo (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Lunghezza proiezione (m)",
+          "expected": "Lunghezza proiezione (m)",
+          "descriptions": [
+            "Lunghezza proiezione (m)",
+            "Lunghezza proiezione (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "desktop",
+      "lang": "en",
+      "names": {
+        "kind": "desktop",
+        "visible": 8,
+        "named": 8,
+        "linked": 8,
+        "quiet": 8,
+        "missing": []
+      },
+      "detail": null,
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Interval (s)",
+          "expected": "Interval (s)",
+          "descriptions": [
+            "Interval (s)",
+            "Interval (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Interval (m)",
+          "expected": "Interval (m)",
+          "descriptions": [
+            "Interval (m)",
+            "Interval (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Projection length (m)",
+          "expected": "Projection length (m)",
+          "descriptions": [
+            "Projection length (m)",
+            "Projection length (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "desktop",
+      "lang": "fr",
+      "names": {
+        "kind": "desktop",
+        "visible": 8,
+        "named": 8,
+        "linked": 8,
+        "quiet": 8,
+        "missing": []
+      },
+      "detail": null,
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervalle (s)",
+          "expected": "Intervalle (s)",
+          "descriptions": [
+            "Intervalle (s)",
+            "Intervalle (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervalle (m)",
+          "expected": "Intervalle (m)",
+          "descriptions": [
+            "Intervalle (m)",
+            "Intervalle (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Longueur projection (m)",
+          "expected": "Longueur projection (m)",
+          "descriptions": [
+            "Longueur projection (m)",
+            "Longueur projection (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile",
+      "lang": "it",
+      "names": {
+        "kind": "mobile",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervallo (s)",
+          "expected": "Intervallo (s)",
+          "descriptions": [
+            "Intervallo (s)",
+            "Intervallo (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervallo (m)",
+          "expected": "Intervallo (m)",
+          "descriptions": [
+            "Intervallo (m)",
+            "Intervallo (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Lunghezza proiezione (m)",
+          "expected": "Lunghezza proiezione (m)",
+          "descriptions": [
+            "Lunghezza proiezione (m)",
+            "Lunghezza proiezione (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile",
+      "lang": "en",
+      "names": {
+        "kind": "mobile",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Interval (s)",
+          "expected": "Interval (s)",
+          "descriptions": [
+            "Interval (s)",
+            "Interval (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Interval (m)",
+          "expected": "Interval (m)",
+          "descriptions": [
+            "Interval (m)",
+            "Interval (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Projection length (m)",
+          "expected": "Projection length (m)",
+          "descriptions": [
+            "Projection length (m)",
+            "Projection length (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile",
+      "lang": "fr",
+      "names": {
+        "kind": "mobile",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervalle (s)",
+          "expected": "Intervalle (s)",
+          "descriptions": [
+            "Intervalle (s)",
+            "Intervalle (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervalle (m)",
+          "expected": "Intervalle (m)",
+          "descriptions": [
+            "Intervalle (m)",
+            "Intervalle (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Longueur projection (m)",
+          "expected": "Longueur projection (m)",
+          "descriptions": [
+            "Longueur projection (m)",
+            "Longueur projection (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile-narrow",
+      "lang": "it",
+      "names": {
+        "kind": "mobile-narrow",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervallo (s)",
+          "expected": "Intervallo (s)",
+          "descriptions": [
+            "Intervallo (s)",
+            "Intervallo (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervallo (m)",
+          "expected": "Intervallo (m)",
+          "descriptions": [
+            "Intervallo (m)",
+            "Intervallo (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Lunghezza proiezione (m)",
+          "expected": "Lunghezza proiezione (m)",
+          "descriptions": [
+            "Lunghezza proiezione (m)",
+            "Lunghezza proiezione (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile-narrow",
+      "lang": "en",
+      "names": {
+        "kind": "mobile-narrow",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Interval (s)",
+          "expected": "Interval (s)",
+          "descriptions": [
+            "Interval (s)",
+            "Interval (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Interval (m)",
+          "expected": "Interval (m)",
+          "descriptions": [
+            "Interval (m)",
+            "Interval (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Projection length (m)",
+          "expected": "Projection length (m)",
+          "descriptions": [
+            "Projection length (m)",
+            "Projection length (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    },
+    {
+      "variant": "candidate",
+      "mode": "mobile-narrow",
+      "lang": "fr",
+      "names": {
+        "kind": "mobile-narrow",
+        "visible": 6,
+        "named": 6,
+        "linked": 6,
+        "quiet": 6,
+        "missing": []
+      },
+      "detail": {
+        "kind": "mobile-details",
+        "visible": 2,
+        "named": 2,
+        "linked": 2,
+        "quiet": 2,
+        "missing": []
+      },
+      "steps": [
+        {
+          "id": "gpsSeconds",
+          "fieldName": "Intervalle (s)",
+          "expected": "Intervalle (s)",
+          "descriptions": [
+            "Intervalle (s)",
+            "Intervalle (s)"
+          ]
+        },
+        {
+          "id": "gpsMetres",
+          "fieldName": "Intervalle (m)",
+          "expected": "Intervalle (m)",
+          "descriptions": [
+            "Intervalle (m)",
+            "Intervalle (m)"
+          ]
+        },
+        {
+          "id": "gpsProjectionMetres",
+          "fieldName": "Longueur projection (m)",
+          "expected": "Longueur projection (m)",
+          "descriptions": [
+            "Longueur projection (m)",
+            "Longueur projection (m)"
+          ]
+        }
+      ],
+      "signals": {
+        "gps": 0,
+        "compass": 0,
+        "hint": "polite",
+        "fix": "off",
+        "trace": [],
+        "fixturePresent": true
+      }
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "interceptErrors": [],
+  "blockedSecondary": 0,
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "finishedAt": "2026-12-11T21:05:33.235Z"
+}
