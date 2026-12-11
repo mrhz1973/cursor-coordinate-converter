@@ -1,0 +1,71 @@
+diff --git a/coordinate_converter Claude.html b/coordinate_converter Claude.html
+index a67f7f6..61210d3 100644
+--- a/coordinate_converter Claude.html	
++++ b/coordinate_converter Claude.html	
+@@ -13990,16 +13990,16 @@ body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;m
+ <section id="gpsMobileHud" hidden aria-label="REC">
+  <div class="gps-hud-top">
+   <button type="button" id="gpsHudToggle" data-gps-aria="minimize"><span class="gps-hud-dot" aria-hidden="true">●</span> REC</button>
+-  <output id="gpsHudFix" data-quality="idle">—</output>
++  <output id="gpsHudFix" data-quality="idle" aria-live="off">—</output>
+   <button type="button" id="gpsHudOptions" data-gps-aria="settings" aria-expanded="false" aria-controls="gpsRecorderDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></button>
+  </div>
+  <div class="gps-hud-metrics" id="gpsHudMetrics">
+-  <div class="gps-hud-metric" data-hud-field="speed"><small data-gps-i="hudSpeed">Velocità</small><output id="gpsHudSpeed">—</output></div>
+-  <div class="gps-hud-metric" data-hud-field="elapsed"><small data-gps-i="hudTime">Tempo REC</small><output id="gpsHudTime" data-gps-aria="hudTimeHint"><span id="gpsHudTimeValue">—</span></output></div>
+-  <div class="gps-hud-metric" data-hud-field="distance"><small data-gps-i="distance">Distanza</small><output id="gpsHudDistance">0 m</output></div>
+-  <div class="gps-hud-metric" data-hud-field="altitude"><small data-gps-i="hudAltitude">Quota GPS</small><output id="gpsHudAltitude">—</output></div>
+-  <div class="gps-hud-metric" data-hud-field="accuracy"><small data-gps-i="hudAccuracy">Precisione</small><output id="gpsHudAccuracy">—</output></div>
+-  <div class="gps-hud-metric" data-hud-field="compass"><small data-gps-i="compass">Bussola</small><output id="gpsHudCompass">—</output></div>
++  <div class="gps-hud-metric" data-hud-field="speed"><small data-gps-i="hudSpeed" id="gpsHudSpeedLbl">Velocità</small><output id="gpsHudSpeed" aria-labelledby="gpsHudSpeedLbl" aria-live="off">—</output></div>
++  <div class="gps-hud-metric" data-hud-field="elapsed"><small data-gps-i="hudTime" id="gpsHudTimeLbl">Tempo REC</small><output id="gpsHudTime" aria-labelledby="gpsHudTimeLbl" aria-live="off" data-gps-aria="hudTimeHint"><span id="gpsHudTimeValue">—</span></output></div>
++  <div class="gps-hud-metric" data-hud-field="distance"><small data-gps-i="distance" id="gpsHudDistanceLbl">Distanza</small><output id="gpsHudDistance" aria-labelledby="gpsHudDistanceLbl" aria-live="off">0 m</output></div>
++  <div class="gps-hud-metric" data-hud-field="altitude"><small data-gps-i="hudAltitude" id="gpsHudAltitudeLbl">Quota GPS</small><output id="gpsHudAltitude" aria-labelledby="gpsHudAltitudeLbl" aria-live="off">—</output></div>
++  <div class="gps-hud-metric" data-hud-field="accuracy"><small data-gps-i="hudAccuracy" id="gpsHudAccuracyLbl">Precisione</small><output id="gpsHudAccuracy" aria-labelledby="gpsHudAccuracyLbl" aria-live="off">—</output></div>
++  <div class="gps-hud-metric" data-hud-field="compass"><small data-gps-i="compass" id="gpsHudCompassLbl">Bussola</small><output id="gpsHudCompass" aria-labelledby="gpsHudCompassLbl" aria-live="off">—</output></div>
+  </div>
+  <div class="gps-hud-actions">
+   <button type="button" id="gpsHudAction" data-action="start">Avvia</button>
+@@ -111882,8 +111882,8 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
+   <section id="gpsRecorderSettings" hidden aria-labelledby="gpsSettingsTitle">
+    <h3 id="gpsSettingsTitle" data-gps-i="settings">Impostazioni</h3>
+ <label id="gpsSamplingLabel"><span data-gps-i="sampling">Campionamento</span><select id="gpsMode"><option value="time" data-gps-i="timeOnly">Tempo</option><option value="distance" data-gps-i="distanceOnly">Distanza</option><option value="and" selected data-gps-i="both">Tempo E distanza</option><option value="or" data-gps-i="either">Tempo O distanza</option></select></label>
+-   <label><span data-gps-i="seconds">Intervallo (s)</span><span class="gps-stepper"><input id="gpsSeconds" type="number" min="1" max="3600" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsSeconds" data-gps-dir="1" aria-label="Increase">▲</button><button type="button" data-gps-step="gpsSeconds" data-gps-dir="-1" aria-label="Decrease">▼</button></span></span></label>
+-   <label><span data-gps-i="metres">Intervallo (m)</span><span class="gps-stepper"><input id="gpsMetres" type="number" min="1" max="100000" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsMetres" data-gps-dir="1" aria-label="Increase">▲</button><button type="button" data-gps-step="gpsMetres" data-gps-dir="-1" aria-label="Decrease">▼</button></span></span></label>
++   <label><span data-gps-i="seconds" id="gpsSecondsLbl">Intervallo (s)</span><span class="gps-stepper"><input id="gpsSeconds" aria-labelledby="gpsSecondsLbl" type="number" min="1" max="3600" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsSeconds" data-gps-dir="1" aria-label="Increase" aria-describedby="gpsSecondsLbl">▲</button><button type="button" data-gps-step="gpsSeconds" data-gps-dir="-1" aria-label="Decrease" aria-describedby="gpsSecondsLbl">▼</button></span></span></label>
++   <label><span data-gps-i="metres" id="gpsMetresLbl">Intervallo (m)</span><span class="gps-stepper"><input id="gpsMetres" aria-labelledby="gpsMetresLbl" type="number" min="1" max="100000" value="5"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsMetres" data-gps-dir="1" aria-label="Increase" aria-describedby="gpsMetresLbl">▲</button><button type="button" data-gps-step="gpsMetres" data-gps-dir="-1" aria-label="Decrease" aria-describedby="gpsMetresLbl">▼</button></span></span></label>
+    <label><span data-gps-i="maxAccuracy">Precisione max (m)</span><input id="gpsAccuracy" type="number" min="1" max="10000" placeholder="—"></label>
+     <div class="gps-row gps-scale-settings"><span data-gps-i="panelSize">Dimensione pannello</span>   <button type="button" id="gpsRecorderScaleDown" class="gps-head-control" data-gps-aria="scaleDown">−</button>
+    <button type="button" id="gpsRecorderScaleUp" class="gps-head-control" data-gps-aria="scaleUp">+</button>
+@@ -111891,21 +111891,21 @@ document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot()
+     <label><span data-gps-i="dock">Ancoraggio</span><select id="gpsDock"><option value="free" data-gps-i="dockFree">Libero</option><option value="left" data-gps-i="dockLeft">Sinistra</option><option value="right" data-gps-i="dockRight">Destra</option><option value="top" data-gps-i="dockTop">In alto</option></select></label>
+     <button type="button" id="gpsOpenStyle" data-gps-i="styleTitle">Stile traccia e cursore</button>
+     <fieldset class="gps-field-mask"><legend data-gps-i="fieldsTitle">Dati visualizzati</legend><label class="gps-check"><input type="checkbox" id="gpsField_speed" checked><span data-gps-i="speed">Velocità GPS</span></label><label class="gps-check"><input type="checkbox" id="gpsField_distance" checked><span data-gps-i="distance">Distanza</span></label><label class="gps-check"><input type="checkbox" id="gpsField_elapsed" checked><span data-gps-i="hudTimeField">Tempo campioni / Tempo REC mobile</span></label><label class="gps-check"><input type="checkbox" id="gpsField_count" checked><span data-gps-i="count">Punti salvati</span></label><label class="gps-check"><input type="checkbox" id="gpsField_altitude" checked><span data-gps-i="altitude">Quota GPS</span></label><label class="gps-check"><input type="checkbox" id="gpsField_accuracy" checked><span data-gps-i="accuracy">Precisione</span></label><label class="gps-check"><input type="checkbox" id="gpsField_course" checked><span data-gps-i="course">Rotta GPS</span></label><label class="gps-check"><input type="checkbox" id="gpsField_compass" checked><span data-gps-i="compass">Bussola</span></label></fieldset>
+-    <div id="gpsHudDetailsStats" hidden><div><span data-gps-i="count">Punti salvati</span>: <output id="gpsHudSavedCount">0</output></div><div><span data-gps-i="elapsed">Tempo campioni</span>: <output id="gpsHudSampleTime">00:00:00</output></div></div>
++    <div id="gpsHudDetailsStats" hidden><div><span data-gps-i="count" id="gpsHudSavedCountLbl">Punti salvati</span>: <output id="gpsHudSavedCount" aria-labelledby="gpsHudSavedCountLbl" aria-live="off">0</output></div><div><span data-gps-i="elapsed" id="gpsHudSampleTimeLbl">Tempo campioni</span>: <output id="gpsHudSampleTime" aria-labelledby="gpsHudSampleTimeLbl" aria-live="off">00:00:00</output></div></div>
+     <label class="gps-check"><input id="gpsProjection" type="checkbox"><span data-gps-i="projection">Proiezione direzione</span></label>
+-    <label><span data-gps-i="projectionMetres">Lunghezza proiezione (m)</span><span class="gps-stepper"><input id="gpsProjectionMetres" type="number" min="10" max="10000" step="10" value="100"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsProjectionMetres" data-gps-dir="1" aria-label="Increase">▲</button><button type="button" data-gps-step="gpsProjectionMetres" data-gps-dir="-1" aria-label="Decrease">▼</button></span></span></label>
++    <label><span data-gps-i="projectionMetres" id="gpsProjectionMetresLbl">Lunghezza proiezione (m)</span><span class="gps-stepper"><input id="gpsProjectionMetres" aria-labelledby="gpsProjectionMetresLbl" type="number" min="10" max="10000" step="10" value="100"><span class="gps-step-buttons"><button type="button" data-gps-step="gpsProjectionMetres" data-gps-dir="1" aria-label="Increase" aria-describedby="gpsProjectionMetresLbl">▲</button><button type="button" data-gps-step="gpsProjectionMetres" data-gps-dir="-1" aria-label="Decrease" aria-describedby="gpsProjectionMetresLbl">▼</button></span></span></label>
+     <div class="gps-row"><button type="button" id="gpsUndo" data-gps-i="undo">Undo</button><button type="button" id="gpsRedo" data-gps-i="redo">Redo</button></div><button type="button" id="gpsDefaults" data-gps-i="defaults">Valori predefiniti</button>
+   </section>
+   <div id="gpsRecorderMain">
+   <div id="gpsRecorderStats">
+-   <div data-gps-field="speed"><small data-gps-i="speed">Velocità GPS</small><output id="gpsStatSpeed">—</output></div>
+-   <div data-gps-field="distance"><small data-gps-i="distance">Distanza</small><output id="gpsStatDistance">0 m</output></div>
+-   <div data-gps-field="elapsed"><small data-gps-i="elapsed">Tempo campioni</small><output id="gpsStatTime">00:00:00</output></div>
+-   <div data-gps-field="count"><small data-gps-i="count">Punti salvati</small><output id="gpsStatCount">0</output></div>
+-   <div data-gps-field="altitude"><small data-gps-i="altitude">Quota GPS (ellissoide)</small><output id="gpsStatAltitude">—</output></div>
+-   <div data-gps-field="accuracy"><small data-gps-i="accuracy">Precisione orizzontale</small><output id="gpsStatAccuracy">—</output></div>
+-   <div data-gps-field="course"><small data-gps-i="course">Rotta GPS (N vero)</small><output id="gpsStatCourse">—</output></div>
+-   <div data-gps-field="compass"><small data-gps-i="compass">Bussola</small><output id="gpsStatCompass">—</output></div>
++   <div data-gps-field="speed"><small data-gps-i="speed" id="gpsStatSpeedLbl">Velocità GPS</small><output id="gpsStatSpeed" aria-labelledby="gpsStatSpeedLbl" aria-live="off">—</output></div>
++   <div data-gps-field="distance"><small data-gps-i="distance" id="gpsStatDistanceLbl">Distanza</small><output id="gpsStatDistance" aria-labelledby="gpsStatDistanceLbl" aria-live="off">0 m</output></div>
++   <div data-gps-field="elapsed"><small data-gps-i="elapsed" id="gpsStatTimeLbl">Tempo campioni</small><output id="gpsStatTime" aria-labelledby="gpsStatTimeLbl" aria-live="off">00:00:00</output></div>
++   <div data-gps-field="count"><small data-gps-i="count" id="gpsStatCountLbl">Punti salvati</small><output id="gpsStatCount" aria-labelledby="gpsStatCountLbl" aria-live="off">0</output></div>
++   <div data-gps-field="altitude"><small data-gps-i="altitude" id="gpsStatAltitudeLbl">Quota GPS (ellissoide)</small><output id="gpsStatAltitude" aria-labelledby="gpsStatAltitudeLbl" aria-live="off">—</output></div>
++   <div data-gps-field="accuracy"><small data-gps-i="accuracy" id="gpsStatAccuracyLbl">Precisione orizzontale</small><output id="gpsStatAccuracy" aria-labelledby="gpsStatAccuracyLbl" aria-live="off">—</output></div>
++   <div data-gps-field="course"><small data-gps-i="course" id="gpsStatCourseLbl">Rotta GPS (N vero)</small><output id="gpsStatCourse" aria-labelledby="gpsStatCourseLbl" aria-live="off">—</output></div>
++   <div data-gps-field="compass"><small data-gps-i="compass" id="gpsStatCompassLbl">Bussola</small><output id="gpsStatCompass" aria-labelledby="gpsStatCompassLbl" aria-live="off">—</output></div>
+   </div>
+   <div class="gps-row">
+    <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
