@@ -1,3 +1,13 @@
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Questa è evidenza/puntatore, non seconda fonte di stato.
+
+11/12/2026: migrazione documentale esecuzione diretta ChatGPT; task commit e29f129da6df75a83831d747b83d7d310da49c46, verificato remoto prima del container. [Rapporto](inbox/2026-12-11_0705_riepilogo_executor-retirement.md) · [Rolling report](../runtime/LAST_EXECUTION_REPORT.md). Runtime invariato: Build337 LIVE, Build338 candidate qualificato non LIVE secondo FRONTIER; NEXT preflight/deploy autorizzato e ABQA LIVE, poi QA operatore D2. Nessun nuovo deploy. Cartografie e cache HOLD separate. Container PENDING_SELF_REFERENCE; verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
 # TMAR GIS Tool — stato operativo corrente
 
 > FRONTIER.md unica LIVE STATE.
