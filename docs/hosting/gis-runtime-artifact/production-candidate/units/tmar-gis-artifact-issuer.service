@@ -1,0 +1,36 @@
+# CANDIDATE ONLY; no automatic activation or install target.
+[Unit]
+Description=TMAR GIS independent Build338 approval authority
+
+[Service]
+Type=oneshot
+User=tmar-gis-issuer
+Group=tmar-gis-issuer
+WorkingDirectory=/opt/tmar-gis-artifact
+ExecStart=/usr/bin/python3 -E -s -S -B /opt/tmar-gis-artifact/approval_issuer.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+LimitNOFILE=256
+TasksMax=32
+MemoryMax=1G
+KillMode=control-group
+Environment=LANG=C.UTF-8
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy PYTHONPATH PYTHONHOME
+ReadWritePaths=/var/lib/tmar-gis-artifact/authority
+ReadOnlyPaths=/var/lib/tmar-gis-artifact/decisions /var/lib/tmar-gis-artifact/source
+InaccessiblePaths=/var/lib/tmar-gis-artifact/state/private
+TimeoutStartSec=300s
+Restart=no

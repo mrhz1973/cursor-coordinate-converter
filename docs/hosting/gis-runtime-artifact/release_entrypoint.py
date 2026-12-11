@@ -200,6 +200,29 @@ def serve(listener,publisher,allowed_uid,latch):
             handle(conn,publisher,allowed_uid,latch)
 
 
+def socket_identity():
+    """Root-controlled filesystem endpoint; no path supplied by the caller."""
+    m.require(c.SOCKET==c.RUN+"/submit.sock","fixed socket path")
+    with c.protected_directory(c.RUN,0,(0o755,0o750)) as fd:
+        s=os.stat("submit.sock",dir_fd=fd,follow_symlinks=False)
+        m.require(stat.S_ISSOCK(s.st_mode) and s.st_uid==0 and
+                  stat.S_IMODE(s.st_mode)==0o660,"socket metadata")
+        return (s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_ctime_ns)
+
+
+def connect_relay(conn):
+    """Authenticate the systemd-created listener, not a request-supplied peer.
+
+    SO_PEERCRED on the connecting side records the credentials of the
+    listener. Root-owned systemd activation is a required production gate.
+    """
+    prior=socket_identity()
+    conn.settimeout(5)
+    conn.connect(c.SOCKET)
+    m.require(peer_uid(conn)==0,"listener must be root-controlled activation")
+    m.require(socket_identity()==prior,"socket changed during connection")
+
+
 def activated_socket():
     m.require(os.environ.get("LISTEN_PID")==str(os.getpid()) and
               os.environ.get("LISTEN_FDS")=="1",
@@ -212,10 +235,7 @@ def activated_socket():
                   listener.getsockopt(socket.SOL_SOCKET,socket.SO_TYPE)==socket.SOCK_STREAM and
                   listener.getsockopt(socket.SOL_SOCKET,socket.SO_ACCEPTCONN)==1 and
                   listener.getsockname()==c.SOCKET,"wrong activated socket")
-        with c.protected_directory(c.RUN,0,(0o755,0o750)) as fd:
-            s=os.stat("submit.sock",dir_fd=fd,follow_symlinks=False)
-            m.require(stat.S_ISSOCK(s.st_mode) and s.st_uid==0 and
-                      stat.S_IMODE(s.st_mode)==0o660,"socket metadata")
+        socket_identity()
         return listener
     except BaseException:
         listener.close()
@@ -289,8 +309,7 @@ def relay_main():
     roles=c.load_config()
     m.require(os.geteuid()==roles.proposer_uid,"proposer UID required")
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
-        conn.settimeout(5)
-        conn.connect(c.SOCKET)
+        connect_relay(conn)
         response=relay_stream(conn,sys.stdin.fileno())
     sys.stdout.buffer.write(response)
     sys.stdout.buffer.flush()

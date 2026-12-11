@@ -1,0 +1,37 @@
+# CANDIDATE ONLY; invoked locally only AFTER verified quiescence.
+[Unit]
+Description=TMAR GIS explicit local transaction recovery
+ConditionPathExists=/var/lib/tmar-gis-artifact/state/private/entrypoint-inflight
+
+[Service]
+Type=oneshot
+User=tmar-gis-publisher
+Group=tmar-gis-publisher
+WorkingDirectory=/opt/tmar-gis-artifact
+ExecStart=/usr/bin/python3 -E -s -S -B /opt/tmar-gis-artifact/release_entrypoint.py recover
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+LimitNOFILE=256
+TasksMax=32
+MemoryMax=1G
+KillMode=control-group
+Environment=LANG=C.UTF-8
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy PYTHONPATH PYTHONHOME
+ReadWritePaths=/var/lib/tmar-gis-artifact/state
+ReadOnlyPaths=/var/lib/tmar-gis-artifact/source /var/lib/tmar-gis-artifact/authority
+InaccessiblePaths=/var/lib/tmar-gis-artifact/decisions
+TimeoutStartSec=300s
+Restart=no
