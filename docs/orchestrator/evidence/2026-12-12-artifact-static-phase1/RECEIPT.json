@@ -1,0 +1,36 @@
+{
+  "schema": "TMAR_GIS_PHASE1_LOCAL_RECEIPT_V1",
+  "entry_head": "0045384b39989ecf4b985403ffce0cb5148e415a",
+  "scope": "static-only phase 1, operator authorized split",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "test": {
+    "status": "PASS_SCOPED",
+    "cases": 1,
+    "seconds": 0.651,
+    "files": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "immutable_snapshot": true,
+    "tamper_rejected": true,
+    "symlink_rejected": true,
+    "environment": "Mac loopback non-root"
+  },
+  "script": {
+    "sha256": "b0f44499820745d759dc72bcdbf49eb02bd038f14fcea5162b8182056299ba97",
+    "bytes": 32344,
+    "bash_syntax": "PASS",
+    "embedded_payloads_verified": 4,
+    "source": "exact reconstruction from already authored code and canonical inputs",
+    "mac_copy": "Downloads/TMAR-GIS-static-phase1-2026-12-12.sh"
+  },
+  "modules": {
+    "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
+    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "phase1_static.py": "c948053ea78ecb752b1b2177dec3e39ecf60d6ca6cdd240c80f59560809f1ea5",
+    "90-tmar-gis-static-phase1.conf": "f53ebc94dc5b5cf5dfd8e2eab0fba3f4a506a63efd7df27fc0500bdd5b542ab0"
+  },
+  "production_executed": false,
+  "hosted_actions": 0,
+  "phase2_authorized": false
+}

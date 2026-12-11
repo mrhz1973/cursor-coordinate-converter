@@ -1,5 +1,8 @@
 # GIS-ARTIFACT-RELEASE-A — piano amministrativo GIS-only
 
+> **Decisione 12/12/2026 — sequenza in due fasi:** l'operatore approva una fase 1 di sola pubblicazione statica immutabile della Build337, senza publisher o modifica della delega legacy, seguita da fase 2 di automazione ancora soggetta ai gate originali. [Procedura specifica fase 1](phase1-static/PHASE1-STATIC-CUTOVER.md). Nessun rilascio ordinario tra le due fasi. Le condizioni del presente piano relative all'autorità di rilascio continuano a valere per la fase 2; nessun precedente rifiuto è trasformato in PASS.
+
+
 **Decisione operatore 11/12/2026:** «l'imporatnte che non venga toccato tutto il resto sul vps».
 **Stato:** vincolo operativo approvato; piano candidato da qualificare, non installazione. FRONTIER unica LIVE STATE.
 [Contratto](CONTRACT.md) · [Candidato integrato](INTEGRATION-CANDIDATE.md) · [Inventario operatore](../../orchestrator/evidence/2026-12-11-artifact-admin-inventory/REPORT.md).
