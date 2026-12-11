@@ -1,0 +1,3 @@
+# Ritiro delega GIS — STOP controllo contenuto
+
+12/12/2026. HEAD ingresso 2cc575e100c6e12dbba689883ba22d2fb6aab82c verificata nativamente. Ricevuta operatore: trasferimento script riuscito, SHA256 OK, `STOP: unexpected grant file contents`, connessione chiusa. Il guard grant_info dello script esatto precede creazione backup e ritiro. Non attribuire modifica del grant, backup creato, PASS amministrativo o deploy. NEXT: lettura amministrativa strettamente circoscritta del file dedicato, preservando byte/metadata e verificando semantica e scope, senza modifiche o retry ciechi. Fase1 ultima LIVE attestata Build337; fase2 HOLD; 339/340 invariate. Nessuna Actions.
