@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026 18:55 UTC: ripresa prodotto su richiesta operatore; riprodotta su 338 una richiesta sintetica di permesso bussola all'apertura REC, GPS 0. Fix sperimentale -31 byte, 11 controlli completati PASS, Pausa TIMEOUT, suite INCOMPLETE. Delta routine accessibilità 16 metriche/3 stepper separato, QA non raggiunta. Monolite main invariato, nessun VPS o deploy. REC_COMPASS_OPEN_CONSENT_FINDING / REC_COMPASS_FIX_PARTIAL_11_CHECKS_PAUSE_INCOMPLETE / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-rec-consent-a11y-resumption/REPORT.md) · [Inbox](inbox/2026-12-11_1855_riepilogo_gis-rec-consent-a11y.md). NEXT come FRONTIER. Task 7be94fa9f4e39f30243f1f874b7a34933966be53, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 16:24 UTC: authority permanente candidata con firma indipendente Ed25519 e source issuer-owned no-checkout, binding HEAD/expiry e timer non attivato; unico test integrato 1/1 PASS scoped, inventory 20 hash. Nessuna credenziale reale, approvazione, modifica VPS o deploy. ARTIFACT_DURABLE_AUTHORITY_CANDIDATE_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED (trust e qualifica effettivi) / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-durable-authority/REPORT.md) · [Inbox](inbox/2026-12-11_1624_riepilogo_gis-artifact-durable-authority.md). NEXT come FRONTIER. Task 9022472af1d26c39e4e6ec6f211d9db92e3d2217, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
