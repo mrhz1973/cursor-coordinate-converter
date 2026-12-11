@@ -1,13 +1,13 @@
 # GIS-ARTIFACT-RELEASE-A — protocollo di pubblicazione e modello di riferimento
 
-**Stato:** modello di riferimento e prova locale qualificati scoped; nessuna installazione. La [casa canonica del contratto](CONTRACT.md) e FRONTIER governano il gate. Non è un helper amministrativo, un programma di deploy o un nuovo Dev Method.
+**Stato:** modello di riferimento, prova locale e publisher candidato qualificati scoped; nessuna installazione, Linux/produzione non qualificati. La [casa canonica del contratto](CONTRACT.md) e FRONTIER governano il gate. Non è un helper amministrativo, un programma di deploy o un nuovo Dev Method.
 
 ## Separazione delle autorità
 
 1. Il preparatore locale produce HTML + candidate.json, con release_authorized=false. Il payload non costituisce autorizzazione.
 2. L'autorità futura deve acquisire autonomamente origin/main e il commit sorgente, verificare ancestry, tree entry 100644, blob, SHA256, byte e le evidenze canoniche della candidata. Deve inoltre verificare un record di approvazione riferito esattamente alla stessa identità e non scrivibile o auto-emettibile dal chiamante non fidato.
 3. Il modello in memoria accetta tre input distinti: manifest/payload non fidati, osservazione di provenienza, approvazione separata. Le ultime due sono **input fidati sintetici del modello**; il modello non le autentica, non verifica firme né le ottiene da GitHub. La futura integrazione deve attestare indipendentemente entrambe. L'identità candidata non viene cambiata da modifiche docs/root; a ogni rilascio occorre comunque osservare HEAD fresca e verificare i byte canonici.
-4. Il publisher di produzione non è ancora implementato. Deve avere destinazione fissa, codice/configurazione e record di autorità indipendenti dal chiamante; niente checkout/merge del repository nel webroot, esecuzione di payload, shell generica, privilegi aggiuntivi per account ordinario o nuovi accessi non autorizzati.
+4. Il [publisher candidato](PUBLISHER-CANDIDATE.md) implementa transazione filesystem, lock, journal, osservazione Git e readiness; resta non installato. L’autorità emittente, l’intake e il servizio di produzione non sono ancora qualificati. Restano destinazione fissa, codice/configurazione e record indipendenti dal chiamante; niente checkout/merge nel webroot, esecuzione payload, shell generica, privilegi aggiuntivi o accessi non autorizzati.
 
 ## Stati della transazione
 
@@ -34,7 +34,8 @@ La nota IGM è riferita nel testo di attribuzione del monolite; conservare attri
 - publication_model.py + test_publication_model.py: 37/37 casi PASS, modello offline in memoria, input fidati simulati.
 - test_http_fixture.py: 11/11 casi PASS, test non privilegiato su Mac in directory temporanea e server HTTP loopback effimero. Usa i veri blob Git 337/338 e quattro asset, controlla hash e byte, verifica ripristino 337, rifiuti statici e indipendenza dalla documentazione. Nessun HTML/JS eseguito, nessuna connessione di produzione da questa fixture.
 - Le prove del modello non dimostrano la sicurezza della futura autorità. La prova locale di os.replace e fsync del file non dimostra durabilità dopo crash, permessi Linux, isolamento tra utenti, TOCTOU con attori ostili, hardlink, symlink, lock interprocesso, journal o recupero di produzione. Non riutilizzare la fixture come server o publisher reale.
-- Prima di C/D completi: inventario effettivo completo di unit/drop-in, utenti, permessi, mount, listener, dipendenze dinamiche e gateway; contratto concreto dell'autorità e della pubblicazione transazionale, review di sicurezza e test Linux isolati ammessi, rollback e fault injection reali. Qualificare il canale amministrativo separato. Non ripetere o aggirare il test amministrativo già bloccato.
+- [Publisher candidato e prove 11/12](PUBLISHER-CANDIDATE.md): 33/33 filesystem, 12/12 Git, 14/14 readiness scoped Mac e integrazione reale GitHub con blob 337/338 su filesystem locale. Lock tra processi, journal e recovery dopo exit processo provati; non equivalgono a durabilità da power loss o qualifica Linux. Readiness baseline reale Mac HTTP esatta, HTTPS non verificata; staging test Linux bloccato, nessuna suite eseguita.
+- Prima di C/D completi: inventario effettivo completo unit/drop-in, utenti, permessi, mount, listener, dipendenze dinamiche/gateway; trust emittente/intake/entrypoint, review sicurezza e qualifica Linux consentita, fault recovery e readiness effettive. Qualificare il canale amministrativo separato. Non ripetere o aggirare il test amministrativo già bloccato.
 - Prima di migrare: mantenere Build337 esatta, verifica parità degli origin e asset, assenza regressioni e ripristino provato; solo successivamente rilascio 338 tramite nuovo canale qualificato. Nessuna modifica a VPS, runtime, proxy, ACL, credenziali o servizi nel presente pass.
 
 Evidenza: [report](../../orchestrator/evidence/2026-12-11-artifact-publication-model/REPORT.md), [risultati](../../orchestrator/evidence/2026-12-11-artifact-publication-model/RESULTS.json). Il precedente candidato v3 una tantum resta non prioritario e non installato; ADMIN_INSTALLER_TEST_BLOCKED rimane aperto.
