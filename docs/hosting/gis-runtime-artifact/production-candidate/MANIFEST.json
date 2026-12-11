@@ -1,7 +1,7 @@
 {
   "schema": "TMAR_GIS_PRODUCTION_MANIFEST_CANDIDATE_V1",
   "production_authorized": false,
-  "candidate_code_snapshot": "9162bb8d09e06d842b672506bd2a2fda825d321a",
+  "candidate_code_snapshot": "bdbbb79f986e4157a91f354e4b33182ec81a700f",
   "scope": "GIS_ONLY_CANDIDATE_NOT_INSTALLER",
   "baseline": {
     "source_commit": "02b5a7b80305057300b66047eaa940a59127281e",
@@ -133,7 +133,8 @@
     "release_entrypoint.py",
     "static_service.py",
     "source_lifecycle.py",
-    "release_authority.py"
+    "release_authority.py",
+    "verify_build339_evidence.py"
   ],
   "code_destination": "/opt/tmar-gis-artifact",
   "code_owner": "root:root",
@@ -258,5 +259,15 @@
     "signature_path": "docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json.sig",
     "authority_timer": "tmar-gis-artifact-issuer.timer",
     "timer_authorized": false
+  },
+  "first_release": {
+    "build": 339,
+    "source_commit": "c6294bad03619dbd0a669bbea17b5aae48a583ab",
+    "git_blob_oid": "1fb4fb96af8e3dc706c98a273129e1773e2a22b5",
+    "sha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
+    "size_bytes": 11562742,
+    "evidence_commit": "21884f2ea410f2577b28e2ae6c3d6b5c3d61b208",
+    "supersedes_build": 338,
+    "authorization": false
   }
 }
