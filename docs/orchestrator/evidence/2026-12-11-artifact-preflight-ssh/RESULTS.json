@@ -1,0 +1,327 @@
+{
+  "deployment": false,
+  "hash_matches": {
+    "assets/coverage-tiles.svg": {
+      "git_blob_bytes": 1276,
+      "git_blob_sha256": "881f1a0a5b5190428b68dced4869af5af6c2933f300afa3481632a287c2e935e",
+      "match": true,
+      "operator_sha256": "881f1a0a5b5190428b68dced4869af5af6c2933f300afa3481632a287c2e935e"
+    },
+    "assets/measure-distance.svg": {
+      "git_blob_bytes": 827,
+      "git_blob_sha256": "c16fe0ec3dfa190f276bb91e1b35743eda963d569f1ffd887e1cd17c471edd47",
+      "match": true,
+      "operator_sha256": "c16fe0ec3dfa190f276bb91e1b35743eda963d569f1ffd887e1cd17c471edd47"
+    },
+    "assets/measure-polygon.png": {
+      "git_blob_bytes": 57884,
+      "git_blob_sha256": "0023737969b9bd853684f90ef0398ae60cd1cc42ef0af0cd2c25d4ec02cc8675",
+      "match": true,
+      "operator_sha256": "0023737969b9bd853684f90ef0398ae60cd1cc42ef0af0cd2c25d4ec02cc8675"
+    },
+    "assets/waypoint-map.png": {
+      "git_blob_bytes": 57892,
+      "git_blob_sha256": "cb894d71d47392fdfde43177d45994e648fae4555ca3b7b09749bab074021b8d",
+      "match": true,
+      "operator_sha256": "cb894d71d47392fdfde43177d45994e648fae4555ca3b7b09749bab074021b8d"
+    },
+    "coordinate_converter Claude.html": {
+      "git_blob_bytes": 11557899,
+      "git_blob_sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "match": true,
+      "operator_sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960"
+    }
+  },
+  "helper_matches_documented_v2": true,
+  "helper_sha256": "0944d2e356a08862c22822d130f4679045fc199355a816812fcfb5f3180944cd",
+  "limitations": [
+    "operator transcript includes garbled pasted echo but all expected result sections are present; no shell exit code attested",
+    "unit digest recorded as baseline, not compared to earlier pinned digest",
+    "fresh pre/post service and listener inventory required at qualified cutover",
+    "no new HTTP/HTTPS readiness, Linux VPS suite or administrative installation performed",
+    "previous platform blocks remain; interactive SSH success does not supersede them"
+  ],
+  "listener_inventory": {
+    "gis_bind": "100.99.54.93:8000",
+    "https_proxy_bind": "127.0.0.1:18080",
+    "normalization": "UTF-8, unique lines lexicographic sort, LF including final LF",
+    "normalized_sha256": "67ea35a4f56c39db25638e6d8696ddcad574874698a04a1d3c2a4c31d2657d0e",
+    "unique_count": 37
+  },
+  "observed_git_head": "02b5a7b80305057300b66047eaa940a59127281e",
+  "observed_utc": "2026-12-11T14:20:03Z",
+  "parent_directories": {
+    "/etc/systemd/system": "directory root:root 0755",
+    "/opt": "directory root:root 0755",
+    "/var/backups": "directory root:root 0755",
+    "/var/lib": "directory root:root 0755"
+  },
+  "production_mutations": false,
+  "proposed_paths_absent": [
+    "/opt/tmar-gis-artifact",
+    "/var/lib/tmar-gis-artifact",
+    "/var/backups/tmar-gis-artifact",
+    "/etc/systemd/system/tmar-gis-artifact-publisher.service"
+  ],
+  "proposed_users_absent": [
+    "tmar-gis-publisher",
+    "tmar-gis-static"
+  ],
+  "recorded_utc": "2026-12-11T14:25:57+00:00",
+  "running_services": [
+    {
+      "active_enter_timestamp_monotonic": 384881445747,
+      "active_state": "active",
+      "id": "containerd.service",
+      "main_pid": 2192930
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881223322,
+      "active_state": "active",
+      "id": "cron.service",
+      "main_pid": 2192913
+    },
+    {
+      "active_enter_timestamp_monotonic": 8470343,
+      "active_state": "active",
+      "id": "dbus.service",
+      "main_pid": 716
+    },
+    {
+      "active_enter_timestamp_monotonic": 14297636,
+      "active_state": "active",
+      "id": "docker.service",
+      "main_pid": 1017
+    },
+    {
+      "active_enter_timestamp_monotonic": 586227230538,
+      "active_state": "active",
+      "id": "fwupd.service",
+      "main_pid": 3532108
+    },
+    {
+      "active_enter_timestamp_monotonic": 1231262501,
+      "active_state": "active",
+      "id": "getty@tty1.service",
+      "main_pid": 35857
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881257726,
+      "active_state": "active",
+      "id": "goi-dflight-helper.service",
+      "main_pid": 2192949
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881261740,
+      "active_state": "active",
+      "id": "goi-gis-app.service",
+      "main_pid": 2192953
+    },
+    {
+      "active_enter_timestamp_monotonic": 493063045353,
+      "active_state": "active",
+      "id": "goi-gis-https443-proxy.service",
+      "main_pid": 971044
+    },
+    {
+      "active_enter_timestamp_monotonic": 384883123253,
+      "active_state": "active",
+      "id": "goi-graphhopper.service",
+      "main_pid": 2193491
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881407614,
+      "active_state": "active",
+      "id": "goi-nav-proxy.service",
+      "main_pid": 2193080
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881297253,
+      "active_state": "active",
+      "id": "goi-ors-gateway.service",
+      "main_pid": 2193004
+    },
+    {
+      "active_enter_timestamp_monotonic": 557658820342,
+      "active_state": "active",
+      "id": "hermes-chromium.service",
+      "main_pid": 2747410
+    },
+    {
+      "active_enter_timestamp_monotonic": 557655034028,
+      "active_state": "active",
+      "id": "hermes-novnc.service",
+      "main_pid": 2746990
+    },
+    {
+      "active_enter_timestamp_monotonic": 557655031976,
+      "active_state": "active",
+      "id": "hermes-x11vnc.service",
+      "main_pid": 2746988
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881514686,
+      "active_state": "active",
+      "id": "hermes-xvfb.service",
+      "main_pid": 2193165
+    },
+    {
+      "active_enter_timestamp_monotonic": 384882057385,
+      "active_state": "active",
+      "id": "ModemManager.service",
+      "main_pid": 2193302
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881435877,
+      "active_state": "active",
+      "id": "multipathd.service",
+      "main_pid": 2193081
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881505685,
+      "active_state": "active",
+      "id": "nginx.service",
+      "main_pid": 2193150
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881368306,
+      "active_state": "active",
+      "id": "nso-catalogo-dockergw.service",
+      "main_pid": 2193064
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881363646,
+      "active_state": "active",
+      "id": "nso-catalogo.service",
+      "main_pid": 2193063
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881940384,
+      "active_state": "active",
+      "id": "polkit.service",
+      "main_pid": 2193096
+    },
+    {
+      "active_enter_timestamp_monotonic": 557647526772,
+      "active_state": "active",
+      "id": "rsyslog.service",
+      "main_pid": 2746370
+    },
+    {
+      "active_enter_timestamp_monotonic": 8552232,
+      "active_state": "active",
+      "id": "serial-getty@ttyS0.service",
+      "main_pid": 795
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881454241,
+      "active_state": "active",
+      "id": "ssh.service",
+      "main_pid": 2193102
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881454500,
+      "active_state": "active",
+      "id": "systemd-journald.service",
+      "main_pid": 2193088
+    },
+    {
+      "active_enter_timestamp_monotonic": 8473864,
+      "active_state": "active",
+      "id": "systemd-logind.service",
+      "main_pid": 736
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881968904,
+      "active_state": "active",
+      "id": "systemd-networkd.service",
+      "main_pid": 2193242
+    },
+    {
+      "active_enter_timestamp_monotonic": 384882054325,
+      "active_state": "active",
+      "id": "systemd-resolved.service",
+      "main_pid": 2193169
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881962144,
+      "active_state": "active",
+      "id": "systemd-timesyncd.service",
+      "main_pid": 2193170
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881694889,
+      "active_state": "active",
+      "id": "systemd-udevd.service",
+      "main_pid": 2193181
+    },
+    {
+      "active_enter_timestamp_monotonic": 8862767,
+      "active_state": "active",
+      "id": "tailscaled.service",
+      "main_pid": 738
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881533246,
+      "active_state": "active",
+      "id": "tmar-beta-http.service",
+      "main_pid": 2193171
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881536179,
+      "active_state": "active",
+      "id": "tmar-dev-http.service",
+      "main_pid": 2193173
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881538340,
+      "active_state": "active",
+      "id": "tmar-preview-http.service",
+      "main_pid": 2193174
+    },
+    {
+      "active_enter_timestamp_monotonic": 384881573668,
+      "active_state": "active",
+      "id": "tmar-version-hub.service",
+      "main_pid": 2193188
+    },
+    {
+      "active_enter_timestamp_monotonic": 384882042078,
+      "active_state": "active",
+      "id": "udisks2.service",
+      "main_pid": 2193196
+    },
+    {
+      "active_enter_timestamp_monotonic": 8523298,
+      "active_state": "active",
+      "id": "unattended-upgrades.service",
+      "main_pid": 781
+    },
+    {
+      "active_enter_timestamp_monotonic": 1701088687,
+      "active_state": "active",
+      "id": "user@0.service",
+      "main_pid": 48702
+    }
+  ],
+  "source": "operator-provided administrative read-only transcript; independent Git blob comparison on Mac",
+  "ssh_test": {
+    "account": "tmar-gis-deploy",
+    "administrative_access_tested": false,
+    "exit_code": 0,
+    "first_command_output": [
+      "RDC_SSH_INTERACTIVE_TEST",
+      "tmar-gis-deploy",
+      "Linux",
+      "RDC_SSH_READY"
+    ],
+    "login_banner_utc": "2026-12-11T14:23:12Z",
+    "mutating_operations": false,
+    "pid": 17880,
+    "second_command_output": "RDC_SSH_TEST_COMPLETE",
+    "source": "RDC Windows managed process; actual tool outputs",
+    "transport": "OpenSSH with existing explicit key, strict host verification, BatchMode, no PTY; interactive stdin/stdout"
+  },
+  "unit_sha256": "f56734844270ee821360b52eb11526fe5652a1d9f5e6bd717c22e279fd2458d3",
+  "worktree_status_lines_reported": []
+}
