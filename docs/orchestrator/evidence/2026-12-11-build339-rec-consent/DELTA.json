@@ -1,0 +1,14 @@
+[
+  {
+    "before": "function open(recenter=false){\n   const d=$(\"gpsRecorderDialog\");if(!d)return;\n   if(mobileHudViewport()){\n     setHud(true);\n     if(current?.status===\"stopped\")showHudDetails(false);else dismissHudDetails();\n   }else{\n     if(hudActive)setHud(false);\n     if(!d.open){const gis=document.body.classList.contains(\"gis-mode\");d.setAttribute(\"aria-modal\",gis?\"false\":\"true\");if(gis)d.show();else d.showModal();gisPanelApplyLayout(d,gpsRecorderPanelOpts())}\n     gisPanelBringToFront(d);refreshPanelScale();applyDock();\n   }\n   enableCompassForRecorder();\n    if(current?.status===\"stopped\")$(\"gpsRecorderBody\").scrollTop=0;\n    if(recenter){\n     const p=currentCenterFix();\n     if(p)centerOnFix(p,false);\n     else if(watch!==null)centerPending=true;\n   }\n   update()\n }\n ",
+    "after": "function open(recenter=false){\n   const d=$(\"gpsRecorderDialog\");if(!d)return;\n   if(mobileHudViewport()){\n     setHud(true);\n     if(current?.status===\"stopped\")showHudDetails(false);else dismissHudDetails();\n   }else{\n     if(hudActive)setHud(false);\n     if(!d.open){const gis=document.body.classList.contains(\"gis-mode\");d.setAttribute(\"aria-modal\",gis?\"false\":\"true\");if(gis)d.show();else d.showModal();gisPanelApplyLayout(d,gpsRecorderPanelOpts())}\n     gisPanelBringToFront(d);refreshPanelScale();applyDock();\n   }\n    if(current?.status===\"stopped\")$(\"gpsRecorderBody\").scrollTop=0;\n    if(recenter){\n     const p=currentCenterFix();\n     if(p)centerOnFix(p,false);\n     else if(watch!==null)centerPending=true;\n   }\n   update()\n }\n "
+  },
+  {
+    "before": "const APP_BUILD_NUM = 338;",
+    "after": "const APP_BUILD_NUM = 339;"
+  },
+  {
+    "before": "const APP_BUILD_DETAIL = \"REC mobile: comandi e campionamento; continuità zoom out da cache.\";",
+    "after": "const APP_BUILD_DETAIL = \"REC mobile: apertura senza sensori; continuità zoom out da cache.\";"
+  }
+]

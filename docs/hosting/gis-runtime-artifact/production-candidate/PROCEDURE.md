@@ -2,6 +2,8 @@
 
 **Stato: CANDIDATO, non installabile con i gate aperti.** [MANIFEST.json](MANIFEST.json) definisce esclusivamente il perimetro desiderato; [SHA256.json](SHA256.json) vincola i 14 moduli e le sei unit/config al candidato integrato attestato. Il riferimento del candidato è evidenza immutabile, non autorità operativa del branch di qualifica: al cutover devono coincidere i blob e gli SHA256 di main verificata. Questo documento non contiene un installatore, non autorizza interventi VPS e non sostituisce FRONTIER o il metodo canonico.
 
+> **Aggiornamento prodotto 11/12/2026, 19:12 UTC:** Build339 supersede la 338 non distribuita. FRONTIER e [rapporto di composizione](../../../orchestrator/evidence/2026-12-11-build339-rec-consent/REPORT.md) governano l'identità corrente. Il candidato di autorità mantiene intenzionalmente i pin storici Build338: **RELEASE_AUTHORITY_REPIN_REQUIRED** prima di ogni deploy. Nessun permit o receipt di produzione è stato creato; la procedura e le citazioni della 338 restano storiche e non sono autorizzazione a pubblicarla. Non modificare il gate prima della qualifica indipendente.
+
 ## 1. Confini e scelte candidate
 
 - Conservare esattamente Build337 e quattro asset verificati, origin/browser/storage, bind 100.99.54.93:8000, URI esistenti e gateway HTTPS invariato. Il servizio statico pubblica esclusivamente i cinque path allowlist; nessuna esposizione Git, docs, backup o dati privati. Limite quattro connessioni ammesse prima della creazione del thread, backlog otto, deadline di rete 45 s; non è garanzia di interruzione di I/O kernel bloccato. Limiti di memoria/processi e sandbox delle unit da provare realmente.

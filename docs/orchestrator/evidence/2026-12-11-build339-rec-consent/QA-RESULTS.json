@@ -1,0 +1,329 @@
+{
+  "status": "PASS",
+  "scope": "Only verified compass-open fix and build metadata over exact Build338. Previous full delta reversed to Build337.",
+  "schema": "TMAR_GIS_RELEASE_COMPOSITION_V1",
+  "block": "GPS-REC-HUD-A",
+  "build": 339,
+  "previousBuild": 338,
+  "baseHead": "fc0e7d8456812494073a2e16db1e8e1bc33ebd0d",
+  "baseSha256": "ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0",
+  "baseBytes": 11562774,
+  "liveBaselineSha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+  "liveBaselineBytes": 11557899,
+  "qualifiedCompassSha256": "0f987dbf8a03c4835c5e3b347b9656333c4400347ec7c70653070acb786d90ef",
+  "candidateSha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
+  "candidateBytes": 11562742,
+  "priorReplacementCount": 25,
+  "deltaReplacementCount": 3,
+  "fullReverseExact": true,
+  "metadataReverseExact": true,
+  "inlineSyntaxPass": 2,
+  "referenceCounts": {
+    "fetch": {
+      "old": 168,
+      "new": 168
+    },
+    "watchPosition": {
+      "old": 4,
+      "new": 4
+    },
+    "getCurrentPosition": {
+      "old": 5,
+      "new": 5
+    },
+    "localStorage.setItem": {
+      "old": 23,
+      "new": 23
+    },
+    "indexedDB.open": {
+      "old": 1,
+      "new": 1
+    },
+    "state.mapWaypoints": {
+      "old": 134,
+      "new": 134
+    }
+  },
+  "releaseAuthorized": false,
+  "startedAt": "2026-12-11T19:12:31.361Z",
+  "scenarios": [
+    {
+      "name": "desktop boot passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "desktop opening passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "desktop settings passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "desktop explicit compass",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "pass": true
+    },
+    {
+      "name": "desktop minimize releases idle compass",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "desktop reopen passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-GIS opening passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile boot passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile opening passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile settings passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile orientation before Start passive",
+      "actual": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 0,
+        "gets": 0,
+        "permissions": 0,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile explicit Start",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 1,
+        "orientation": 2
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 1,
+        "orientation": 2
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile pause stops GPS with permitted compass available",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile minimize paused releases compass",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "mobile reopen remains passive",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "interceptErrors": [],
+  "blockedSecondary": 0,
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "finishedAt": "2026-12-11T19:12:38.255Z",
+  "passed": 15,
+  "total": 15
+}
