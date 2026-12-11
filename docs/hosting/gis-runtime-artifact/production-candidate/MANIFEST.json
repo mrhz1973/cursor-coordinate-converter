@@ -1,0 +1,233 @@
+{
+  "schema": "TMAR_GIS_PRODUCTION_MANIFEST_CANDIDATE_V1",
+  "production_authorized": false,
+  "candidate_code_snapshot": "98d0228686258f8b8a763ff9bee758c733b7c35b",
+  "scope": "GIS_ONLY_CANDIDATE_NOT_INSTALLER",
+  "baseline": {
+    "source_commit": "02b5a7b80305057300b66047eaa940a59127281e",
+    "git_blob_oid": "073ec70d00d6131ba80739715e296c3b1057c2eb",
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "size_bytes": 11557899,
+    "build": 337,
+    "block_id": "GPS-REC-HUD-A"
+  },
+  "baseline_runtime_source": "f9aa4e6b3689a8d5634b0f844838285f1e890a69",
+  "runtime_bind": {
+    "host": "100.99.54.93",
+    "port": 8000
+  },
+  "legacy": {
+    "service": "goi-gis-app.service",
+    "unit_path": "/etc/systemd/system/goi-gis-app.service",
+    "unit_sha256": "f56734844270ee821360b52eb11526fe5652a1d9f5e6bd717c22e279fd2458d3",
+    "helper_path": "/usr/local/sbin/tmar-gis-release",
+    "helper_sha256": "0944d2e356a08862c22822d130f4679045fc199355a816812fcfb5f3180944cd",
+    "checkout": "/root/local-files/handoff-runtime/cursor-coordinate-converter",
+    "modify_helper": false,
+    "modify_checkout": false
+  },
+  "roles": {
+    "issuer": "tmar-gis-issuer",
+    "publisher": "tmar-gis-publisher",
+    "static": "tmar-gis-static",
+    "proposer_existing": "tmar-gis-deploy",
+    "proposer_group_required_existing": "tmar-gis-deploy",
+    "uid_resolution": null
+  },
+  "directories": [
+    {
+      "path": "/opt/tmar-gis-artifact",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    },
+    {
+      "path": "/opt/tmar-gis-artifact/git-home",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/source",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/state",
+      "owner": "tmar-gis-publisher",
+      "group": "tmar-gis-publisher",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/state/public",
+      "owner": "tmar-gis-publisher",
+      "group": "tmar-gis-publisher",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/state/public/assets",
+      "owner": "tmar-gis-publisher",
+      "group": "tmar-gis-publisher",
+      "mode": "0755"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/state/private",
+      "owner": "tmar-gis-publisher",
+      "group": "tmar-gis-publisher",
+      "mode": "0700"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/authority",
+      "owner": "tmar-gis-issuer",
+      "group": "tmar-gis-publisher",
+      "mode": "2750"
+    },
+    {
+      "path": "/var/lib/tmar-gis-artifact/decisions",
+      "owner": "tmar-gis-issuer",
+      "group": "tmar-gis-issuer",
+      "mode": "0700"
+    },
+    {
+      "path": "/var/backups/tmar-gis-artifact",
+      "owner": "root",
+      "group": "root",
+      "mode": "0700"
+    },
+    {
+      "path": "/run/tmar-gis-artifact",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    },
+    {
+      "path": "/etc/systemd/system/goi-gis-app.service.d",
+      "owner": "root",
+      "group": "root",
+      "mode": "0755"
+    }
+  ],
+  "code_files": [
+    "artifact_publisher.py",
+    "publication_model.py",
+    "release_intake.py",
+    "endpoint_readiness.py",
+    "git_authority.py",
+    "prepare_artifact.py",
+    "verify_build338_evidence.py",
+    "static_runtime.py",
+    "release_config.py",
+    "approval_issuer.py",
+    "release_entrypoint.py",
+    "static_service.py"
+  ],
+  "code_destination": "/opt/tmar-gis-artifact",
+  "code_owner": "root:root",
+  "code_mode": "0444",
+  "unit_files": [
+    "goi-gis-app.service.d/90-tmar-artifact.conf",
+    "tmar-gis-artifact-publisher.socket",
+    "tmar-gis-artifact-publisher.service",
+    "tmar-gis-artifact-issuer.service",
+    "tmar-gis-artifact-recovery.service"
+  ],
+  "unit_destination": "/etc/systemd/system",
+  "unit_owner": "root:root",
+  "unit_mode": "0644",
+  "public_files": [
+    {
+      "path": "coordinate_converter Claude.html",
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "bytes": 11557899
+    },
+    {
+      "path": "assets/coverage-tiles.svg",
+      "sha256": "881f1a0a5b5190428b68dced4869af5af6c2933f300afa3481632a287c2e935e",
+      "bytes": 1276
+    },
+    {
+      "path": "assets/measure-distance.svg",
+      "sha256": "c16fe0ec3dfa190f276bb91e1b35743eda963d569f1ffd887e1cd17c471edd47",
+      "bytes": 827
+    },
+    {
+      "path": "assets/measure-polygon.png",
+      "sha256": "0023737969b9bd853684f90ef0398ae60cd1cc42ef0af0cd2c25d4ec02cc8675",
+      "bytes": 57884
+    },
+    {
+      "path": "assets/waypoint-map.png",
+      "sha256": "cb894d71d47392fdfde43177d45994e648fae4555ca3b7b09749bab074021b8d",
+      "bytes": 57892
+    }
+  ],
+  "public_destination": "/var/lib/tmar-gis-artifact/state/public",
+  "public_owner": "tmar-gis-publisher:tmar-gis-publisher",
+  "public_mode": "0644",
+  "initial_state": {
+    "path": "/var/lib/tmar-gis-artifact/state/private/current.json",
+    "content": "baseline identity object",
+    "owner": "tmar-gis-publisher:tmar-gis-publisher",
+    "mode": "0600"
+  },
+  "role_config": {
+    "path": "/opt/tmar-gis-artifact/config.json",
+    "schema": "TMAR_GIS_SERVICE_ROLES_V1",
+    "fields": [
+      "issuer_uid",
+      "publisher_uid",
+      "static_uid",
+      "proposer_uid"
+    ],
+    "owner": "root:root",
+    "mode": "0444"
+  },
+  "git_config": {
+    "path": "/opt/tmar-gis-artifact/git-home/.gitconfig",
+    "content": "[safe]\n\tdirectory = /var/lib/tmar-gis-artifact/source\n",
+    "owner": "root:root",
+    "mode": "0444"
+  },
+  "socket": {
+    "path": "/run/tmar-gis-artifact/submit.sock",
+    "owner": "root:tmar-gis-deploy",
+    "mode": "0660",
+    "activation": "tmar-gis-artifact-publisher.socket",
+    "backlog": 2
+  },
+  "not_initially_present": [
+    "/var/lib/tmar-gis-artifact/authority/approved.json",
+    "/var/lib/tmar-gis-artifact/authority/evidence.json",
+    "/var/lib/tmar-gis-artifact/decisions/build338-permit.json",
+    "/var/lib/tmar-gis-artifact/state/private/transaction.json",
+    "/var/lib/tmar-gis-artifact/state/private/entrypoint-inflight"
+  ],
+  "required_resolution": [
+    "fresh canonical HEAD and code/unit SHA256 inventory",
+    "numeric UID/GID, existing proposer primary group and members, collision checks; no shared account changes",
+    "actual ACL and mount topology; protected ancestors and read-only code/source",
+    "base unit effective directives, gateway path and license inventory",
+    "real socket activation/peer credentials and ordinary SSH relay",
+    "baseline identity, backup inventory, readiness on both origins and other services/listeners",
+    "independent review of whole candidate and qualified administrative channel"
+  ],
+  "excluded": [
+    "shared Nginx/HTTPS gateway",
+    "Tailscale",
+    "SSH/sudo general configuration",
+    "firewall/ACL shared",
+    "credentials",
+    "other services and repositories",
+    "OS packages/reboot",
+    "cartography/cache",
+    "P0/DTM"
+  ],
+  "initial_state_policy": "Only Build337 exact bytes; no real permit or approval. No automatic install or activation."
+}
