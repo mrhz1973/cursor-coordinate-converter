@@ -1,5 +1,15 @@
 # TMAR GIS Tool — ultimo pass operativo
 
+> FRONTIER.md unica LIVE STATE.
+
+11/12/2026 16:14 UTC: candidato lifecycle sorgente, una fixture Git integrata 1/1 PASS scoped, decisioni cutover proposte. Nessun accesso VPS, integrazione produzione ancora aperta. SOURCE_REF_LIFECYCLE_FIXTURE_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-source-lifecycle/REPORT.md) · [Inbox](inbox/2026-12-11_1614_riepilogo_gis-artifact-source-lifecycle.md). NEXT come FRONTIER. Task cc661ad341b428eef644b43a6255fe2c72fa1a1d, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
 11/12/2026 15:54 UTC: manifest candidato con 12 moduli, 5 unit/config, 13 directory e 5 file pubblici, inventario SHA256, static service limitato e guard recovery; Linux 45/45, syntax unit e fixture FD3/UID PASS scoped. ARTIFACT_PRODUCTION_MANIFEST_PASS_SCOPED / LEGACY_CHANNEL_TRANSITION_REQUIRED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-production-manifest/REPORT.md) · [Inbox](inbox/2026-12-11_1554_riepilogo_gis-artifact-production-manifest.md). NEXT come FRONTIER. Task eef90b0a52e0819fca46f0867555e0b255c0f60e, main identica via API; ls-remote post-task non disponibile (RDC non inizializzato, container DNS). Container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.

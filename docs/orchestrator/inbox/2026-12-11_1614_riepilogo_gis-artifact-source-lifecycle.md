@@ -1,0 +1,5 @@
+# Pass operativo — 11/12/2026 16:14 UTC
+
+11/12/2026 16:14 UTC: candidato lifecycle sorgente, una fixture Git integrata 1/1 PASS scoped, decisioni cutover proposte. Nessun accesso VPS, integrazione produzione ancora aperta. SOURCE_REF_LIFECYCLE_FIXTURE_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-source-lifecycle/REPORT.md) · [Inbox](inbox/2026-12-11_1614_riepilogo_gis-artifact-source-lifecycle.md). NEXT come FRONTIER. Task cc661ad341b428eef644b43a6255fe2c72fa1a1d, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+Integrare cache no-checkout e ownership nei consumer, qualificare decisione indipendente e policy generica, transizione legacy esclusivamente GIS, review integrale e canale amministrativo consentito; unico pass cutover con baseline 337, backup, parità e rollback. Nessuna nuova prova locale di routine.
