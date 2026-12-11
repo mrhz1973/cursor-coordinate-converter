@@ -1,0 +1,231 @@
+{
+  "scope": "extracted diff-policy loop only; no production commands",
+  "candidate_sha256": "2a5f6772a545e5ba3244a36003712c44f6fc41375864930ac55cfaeebb093ee8",
+  "results": [
+    {
+      "case": "original_v2_actual_tree_rejects",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "v3_actual_tree_pass",
+      "expected": "PASS",
+      "observed": "PASS",
+      "returncode": 0,
+      "stdout": "TMAR_GIS_APPROVED_MIGRATION_PASS paths=14\nSCOPE_PASS",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "case": "all_14_exact",
+      "expected": "PASS",
+      "observed": "PASS",
+      "returncode": 0,
+      "stdout": "TMAR_GIS_APPROVED_MIGRATION_PASS paths=14\nSCOPE_PASS",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "case": "ordinary_scoped",
+      "expected": "PASS",
+      "observed": "PASS",
+      "returncode": 0,
+      "stdout": "SCOPE_PASS",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "case": "ordinary_root_add",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "ordinary_docs_delete",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "ordinary_unsafe_git_path",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "ordinary_runtime_missing",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: runtime assente dal diff",
+      "ok": true
+    },
+    {
+      "case": "partial_exception_set",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: migrazione documentale incompleta",
+      "ok": true
+    },
+    {
+      "case": "wrong_blob",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "symlink",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "executable",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "different_base",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "different_candidate_sha",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "different_old_sha",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "migration_not_ancestor",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "ls_tree_error_deleted_path",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "unexpected_exception_old_blob",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "unapproved_root_path_with_migration",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "unapproved_docs_delete_with_migration",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: tipo modifica fuori scope",
+      "ok": true
+    },
+    {
+      "case": "ordinary_docs_symlink",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: file non regolare o eseguibile nel diff",
+      "ok": true
+    },
+    {
+      "case": "ordinary_docs_executable",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: file non regolare o eseguibile nel diff",
+      "ok": true
+    },
+    {
+      "case": "ordinary_scope_other_base",
+      "expected": "PASS",
+      "observed": "PASS",
+      "returncode": 0,
+      "stdout": "SCOPE_PASS",
+      "stderr": "",
+      "ok": true
+    },
+    {
+      "case": "normal_root_change_after_migration",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    },
+    {
+      "case": "altered_status_for_exception",
+      "expected": "STOP",
+      "observed": "STOP",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "STOP: path fuori scope GIS",
+      "ok": true
+    }
+  ]
+}
