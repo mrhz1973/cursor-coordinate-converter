@@ -207,6 +207,22 @@ class ConfigTests(unittest.TestCase):
                 with self.assertRaises(m.Stop):
                     with c.protected_directory(path,0):pass
 
+    def test_git_home_is_fixed_and_process_local(self):
+        from contextlib import contextmanager
+        @contextmanager
+        def directory(path,owner,modes):
+            self.assertEqual((path,owner),(c.GIT_HOME,0))
+            yield 123
+        with patch.object(c,"protected_directory",directory), \
+             patch.object(c.os,"listdir",return_value=[c.GIT_CONFIG]), \
+             patch.object(c,"read_record",return_value=c.GIT_CONFIG_BYTES), \
+             patch.dict(os.environ,{},clear=True):
+            c.configure_git_environment()
+            self.assertEqual(os.environ["HOME"],c.GIT_HOME)
+            self.assertEqual(os.environ["GIT_CONFIG_NOSYSTEM"],"1")
+            os.environ["GIT_DIR"]="/tmp/untrusted"
+            with self.assertRaises(m.Stop):c.configure_git_environment()
+
     def test_record_and_symlink_rejection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

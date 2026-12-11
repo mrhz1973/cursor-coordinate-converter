@@ -12,7 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 'd917b65ba39f119ad5e6741ffb50ecbbec7676d8'
           persist-credentials: false
           sparse-checkout: docs/hosting/gis-runtime-artifact
       - name: Verify pinned candidate and run delta tests
@@ -20,7 +19,7 @@ jobs:
         working-directory: docs/hosting/gis-runtime-artifact
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 'd917b65ba39f119ad5e6741ffb50ecbbec7676d8'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(id -u)" -ne 0
           python3 --version
           uname -srm
@@ -29,7 +28,7 @@ jobs:
           done
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
-          for pair in test_approval_issuer:26 test_release_entrypoint:18 test_verify_build338_evidence:4; do
+          for pair in test_approval_issuer:27 test_release_entrypoint:19 test_verify_build338_evidence:4; do
             module="${pair%:*}"
             expected="${pair#*:}"
             python3 -m unittest -v "$module" 2>&1 | tee "$log"

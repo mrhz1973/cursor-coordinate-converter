@@ -21,6 +21,9 @@ DECISIONS = DATA + "/decisions"
 RUN = "/run/tmar-gis-artifact"
 SOCKET = RUN + "/submit.sock"
 CONFIG = "config.json"
+GIT_HOME = CODE + "/git-home"
+GIT_CONFIG = ".gitconfig"
+GIT_CONFIG_BYTES = ("[safe]\n\tdirectory = " + SOURCE + "\n").encode("ascii")
 PERMIT = "build338-permit.json"
 
 
@@ -68,7 +71,7 @@ def protected_directory(path, owner, leaf_modes=None):
 
 
 def read_record(fd, name, owner, modes, limit=p.MAX_JSON):
-    m.require(name in (CONFIG, PERMIT), "fixed config record only")
+    m.require(name in (CONFIG, PERMIT, GIT_CONFIG), "fixed config record only")
     f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
     try:
         def guard(s):
@@ -106,3 +109,24 @@ def parse_config(raw):
 def load_config():
     with protected_directory(CODE, 0, (0o755, 0o750)) as fd:
         return parse_config(read_record(fd, CONFIG, 0, (0o444, 0o644)))
+
+
+def configure_git_environment():
+    """A service-local, root-controlled Git HOME; no shared configuration.
+
+    Both read-only Git consumers must use this boundary. The fixed safe.directory
+    is necessary because the separately maintained source checkout is root-owned.
+    Actual checkout objects/configuration and TLS trust still require qualification.
+    """
+    with protected_directory(GIT_HOME,0,(0o755,0o750)) as fd:
+        m.require(set(os.listdir(fd))=={GIT_CONFIG},"unexpected Git HOME entries")
+        m.require(read_record(fd,GIT_CONFIG,0,(0o444,0o644))==GIT_CONFIG_BYTES,
+                  "unexpected service Git configuration")
+    allowed={"GIT_CONFIG_NOSYSTEM","GIT_TERMINAL_PROMPT"}
+    m.require(not any(k.startswith("GIT_") and k not in allowed for k in os.environ),
+              "unqualified Git environment")
+    # Do not consult the user's HOME, global credential helpers or system Git
+    # configuration. These are process-local variables, not host changes.
+    os.environ.update(HOME=GIT_HOME,XDG_CONFIG_HOME=GIT_HOME,
+                      PATH="/usr/bin:/bin",GIT_CONFIG_NOSYSTEM="1",
+                      GIT_TERMINAL_PROMPT="0")

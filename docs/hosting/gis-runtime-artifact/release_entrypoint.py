@@ -224,6 +224,7 @@ def activated_socket():
 
 def configured_publisher(roles):
     m.require(os.geteuid()==roles.publisher_uid,"publisher UID required")
+    c.configure_git_environment()
     with c.protected_directory(c.SOURCE,0):
         pass
     with c.protected_directory(c.STATE,roles.publisher_uid):

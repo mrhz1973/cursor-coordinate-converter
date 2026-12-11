@@ -170,6 +170,7 @@ def write_pair(fd,approval,evidence):
 def issue():
     roles=c.load_config()
     m.require(os.geteuid()==roles.issuer_uid,"issuer identity required")
+    c.configure_git_environment()
     # Checkout is root-controlled and separately maintained, not the webroot.
     with c.protected_directory(c.SOURCE,0):
         pass
