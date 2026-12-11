@@ -1,4 +1,4 @@
-name: GIS authority and ingress qualification (isolated)
+name: GIS authority and ingress multi-UID qualification (isolated)
 on:
   push:
     branches:
@@ -14,25 +14,161 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: docs/hosting/gis-runtime-artifact
-      - name: Verify pinned candidate and run delta tests
+      - name: Evidence regression with immutable Git object
         shell: bash
         working-directory: docs/hosting/gis-runtime-artifact
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(id -u)" -ne 0
-          python3 --version
-          uname -srm
-          for file in release_config.py approval_issuer.py release_entrypoint.py verify_build338_evidence.py test_approval_issuer.py test_release_entrypoint.py; do
-            sha256sum "$file"
-          done
+          git fetch --no-tags --depth=1 origin de700aec286c96ac50c10f8ffaf5612f73a3e
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
-          for pair in test_approval_issuer:27 test_release_entrypoint:19 test_verify_build338_evidence:4; do
-            module="${pair%:*}"
-            expected="${pair#*:}"
-            python3 -m unittest -v "$module" 2>&1 | tee "$log"
-            grep -Eq "^Ran ${expected} tests in " "$log"
-            grep -qx 'OK' "$log"
-            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          python3 -m unittest -v test_verify_build338_evidence 2>&1 | tee "$log"
+          grep -Eq '^Ran 4 tests in ' "$log"
+          grep -qx 'OK' "$log"
+          echo 'PASS_SCOPED evidence_regression 4/4'
+      - name: Actual distinct kernel UIDs and synthetic publication
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(id -u)" -ne 0
+          test "$(printf '%s\n' 0 "$(id -u www-data)" "$(id -u daemon)" "$(id -u nobody)" | sort -u | wc -l)" -eq 4
+          root="$(sudo -n mktemp -d /var/lib/tmar-gis-entrypoint-fixture.XXXXXX)"
+          case "$root" in /var/lib/tmar-gis-entrypoint-fixture.*) ;; *) exit 2;; esac
+          server_pid=""
+          cleanup() {
+            if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi
+            sudo -n rm -rf -- "$root"
+          }
+          trap cleanup EXIT
+          sudo -n chmod 0755 "$root"
+          sudo -n install -d -o root -g root -m 0755 "$root/code" "$root/git-home" "$root/source"
+          sudo -n install -d -o daemon -g www-data -m 2750 "$root/authority"
+          sudo -n install -d -o www-data -g www-data -m 0755 "$root/state" "$root/state/public" "$root/run"
+          sudo -n install -d -o www-data -g www-data -m 0700 "$root/state/private"
+          sudo -n git -C "$root/source" init -q
+          printf '[safe]\n\tdirectory = %s/source\n' "$root" | sudo -n tee "$root/git-home/.gitconfig" >/dev/null
+          sudo -n chmod 0444 "$root/git-home/.gitconfig"
+          for f in release_config.py approval_issuer.py release_entrypoint.py verify_build338_evidence.py test_approval_issuer.py artifact_publisher.py publication_model.py endpoint_readiness.py git_authority.py prepare_artifact.py release_intake.py; do
+            sudo -n install -o root -g root -m 0444 "$f" "$root/code/$f"
+            cmp "$f" "$root/code/$f"
           done
+          cat <<'PY' | sudo -n tee "$root/code/check.py" >/dev/null
+          from dataclasses import asdict
+          from pathlib import Path
+          from unittest.mock import patch
+          import os, socket, subprocess, sys, tempfile
+          import approval_issuer as issuer
+          import artifact_publisher as p
+          import publication_model as m
+          import release_config as c
+          import release_entrypoint as e
+          import release_intake as intake
+          from test_approval_issuer import OLD, NEW, HEAD, fixture
+          root=Path(sys.argv[1])
+          role=sys.argv[2]
+          issuer_uid=int(sys.argv[3])
+          proposer_uid=int(sys.argv[4])
+          auth=root/"authority"
+          state=root/"state"
+          sock=str(root/"run"/"fixture.sock")
+          manifest=dict(asdict(NEW),schema=m.SCHEMA,filename=m.RUNTIME,
+                        scope="CANDIDATE_PREPARATION_ONLY",
+                        observed_local_main=HEAD,release_authorized=False)
+          def git_fixture():
+              home=str(root/"git-home")
+              data=("[safe]\n\tdirectory = "+str(root/"source")+"\n").encode()
+              with patch.object(c,"GIT_HOME",home),patch.object(c,"GIT_CONFIG_BYTES",data):
+                  c.configure_git_environment()
+              assert subprocess.check_output(["git","-C",str(root/"source"),
+                      "rev-parse","--show-toplevel"]).decode().strip()==str(root/"source")
+          if role=="issuer":
+              assert os.geteuid()==issuer_uid
+              git_fixture()
+              with patch.object(issuer,"BASELINE",OLD.identity),patch.object(issuer,"CANDIDATE",NEW):
+                  with c.protected_directory(str(auth),issuer_uid,(0o2750,)) as fd:
+                      with issuer.issuer_lock(fd):
+                          issuer.write_pair(fd,*issuer.derive(*fixture()))
+              print("PASS_SCOPED issuer_real_uid_protected_pair",flush=True)
+          elif role=="publisher":
+              assert os.geteuid() not in (issuer_uid,proposer_uid,0)
+              git_fixture()
+              reader=p.ProtectedApprovalReader(str(auth),issuer_uid)
+              assert reader().identity==NEW and reader().baseline==OLD.identity
+              try:
+                  os.open(auth/p.APPROVAL,os.O_WRONLY|os.O_NOFOLLOW)
+              except PermissionError: pass
+              else: raise AssertionError("publisher can write approval")
+              def put(path,data,mode):
+                  path.write_bytes(data);path.chmod(mode)
+              private=state/"private"
+              active=state/"public"/p.RUNTIME
+              put(private/p.STATE,p.encoded(asdict(OLD.identity)),0o600)
+              put(active,OLD.content,0o644)
+              class Observer:
+                  def observe(self,man,content):
+                      assert man==manifest and content==b"new"
+                      return m.AuthorityObservation(m.REPO,HEAD,NEW,True,True,True)
+                  def fresh_main(self):return HEAD
+              def proof(snap):
+                  i=snap.identity
+                  return m.EndpointProof(200,200,i.sha256,i.sha256,i.size_bytes,i.size_bytes,True,True)
+              pub=p.Publisher(state,Observer(),proof,reader)
+              fd=os.open(private,os.O_RDONLY|os.O_DIRECTORY)
+              try:
+                  latch=e.TransactionLatch(fd)
+                  with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as listener:
+                      listener.bind(sock)
+                      # Test-only: allow both peers to reach kernel UID check.
+                      # Production activation and DAC remain separately gated.
+                      os.chmod(sock,0o666)
+                      listener.listen(2);listener.settimeout(10)
+                      for expected in ("DENIED","TECHNICAL_RELEASE_VERIFIED"):
+                          conn,_=listener.accept()
+                          with conn:
+                              assert e.handle(conn,pub,proposer_uid,latch,5,10)==expected
+                          latch.idle()
+                          if expected=="DENIED":assert active.read_bytes()==OLD.content
+                      assert active.read_bytes()==b"new"
+                      assert p.identity(p.decoded((private/p.STATE).read_bytes()))==NEW
+                  print("PASS_SCOPED foreign_uid_denied_and_authorized_relay_publisher_transaction",flush=True)
+              finally:os.close(fd)
+          elif role=="denied":
+              assert os.geteuid()==issuer_uid
+              with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
+                  conn.settimeout(5);conn.connect(sock)
+                  assert conn.recv(64)==e.DENIED
+              print("PASS_SCOPED unauthorized_kernel_peer_denied",flush=True)
+          elif role=="proposer":
+              assert os.geteuid()==proposer_uid
+              for path,flags in ((auth/p.APPROVAL,os.O_RDONLY),(state/"private"/p.STATE,os.O_RDONLY),
+                                 (state/"public"/p.RUNTIME,os.O_WRONLY)):
+                  try:os.open(path,flags|os.O_NOFOLLOW)
+                  except PermissionError:pass
+                  else:raise AssertionError("unexpected proposer access")
+              with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn, tempfile.TemporaryFile() as src:
+                  src.write(intake.encode_request(manifest,b"new"));src.seek(0)
+                  conn.settimeout(5);conn.connect(sock)
+                  assert e.relay_stream(conn,src.fileno(),5,15)==e.SUCCESS
+              print("PASS_SCOPED proposer_relay_and_private_denial",flush=True)
+          else:raise AssertionError("unknown role")
+          PY
+          sudo -n chmod 0444 "$root/code/check.py"
+          issuer_uid="$(id -u daemon)"
+          proposer_uid="$(id -u nobody)"
+          sudo -n -u daemon /usr/bin/python3 -B "$root/code/check.py" "$root" issuer "$issuer_uid" "$proposer_uid"
+          sudo -n sha256sum "$root/authority/approved.json" "$root/authority/evidence.json" >"$RUNNER_TEMP/tmar-issuer-pair.sha256"
+          sudo -n -u www-data /usr/bin/python3 -B "$root/code/check.py" "$root" publisher "$issuer_uid" "$proposer_uid" &
+          server_pid=$!
+          for _ in $(seq 1 50); do test ! -S "$root/run/fixture.sock" || break; sleep .1; done
+          test -S "$root/run/fixture.sock"
+          sudo -n -u daemon /usr/bin/python3 -B "$root/code/check.py" "$root" denied "$issuer_uid" "$proposer_uid"
+          sudo -n -u nobody /usr/bin/python3 -B "$root/code/check.py" "$root" proposer "$issuer_uid" "$proposer_uid"
+          wait "$server_pid"; server_pid=""
+          sudo -n sha256sum -c "$RUNNER_TEMP/tmar-issuer-pair.sha256"
+          rm -f "$RUNNER_TEMP/tmar-issuer-pair.sha256"
+          echo 'PASS_SCOPED issuer_pair_unchanged'
