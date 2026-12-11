@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026, 15:12 UTC: Linux delta 104/104 PASS scoped (38/35/14/17), fixture Linux UID effettivi distinti con record sintetici PASS scoped. Primo harness spawn e prima fixture /opt 0777 falliti; corretti esclusivamente gli harness, nessun indebolimento reader. Nessuna nuova operazione VPS, runtime/candidato invariati. ARTIFACT_LINUX_DELTA_PASS_SCOPED / ARTIFACT_UID_FIXTURE_PASS_SCOPED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-linux-qualification/REPORT.md) · [Inbox](inbox/2026-12-11_1512_riepilogo_gis-artifact-linux-qualification.md). NEXT come FRONTIER. Task d8c35abd87635e4c4952a4ddd7d43dfa70685974; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: hardening autorità/baseline implementato, Mac 38/35/14/17 PASS scoped, pipeline locale aggiornata PASS; nuovo delta Linux e separazione autorità reale non qualificati. Migrazione definitiva confermata; PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-approval-hardening/REPORT.md) · [Inbox](inbox/2026-12-11_1448_riepilogo_gis-artifact-approval-hardening.md). NEXT come FRONTIER; handoff nuova chat, CORE BOOT minimo, RDC-first e GIS-only. Task 455512354eaf10e6aba7fac14ead6641d192feb8, container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
