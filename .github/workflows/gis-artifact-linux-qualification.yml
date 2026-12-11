@@ -1,0 +1,52 @@
+name: GIS artifact Linux qualification (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-artifact-linux-20261211
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout immutable candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '6e1e620b7eef22552ddb07945ac8375e3f71c2f1'
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Verify source and run unprivileged tests
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "6e1e620b7eef22552ddb07945ac8375e3f71c2f1"
+          test "$(id -u)" -ne 0
+          python3 --version
+          uname -srm
+          sha256sum -c <<'HASHES'
+          2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f  artifact_publisher.py
+          917fa46b35951529c5258aa87c3fa719052912df3badf777d0ee6ac9c6156645  fixture_approval.py
+          8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d  publication_model.py
+          e1626fe29caa3a6ef817577d63a27fa18710411dd5c38aef1b18220823426142  test_approval_boundary.py
+          3c6ab4e3bdbe8eeef04f7b9173036eb3e6a2494a61993d9d8427bd5957d1c79b  test_artifact_publisher.py
+          085925f65e9c07cb7f3daf2ebb99f067e7bcfa8661d9569dec0b3cec55a56da5  test_publication_model.py
+          HASHES
+          python3 - <<'PY'
+          import unittest
+          for module, expected in [
+              ("test_publication_model", 38),
+              ("test_artifact_publisher", 35),
+              ("test_approval_boundary", 14),
+              ("test_release_intake", 17),
+          ]:
+              suite = unittest.defaultTestLoader.loadTestsFromName(module)
+              assert suite.countTestCases() == expected, module
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and result.testsRun == expected and not result.skipped, module
+              assert not result.expectedFailures and not result.unexpectedSuccesses, module
+              print(f"PASS_SCOPED {module} {expected}/{expected}", flush=True)
+          PY
