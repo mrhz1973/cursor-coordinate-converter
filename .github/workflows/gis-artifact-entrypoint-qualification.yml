@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
           sparse-checkout: docs/hosting/gis-runtime-artifact
       - name: Evidence regression with immutable Git object
         shell: bash
@@ -21,7 +22,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(id -u)" -ne 0
-          git fetch --no-tags --depth=1 origin de700aec286c96ac50c10f8ffaf5612f73a3e
+          git cat-file -e de700aec286c96ac50c10f8ffaf5612f73a3e^{commit}
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
           python3 -m unittest -v test_verify_build338_evidence 2>&1 | tee "$log"
@@ -29,6 +30,7 @@ jobs:
           grep -qx 'OK' "$log"
           echo 'PASS_SCOPED evidence_regression 4/4'
       - name: Actual distinct kernel UIDs and synthetic publication
+        if: ${{ always() && !cancelled() }}
         shell: bash
         working-directory: docs/hosting/gis-runtime-artifact
         run: |
