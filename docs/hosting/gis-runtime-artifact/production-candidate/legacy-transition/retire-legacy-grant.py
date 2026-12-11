@@ -16,7 +16,7 @@ import tempfile
 GRANT = Path("/etc/sudoers.d/tmar-gis-deploy")
 BACKUP = Path("/var/backups/tmar-gis-legacy-retirement-20261212")
 USER = "tmar-gis-deploy"
-EXPECTED = b"tmar-gis-deploy ALL=(root) NOPASSWD: NOSETENV:/usr/local/sbin/tmar-gis-release"
+EXPECTED = b"tmar-gis-deploy ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/tmar-gis-release"
 HELPER = Path("/usr/local/sbin/tmar-gis-release")
 HELPER_SHA = "0944d2e356a08862c22822d130f4679045fc199355a816812fcfb5f3180944cd"
 RUNTIME = Path("/opt/tmar-gis-static-phase1/public/coordinate_converter Claude.html")
@@ -87,7 +87,7 @@ def grant_info(path,uid,gid):
         require((a.st_dev,a.st_ino,a.st_size,a.st_ctime_ns,a.st_mtime_ns)==
                 (b.st_dev,b.st_ino,b.st_size,b.st_ctime_ns,b.st_mtime_ns),
                 "grant changed during inspection")
-        require(data in (EXPECTED,EXPECTED+b"\n"),"unexpected grant file contents")
+        require(data==EXPECTED+b"\n" and len(data)==80 and sha(data)=="8206596d8c057c698f2eba5998cced90e0867619b169ae2fae5162a776629068","unexpected grant file contents")
         if sys.platform.startswith("linux"):
             require(not ACL.intersection(os.listxattr(fd)),"unexpected grant ACL")
         return data,a
