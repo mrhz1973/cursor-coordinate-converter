@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "scope": "Single focused pause/minimize/reopen scenario; existing exact compass-open delta; synthetic sensors and isolated Edge",
+  "schema": "TMAR_GIS_EXPERIMENTAL_DELTA_V1",
+  "block": "GPS-REC-HUD-A",
+  "baseHead": "e509b13eba16bebef0a201cdcc8a963344aac8b3",
+  "baseSha256": "ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0",
+  "candidateSha256": "0f987dbf8a03c4835c5e3b347b9656333c4400347ec7c70653070acb786d90ef",
+  "baseBytes": 11562774,
+  "candidateBytes": 11562743,
+  "buildMarker": 338,
+  "releaseAuthorized": false,
+  "reverseExact": true,
+  "startedAt": "2026-12-11T19:04:59.106Z",
+  "scenarios": [
+    {
+      "name": "pause stops GPS but retains permitted compass in visible REC",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 2
+      },
+      "pass": true
+    },
+    {
+      "name": "minimize paused REC releases compass",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "reopen does not request or rearm sensors",
+      "actual": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "expected": {
+        "watches": 1,
+        "gets": 0,
+        "permissions": 1,
+        "active": 0,
+        "orientation": 0
+      },
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "interceptErrors": [],
+  "blockedSecondary": 0,
+  "previousReceipt": "11 prior checks completed; pause incomplete",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "beforePause": {
+    "watches": 1,
+    "gets": 0,
+    "permissions": 1,
+    "active": 1,
+    "orientation": 2
+  },
+  "pauseUi": {
+    "action": "start",
+    "disabled": false,
+    "north": "true",
+    "finishHidden": true,
+    "recState": "paused",
+    "status": "Registrazione in pausa",
+    "compass": "waiting"
+  },
+  "finishedAt": "2026-12-11T19:05:03.063Z",
+  "passed": 3,
+  "total": 3
+}
