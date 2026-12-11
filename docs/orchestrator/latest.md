@@ -1,5 +1,15 @@
 # TMAR GIS Tool — ultimo pass operativo
 
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
+11/12/2026: scelta operatore GIS-ARTIFACT-RELEASE-A; contratto pubblicato, preparatore locale 18/18 PASS scoped, pacchetto Build338 con identità esatta. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD; Build337 LIVE, 338 candidata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Rapporto](evidence/2026-12-11-artifact-release-contract/REPORT.md) · [Inbox](inbox/2026-12-11_1201_riepilogo_gis-artifact-release-contract.md). NEXT inventario completo e qualifica/review publisher e canale amministrativo consentito; nessun bypass. Task commit 7bf1e8ac899a9542852cac6fb3d03f0f64df8ca8 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
 > FRONTIER.md unica LIVE STATE. Questa è evidenza/puntatore, non seconda fonte di stato.
 
 11/12/2026: candidato helper v3 circoscritto, scope 25/25 PASS isolato e staging verificato. ADMIN_INSTALLER_TEST_BLOCKED dalla piattaforma. Nessuna installazione o deploy. Build337 LIVE attestata, Build338 candidata. [Evidenza](evidence/2026-12-11-helper-migration-candidate/REPORT.md) · [Rapporto](inbox/2026-12-11_0724_riepilogo_helper-migration-candidate.md). NEXT qualificazione e review sicurezza installatore, canale amministrativo separato autorizzato; nessun bypass. Task commit ae7a239f3f64eeacdc6c920565447626bca73e92 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
