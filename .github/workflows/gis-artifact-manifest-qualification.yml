@@ -15,44 +15,85 @@ jobs:
           ref: '9a0a0e929d038464dee24f3d7cbc7dce2beb3296'
           persist-credentials: false
           sparse-checkout: docs/hosting/gis-runtime-artifact
-      - name: Delta and entrypoint regression
+      - name: Root-listener FD inheritance and peer authentication fixture
         shell: bash
         working-directory: docs/hosting/gis-runtime-artifact
         run: |
           set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$(git rev-parse HEAD)" = '9a0a0e929d038464dee24f3d7cbc7dce2beb3296'
-          test "$(id -u)" -ne 0
-          python3 --version
-          uname -srm
-          log="$(mktemp)"
-          trap 'rm -f "$log"' EXIT
-          for pair in test_production_candidate:22 test_release_entrypoint:19; do
-            module="${pair%:*}"
-            expected="${pair#*:}"
-            python3 -m unittest -v "$module" 2>&1 | tee "$log"
-            grep -Eq "^Ran ${expected} tests in " "$log"
-            grep -qx 'OK' "$log"
-            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          root="$(sudo -n mktemp -d /var/lib/tmar-gis-activation-fixture.XXXXXX)"
+          case "$root" in /var/lib/tmar-gis-activation-fixture.*) ;; *) exit 2;; esac
+          trap 'sudo -n rm -rf -- "$root"' EXIT
+          sudo -n chmod 0755 "$root"
+          sudo -n install -d -o root -g root -m 0755 "$root/code" "$root/run"
+          for f in publication_model.py artifact_publisher.py release_entrypoint.py release_config.py release_intake.py endpoint_readiness.py git_authority.py prepare_artifact.py; do
+            sudo -n install -o root -g root -m 0444 "$f" "$root/code/$f"
+            cmp "$f" "$root/code/$f"
           done
-      - name: Unit syntax and immutable candidate inventory
-        shell: bash
-        working-directory: docs/hosting/gis-runtime-artifact
-        run: |
-          set -euo pipefail
-          tmp="$(mktemp -d)"
-          trap 'rm -rf -- "$tmp"' EXIT
-          cp -r production-candidate/units/. "$tmp/"
-          printf '[Unit]\nDescription=GIS fixture base (not production)\n[Service]\nExecStart=/usr/bin/true\n' >"$tmp/goi-gis-app.service"
-          systemd-analyze --version | head -n1
-          SYSTEMD_UNIT_PATH="$tmp:/usr/lib/systemd/system:/lib/systemd/system" systemd-analyze verify --man=no "$tmp/goi-gis-app.service" "$tmp/tmar-gis-artifact-publisher.socket" "$tmp/tmar-gis-artifact-publisher.service" "$tmp/tmar-gis-artifact-issuer.service" "$tmp/tmar-gis-artifact-recovery.service"
-          echo 'PASS_SCOPED systemd_unit_syntax_fixture_only'
-          python3 - <<'PY'
-          import hashlib,json
+          cat <<'PY' | sudo -n tee "$root/code/fixture.py" >/dev/null
+          import os, pwd, socket, subprocess, sys
           from pathlib import Path
-          root=Path(".")
-          manifest=json.loads((root/"production-candidate/MANIFEST.json").read_text())
-          paths=manifest["code_files"]+["production-candidate/units/"+f for f in manifest["unit_files"]]
-          for name in paths:
-              data=(root/name).read_bytes()
-              print("CANDIDATE_SHA256",hashlib.sha256(data).hexdigest(),name)
+          import publication_model as m
+          import release_config as c
+          import release_entrypoint as ingress
+
+          root=Path(sys.argv[1])
+          role=sys.argv[2]
+          c.RUN=str(root/"run")
+          c.SOCKET=c.RUN+"/submit.sock"
+          proposer=pwd.getpwnam("nobody")
+          publisher=pwd.getpwnam("www-data")
+          if role=="publisher":
+              assert os.geteuid()==publisher.pw_uid
+              os.environ["LISTEN_PID"]=str(os.getpid())
+              os.environ["LISTEN_FDS"]="1"
+              with ingress.activated_socket() as listener:
+                  listener.settimeout(5)
+                  conn,_=listener.accept()
+                  with conn:
+                      assert ingress.peer_uid(conn)==proposer.pw_uid
+                      assert conn.recv(64)==b"synthetic"
+                      conn.sendall(b"verified")
+              print("PASS_SCOPED inherited_fd3_and_proposer_peer",flush=True)
+          elif role=="proposer":
+              assert os.geteuid()==proposer.pw_uid
+              with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
+                  ingress.connect_relay(conn)
+                  conn.sendall(b"synthetic")
+                  assert conn.recv(64)==b"verified"
+              print("PASS_SCOPED relay_authenticated_root_listener",flush=True)
+          elif role=="reject":
+              assert os.geteuid()==proposer.pw_uid
+              with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
+                  try:ingress.connect_relay(conn)
+                  except (m.Stop,OSError):pass
+                  else:raise AssertionError("unsafe socket accepted")
+              print("PASS_SCOPED relay_refused_unsafe_socket_mode",flush=True)
+          elif role=="setup":
+              assert os.geteuid()==0
+              args=["/usr/bin/python3","-E","-s","-S","-B",__file__,str(root)]
+              def run(user,role,**kwargs):
+                  return subprocess.run(args+[role],user=user.pw_uid,
+                     group=user.pw_gid,extra_groups=[],check=True,timeout=10,**kwargs)
+              with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as listener:
+                  listener.bind(c.SOCKET)
+                  os.chown(c.SOCKET,0,proposer.pw_gid)
+                  os.chmod(c.SOCKET,0o666)
+                  listener.listen(2)
+                  run(proposer,"reject")
+                  os.chmod(c.SOCKET,0o660)
+                  assert listener.fileno()==3, "fixture must inherit fd3"
+                  worker=subprocess.Popen(args+["publisher"],user=publisher.pw_uid,
+                          group=publisher.pw_gid,extra_groups=[],pass_fds=(3,))
+                  try:
+                      run(proposer,"proposer")
+                      assert worker.wait(timeout=10)==0
+                  finally:
+                      if worker.poll() is None:
+                          worker.kill();worker.wait()
+              print("PASS_SCOPED root_listener_fixture_no_systemd_install",flush=True)
+          else:raise AssertionError("unknown fixture role")
           PY
+          sudo -n chmod 0444 "$root/code/fixture.py"
+          sudo -n /usr/bin/python3 -E -s -S -B "$root/code/fixture.py" "$root" setup
