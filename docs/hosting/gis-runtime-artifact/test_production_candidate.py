@@ -271,9 +271,11 @@ class ManifestTests(unittest.TestCase):
         for key in ("SocketUser=root","SocketGroup=tmar-gis-deploy","Accept=no","RemoveOnStop=yes"):
             self.assertIn(key,socket_unit)
 
-    def test_only_five_public_paths(self):
+    def test_only_six_public_paths(self):
         paths={x["path"] for x in self.manifest["public_files"]}
-        self.assertEqual(paths,{m.RUNTIME,*[x.lstrip("/") for x in m.COMPAT_ASSETS]})
+        self.assertEqual(paths,{m.RUNTIME,*[x.lstrip("/") for x in m.COMPAT_ASSETS],"data/carto/igm/NOTICE.md"})
+        notice=next(x for x in self.manifest["public_files"] if x["path"]=="data/carto/igm/NOTICE.md")
+        self.assertEqual(notice["storage_path"],"assets/igm-notice.md")
         self.assertEqual(self.manifest["public_files"][0]["sha256"],issuer.BASELINE.sha256)
 
     def test_scope_no_shared_objects(self):

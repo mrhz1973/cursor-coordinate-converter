@@ -56,7 +56,7 @@ class StaticTests(unittest.TestCase):
         self.assertEqual((status,body),(200,b""))
         self.assertEqual(headers["Content-Length"],str(len(b"old HTML")))
 
-    def test_four_assets(self):
+    def test_fixed_assets_and_notice(self):
         for path,(name,mime) in s.ASSETS.items():
             status,headers,body=self.request(path)
             self.assertEqual((status,body),(200,name.encode()))
@@ -65,7 +65,7 @@ class StaticTests(unittest.TestCase):
     def test_unrelated_paths_not_exposed(self):
         for path in ("/","/gis","/.git/config","/docs/README.md","/private.json",
                      "/unrelated.txt","/assets/","/assets/../unrelated.txt",
-                     "/assets/%2e%2e/unrelated.txt","/assets/other.png"):
+                     "/assets/%2e%2e/unrelated.txt","/assets/other.png","/assets/igm-notice.md"):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path)[0],404)
 

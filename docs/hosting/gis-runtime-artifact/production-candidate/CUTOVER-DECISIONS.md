@@ -37,3 +37,7 @@ L'opzione firma indipendente è implementata come candidato in `release_authorit
 ## Aggiornamento 19:28 UTC — pin prima release riallineato
 
 La Build339 corretta sostituisce la 338 non pubblicata. L'autorità candidata rifiuta 338, impone identità completa 339/337 e set minimo di sei file evidence 339 nella decisione indipendente firmata, e rilegge i receipt storici 338 con controllo reverse esatto dei byte fino alla 337. Nessuna nuova firma/credenziale o gate reale attribuito. Non invocare l'issuer storico Build338: il candidato di produzione usa il solo entrypoint generico e reader bound. [Rapporto e limiti](../../../orchestrator/evidence/2026-12-11-artifact-first-release-339/REPORT.md). La decisione tecnica di repin non equivale a qualifica dell'amministrazione, della chiave firmataria reale o del ritiro della delega legacy.
+
+## 12/12/2026 — fase 1 statica LIVE
+
+Il rollback ordinario della fase 2 deve ritornare al servizio statico già verificato, non alla pubblicazione diretta del checkout. La delega legacy identificata resta congelata, non revocata. Il manifest e il drop-in sono riallineati alla baseline reale, senza doppia autorità. [Transizione fase 2](PHASE2-TRANSITION.md). Rimangono la decisione esplicita sull'identità firmataria, la qualifica effettiva dell'installazione e la dismissione della delega; nessuna chiave reale o configurazione di produzione è stata creata.

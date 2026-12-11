@@ -20,6 +20,9 @@ ASSETS = {
     "/assets/measure-distance.svg": ("measure-distance.svg", "image/svg+xml"),
     "/assets/measure-polygon.png": ("measure-polygon.png", "image/png"),
     "/assets/waypoint-map.png": ("waypoint-map.png", "image/png"),
+    # Preserve the exact public legal route from the LIVE phase1 snapshot.
+    # Its fixed basename in assets is not a second public URL.
+    "/data/carto/igm/NOTICE.md": ("igm-notice.md", "text/plain; charset=utf-8"),
 }
 
 

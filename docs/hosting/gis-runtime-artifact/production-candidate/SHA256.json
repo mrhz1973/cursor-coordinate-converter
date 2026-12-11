@@ -11,7 +11,7 @@
     "git_authority.py": "8e09eb0692cbcb2f99ef24004dba6852c90078b4d7976dec39deafad6cc95fbf",
     "prepare_artifact.py": "6445b5c28d28eab493a9d3f02f6a116094bf048aff12feafa75a02e97d75a5d1",
     "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
-    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "static_runtime.py": "c0d409e8e30663acb892e24a09b8a2ac975da922b70eb28be8cb6f9b9126679d",
     "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
     "approval_issuer.py": "4a8ed35c02ae2c4c08c0e4de2ed5a5c9dbf74e58f424d464182456aeb60b2466",
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
@@ -19,11 +19,20 @@
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
     "release_authority.py": "31956eb8ca7b49ff52f69983bdb71344a828abc7d19a7d17ac1fb681edf3e24c",
     "verify_build339_evidence.py": "48f34f285b4b5046320459c51f96636f9d226cd6c7c38dc8a73f85bad2737182",
-    "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "c312a5b8603fa60958cc8965008cae183f3fb445012e674423af0efd95af59cd",
+    "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "8f5b7b6484b07ad636fa2d8b0b0d4046b66a5458ab87f60e828ba71b284746a0",
     "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
     "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
     "production-candidate/units/tmar-gis-artifact-issuer.service": "42e3e98d93a01f3ec653d0f7b04197a8fc9deb783327c5ffa51b714276a593ca",
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8"
+  },
+  "snapshot_scope": "Historical Linux-qualified base snapshot; two files adapted for phase2 after LIVE phase1.",
+  "phase2_delta": {
+    "baseline_main": "913ebd23356a961b74c462893a22f8d2684a210a",
+    "files": [
+      "static_runtime.py",
+      "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf"
+    ],
+    "qualification": "local unprivileged integrated delta only; effective Linux systemd and administrative gate not qualified"
   }
 }

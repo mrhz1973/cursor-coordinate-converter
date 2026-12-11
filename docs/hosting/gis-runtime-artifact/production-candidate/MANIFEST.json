@@ -175,6 +175,12 @@
       "path": "assets/waypoint-map.png",
       "sha256": "cb894d71d47392fdfde43177d45994e648fae4555ca3b7b09749bab074021b8d",
       "bytes": 57892
+    },
+    {
+      "path": "data/carto/igm/NOTICE.md",
+      "storage_path": "assets/igm-notice.md",
+      "sha256": "5c9842ebd7d64fd88d19a7d54b2d780ffb3f86da53a474a224361b40ec9994f7",
+      "bytes": 1246
     }
   ],
   "public_destination": "/var/lib/tmar-gis-artifact/state/public",
@@ -229,7 +235,8 @@
     "retire legacy release capability without altering shared sudo configuration or widening privileges; preserve exact helper and rollback capability; separate qualified transition decision",
     "qualify sustained trusted source synchronization and authority issuance beyond Build338; no per-build privileged workaround",
     "Independent signer identity and public trust anchor explicitly approved, private key never transferred, no actual trust/permit/receipt provisioned",
-    "Resolve exact installed configuration digest independently; qualify source permissions including Git internal objects and legacy grant retirement; signed decision semantic review and revocation/rearm including decision replacement after rollback"
+    "Resolve exact installed configuration digest independently; qualify source permissions including Git internal objects and legacy grant retirement; signed decision semantic review and revocation/rearm including decision replacement after rollback",
+    "Verify actual LIVE phase1 backup, six snapshot files, exact phase1 drop-in and effective DynamicUser; preserve phase1 as rollback target; resolve inherited unit dependencies and verify effective static UID, no inherited ExecStartPre; no concurrent drop-ins or legacy release."
   ],
   "excluded": [
     "shared Nginx/HTTPS gateway",
@@ -269,5 +276,21 @@
     "evidence_commit": "21884f2ea410f2577b28e2ae6c3d6b5c3d61b208",
     "supersedes_build": 338,
     "authorization": false
+  },
+  "phase2_transition": {
+    "phase1_live_receipt_commit": "913ebd23356a961b74c462893a22f8d2684a210a",
+    "phase1_root": "/opt/tmar-gis-static-phase1",
+    "phase1_public": "/opt/tmar-gis-static-phase1/public",
+    "phase1_dropin": "/etc/systemd/system/goi-gis-app.service.d/90-tmar-gis-static-phase1.conf",
+    "phase1_dropin_sha256": "f53ebc94dc5b5cf5dfd8e2eab0fba3f4a506a63efd7df27fc0500bdd5b542ab0",
+    "phase1_script_sha256": "b0f44499820745d759dc72bcdbf49eb02bd038f14fcea5162b8182056299ba97",
+    "phase1_dynamic_user": true,
+    "rollback_target": "phase1 static Build337; preserve original unit, phase1 code/public/backup and exact phase1 drop-in",
+    "dropin_policy": "replace only exact phase1 drop-in under qualified administrative maintenance; never stack the two GIS drop-ins",
+    "release_hold": true,
+    "legacy_grant": "existing GIS-specific grant identified, still present; retirement/restore requires separate authorized procedure",
+    "signer": "operator-controlled independent signing identity not yet explicitly approved or provisioned",
+    "candidate_code_snapshot_scope": "historical Linux-qualified base; static_runtime.py and GIS unit adapted after LIVE phase1",
+    "notice_storage_policy": "storage_path overrides path for filesystem only; source Git path and public URL remain path"
   }
 }
