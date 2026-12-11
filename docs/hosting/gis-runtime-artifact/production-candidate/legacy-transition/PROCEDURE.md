@@ -1,0 +1,18 @@
+# GIS — transizione circoscritta della delega legacy
+
+12/12/2026. Autorizzazione specifica dell'operatore acquisita per ritirare esclusivamente la delega GIS /etc/sudoers.d/tmar-gis-deploy, previa verifica e backup. Nessuna autorizzazione a cambiare altri grant, SSH, credenziali o servizi. Operazione distinta dagli installer precedentemente non qualificati/rifiutati.
+
+## Identità e precondizioni
+- Script retire-legacy-grant.py, 11634 byte, SHA256 e7b99d05940796aef2fd6302b368cc92c909ef57516519af6d747ebc10cf267a.
+- Copia verificata su Mac: Downloads/TMAR-GIS-retire-legacy-grant-2026-12-12.py.
+- Eseguire esclusivamente nel terminale amministrativo Linux dell'operatore. Nessuna sessione root o password consegnata all'assistente.
+- Esclusione operativa di amministrazioni concorrenti e rilasci durante il pass. Il file deve contenere esattamente la regola precedentemente censita (eventuale newline finale), essere regolare root:root, 0440/0400, senza symlink/hardlink/ACL POSIX; verificare gli antenati, visudo e la lista effettiva delle concessioni. Qualsiasi scostamento comporta STOP prima della mutazione.
+- Baseline statica Build337, helper e drop-in con hash noti, GIS e proxy attivi. Nessuna modifica dei loro file o riavvio.
+
+## Transazione
+Backup esclusivo root-only /var/backups/tmar-gis-legacy-retirement-20261212; copia verificata, metadata e originale conservato mediante rename sullo stesso filesystem fuori dalle directory incluse da sudo. Verificare visudo, rifiuto effettivo di sudo per il proponente, invarianti GIS/HTTPS. In caso di errore successivo al ritiro, tentare il ripristino esclusivo del medesimo inode, senza sovrascrivere un oggetto imprevisto, e verificare nuovamente le condizioni iniziali. Conservare i backup anche in caso di STOP. Nessun retry automatico. Ripristino successivo volontario richiede decisione qualificata distinta.
+
+## Qualifica locale e residui
+Un'unica fixture non-root Mac ha verificato ritiro di file sintetico, copia esatta, ripristino dell'inode dopo errore iniettato, rifiuto di contenuto aggiuntivo e concessioni extra. Non ha invocato sudo/visudo/systemd sul Mac, non ha eseguito operazioni amministrative Linux, non prova crash durability, sicurezza contro altri root concorrenti o semantica sudo effettiva. Nessuna Actions. L'operazione reale sul VPS è ancora da eseguire.
+
+Ricevuta attesa: LEGACY_GIS_GRANT_RETIRED, SUDOERS_VALID=YES, PROPOSER_EFFECTIVE_SUDO_DENIED=YES, GIS_AND_HTTPS_SERVICE_STATE_UNCHANGED=YES, percorso backup, digest. Se STOP, non ripetere. Dopo ricevuta, verifica ordinaria SSH e servizio GIS senza usare il vecchio helper privilegiato. Nessun PASS di fase 2 o release 339 derivabile dalla sola dismissione.
