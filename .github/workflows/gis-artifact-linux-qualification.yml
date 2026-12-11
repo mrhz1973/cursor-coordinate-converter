@@ -35,18 +35,13 @@ jobs:
           3c6ab4e3bdbe8eeef04f7b9173036eb3e6a2494a61993d9d8427bd5957d1c79b  test_artifact_publisher.py
           085925f65e9c07cb7f3daf2ebb99f067e7bcfa8661d9569dec0b3cec55a56da5  test_publication_model.py
           HASHES
-          python3 - <<'PY'
-          import unittest
-          for module, expected in [
-              ("test_publication_model", 38),
-              ("test_artifact_publisher", 35),
-              ("test_approval_boundary", 14),
-              ("test_release_intake", 17),
-          ]:
-              suite = unittest.defaultTestLoader.loadTestsFromName(module)
-              assert suite.countTestCases() == expected, module
-              result = unittest.TextTestRunner(verbosity=2).run(suite)
-              assert result.wasSuccessful() and result.testsRun == expected and not result.skipped, module
-              assert not result.expectedFailures and not result.unexpectedSuccesses, module
-              print(f"PASS_SCOPED {module} {expected}/{expected}", flush=True)
-          PY
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for pair in test_publication_model:38 test_artifact_publisher:35 test_approval_boundary:14 test_release_intake:17; do
+            module="${pair%:*}"
+            expected="${pair#*:}"
+            python3 -m unittest -v "$module" 2>&1 | tee "$log"
+            grep -Eq "^Ran ${expected} tests in " "$log"
+            grep -qx 'OK' "$log"
+            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          done
