@@ -102,7 +102,59 @@ def reject(conn,data):
         pass
 
 
-def handle(conn,publisher,allowed_uid,receive_seconds=RECEIVE_SECONDS,
+class TransactionLatch:
+    """Durable private interlock; service/socket reactivation cannot rearm it."""
+    NAME = "entrypoint-inflight"
+    RECORD = b"TMAR_GIS_ENTRYPOINT_REVIEW_REQUIRED_V1\n"
+
+    def __init__(self,fd):
+        self.fd=fd
+        self.uid=os.geteuid()
+        d=os.fstat(fd)
+        m.require(self.uid>0 and stat.S_ISDIR(d.st_mode) and
+                  d.st_uid==self.uid and stat.S_IMODE(d.st_mode)==0o700,
+                  "private latch directory")
+
+    def exists(self,name):
+        m.require(name in (self.NAME,p.JOURNAL),"fixed interlock names")
+        try:
+            os.stat(name,dir_fd=self.fd,follow_symlinks=False)
+            return True
+        except FileNotFoundError:
+            return False
+
+    def idle(self):
+        m.require(not self.exists(self.NAME) and not self.exists(p.JOURNAL),
+                  "pending transaction or review latch; local intervention required")
+
+    def arm(self):
+        self.idle()
+        f=os.open(self.NAME,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,
+                  0o600,dir_fd=self.fd)
+        with os.fdopen(f,"wb") as out:
+            out.write(self.RECORD)
+            out.flush()
+            os.fsync(out.fileno())
+        os.fsync(self.fd)
+
+    def verify(self):
+        f=os.open(self.NAME,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=self.fd)
+        with os.fdopen(f,"rb") as src:
+            s=os.fstat(src.fileno())
+            m.require(stat.S_ISREG(s.st_mode) and s.st_uid==self.uid and
+                      s.st_nlink==1 and stat.S_IMODE(s.st_mode)==0o600 and
+                      s.st_size==len(self.RECORD) and
+                      src.read(len(self.RECORD)+1)==self.RECORD,
+                      "unexpected interlock record")
+
+    def finish(self):
+        self.verify()
+        m.require(not self.exists(p.JOURNAL),"journal still pending")
+        os.unlink(self.NAME,dir_fd=self.fd)
+        os.fsync(self.fd)
+
+
+def handle(conn,publisher,allowed_uid,latch,receive_seconds=RECEIVE_SECONDS,
            transaction_seconds=TRANSACTION_SECONDS):
     """Exactly one request on one accepted stream; caller closes it."""
     m.require(type(allowed_uid) is int and allowed_uid>0,
@@ -117,6 +169,7 @@ def handle(conn,publisher,allowed_uid,receive_seconds=RECEIVE_SECONDS,
         reject(conn,REJECTED)
         return "REJECTED"
     try:
+        latch.arm()
         with transaction_limit(transaction_seconds):
             result=publisher.publish(manifest,content)
         m.require(result in ("TECHNICAL_RELEASE_VERIFIED","ROLLED_BACK_VERIFIED",
@@ -131,21 +184,20 @@ def handle(conn,publisher,allowed_uid,receive_seconds=RECEIVE_SECONDS,
         raise m.Stop("outcome not delivered; inspect state, do not retry") from exc
     if result!="TECHNICAL_RELEASE_VERIFIED":
         raise m.Stop("rollback outcome; manual rearm required")
+    latch.finish()
     return result
 
 
-def serve(listener,publisher,allowed_uid):
-    # Recovery is local startup work, never an operation selected by a frame.
-    with transaction_limit(TRANSACTION_SECONDS):
-        recovered=publisher.recover()
-    m.require(recovered=="NO_PENDING_TRANSACTION",
-              "startup recovery performed; manual rearm required")
+def serve(listener,publisher,allowed_uid,latch):
+    # A socket-activated service can be started again by the next connection.
+    # Never accept traffic or automatically recover/rearm a latched transaction.
+    latch.idle()
     # Single synchronous consumer. Backlog/permissions are provisioned by
     # the socket unit, not chosen by the proposer.
     while True:
         conn,_=listener.accept()
         with conn:
-            handle(conn,publisher,allowed_uid)
+            handle(conn,publisher,allowed_uid,latch)
 
 
 def activated_socket():
@@ -170,18 +222,36 @@ def activated_socket():
         raise
 
 
-def publisher_main():
-    roles=c.load_config()
+def configured_publisher(roles):
     m.require(os.geteuid()==roles.publisher_uid,"publisher UID required")
     with c.protected_directory(c.SOURCE,0):
         pass
     with c.protected_directory(c.STATE,roles.publisher_uid):
         pass
-    publisher=p.Publisher(c.STATE,git_authority.GitAuthority(c.SOURCE),
-                          readiness.EndpointReadiness(),
-                          p.ProtectedApprovalReader(c.APPROVALS,roles.issuer_uid))
-    with activated_socket() as listener:
-        serve(listener,publisher,roles.proposer_uid)
+    return p.Publisher(c.STATE,git_authority.GitAuthority(c.SOURCE),
+                       readiness.EndpointReadiness(),
+                       p.ProtectedApprovalReader(c.APPROVALS,roles.issuer_uid))
+
+
+def publisher_main():
+    roles=c.load_config()
+    publisher=configured_publisher(roles)
+    with c.protected_directory(c.STATE+"/private",roles.publisher_uid,(0o700,)) as fd:
+        with activated_socket() as listener:
+            serve(listener,publisher,roles.proposer_uid,TransactionLatch(fd))
+
+
+def recover_main():
+    # Only a qualified local publisher service identity can invoke this.
+    # Operator must stop the GIS socket/consumer before explicit recovery.
+    # Never remove the review latch here; rearm is an independent gate.
+    roles=c.load_config()
+    publisher=configured_publisher(roles)
+    with c.protected_directory(c.STATE+"/private",roles.publisher_uid,(0o700,)) as fd:
+        latch=TransactionLatch(fd)
+        latch.verify()
+        with transaction_limit(TRANSACTION_SECONDS):
+            print(publisher.recover())
 
 
 def relay_stream(conn,stdin_fd,send_seconds=RECEIVE_SECONDS,
@@ -228,10 +298,13 @@ def relay_main():
 
 def main():
     # Separate fixed entrypoint names, not arbitrary operations from stdin.
-    m.require(len(sys.argv)==2 and sys.argv[1] in ("publisher","relay"),
+    m.require(len(sys.argv)==2 and sys.argv[1] in ("publisher","relay","recover"),
               "fixed entrypoint role required")
     if sys.argv[1]=="publisher":
         publisher_main()
+        return 0
+    if sys.argv[1]=="recover":
+        recover_main()
         return 0
     try:
         return relay_main()
