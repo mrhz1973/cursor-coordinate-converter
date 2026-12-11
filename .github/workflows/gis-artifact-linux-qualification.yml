@@ -28,9 +28,10 @@ jobs:
           # Only existing identities in a disposable hosted CI runner.
           # No users/groups, ACLs, mounts, services, network endpoints, or VPS changes.
           test "$(printf '%s\n' 0 "$(id -u www-data)" "$(id -u daemon)" "$(id -u nobody)" | sort -u | wc -l)" -eq 4
+          stat -c 'ANCESTOR %a %u:%g %n' / /opt /var /var/lib
           src="$(mktemp -d)"
-          root="$(sudo -n mktemp -d /opt/tmar-gis-uid-fixture.XXXXXX)"
-          case "$root" in /opt/tmar-gis-uid-fixture.*) ;; *) exit 2;; esac
+          root="$(sudo -n mktemp -d /var/lib/tmar-gis-uid-fixture.XXXXXX)"
+          case "$root" in /var/lib/tmar-gis-uid-fixture.*) ;; *) exit 2;; esac
           trap 'sudo -n rm -rf -- "$root"; rm -rf -- "$src"' EXIT
           python3 - "$src" <<'PY'
           import sys
