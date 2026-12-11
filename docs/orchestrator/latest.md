@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026 19:12 UTC: Build339 candidata su main, fix apertura passiva REC + marker, identità c6294bad03619dbd0a669bbea17b5aae48a583ab, SHA256 305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608; reverse intero bundle fino a 337 esatto, 2/2 sintassi, unico test integrato 15/15 PASS scoped e review cumulativa GPT scoped. Build338 superseded storica immutata. Nessun deploy o VPS. BUILD339_CANDIDATE_DELTA_QA_PASS_SCOPED / BUILD339_REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / RELEASE_AUTHORITY_REPIN_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-build339-rec-consent/REPORT.md) · [Inbox](inbox/2026-12-11_1912_riepilogo_gis-build339-rec-consent.md). NEXT come FRONTIER. Task 21884f2ea410f2577b28e2ae6c3d6b5c3d61b208, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 19:05 UTC: unico test mirato Pausa/minimizza/riapri, 3/3 PASS scoped su identico delta -31 byte; 11 controlli precedenti conservati. GPS disarmato, compass consentita nel REC visibile come da requisito 06/12, minimize disarma e riapertura passiva. Nessuna modifica al runtime canonico, nessuna promozione/deploy o review integrale. REC_COMPASS_FIX_DELTA_PASS_SCOPED / RELEASE_COMPOSITION_AND_FULL_REVIEW_REQUIRED / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-rec-compass-pause-qualification/REPORT.md) · [Inbox](inbox/2026-12-11_1905_riepilogo_gis-rec-compass-pause.md). NEXT come FRONTIER. Task 2740b7ec60e82f6af8f4603b0e505fa79a0493cb, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---

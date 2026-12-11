@@ -1,21 +1,26 @@
 # LAST_EXECUTION_REPORT
 
-> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE. [Precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/ecb8462b21c5756abbbfd87b770079e542f193b4/docs/runtime/LAST_EXECUTION_REPORT.md).
+> EVIDENCE/HANDOFF — FRONTIER unica LIVE STATE. [Precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/fc0e7d8456812494073a2e16db1e8e1bc33ebd0d/docs/runtime/LAST_EXECUTION_REPORT.md).
 
 | Campo | Valore |
 | --- | --- |
 | BLOCK | GPS-REC-HUD-A |
-| GATE | REC_COMPASS_FIX_DELTA_PASS_SCOPED / RELEASE_COMPOSITION_AND_FULL_REVIEW_REQUIRED / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD |
-| NEXT | Consolidare il delta consenso bussola nello stesso GPS-REC-HUD-A con identità release coerente con pin/evidenze e review DELICATO integrale; preservare la Build338 storica immutata e non distribuirla non corretta. A11y separata. Non ripetere controlli già conclusi senza delta. |
+| GATE | BUILD339_CANDIDATE_DELTA_QA_PASS_SCOPED / BUILD339_REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED / RELEASE_AUTHORITY_REPIN_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD |
+| NEXT | Riallineare pin ed evidenze dell'autorità candidata alla Build339 senza eliminare gate indipendenti; qualifica amministrativa e migrazione 337 restano separate. Solo dopo gate: deploy candidata corrente, ABQA LIVE, QA operatore e H. A11y routine in evidence separata; nessuna campagna di test ripetitiva. |
 | Runtime LIVE | Build337, ultima attestazione precedente |
-| RUNTIME_CANDIDATE_SHA | 233ac011228d39ec6dfe1bf68bc461d5920d8ce8 (Build338 canonica invariata, fix sperimentale non integrato) |
-| Result | Pausa/minimizzazione/riapertura 3/3 PASS scoped; fix consenso invariato |
-| Scope | 5 file evidence/documentali; runtime main invariato |
-| REMOTE_HEAD_AT_EVIDENCE_TIME | 2740b7ec60e82f6af8f4603b0e505fa79a0493cb, git ls-remote via RDC Windows exit 0 |
-| real_task_commit | 2740b7ec60e82f6af8f4603b0e505fa79a0493cb |
+| RUNTIME_CANDIDATE_SHA | c6294bad03619dbd0a669bbea17b5aae48a583ab |
+| Runtime candidate | Build339 / blob 1fb4fb96af8e3dc706c98a273129e1773e2a22b5 / SHA256 305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608 / 11562742 byte |
+| Result | Composizione e candidato Git verificati, 15/15 PASS scoped, review cumulativa GPT scoped |
+| Scope | 1 monolite + 11 file docs/evidence correlati; no altri servizi o modifica codice infrastruttura |
+| REMOTE_HEAD_AT_EVIDENCE_TIME | 21884f2ea410f2577b28e2ae6c3d6b5c3d61b208, git ls-remote via RDC Windows exit 0 |
+| real_task_commit | 21884f2ea410f2577b28e2ae6c3d6b5c3d61b208 |
 | current_report_container | PENDING_SELF_REFERENCE |
 | final_remote_head_after_report_push | EXTERNAL_ONLY |
 
-[Rapporto](../orchestrator/evidence/2026-12-11-rec-compass-pause-qualification/REPORT.md) · [Ricevuta](../orchestrator/evidence/2026-12-11-rec-compass-pause-qualification/RECEIPT.json).
+[Rapporto](../orchestrator/evidence/2026-12-11-build339-rec-consent/REPORT.md) · [Review](../orchestrator/evidence/2026-12-11-build339-rec-consent/REVIEW.md) · [QA](../orchestrator/evidence/2026-12-11-build339-rec-consent/QA-RESULTS.json).
 
-Unica esecuzione mirata, 3/3 PASS, exit 0 su candidato sperimentale SHA256 0f987dbf8a03c4835c5e3b347b9656333c4400347ec7c70653070acb786d90ef identico alla precedente prova. Il precedente oracolo richiedeva arresto compass anche con REC visibile, mentre la richiesta operatore 06/12 prevede disponibilità durante uso REC se autorizzata; inoltre mancava esplicita attesa di pulsante abilitato. Il timeout precedente non prova difetto della pausa GPS. Pausa: watcher zero, Nord in alto, HUD paused/riprendibile, compass già consentita ancora presente; minimize: listener zero; riapri: zero nuovi permessi o sensori. Nessuna eccezione o richiesta secondaria osservata. Review circoscritta del delta, non review integrale. Il run storico R2 rimane INCOMPLETE e i suoi 11 controlli PASS sono evidenza separata. Nessuna modifica codice canonico, bump, hardware QA, QA operatore o VPS. Nessun deploy. A11y separata. Infrastruttura, cartografie, cache, P0, DTM invariati.
+Clone sparse nuovo, pulito all'ingresso, base fc0e7d8456812494073a2e16db1e8e1bc33ebd0d e SHA338 esatti. Builder primo avvio STOP per argomento inputs omesso, corretto solo invocazione. 25 sostituzioni precedenti invertite fino alla baseline 337 byte-identica, fix -31 byte esatto, due marker 339 e reverse/forward verificati. Due inline script compilati, diff 1 file 2 insertions/3 deletions, conteggi API e state.mapWaypoints invariati. Unica prova browser 15/15 sullo SHA339, Edge Windows isolato 1440 e mobile390, apertura passiva, azioni esplicite, modali GIS/non-GIS, X, Pausa/minimize/reopen; zero errori e richieste secondarie osservate. Nessun nuovo run delle quattro suite zoom o QA completa 338, evidenze precedenti riusate solo sul delta invariato. Review cumulativa sostitutiva scoped, esterna PENDING, no hardware QA o QA operatore. Commit codice nativo su branch candidate/gis-rec-consent-339, remoto verificato e blob pinnato hash esatto; docs/evidence commit successivo e main avanzata senza force. Build338 non distribuita, superseded. Scelta tecnica autonoma di bump 339 e conservazione identità precedente; autorità candidata ancora pinnata alla prima release 338, blocco esplicito di riconciliazione. Nessuna approvazione/chiave reale, nessun deploy o VPS. Nessuna patch a11y routine inclusa. Altri servizi, cache/cartografie, P0/DTM invariati.
+
+## Git pre-container
+
+Ingresso fc0e7d8456812494073a2e16db1e8e1bc33ebd0d; source candidato c6294bad03619dbd0a669bbea17b5aae48a583ab; task docs 21884f2ea410f2577b28e2ae6c3d6b5c3d61b208. Compare: 2 commit ahead/0 behind, 12 file previsti; candidate branch e main verificati via ls-remote. Workspace candidato pulito, tracking branch nativo configurato; nessuna attestazione di checkout locale main sincronizzato al task docs prima del container.
