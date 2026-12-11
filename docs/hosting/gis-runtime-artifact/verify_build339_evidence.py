@@ -23,6 +23,7 @@ PREFIX = "docs/orchestrator/evidence/2026-12-11-build339-rec-consent/"
 FIRST = m.Identity(SOURCE,BLOB,SHA,SIZE,339,"GPS-REC-HUD-A")
 BASELINE = historical_issuer.BASELINE
 EXPERIMENT_SHA = "0f987dbf8a03c4835c5e3b347b9656333c4400347ec7c70653070acb786d90ef"
+HISTORICAL_EVIDENCE_COMMIT = "de700aec286c96ac50c10f8ffaf5612f73a3e257"
 PREVIOUS_DELTA_SHA = "5ee8058b3cda7be5fd039583fdffc9a98a9376b3f861f4f040353de77234bb0e"
 PINNED = {
     "COMPOSITION.json":"b1e70f070e7e50137dd706e60bcef3bbc5761e6f9c342578858b14c0d37db755",
@@ -189,6 +190,7 @@ def verify_bytes(files,previous_files,previous_delta,base_data,old_data,new_data
         "evidence_commit":EVIDENCE_COMMIT,
         "pinned_evidence":dict(PINNED),
         "historical_338":historical,
+        "historical_338_full_evidence_commit":HISTORICAL_EVIDENCE_COMMIT,
         "cumulative_reverse_exact":True,
         "delta_browser_cases_verified":15,"inline_syntax_receipt":2,
         "review_receipt":"GPT_SUBSTITUTE_PASS_SCOPED",
@@ -205,7 +207,9 @@ def verify(checkout,head):
               old.git("rev-parse","HEAD",checkout=repo).decode().strip()==head and
               old.git("rev-parse","refs/remotes/origin/main",checkout=repo).decode().strip()==head,
               "source cache stale")
-    for ref in (EVIDENCE_COMMIT,old.EVIDENCE_COMMIT):
+    m.require(HISTORICAL_EVIDENCE_COMMIT.startswith(old.EVIDENCE_COMMIT),
+              "historical evidence identity mismatch")
+    for ref in (EVIDENCE_COMMIT,HISTORICAL_EVIDENCE_COMMIT):
         old.git("merge-base","--is-ancestor",ref,head,checkout=repo)
     # Check current main's exact runtime identity and immutable source.
     data,manifest=prep.candidate(repo,SOURCE,head,BLOB,SHA,SIZE,339,FIRST.block_id)
@@ -213,9 +217,9 @@ def verify(checkout,head):
     old_data=runtime_at(repo,m.Identity(old.SOURCE,old.BLOB,old.SHA,old.SIZE,338,
                                       FIRST.block_id),head)
     base_data=runtime_at(repo,BASELINE,head)
-    previous_files={name:pinned(repo,old.EVIDENCE_COMMIT,head,old.PREFIX+name,digest)
+    previous_files={name:pinned(repo,HISTORICAL_EVIDENCE_COMMIT,head,old.PREFIX+name,digest)
                     for name,digest in old.PINNED.items()}
-    previous_delta=pinned(repo,old.EVIDENCE_COMMIT,head,old.PREFIX+"FINAL-DELTA.json",
+    previous_delta=pinned(repo,HISTORICAL_EVIDENCE_COMMIT,head,old.PREFIX+"FINAL-DELTA.json",
                           PREVIOUS_DELTA_SHA)
     files={name:pinned(repo,EVIDENCE_COMMIT,head,PREFIX+name,digest)
            for name,digest in PINNED.items()}
