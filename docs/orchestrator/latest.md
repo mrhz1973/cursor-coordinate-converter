@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: GIS-ARTIFACT-RELEASE-A candidato integrato, Mac intake/static/evidenze 17/14/4 PASS scoped, sandbox Linux locale 64/64 PASS scoped, pipeline reale GitHub+HTTP locale publish338/rollback337 esatti. PRODUCTION_CHANNEL_BLOCKED; staging VPS e nuovo probe remoto rifiutati, installer amministrativo non qualificato. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. Build337 attiva all'ultimo status, 338 candidata invariata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Candidato integrato](../hosting/gis-runtime-artifact/INTEGRATION-CANDIDATE.md) · [Rapporto](evidence/2026-12-11-artifact-pipeline-integration/REPORT.md) · [Inbox](inbox/2026-12-11_1301_riepilogo_gis-artifact-pipeline-integration.md). NEXT qualifica effettiva trust/trasporto/entrypoint, inventario/review, canale amministrativo consentito, parità origin e isolamento produzione; non ripetere test locali senza delta, nessun bypass. Task commit 985a97baef519f2c94af23ed4ec970e71709638c verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: GIS-ARTIFACT-RELEASE-A, publisher candidato non privilegiato implementato; 33/12/14 test PASS scoped Mac, integrazione locale GitHub reale 338 e rollback 337 esatti. Linux staging BLOCKED, suite NON eseguite; baseline GET Mac HTTP 337 esatta/HTTPS non verificata. Trust emittente/intake/entrypoint e produzione non qualificati. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. Build337 LIVE, 338 candidata invariata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Publisher](../hosting/gis-runtime-artifact/PUBLISHER-CANDIDATE.md) · [Rapporto](evidence/2026-12-11-artifact-publisher-candidate/REPORT.md) · [Inbox](inbox/2026-12-11_1233_riepilogo_gis-artifact-publisher-candidate.md). NEXT inventario effettivo e trust, review sicurezza, qualifica Linux consentita, readiness/parità origin, gate amministrativo; nessun bypass. Task commit 3fe72c7f586d5a75ad27bd087caecedbc12df6e6 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
