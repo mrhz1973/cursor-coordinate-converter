@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026 16:24 UTC: authority permanente candidata con firma indipendente Ed25519 e source issuer-owned no-checkout, binding HEAD/expiry e timer non attivato; unico test integrato 1/1 PASS scoped, inventory 20 hash. Nessuna credenziale reale, approvazione, modifica VPS o deploy. ARTIFACT_DURABLE_AUTHORITY_CANDIDATE_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED (trust e qualifica effettivi) / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-durable-authority/REPORT.md) · [Inbox](inbox/2026-12-11_1624_riepilogo_gis-artifact-durable-authority.md). NEXT come FRONTIER. Task 9022472af1d26c39e4e6ec6f211d9db92e3d2217, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 16:14 UTC: candidato lifecycle sorgente, una fixture Git integrata 1/1 PASS scoped, decisioni cutover proposte. Nessun accesso VPS, integrazione produzione ancora aperta. SOURCE_REF_LIFECYCLE_FIXTURE_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-source-lifecycle/REPORT.md) · [Inbox](inbox/2026-12-11_1614_riepilogo_gis-artifact-source-lifecycle.md). NEXT come FRONTIER. Task cc661ad341b428eef644b43a6255fe2c72fa1a1d, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
