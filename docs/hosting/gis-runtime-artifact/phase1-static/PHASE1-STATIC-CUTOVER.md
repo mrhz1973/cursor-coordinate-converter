@@ -19,3 +19,8 @@ L'amministratore proprietario esamina questo nuovo intervento statico e opera ne
 ## Fase 2
 
 Il candidato completo GIS-ARTIFACT-RELEASE-A resta separatamente HOLD: qualificazione del canale amministrativo per l'automazione, nuova autorità indipendente, transizione legacy con rollback, publisher/servizi reali. Solo dopo i gate della fase 2 è ammissibile Build339. Build340 resta sviluppo isolato. Nessuna modifica agli altri servizi o alle credenziali. FRONTIER unica LIVE STATE.
+
+
+## Esito effettivo 12/12/2026
+
+L'operatore ha eseguito lo script verificato. Attivazione statica, rollback service-ready e riattivazione finale confermati. Verifica indipendente via SSH ordinaria: PID 87178, DynamicUser=yes, directory nuova, hash Build337 e drop-in esatti; proxy HTTPS stesso PID precedente. Parità client HTTP/HTTPS con curl nativo, TLS verificato, byte/hash identici; quattro asset e NOTICE HTTP corretti, superficie privata negata, 404 HTTPS storici mantenuti. Prima prova Python incompleta per trasporto e trust store, controllo residuo nativo riuscito. Ricevuta mostrata si ferma nel pager dopo i confronti dello script, exit finale non acquisito; nessuna nuova attestazione endpoint durante rollback. Fase 1 operativa nel perimetro verificato, non qualifica della fase 2. [Rapporto](../../../orchestrator/evidence/2026-12-12-artifact-static-phase1-live/REPORT.md).

@@ -1,0 +1,61 @@
+{
+  "schema": "TMAR_GIS_PHASE1_LIVE_RECEIPT_V1",
+  "entry_head": "d200481877e63e24118b47e5b9b548e81981b306",
+  "activation_utc": "2026-12-11T21:52:23Z",
+  "operator": {
+    "script_hash_verified": true,
+    "legacy_pid": 2192953,
+    "first_static_pid": 86736,
+    "rollback_legacy_pid": 86963,
+    "final_static_pid": 87178,
+    "uid": 64110,
+    "rollback_service_ready": true,
+    "terminal_pager_truncated": true,
+    "final_exit_observed": false
+  },
+  "ssh": {
+    "exit": 0,
+    "active": true,
+    "dynamic_user": true,
+    "working_directory": "/opt/tmar-gis-static-phase1",
+    "main_pid": 87178,
+    "proxy_pid": 971044,
+    "runtime_sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "dropin_sha256": "f53ebc94dc5b5cf5dfd8e2eab0fba3f4a506a63efd7df27fc0500bdd5b542ab0"
+  },
+  "client": {
+    "first_attempt": {
+      "passed": 8,
+      "total": 14,
+      "http_runtime_received_bytes": 2376180,
+      "https": "CERTIFICATE_VERIFY_FAILED Python trust store"
+    },
+    "residual": {
+      "passed": 6,
+      "total": 6,
+      "http": {
+        "status": 200,
+        "exit": 0,
+        "bytes": 11557899,
+        "seconds": 10.71205
+      },
+      "https": {
+        "status": 200,
+        "exit": 0,
+        "bytes": 11557899,
+        "wire_bytes": 2830670,
+        "seconds": 3.462613,
+        "tls_verify_result": 0
+      },
+      "same_baseline_sha256": true,
+      "https_assets_404": 4
+    },
+    "http_assets_exact": 4,
+    "http_notice_exact": true,
+    "http_denied_paths": 3,
+    "rollback_endpoint_parity_observed": false
+  },
+  "hosted_actions": 0,
+  "phase2_completed": false,
+  "release_339_authorized": false
+}
