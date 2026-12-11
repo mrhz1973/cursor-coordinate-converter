@@ -1,6 +1,6 @@
 # GIS-ARTIFACT-RELEASE-A — protocollo di pubblicazione e modello di riferimento
 
-**Stato:** modello di riferimento, prova locale e publisher candidato qualificati scoped; nessuna installazione, Linux/produzione non qualificati. La [casa canonica del contratto](CONTRACT.md) e FRONTIER governano il gate. Non è un helper amministrativo, un programma di deploy o un nuovo Dev Method.
+**Stato:** candidato integrato e qualificato localmente scoped; portabilità Linux sandbox scoped, produzione non qualificata e nessuna installazione. La [casa canonica del contratto](CONTRACT.md) e FRONTIER governano il gate. Non è un helper amministrativo, un programma di deploy o un nuovo Dev Method.
 
 ## Separazione delle autorità
 
@@ -39,3 +39,5 @@ La nota IGM è riferita nel testo di attribuzione del monolite; conservare attri
 - Prima di migrare: mantenere Build337 esatta, verifica parità degli origin e asset, assenza regressioni e ripristino provato; solo successivamente rilascio 338 tramite nuovo canale qualificato. Nessuna modifica a VPS, runtime, proxy, ACL, credenziali o servizi nel presente pass.
 
 Evidenza: [report](../../orchestrator/evidence/2026-12-11-artifact-publication-model/REPORT.md), [risultati](../../orchestrator/evidence/2026-12-11-artifact-publication-model/RESULTS.json). Il precedente candidato v3 una tantum resta non prioritario e non installato; ADMIN_INSTALLER_TEST_BLOCKED rimane aperto.
+
+Aggiornamento 11/12: [integrazione candidato](INTEGRATION-CANDIDATE.md), con parser frame, static backend, verifica evidenze, pipeline locale reale e 64/64 test Linux sandbox scoped. Il precedente staging VPS e installatore amministrativo restano bloccati, nessun bypass.

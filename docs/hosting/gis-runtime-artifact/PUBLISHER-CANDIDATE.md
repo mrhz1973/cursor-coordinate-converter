@@ -1,6 +1,6 @@
 # GIS-ARTIFACT-RELEASE-A — publisher non privilegiato candidato
 
-**Stato:** implementato e qualificato localmente scoped su macOS, non qualificato Linux/produzione e non installato. [Contratto](CONTRACT.md), [protocollo](PUBLICATION-PROTOCOL.md), FRONTIER e [risultati](../../orchestrator/evidence/2026-12-11-artifact-publisher-candidate/RESULTS.json) governano i rispettivi gate.
+**Stato:** implementato e qualificato localmente scoped su macOS; successivo sandbox Linux locale 33/33 publisher PASS scoped, produzione non qualificata e non installata. [Contratto](CONTRACT.md), [protocollo](PUBLICATION-PROTOCOL.md), FRONTIER e [risultati](../../orchestrator/evidence/2026-12-11-artifact-publisher-candidate/RESULTS.json) governano i rispettivi gate.
 
 ## Componenti effettivi e limiti
 
@@ -30,3 +30,5 @@ Recovery legge solo journal e identità attese: rifiuta contenuto inatteso, back
 33/33 publisher (processi reali distinti per concorrenza e interruzioni), 12/12 Git authority, 14/14 readiness, tutti scoped macOS; le prove di autorità/release approval e parte endpoint sono fixture. Integrazione reale GitHub + filesystem locale: pubblicazione esatta 338 e ripristino esatto 337, con record di approvazione e readiness sintetici. GET reale baseline dal Mac: HTTP 200/hash e byte 337 esatti; HTTPS nessuna risposta utilizzabile (status 0), readiness congiunta NON PASS. Non dedurre indisponibilità universale o attribuire QA LIVE. Linux preliminare read-only disponibile, staging test bloccato dalla piattaforma prima di ricevuta; suite Linux NON eseguite. Nessuna VM Linux già disponibile attestata sui client esaminati. Nessuna ripetizione tramite altro canale.
 
 NEXT: review di sicurezza indipendente o prevista dal metodo, completamento inventario effettivo e trust/approvazione/intake/entrypoint, qualifica Linux isolata attraverso percorso consentito, verifica effettiva dei due origin e gate amministrativo separato; poi soltanto migrazione Build337 e prova parità/rollback prima di distribuire 338. ADMIN_INSTALLER_TEST_BLOCKED precedente non risolto, nessun bypass. Il codice non è un percorso alternativo autorizzato di deploy. Non applicare ACL, firewall, chiavi o configurazioni di servizi. Tutti i PASS sono limitati ai perimetri dichiarati.
+
+**Aggiornamento integrazione 11/12:** [candidato applicativo integrato](INTEGRATION-CANDIDATE.md). Parser, static backend e verificatore evidenze implementati; pipeline locale reale PASS scoped e 64/64 test sandbox Linux, distinti dai test VPS non eseguiti. Restano trust reale, trasporto autenticato/entrypoint, inventario e qualifica amministrativa/produzione.

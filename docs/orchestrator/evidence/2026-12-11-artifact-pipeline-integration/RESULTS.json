@@ -1,0 +1,231 @@
+{
+  "code_sha256": {
+    "release_intake.py": "f2656b16db247ff4e1a3e2fd16ef67d6f9d704ed4215f2dbc4412bd7416f1d42",
+    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "test_release_intake.py": "cc583eaabc31c49d5df78483e3940950459694f88d6a8a5703db48e7914a0a34",
+    "test_static_runtime.py": "f9ce2094b6563a906746ad97cb3cc4f00cf9a34e5fc995a3aac148b958b2338f",
+    "test_verify_build338_evidence.py": "035258d9744111eaff2cb5c1e57d558ad188f1044cafd118d6eb23b47b56fb18",
+    "verify_build338_evidence.py": "b3473d0a18046525f02d7d8d114b3f9128929cc817f251db2cbc98ca9a75546e",
+    "verify_release_pipeline.py": "3b10c9148b84423baa84c6005f4f9cc939e689713e7a2c1ae0ac785fb9d0c578"
+  },
+  "deploy": false,
+  "evidence_commit": "de700aec286c96ac50c10f8ffaf5612f73a3e",
+  "historical_evidence_verification": {
+    "external_review": "PENDING_POST_HOC",
+    "finalization": 8,
+    "hud": 26,
+    "inline_syntax_receipt": 2,
+    "new_candidate_qa_run": false,
+    "pinned_files": 10,
+    "release_authorized": false,
+    "result": "PASS_SCOPED",
+    "review": "GPT_SUBSTITUTE_PASS_SCOPED",
+    "zoom_suites": 4
+  },
+  "independent_review": false,
+  "linux_sandbox": {
+    "excluded": [
+      "Linux VPS configuration and account isolation",
+      "production service deployment",
+      "administrator installer",
+      "actual TLS/gateway parity",
+      "power loss durability",
+      "Git adapter and readiness adapter Linux suites not run in this pass"
+    ],
+    "scope": "separate local Linux sandbox, no VPS access, Python 3.13.5, test process unprivileged oai; exact source SHA256 checked before running",
+    "source_hashes": {
+      "artifact_publisher.py": "0cf78f889f6ff95515557ef610e9ba3df77a2a061ada62e4c00dd129f81fdaba",
+      "publication_model.py": "a58bf6b3a10d0f3860e8595e2300fe613c7062fb22578ec59d9f53765b3fe034",
+      "release_intake.py": "f2656b16db247ff4e1a3e2fd16ef67d6f9d704ed4215f2dbc4412bd7416f1d42",
+      "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+      "test_artifact_publisher.py": "1627b23235d2ec3d5e1c106c261419e53f42d1de6badaf82e62997a0b231c406",
+      "test_release_intake.py": "cc583eaabc31c49d5df78483e3940950459694f88d6a8a5703db48e7914a0a34",
+      "test_static_runtime.py": "f9ce2094b6563a906746ad97cb3cc4f00cf9a34e5fc995a3aac148b958b2338f"
+    },
+    "suites": {
+      "test_artifact_publisher.py": {
+        "cases": [
+          "test_publish_exact",
+          "test_denied_approval",
+          "test_missing_approval",
+          "test_tampered_evidence",
+          "test_untrusted_manifest_approval",
+          "test_tampered_payload",
+          "test_duplicate_approval_json",
+          "test_bad_current_bytes",
+          "test_active_symlink",
+          "test_active_hardlink",
+          "test_approval_symlink",
+          "test_approval_hardlink",
+          "test_approval_wrong_mode",
+          "test_private_directory_mode",
+          "test_public_directory_mode",
+          "test_public_directory_symlink",
+          "test_existing_bad_backup",
+          "test_head_drift_before_switch_and_recover",
+          "test_approval_changes_before_switch",
+          "test_failed_readiness_rolls_back",
+          "test_readiness_exception_retains_journal",
+          "test_rollback_readiness_fail_keeps_journal",
+          "test_backup_changes_before_commit",
+          "test_baseline_not_ready",
+          "test_no_journal",
+          "test_lock_contention_real_process",
+          "test_process_exit_before_switch",
+          "test_process_exit_after_switch_before_commit",
+          "test_process_exit_after_commit",
+          "test_recovery_refuses_unexpected_active",
+          "test_recovery_refuses_bad_backup",
+          "test_recovery_refuses_bad_journal",
+          "test_pending_journal_rejects_another_release"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 33,
+        "tests_total": 33
+      },
+      "test_release_intake.py": {
+        "cases": [
+          "test_exact_frame",
+          "test_short_reads",
+          "test_wrong_version",
+          "test_short_header",
+          "test_huge_manifest",
+          "test_huge_payload",
+          "test_truncated_payload",
+          "test_trailing_bytes",
+          "test_duplicate_json",
+          "test_invalid_utf8_manifest",
+          "test_excessive_json_nesting",
+          "test_wrong_frame_length",
+          "test_wrong_hash",
+          "test_extra_destination",
+          "test_self_approval",
+          "test_wrong_filename",
+          "test_extra_operation"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 17,
+        "tests_total": 17
+      },
+      "test_static_runtime.py": {
+        "cases": [
+          "test_runtime_and_query",
+          "test_head_exact_length",
+          "test_four_assets",
+          "test_unrelated_paths_not_exposed",
+          "test_ambiguous_request_target_rejected",
+          "test_post_rejected",
+          "test_atomic_runtime_switch",
+          "test_runtime_symlink_rejected",
+          "test_runtime_hardlink_rejected",
+          "test_runtime_writable_mode_rejected",
+          "test_asset_symlink_rejected",
+          "test_asset_missing_rejected",
+          "test_root_unsafe_mode_rejected",
+          "test_asset_directory_symlink_rejected"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 14,
+        "tests_total": 14
+      }
+    },
+    "tests_passed": 64,
+    "tests_total": 64
+  },
+  "macos": {
+    "scope": "unprivileged local fixture",
+    "suites": {
+      "test_release_intake.py": {
+        "cases": [
+          "test_exact_frame",
+          "test_short_reads",
+          "test_wrong_version",
+          "test_short_header",
+          "test_huge_manifest",
+          "test_huge_payload",
+          "test_truncated_payload",
+          "test_trailing_bytes",
+          "test_duplicate_json",
+          "test_invalid_utf8_manifest",
+          "test_excessive_json_nesting",
+          "test_wrong_frame_length",
+          "test_wrong_hash",
+          "test_extra_destination",
+          "test_self_approval",
+          "test_wrong_filename",
+          "test_extra_operation"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 17,
+        "tests_total": 17
+      },
+      "test_static_runtime.py": {
+        "cases": [
+          "test_runtime_and_query",
+          "test_head_exact_length",
+          "test_four_assets",
+          "test_unrelated_paths_not_exposed",
+          "test_ambiguous_request_target_rejected",
+          "test_post_rejected",
+          "test_atomic_runtime_switch",
+          "test_runtime_symlink_rejected",
+          "test_runtime_hardlink_rejected",
+          "test_runtime_writable_mode_rejected",
+          "test_asset_symlink_rejected",
+          "test_asset_missing_rejected",
+          "test_root_unsafe_mode_rejected",
+          "test_asset_directory_symlink_rejected"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 14,
+        "tests_total": 14
+      },
+      "test_verify_build338_evidence.py": {
+        "cases": [
+          "test_original_evidence",
+          "test_each_tampered_file_rejected",
+          "test_missing_file_rejected",
+          "test_extra_file_rejected"
+        ],
+        "result": "PASS_SCOPED",
+        "tests_passed": 4,
+        "tests_total": 4
+      }
+    }
+  },
+  "observed_main": "0c61f8e5853e2622d049a9106c415db9b7df240c",
+  "pipeline": {
+    "release_authorized": false,
+    "results": [
+      {
+        "assets_verified": 4,
+        "case": "PUBLISH",
+        "private_paths_denied": 6,
+        "result": "PASS_SCOPED",
+        "served_bytes": 11562774,
+        "served_sha256": "ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0"
+      },
+      {
+        "assets_verified": 4,
+        "case": "ROLLBACK",
+        "private_paths_denied": 6,
+        "result": "PASS_SCOPED",
+        "served_bytes": 11557899,
+        "served_sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960"
+      }
+    ],
+    "scope": "real GitHub source/evidence and local loopback HTTP, actual filesystem publisher and framed intake; synthetic approval and HTTPS readiness"
+  },
+  "production_mutations": false,
+  "recorded_at_utc": "2026-12-11T13:00:22+00:00",
+  "runtime_sha256": "ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0",
+  "source_commit": "233ac011228d39ec6dfe1bf68bc461d5920d8ce8",
+  "vps": {
+    "admin_installer": "BLOCKED, not run again",
+    "gis_service": "python3 -m http.server 8000, Tailscale bind, checkout under root; User/Group unset, DynamicUser=no, NoNewPrivileges=no, PrivateTmp=no, ProtectHome=no, ProtectSystem=no, PID 2192953, no drop-in",
+    "https_proxy": "active, DynamicUser=yes, ProtectHome=yes, ProtectSystem=strict, NoNewPrivileges=yes, PID 971044",
+    "last_attested_status": "Build337 active, HEAD 02b5a7b80305057300b66047eaa940a59127281e, SHA256 40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "last_read_only_endpoint_probe": "BLOCKED_BEFORE_RECEIPT; no new HTTP/HTTPS result",
+    "previous_remote_staging": "BLOCKED, no suite executed"
+  }
+}
