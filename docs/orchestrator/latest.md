@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026, richiesta ore 20:03 UTC: priorità migrazione riconfermata. Verifica consenso applicativo RDC Windows: nessun consenso pendente risolutivo, impostazioni invariate. Accesso ordinario distinto da qualifica amministrativa. Nessuna nuova operazione VPS o test ripetitivo; migrazione non eseguita. PRODUCTION_CHANNEL_BLOCKED / LEGACY_CHANNEL_TRANSITION_REQUIRED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-admin-blocker/REPORT.md) · [Inbox](inbox/2026-12-11_2003_riepilogo_gis-artifact-admin-blocker.md). NEXT come FRONTIER. Task dd8ef12bbeb75c8b7bb5af9a0a9a2ee9442e92a5; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 19:28 UTC: autorità candidata riallineata alla Build339 esatta, rifiuto 338 superseded e pin obbligatori verificati su Git reale; unico caso integrato 1/1 PASS scoped dopo correzione del ref storico abbreviato (primo tentativo ERROR). Firma/migrazione mock nel percorso decisione in memoria, readiness sintetica, firma invalida respinta dal guard reale. Inventory 21 file, nessuna modifica monolite, VPS, chiavi o approvazioni. RELEASE_AUTHORITY_REPIN_339_PASS_SCOPED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / LEGACY_CHANNEL_TRANSITION_REQUIRED / PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-first-release-339/REPORT.md) · [Inbox](inbox/2026-12-11_1928_riepilogo_gis-artifact-first-release-339.md). Task 8ebc058bf0bf42d273d2d547b23383b6fb834e67, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---

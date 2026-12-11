@@ -1,0 +1,5 @@
+# Pass operativo — richiesta 11/12/2026 20:03 UTC
+
+11/12/2026, richiesta ore 20:03 UTC: priorità migrazione riconfermata. Verifica consenso applicativo RDC Windows: nessun consenso pendente risolutivo, impostazioni invariate. Accesso ordinario distinto da qualifica amministrativa. Nessuna nuova operazione VPS o test ripetitivo; migrazione non eseguita. PRODUCTION_CHANNEL_BLOCKED / LEGACY_CHANNEL_TRANSITION_REQUIRED / TRUSTED_SOURCE_LIFECYCLE_REQUIRED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-artifact-admin-blocker/REPORT.md) · [Inbox](inbox/2026-12-11_2003_riepilogo_gis-artifact-admin-blocker.md). NEXT come FRONTIER. Task dd8ef12bbeb75c8b7bb5af9a0a9a2ee9442e92a5; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+Priorità migrazione: nessuna Build340. Serve procedura amministrativa supportata e consentita; review, manifest effettivo, trust indipendente e transizione legacy GIS-only; poi unico cutover 337 invariata con parità e rollback, e release 339 dopo gate.
