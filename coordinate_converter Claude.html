@@ -27176,9 +27176,9 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
 const APP_BUILD_ID = "GPS-REC-HUD-A";
-const APP_BUILD_DETAIL = "REC mobile: comandi e campionamento; continuità zoom out da cache.";
+const APP_BUILD_DETAIL = "REC mobile: apertura senza sensori; continuità zoom out da cache.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 338;
+const APP_BUILD_NUM = 339;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111741,7 +111741,6 @@ const tmarGpsIntegration=(()=>{
      if(!d.open){const gis=document.body.classList.contains("gis-mode");d.setAttribute("aria-modal",gis?"false":"true");if(gis)d.show();else d.showModal();gisPanelApplyLayout(d,gpsRecorderPanelOpts())}
      gisPanelBringToFront(d);refreshPanelScale();applyDock();
    }
-   enableCompassForRecorder();
     if(current?.status==="stopped")$("gpsRecorderBody").scrollTop=0;
     if(recenter){
      const p=currentCenterFix();
