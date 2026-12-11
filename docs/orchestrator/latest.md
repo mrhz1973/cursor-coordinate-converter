@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: GIS-ARTIFACT-RELEASE-A, publisher candidato non privilegiato implementato; 33/12/14 test PASS scoped Mac, integrazione locale GitHub reale 338 e rollback 337 esatti. Linux staging BLOCKED, suite NON eseguite; baseline GET Mac HTTP 337 esatta/HTTPS non verificata. Trust emittente/intake/entrypoint e produzione non qualificati. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD. Build337 LIVE, 338 candidata invariata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Publisher](../hosting/gis-runtime-artifact/PUBLISHER-CANDIDATE.md) · [Rapporto](evidence/2026-12-11-artifact-publisher-candidate/REPORT.md) · [Inbox](inbox/2026-12-11_1233_riepilogo_gis-artifact-publisher-candidate.md). NEXT inventario effettivo e trust, review sicurezza, qualifica Linux consentita, readiness/parità origin, gate amministrativo; nessun bypass. Task commit 3fe72c7f586d5a75ad27bd087caecedbc12df6e6 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: GIS-ARTIFACT-RELEASE-A; 37/37 modello in memoria + 11/11 fixture HTTP locale scoped, quattro asset fissi identificati (HTTP hash esatti, HTTPS 404 preesistenti). Publisher di produzione e autorità non ancora implementati/qualificati. INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD; Build337 LIVE, 338 candidata invariata. [Contratto](../hosting/gis-runtime-artifact/CONTRACT.md) · [Protocollo](../hosting/gis-runtime-artifact/PUBLICATION-PROTOCOL.md) · [Evidenza](evidence/2026-12-11-artifact-publication-model/REPORT.md) · [Inbox](inbox/2026-12-11_1212_riepilogo_gis-artifact-publication-model.md). NEXT inventario completo, contratto concreto autorità/publisher, implementazione, review e qualifica Linux/canale amministrativo consentito; nessun bypass. Task commit 846231685fe9bb068f945f79240345e1adff1f61 verificato prima del container; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
