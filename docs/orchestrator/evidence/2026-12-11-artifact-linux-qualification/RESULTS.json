@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-11",
+  "last_observed_utc": "2026-12-11T15:12:35.2793657Z",
+  "source_head": "6e1e620b7eef22552ddb07945ac8375e3f71c2f1",
+  "qualification_branch": "qualification/gis-artifact-linux-20261211",
+  "linux_delta": {
+    "status": "PASS_SCOPED",
+    "counts": {
+      "model": 38,
+      "publisher": 35,
+      "approval_boundary": 14,
+      "intake": 17,
+      "total": 104,
+      "skip": 0
+    },
+    "run": 48810091866,
+    "job": 150070845686,
+    "harness_commit": "cef26e8b45d648400b481e2bf6794e899b0f65d4",
+    "prior_failed_run": 48809873310,
+    "prior_failure": "multiprocessing spawn stdin harness"
+  },
+  "uid_fixture": {
+    "status": "PASS_SCOPED",
+    "run": 48810874772,
+    "job": 150073590948,
+    "harness_commit": "455769b16517f9f646435cd2434ebdf9b1220d64",
+    "prior_failed_run": 48810669220,
+    "prior_failure": "authority ancestor not protected; /opt mode 0777; moved fixture only",
+    "checks": [
+      "publisher_foreign_uid_read_only_and_synthetic_publish",
+      "static_distinct_uid_read_only_and_private_denial",
+      "proposer_cannot_modify_public_or_access_private_authority",
+      "synthetic_authority_records_unchanged"
+    ],
+    "production_authority": false
+  },
+  "production": {
+    "status": "PRODUCTION_CHANNEL_BLOCKED",
+    "migration": "INFRA_MIGRATION_NOT_QUALIFIED",
+    "deploy": "HOLD",
+    "vps_operations_this_pass": 0,
+    "runtime_last_attested_live": 337,
+    "candidate": 338
+  }
+}
