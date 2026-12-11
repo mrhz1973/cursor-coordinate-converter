@@ -1,4 +1,4 @@
-name: GIS artifact Linux qualification (isolated)
+name: GIS artifact Linux UID boundary (isolated fixture)
 on:
   push:
     branches:
@@ -6,12 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  unit-tests:
+  uid-fixture:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    defaults:
-      run:
-        shell: bash
     steps:
       - name: Checkout immutable candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -19,29 +16,115 @@ jobs:
           ref: '6e1e620b7eef22552ddb07945ac8375e3f71c2f1'
           persist-credentials: false
           sparse-checkout: docs/hosting/gis-runtime-artifact
-      - name: Verify source and run unprivileged tests
+      - name: Test real kernel UID separation using synthetic records only
+        shell: bash
         working-directory: docs/hosting/gis-runtime-artifact
         run: |
           set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$(git rev-parse HEAD)" = "6e1e620b7eef22552ddb07945ac8375e3f71c2f1"
           test "$(id -u)" -ne 0
-          python3 --version
-          uname -srm
-          sha256sum -c <<'HASHES'
-          2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f  artifact_publisher.py
-          917fa46b35951529c5258aa87c3fa719052912df3badf777d0ee6ac9c6156645  fixture_approval.py
-          8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d  publication_model.py
-          e1626fe29caa3a6ef817577d63a27fa18710411dd5c38aef1b18220823426142  test_approval_boundary.py
-          3c6ab4e3bdbe8eeef04f7b9173036eb3e6a2494a61993d9d8427bd5957d1c79b  test_artifact_publisher.py
-          085925f65e9c07cb7f3daf2ebb99f067e7bcfa8661d9569dec0b3cec55a56da5  test_publication_model.py
-          HASHES
-          log="$(mktemp)"
-          trap 'rm -f "$log"' EXIT
-          for pair in test_publication_model:38 test_artifact_publisher:35 test_approval_boundary:14 test_release_intake:17; do
-            module="${pair%:*}"
-            expected="${pair#*:}"
-            python3 -m unittest -v "$module" 2>&1 | tee "$log"
-            grep -Eq "^Ran ${expected} tests in " "$log"
-            grep -qx 'OK' "$log"
-            printf 'PASS_SCOPED %s %s/%s\n' "$module" "$expected" "$expected"
+          # Only existing identities in a disposable hosted CI runner.
+          # No users/groups, ACLs, mounts, services, network endpoints, or VPS changes.
+          test "$(printf '%s\n' 0 "$(id -u www-data)" "$(id -u daemon)" "$(id -u nobody)" | sort -u | wc -l)" -eq 4
+          src="$(mktemp -d)"
+          root="$(sudo -n mktemp -d /opt/tmar-gis-uid-fixture.XXXXXX)"
+          case "$root" in /opt/tmar-gis-uid-fixture.*) ;; *) exit 2;; esac
+          trap 'sudo -n rm -rf -- "$root"; rm -rf -- "$src"' EXIT
+          python3 - "$src" <<'PY'
+          import sys
+          from pathlib import Path
+          from dataclasses import asdict
+          import artifact_publisher as p
+          from test_artifact_publisher import OLD, make_approval, EVIDENCE_BYTES
+          d = Path(sys.argv[1])
+          (d / "approved.json").write_bytes(p.encoded(make_approval()))
+          (d / "evidence.json").write_bytes(EVIDENCE_BYTES)
+          (d / "current.json").write_bytes(p.encoded(asdict(OLD.identity)))
+          (d / "runtime.html").write_bytes(OLD.content)
+          PY
+          cat >"$src/check.py" <<'PY'
+          import os, sys
+          from pathlib import Path
+          from dataclasses import asdict
+          import artifact_publisher as p
+          import static_runtime as st
+          from test_artifact_publisher import OLD, NEW, MANIFEST, Authority, proof
+          root = Path(sys.argv[1])
+          role = sys.argv[2]
+          authority = root / "authority"
+          state = root / "state"
+          active = state / "public" / p.RUNTIME
+          private = state / "private"
+          def denied(path, flags):
+              try:
+                  fd = os.open(path, flags | os.O_NOFOLLOW, 0o600)
+              except PermissionError:
+                  return
+              os.close(fd)
+              raise AssertionError(f"unexpected access: {path.name}")
+          assert os.geteuid() != 0
+          if role == "publisher":
+              reader = p.ProtectedApprovalReader(str(authority), 0)
+              approval = reader()
+              assert approval.identity == NEW.identity and approval.baseline == OLD.identity
+              denied(authority / "approved.json", os.O_WRONLY)
+              denied(authority / "evidence.json", os.O_WRONLY)
+              denied(authority / "unexpected", os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+              pub = p.Publisher(state, Authority(), proof, reader)
+              assert pub.publish(MANIFEST, NEW.content) == "TECHNICAL_RELEASE_VERIFIED"
+              assert active.read_bytes() == NEW.content
+              assert p.decoded((private / p.STATE).read_bytes()) == asdict(NEW.identity)
+              assert not (private / p.JOURNAL).exists()
+              print("PASS_SCOPED publisher_foreign_uid_read_only_and_synthetic_publish")
+          elif role == "static":
+              assert os.geteuid() != int(sys.argv[3])
+              files = st.StaticFiles(state / "public", int(sys.argv[3]))
+              try:
+                  assert files.read(st.RUNTIME_PATH)[0] == NEW.content
+                  try:
+                      files.read("/.git/config")
+                  except FileNotFoundError:
+                      pass
+                  else:
+                      raise AssertionError("private path served")
+              finally:
+                  files.close()
+              denied(active, os.O_WRONLY)
+              denied(state / "public" / "unexpected", os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+              denied(private / p.STATE, os.O_RDONLY)
+              denied(authority / "approved.json", os.O_RDONLY)
+              print("PASS_SCOPED static_distinct_uid_read_only_and_private_denial")
+          elif role == "proposer":
+              denied(authority / "approved.json", os.O_RDONLY)
+              denied(authority / "approved.json", os.O_WRONLY)
+              denied(private / p.STATE, os.O_RDONLY)
+              denied(active, os.O_WRONLY)
+              denied(state / "public" / "unexpected", os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+              print("PASS_SCOPED proposer_cannot_modify_public_or_access_private_authority")
+          else:
+              raise AssertionError("unknown fixture role")
+          PY
+          sudo -n chmod 0755 "$root"
+          sudo -n install -d -o root -g root -m 0755 "$root/code"
+          sudo -n install -d -o root -g www-data -m 0750 "$root/authority"
+          sudo -n install -d -o www-data -g www-data -m 0755 "$root/state" "$root/state/public" "$root/state/public/assets"
+          sudo -n install -d -o www-data -g www-data -m 0700 "$root/state/private"
+          for f in artifact_publisher.py publication_model.py static_runtime.py test_artifact_publisher.py fixture_approval.py; do
+            sudo -n install -o root -g root -m 0444 "$f" "$root/code/$f"
+            cmp "$f" "$root/code/$f"
           done
+          sudo -n install -o root -g root -m 0444 "$src/check.py" "$root/code/check.py"
+          sudo -n install -o root -g www-data -m 0640 "$src/approved.json" "$root/authority/approved.json"
+          sudo -n install -o root -g www-data -m 0640 "$src/evidence.json" "$root/authority/evidence.json"
+          sudo -n install -o www-data -g www-data -m 0600 "$src/current.json" "$root/state/private/current.json"
+          sudo -n install -o www-data -g www-data -m 0644 "$src/runtime.html" "$root/state/public/coordinate_converter Claude.html"
+          test "$(stat -c %d "$root/state/public")" = "$(sudo -n stat -c %d "$root/state/private")"
+          pub_uid="$(id -u www-data)"
+          sudo -n -u www-data /usr/bin/python3 -B "$root/code/check.py" "$root" publisher "$pub_uid"
+          sudo -n -u daemon /usr/bin/python3 -B "$root/code/check.py" "$root" static "$pub_uid"
+          sudo -n -u nobody /usr/bin/python3 -B "$root/code/check.py" "$root" proposer "$pub_uid"
+          sudo -n cmp "$src/approved.json" "$root/authority/approved.json"
+          sudo -n cmp "$src/evidence.json" "$root/authority/evidence.json"
+          echo 'PASS_SCOPED synthetic_authority_records_unchanged'
