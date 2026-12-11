@@ -1,0 +1,44 @@
+name: GIS first-release 339 verification (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-first-release-339-20261211
+permissions:
+  contents: read
+jobs:
+  repin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Single integrated first-release verification
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(id -u)" -ne 0
+          root="$(mktemp -d)"
+          trap 'git worktree remove --force "$root/source" >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
+          test "$(git rev-parse refs/remotes/origin/main)" = 'bcc1bb2a13ad17ee8218a59b70ddfc8dfb40e397'
+          if ! git show-ref --verify --quiet refs/heads/main; then
+            git branch main refs/remotes/origin/main
+          fi
+          test "$(git rev-parse refs/heads/main)" = 'bcc1bb2a13ad17ee8218a59b70ddfc8dfb40e397'
+          git worktree add --no-checkout "$root/source" main
+          export TMAR_FIXTURE_SOURCE="$root/source"
+          export TMAR_FIXTURE_MAIN='bcc1bb2a13ad17ee8218a59b70ddfc8dfb40e397'
+          python3 -m unittest -v test_build339_first_release
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path(".")
+          manifest=json.loads((root/"production-candidate/MANIFEST.json").read_text())
+          for name in manifest["code_files"]+["production-candidate/units/"+f for f in manifest["unit_files"]]:
+              print("CANDIDATE_SHA256",hashlib.sha256((root/name).read_bytes()).hexdigest(),name)
+          print("TEST_SHA256",hashlib.sha256((root/"test_build339_first_release.py").read_bytes()).hexdigest())
+          PY
