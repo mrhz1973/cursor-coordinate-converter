@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE.
 
+11/12/2026 19:05 UTC: unico test mirato Pausa/minimizza/riapri, 3/3 PASS scoped su identico delta -31 byte; 11 controlli precedenti conservati. GPS disarmato, compass consentita nel REC visibile come da requisito 06/12, minimize disarma e riapertura passiva. Nessuna modifica al runtime canonico, nessuna promozione/deploy o review integrale. REC_COMPASS_FIX_DELTA_PASS_SCOPED / RELEASE_COMPOSITION_AND_FULL_REVIEW_REQUIRED / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-rec-compass-pause-qualification/REPORT.md) · [Inbox](inbox/2026-12-11_1905_riepilogo_gis-rec-compass-pause.md). NEXT come FRONTIER. Task 2740b7ec60e82f6af8f4603b0e505fa79a0493cb, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE.
+
 11/12/2026 18:55 UTC: ripresa prodotto su richiesta operatore; riprodotta su 338 una richiesta sintetica di permesso bussola all'apertura REC, GPS 0. Fix sperimentale -31 byte, 11 controlli completati PASS, Pausa TIMEOUT, suite INCOMPLETE. Delta routine accessibilità 16 metriche/3 stepper separato, QA non raggiunta. Monolite main invariato, nessun VPS o deploy. REC_COMPASS_OPEN_CONSENT_FINDING / REC_COMPASS_FIX_PARTIAL_11_CHECKS_PAUSE_INCOMPLETE / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-rec-consent-a11y-resumption/REPORT.md) · [Inbox](inbox/2026-12-11_1855_riepilogo_gis-rec-consent-a11y.md). NEXT come FRONTIER. Task 7be94fa9f4e39f30243f1f874b7a34933966be53, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---

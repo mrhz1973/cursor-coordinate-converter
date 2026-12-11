@@ -1,0 +1,5 @@
+# Pass operativo — 11/12/2026 19:05 UTC
+
+11/12/2026 19:05 UTC: unico test mirato Pausa/minimizza/riapri, 3/3 PASS scoped su identico delta -31 byte; 11 controlli precedenti conservati. GPS disarmato, compass consentita nel REC visibile come da requisito 06/12, minimize disarma e riapertura passiva. Nessuna modifica al runtime canonico, nessuna promozione/deploy o review integrale. REC_COMPASS_FIX_DELTA_PASS_SCOPED / RELEASE_COMPOSITION_AND_FULL_REVIEW_REQUIRED / REC_METRICS_A11Y_INCOMPLETE / PRODUCTION_CHANNEL_BLOCKED / DEPLOY HOLD. [Rapporto](evidence/2026-12-11-rec-compass-pause-qualification/REPORT.md) · [Inbox](inbox/2026-12-11_1905_riepilogo_gis-rec-compass-pause.md). NEXT come FRONTIER. Task 2740b7ec60e82f6af8f4603b0e505fa79a0493cb, ls-remote verificata; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+Consolidare il delta consenso bussola nello stesso GPS-REC-HUD-A con identità release coerente con pin/evidenze e review DELICATO integrale; preservare la Build338 storica immutata e non distribuirla non corretta. A11y separata. Non ripetere controlli già conclusi senza delta.
