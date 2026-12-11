@@ -1,0 +1,8 @@
+# GIS-ARTIFACT-RELEASE-A — preflight operatore e trasporto SSH
+
+Data UTC: 2026-12-11T14:26:47+00:00. [Evidenza](../evidence/2026-12-11-artifact-preflight-ssh/REPORT.md).
+
+1. Ricevuta manuale 14:20:03 UTC: HEAD VPS 02b5a7b80305057300b66047eaa940a59127281e, nessuna riga status riportata, Build337 e quattro asset hash Git 5/5 concordi, helper v2 hash esatto. Hash unità acquisito come baseline, layout proposto libero (quattro path/due utenti assenti). Baseline preliminare 39 servizi e 37 listener; necessaria nuova baseline pre-cutover.
+2. Test separato RDC Windows ordinario su richiesta operatore: OpenSSH, chiave esistente, strict host checking, BatchMode, sessione senza PTY con stdin/stdout interattivo. Identità tmar-gis-deploy, Linux, marker iniziale/finale ricevuti, exit0. SESSION_TRANSPORT_PASS_SCOPED. Nessun sudo, comando mutante, accesso root o nuova chiave. Sessione test chiusa. Non controllo della sessione amministrativa manuale.
+3. PRODUCTION_CHANNEL_BLOCKED precedente preservato: successo trasporto ordinario non qualifica operazioni amministrative/produzione. Nessuna nuova readiness HTTP/HTTPS, suite Linux VPS o installazione. NEXT autorità/trasporto autenticato di rilascio/entrypoint, review e manifest GIS-only, backup/rollback e parità produzione tramite percorso consentito. Nessuna ripetizione di prove locali senza delta, nessun bypass, nessun intervento sugli altri servizi. Build338 SHA256 ed5878f9d37eecc4aa4309bc7fed51609904e5636558a3da838ba0c9f39cb9d0 invariato, DEPLOY HOLD.
+4. Task commit e7da10454e5339270d2bc15fe9a3429b71c67a4a pubblicato e verificato; working tree pulito prima del container. F3 container PENDING_SELF_REFERENCE; verifica finale EXTERNAL_ONLY.

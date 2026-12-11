@@ -2,6 +2,16 @@
 
 > FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
 
+11/12/2026: preflight manuale 14:20 UTC verificato, runtime/asset 5/5 e helper v2 concordi, layout libero; test sessione SSH ordinaria interattiva RDC Windows PASS scoped, exit0. [Rapporto](evidence/2026-12-11-artifact-preflight-ssh/REPORT.md) · [Inbox](inbox/2026-12-11_1426_riepilogo_gis-artifact-preflight-ssh.md). NEXT qualifica reale del canale di rilascio, autorità, review e manifest GIS-only con rollback. PRODUCTION_CHANNEL_BLOCKED / INFRA_MIGRATION_NOT_QUALIFIED / DEPLOY HOLD preservati. Nessuna modifica VPS. Task e7da10454e5339270d2bc15fe9a3429b71c67a4a, container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
+
+---
+
+## Storico precedente — non LIVE STATE
+
+# TMAR GIS Tool — ultimo pass operativo
+
+> FRONTIER.md unica LIVE STATE. Evidenza/puntatore, non seconda fonte di stato.
+
 11/12/2026: predisposto preflight amministrativo manuale read-only, sintassi locale PASS, esecuzione VPS PENDING. [Piano §5](../hosting/gis-runtime-artifact/MIGRATION-PLAN.md#5-preflight-amministrativo-manuale--prossimo-pass) · [Inbox](inbox/2026-12-11_1358_riepilogo_gis-artifact-manual-preflight.md). NEXT ricevuta operatore e analisi; vincolo GIS-only, PRODUCTION_CHANNEL_BLOCKED e DEPLOY HOLD invariati. Task 5d73d911be4d6733dc233fd047ac4d8b3a0be854; container PENDING_SELF_REFERENCE, verifica finale EXTERNAL_ONLY.
 
 ---
