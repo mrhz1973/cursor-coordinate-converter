@@ -1,0 +1,33 @@
+name: GIS durable authority integrated delta (isolated)
+on:
+  push:
+    branches:
+      - qualification/gis-authority-lifecycle-20261211
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/hosting/gis-runtime-artifact
+      - name: Single integrated signed authority fixture
+        shell: bash
+        working-directory: docs/hosting/gis-runtime-artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(id -u)" -ne 0
+          python3 -m unittest -v test_release_authority
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path(".")
+          manifest=json.loads((root/"production-candidate/MANIFEST.json").read_text())
+          for name in manifest["code_files"]+["production-candidate/units/"+f for f in manifest["unit_files"]]:
+              print("CANDIDATE_SHA256",hashlib.sha256((root/name).read_bytes()).hexdigest(),name)
+          print("TEST_SHA256",hashlib.sha256((root/"test_release_authority.py").read_bytes()).hexdigest())
+          PY
