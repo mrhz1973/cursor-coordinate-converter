@@ -36,3 +36,59 @@ Il proxy HTTPS e le dipendenze esistenti devono rimanere inalterati. Se la parit
 L'operatore è amministratore del proprio VPS; riceve soltanto i passaggi manuali necessari e circoscritti, senza password in chat e senza delega a terzi. Le attività automatizzate rimangono limitate ai percorsi consentiti. Il piano non contiene comandi di installazione e non superano i gate i soli risultati di fixture locali.
 
 **STOP obbligatorio:** componente o servizio fuori perimetro, richiesta bloccata dalla piattaforma, baseline non conforme, dipendenza non qualificata, mancata prova di rollback o variazione di stato non spiegata. Mantenere il servizio esistente, registrare evidenza e NEXT in FRONTIER.
+
+
+## 5. Preflight amministrativo manuale — prossimo pass
+
+**Stato:** da eseguire dall'operatore nella sessione amministrativa già aperta. Non è un installatore, non ripete il probe HTTP/HTTPS remoto o il test amministrativo rifiutati, non qualifica da solo la migrazione.
+
+Acquisire soltanto i metadati necessari alla futura allowlist, la baseline Git/runtime/asset, lo stato dei servizi estranei e le collisioni con i nomi proposti. Le directory e le identità seguenti sono una proposta di layout da verificare, non oggetti installati o autorizzazione a crearli: /opt/tmar-gis-artifact (codice/configurazione), /var/lib/tmar-gis-artifact (public/private), /var/backups/tmar-gis-artifact (backup amministrativo separato); tmar-gis-publisher e tmar-gis-static come identità dedicate. Le unità esistenti e l'helper corrente restano invariati. Una collisione impone analisi prima di scegliere qualsiasi destinazione.
+
+Eseguire il blocco seguente in Bash. Non scrive file, non esegue fetch, merge, modifiche di configurazione, comandi di servizio mutanti o richieste ai provider. Non leggere credenziali, configurazioni degli altri servizi o contenuti di dati operativi. Il confronto effettivo pre/post richiederà una baseline fresca al momento del cutover; questo inventario serve alla qualifica preliminare.
+
+```bash
+(
+  repo='/root/local-files/handoff-runtime/cursor-coordinate-converter'
+  echo '=== IDENTITA GIS ==='
+  date -u +%FT%TZ
+  git --no-optional-locks -C "$repo" rev-parse HEAD
+  git --no-optional-locks -C "$repo" -c core.fsmonitor=false status --short
+  sha256sum -- "$repo/coordinate_converter Claude.html" \
+    "$repo/assets/coverage-tiles.svg" \
+    "$repo/assets/measure-distance.svg" \
+    "$repo/assets/measure-polygon.png" \
+    "$repo/assets/waypoint-map.png" \
+    /etc/systemd/system/goi-gis-app.service \
+    /usr/local/sbin/tmar-gis-release
+  echo '=== LAYOUT E COLLISIONI ==='
+  for p in /opt /var/lib /var/backups /etc/systemd/system \
+    /opt/tmar-gis-artifact /var/lib/tmar-gis-artifact \
+    /var/backups/tmar-gis-artifact \
+    /etc/systemd/system/tmar-gis-artifact-publisher.service
+  do
+    if [ -e "$p" ] || [ -L "$p" ]; then
+      stat -c '%F %U:%G %a %n' -- "$p"
+    else
+      printf 'ASSENTE %s\n' "$p"
+    fi
+  done
+  for u in tmar-gis-publisher tmar-gis-static; do
+    if getent passwd "$u" >/dev/null; then
+      printf 'UTENTE PRESENTE %s\n' "$u"
+    else
+      printf 'UTENTE ASSENTE %s\n' "$u"
+    fi
+  done
+  echo '=== STATO SERVIZI (SOLA LETTURA) ==='
+  systemctl list-units --type=service --state=running --no-legend --no-pager --plain |
+    awk '{print $1}' | while IFS= read -r unit; do
+      systemctl show "$unit" -p Id -p ActiveState -p MainPID \
+        -p ActiveEnterTimestampMonotonic | paste -sd ';' -
+    done
+  echo '=== LISTENER TCP ==='
+  ss -H -ltn | awk '{print $4}' | sort -u
+  echo '=== FINE PREFLIGHT ==='
+)
+```
+
+Ricevuta: output restituito dall'operatore, senza password. Verificare SHA256 Build337 e helper v2 contro evidenze canoniche, stato Git e quattro asset; documentare hash della unità, collisioni e baseline servizi. Non dedurre PASS di installazione dal risultato. Se compare un oggetto inatteso, se il runtime non coincide o se occorre intervenire fuori scope, STOP. I gate amministrativi e i rifiuti della piattaforma precedentemente registrati restano distinti.
