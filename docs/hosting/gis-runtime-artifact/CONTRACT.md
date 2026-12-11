@@ -2,7 +2,7 @@
 
 **ID:** GIS-ARTIFACT-RELEASE-A · **Categoria:** DELICATO / INFRA separata dal prodotto.
 **Decisione operatore:** 11/12/2026 — «vai con la seconda soluzione e scriviamo tutto su github».
-**Stato:** ARCHITETTURA AUTORIZZATA, preparazione artefatto locale qualificata nel proprio perimetro; non installata, non LIVE. FRONTIER resta unica LIVE STATE.
+**Stato:** ARCHITETTURA AUTORIZZATA; preparazione locale, modello di riferimento e fixture HTTP qualificati scoped; non installata, non LIVE. FRONTIER resta unica LIVE STATE.
 
 ## 1. Mandato e precedenza
 
@@ -39,9 +39,9 @@ Non duplicare l'HTML da oltre 11 MB nel repository delle evidenze; il riferiment
 
 Restano invariati origine HTTPS GIS e URL HTTP tailnet, storage per origine, OPSEC/offline/opt-in GPS/rete, runtime vanilla single-file, provider e dati. Il servizio attuale serve il checkout Git: la sua sostituzione non deve togliere funzioni effettivamente utilizzate.
 
-Finding 11/12: Build337, source338 e main hanno lo stesso blob **assets/measure-polygon.png** (100644, OID fbc6addab9e66767b76dcb6aac013139a1d8bfb9, SHA256 0023737969b9bd853684f90ef0398ae60cd1cc42ef0af0cd2c25d4ec02cc8675, 57884 byte). La candidata HTML lo riferisce sia in markup sia nella creazione dinamica del pannello Misura. HTTP attuale HEAD 200 image/png, 57884 byte; HTTPS stesso path HEAD 404 preesistente. Non attribuire nuovo difetto alla migrazione.
+Finding 11/12 aggiornato: l'analisi di markup e riferimenti JS ha identificato quattro risorse grafiche già presenti: assets/coverage-tiles.svg, assets/measure-distance.svg, assets/measure-polygon.png e assets/waypoint-map.png. Blob, SHA256 e byte identici fra Build337, source338 e main; GET HTTP 200 con corpo esatto per tutte, GET HTTPS 404 per tutte prima della migrazione. [Inventario e hash](../../orchestrator/evidence/2026-12-11-artifact-publication-model/INVENTORY.json). La nota IGM è riferita nel testo di attribuzione; verificare accessibilità e licenza prima del cutover.
 
-Decisione tecnica conservativa per il contratto: mantenere questa risorsa esistente come asset di compatibilità fisso, separatamente verificato al cutover, non parte del normale payload di rilascio HTML. Non ampliare automaticamente l'allowlist per altre risorse. Non modificare il candidato 338 per incorporarla; un eventuale inline della risorsa o fix HTTPS è successivo bundle runtime distinto. Il censimento statico non dimostra assenza di riferimenti JS/CSS dinamici, altri accessi legittimi o dipendenze del gateway: chiudere tale inventario e QA di parità prima del cutover.
+Decisione tecnica conservativa: preservare le quattro risorse esistenti come asset fissi di compatibilità, separatamente verificati al cutover, non nel normale payload HTML. Non ampliare automaticamente l'allowlist, non modificare il candidato 338 o il gateway per risolvere i 404 in questo intervento. Il censimento statico e lessicale non dimostra assenza di riferimenti dinamici, altri accessi legittimi o dipendenze del gateway: chiudere inventario effettivo e QA di parità prima del cutover. Vedi [protocollo e limiti](PUBLICATION-PROTOCOL.md).
 
 ## 5. Sequenza e gate
 
@@ -49,8 +49,8 @@ Decisione tecnica conservativa per il contratto: mantenere questa risorsa esiste
 | --- | --- |
 | A — inventario e contratto | Identità servizio/checkout, URL, asset, dipendenze, perimetro e baseline; inventario completo ancora richiesto. Nessuna mutazione. |
 | B — preparazione candidato | Artifact identity su source/main reali, esattamente HTML e metadati, suite offline positive/negative; PASS scoped 11/12. Non è review indipendente, approvazione, installazione o preflight produzione. |
-| C — qualifica della futura componente di pubblicazione | Contratto dettagliato e review sicurezza indipendente o sostitutiva secondo metodo quando applicabile; autorità di approvazione separata, verifica fonte/candidato/metadata, fixed target, least privilege, assenza esecuzione payload, controllo concorrenza, backup e ripristino. Se il canale amministrativo o i test non sono consentiti: BLOCKED, nessun bypass. |
-| D — ambiente isolato | Prove di pubblicazione, rollback e fault injection, test negativi di path/symlink/hardlink, file estranei o manomessi, race/TOCTOU e pacchetti non approvati, rifiuto di origin/source/HEAD/hash non conformi; verifica che modifiche docs/root non influiscano sui byte pubblicati. Nessuna porta o servizio di produzione modificato. |
+| C — qualifica della futura componente di pubblicazione | Contratto dettagliato e review sicurezza indipendente o sostitutiva secondo metodo quando applicabile; autorità di approvazione separata, verifica fonte/candidato/metadata, fixed target, least privilege, assenza esecuzione payload, controllo concorrenza, backup e ripristino. Modello di riferimento 37/37 PASS scoped; autorità concreta, publisher e review sicurezza non ancora qualificati. Se il canale amministrativo o i test non sono consentiti: BLOCKED, nessun bypass. |
+| D — ambiente isolato | Prove di pubblicazione, rollback e fault injection, test negativi di path/symlink/hardlink, file estranei o manomessi, race/TOCTOU e pacchetti non approvati, rifiuto di origin/source/HEAD/hash non conformi; verifica che modifiche docs/root non influiscano sui byte pubblicati. Fixture HTTP locale 11/11 PASS scoped; test Linux di produzione, lock, journal durevole, TOCTOU e fault recovery ancora da qualificare. Nessuna porta o servizio di produzione modificato. |
 | E — migrazione amministrativa autorizzata | C/D PASS, inventario completo, backup unit/config/webroot e baseline; cutover controllato **inizialmente con Build337 esatta**, parità HTTP/HTTPS e URL, verifica origine browser, risorsa compatibilità, protezioni, identità servizio e accessi, ripristino comprovato. Nessun riavvio degli altri servizi, nessun cambio credenziali/firewall/ACL. Su FAIL mantenere o ripristinare baseline; non promuovere 338. |
 | F — rilascio ordinario Build338 | Nuova attestazione HEAD remota, source/blob/hash/size e gate candidati già acquisiti se immutati; backup runtime e verifica readiness, deploy ristretto al solo artefatto HTML, ABQA LIVE D2bis e QA residua operatore D2, poi Regola H/F3. Non ripetere inutilmente QA candidata. |
 
