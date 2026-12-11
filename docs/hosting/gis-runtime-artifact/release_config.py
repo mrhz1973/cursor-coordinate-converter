@@ -25,6 +25,8 @@ GIT_HOME = CODE + "/git-home"
 GIT_CONFIG = ".gitconfig"
 GIT_CONFIG_BYTES = ("[safe]\n\tdirectory = " + SOURCE + "\n").encode("ascii")
 PERMIT = "build338-permit.json"
+TRUST_SIGNERS = "release-allowed-signers"
+QUALIFIED_CONFIG = "qualified-configuration.sha256"
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,7 @@ def protected_directory(path, owner, leaf_modes=None):
 
 
 def read_record(fd, name, owner, modes, limit=p.MAX_JSON):
-    m.require(name in (CONFIG, PERMIT, GIT_CONFIG), "fixed config record only")
+    m.require(name in (CONFIG, PERMIT, GIT_CONFIG, TRUST_SIGNERS, QUALIFIED_CONFIG), "fixed config record only")
     f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
     try:
         def guard(s):

@@ -251,7 +251,8 @@ class ManifestTests(unittest.TestCase):
         expected={"artifact_publisher.py","publication_model.py","release_intake.py",
                   "endpoint_readiness.py","git_authority.py","prepare_artifact.py",
                   "verify_build338_evidence.py","static_runtime.py","release_config.py",
-                  "approval_issuer.py","release_entrypoint.py","static_service.py"}
+                  "approval_issuer.py","release_entrypoint.py","static_service.py",
+                  "source_lifecycle.py","release_authority.py"}
         files=self.manifest["code_files"]
         self.assertEqual(set(files),expected)
         for name in files:self.assertTrue((HERE/name).is_file())
@@ -261,7 +262,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(set(units),{
             "goi-gis-app.service.d/90-tmar-artifact.conf",
             "tmar-gis-artifact-publisher.socket","tmar-gis-artifact-publisher.service",
-            "tmar-gis-artifact-issuer.service","tmar-gis-artifact-recovery.service"})
+            "tmar-gis-artifact-issuer.service","tmar-gis-artifact-recovery.service",
+            "tmar-gis-artifact-issuer.timer"})
         for name in units:self.assertTrue((HERE/"production-candidate"/"units"/name).is_file())
         socket_unit=(HERE/"production-candidate"/"units"/"tmar-gis-artifact-publisher.socket").read_text()
         self.assertIn("ListenStream="+c.SOCKET,socket_unit)

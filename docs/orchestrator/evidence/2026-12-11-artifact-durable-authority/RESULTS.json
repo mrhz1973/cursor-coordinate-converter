@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-11",
+  "observed_utc": "2026-12-11T16:24:32.6650341Z",
+  "entry_head": "17a809d8642f95f749b72a420d1ac7ba079923a5",
+  "tested_snapshot": "9162bb8d09e06d842b672506bd2a2fda825d321a",
+  "branch": "qualification/gis-authority-lifecycle-20261211",
+  "test": {
+    "run": 48824558290,
+    "job": 150122135016,
+    "passed": 1,
+    "total": 1,
+    "conclusion": "success",
+    "scope": "synthetic local Git and ephemeral signature, transactional local publisher; readiness and observation synthetic",
+    "sha256": "cc87bdd5466a2767d4135cc65ac562bc311725096d4df8df69e292e165295b09"
+  },
+  "production_files_sha256": {
+    "artifact_publisher.py": "2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f",
+    "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
+    "release_intake.py": "f2656b16db247ff4e1a3e2fd16ef67d6f9d704ed4215f2dbc4412bd7416f1d42",
+    "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
+    "git_authority.py": "8e09eb0692cbcb2f99ef24004dba6852c90078b4d7976dec39deafad6cc95fbf",
+    "prepare_artifact.py": "6445b5c28d28eab493a9d3f02f6a116094bf048aff12feafa75a02e97d75a5d1",
+    "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
+    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
+    "approval_issuer.py": "4a8ed35c02ae2c4c08c0e4de2ed5a5c9dbf74e58f424d464182456aeb60b2466",
+    "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
+    "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
+    "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
+    "release_authority.py": "6cc29a326c49d6ca7badf9d9fafb3fe4c9b157dfdece73f5f20d61c10cba64f1",
+    "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "c312a5b8603fa60958cc8965008cae183f3fb445012e674423af0efd95af59cd",
+    "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
+    "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
+    "production-candidate/units/tmar-gis-artifact-issuer.service": "42e3e98d93a01f3ec653d0f7b04197a8fc9deb783327c5ffa51b714276a593ca",
+    "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
+    "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8"
+  },
+  "production": {
+    "authorized": false,
+    "operations": 0,
+    "trust_anchor_provisioned": false,
+    "real_credentials_created": false,
+    "actual_activation": false,
+    "legacy_grant_retired": false,
+    "review_integral": false,
+    "live_last_attested": 337,
+    "candidate": 338,
+    "gate": "PRODUCTION_CHANNEL_BLOCKED",
+    "migration": "INFRA_MIGRATION_NOT_QUALIFIED",
+    "deploy": "HOLD"
+  }
+}

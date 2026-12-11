@@ -96,7 +96,13 @@ def sync():
         # Same issuer lock as record emission. The reader remains read-only.
         with c.protected_directory(c.APPROVALS,roles.issuer_uid,(0o2750,)) as fd:
             with approval_issuer.issuer_lock(fd):
-                return synchronize(run,authority.fresh_main)
+                # Git objects must remain readable by the separately isolated
+                # publisher. The service's private approval records stay 0640.
+                previous=os.umask(0o022)
+                try:
+                    return synchronize(run,authority.fresh_main)
+                finally:
+                    os.umask(previous)
 
 
 if __name__=="__main__":
