@@ -147,6 +147,15 @@ def verify(checkout, head):
     m.require(m.hexid(head, 40) and authority.fresh_main() == head, "source cache stale")
     data, packet = prep.candidate(repo, SOURCE, head, BLOB, SHA, SIZE, FIRST.build, FIRST.block_id)
     m.require(m.candidate_identity(packet, data).identity == FIRST, "candidate identity")
+    result = verify_history(repo, head, data)
+    m.require(authority.fresh_main() == head
+              and prep.line(repo, "rev-parse", "HEAD") == head
+              and prep.line(repo, "rev-parse", "refs/remotes/origin/main") == head, "HEAD drift")
+    return result
+
+
+def verify_history(repo, head, data):
+    """Validate historical Build341 without treating it as the current main."""
     prep.git(repo, "merge-base", "--is-ancestor", MERGE, EVIDENCE_COMMIT)
     prep.git(repo, "merge-base", "--is-ancestor", EVIDENCE_COMMIT, head)
     prep.git(repo, "merge-base", "--is-ancestor", prior.SOURCE, PARENT)
@@ -164,9 +173,6 @@ def verify(checkout, head):
     files = {name: prior.pinned(repo, EVIDENCE_COMMIT, head, PREFIX + name, digest)
              for name, digest in PINNED.items()}
     check_receipts(files)
-    m.require(authority.fresh_main() == head
-              and prep.line(repo, "rev-parse", "HEAD") == head
-              and prep.line(repo, "rev-parse", "refs/remotes/origin/main") == head, "HEAD drift")
     return {
         "schema": "TMAR_GIS_BUILD341_EVIDENCE_OBSERVATION_V1",
         "observed_main": head, "candidate": asdict(FIRST), "baseline": asdict(BASELINE),

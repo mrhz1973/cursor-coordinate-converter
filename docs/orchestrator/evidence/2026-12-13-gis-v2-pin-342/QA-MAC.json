@@ -1,0 +1,80 @@
+{
+  "scope": "PRIVATE_LOCAL_TESTS_MAC_ONLY",
+  "input_main": "6c9c9f1d7e8d3f788d4d0e95ab18936e119cd3ad",
+  "release_authorized": false,
+  "install_authorized": false,
+  "driver_hashes": {
+    "verify_build342_evidence.py": "a0e010ce9b51a5164b41bf34fdd40d8836a0ff5d17284ffe1cf6c34441ecf340",
+    "verify_build341_evidence.py": "54b93d7d4aa8e041a120d3f779a089b79f762a1ca3700a28cd874293436f5b8e",
+    "release_authority.py": "cb1ab5c8a987c6c539e9864e0acd42970696f0a01fd9be554ed811fc4535c1fa",
+    "test_build342_first_release.py": "5a6eec12c3dc2524795c6fbcd924737aee01c789b21822b9755fbb8788f829a2",
+    "test_production_candidate.py": "6031481ca84157702b9704b8bc9b0d7a4f5f0b78661f23de0bdd4eca467e1607",
+    "test_phase2_transition.py": "0a04b06ea12e8aae4a40964a431c2f32fdd30908b18e1ae7ce5af23be11d33af",
+    "test_release_authority.py": "2ffe24176a6ff6cae9bbb851a46774eb22eb94f545e99c3271732ce19ccbc044",
+    "production-candidate/MANIFEST.json": "271967fd512663bdb0499613027e8dbb05918466e1a7c1cfd89812e861942431",
+    "production-candidate/SHA256.json": "d2d8192e5551894b333c26d8322dd324de3fb80856d0519ddacdd938c32385c0",
+    "v2/qualify_main341.py": "44d660b230588051af9b3ac5cf77575685dc9d4588f72600ac61041f394d6e0a"
+  },
+  "first_release": {
+    "baseline": 337,
+    "decision_bytes": 5515,
+    "drift_and_expiry_refused": true,
+    "evidence_commit": "32be66e55a1412718081e9b5a6b1f991491e5351",
+    "fallback_337_policy_mismatch": "FINDING",
+    "first": {
+      "block_id": "GIS-V2-PROFILE-WRITER-A",
+      "build": 342,
+      "git_blob_oid": "93ab862450a13121e45a95a78fe1b1e0a8985092",
+      "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+      "size_bytes": 11570852,
+      "source_commit": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
+    },
+    "hidden_web_gps": "paused",
+    "invalid_trust_and_no_migration_refused": true,
+    "legacy_tab_overwrite": "FINDING",
+    "main": "6c9c9f1d7e8d3f788d4d0e95ab18936e119cd3ad",
+    "missing_or_changed_pin_denials": 64,
+    "new_receipt_tamper_denials": 11,
+    "positive_path": "in memory, signature and migration mocked, synthetic readiness",
+    "refused_targets_and_baselines": [
+      338,
+      339,
+      340,
+      341
+    ],
+    "release_authorized": false,
+    "required_signed_files": 32,
+    "reversed": [
+      342,
+      341,
+      339,
+      338,
+      337
+    ],
+    "status": "PASS_SCOPED",
+    "tampered_runtime_refused": true
+  },
+  "prior_attempt": "Unqualified Git environment override refused. Reran in the ordinary clean Git environment.",
+  "manifest": [
+    "test_candidate_not_authorization",
+    "test_fixed_code_set_excludes_test_and_fixture",
+    "test_fixed_units_and_dropin",
+    "test_only_six_public_paths",
+    "test_scope_no_shared_objects"
+  ],
+  "transition": {
+    "status": "PASS_SCOPED",
+    "baseline": 337,
+    "candidate": 342,
+    "manifest_files": 23,
+    "public_paths": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "atomic_switch_restore": true,
+    "notice_persistent": true,
+    "notice_symlink_denied": true,
+    "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+  },
+  "subsequent_release_fixture": "PASS_SCOPED real_fixture_signature_source_sync_bound_approval_transaction_revocation"
+}

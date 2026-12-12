@@ -23,7 +23,7 @@ import publication_model as m
 import release_config as c
 import source_lifecycle as source
 import verify_build338_evidence as v
-import verify_build341_evidence as first
+import verify_build342_evidence as first
 
 DECISION="docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json"
 SIGNATURE=DECISION+".sig"
@@ -163,7 +163,7 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
         data=pinned_blob(repo,decision["evidence_commit"],head,path,digest,
                          MAX_EVIDENCE_BYTES-total)
         total+=len(data)
-    # Only the reviewed 341 can follow the migrated 337. The 339 and 338
+    # Only the reviewed 342 can follow the migrated 337. Earlier build
     # receipts remain part of the proof chain, never independent grants.
     if baseline.build==337:
         first_receipt=first.verify(repo,head)
@@ -172,7 +172,7 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
                   first_receipt["baseline"]==asdict(baseline) and
                   first_receipt["evidence_commit"]==decision["evidence_commit"] and
                   first_receipt["release_authorized"] is False,
-                  "Build341 evidence identity or HEAD drift")
+                  "Build342 evidence identity or HEAD drift")
     data,manifest=prep.candidate(repo,target.source_commit,head,target.git_blob_oid,
                                   target.sha256,target.size_bytes,target.build,target.block_id)
     m.require(m.candidate_identity(manifest,data).identity==target,"candidate identity")

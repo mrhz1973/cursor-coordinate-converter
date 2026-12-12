@@ -1,0 +1,371 @@
+{
+  "scope": "HTTPS GET without cookies, no execution of the live app. Isolated local Edge navigation, mocked external resources. In-memory transport sizes.",
+  "mac": {
+    "python": "SSL issuer not found, no bypass",
+    "native_first": {
+      "transport": 18,
+      "meta": "200 0 1889565 7.882291 text/html",
+      "sha256": "e846428ef063801c525b39d476215522509e82a219d9b289651b560a3cde1c34",
+      "build": 337,
+      "bytes": 8274492,
+      "utc": "2026-12-12T22:42:16.138704+00:00",
+      "complete": false
+    },
+    "http11": {
+      "transport": 0,
+      "meta": "200 0 2830647 7.305749 text/html",
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "build": 337,
+      "bytes": 11557899,
+      "utc": "2026-12-12T22:42:31.366354+00:00",
+      "complete": true
+    },
+    "http11_instrumented": {
+      "transport": 0,
+      "utc": "2026-12-12T22:47:15.240333+00:00",
+      "meta": "200 0.008711 0.617346 1.449131 1.603688 4.581928 2830715 0",
+      "bytes": 11557899,
+      "exact337": true,
+      "headers": [
+        "Content-Type: text/html",
+        "Transfer-Encoding: chunked",
+        "Cache-Control: no-store",
+        "Content-Encoding: gzip"
+      ]
+    },
+    "meta_fields": "http_code time_namelookup time_connect time_appconnect time_starttransfer time_total size_download ssl_verify_result (instrumented). Other runs omit the first four timing fields."
+  },
+  "windows": {
+    "initial": {
+      "status": 200,
+      "verified_tls": "TLSv1.3",
+      "utc": "2026-12-12T22:41:43.732222+00:00",
+      "build": null,
+      "sha256": "d2de56b0bf0fc090b5a4a6026968f4b9d6ad3b22ef1aa543dae99658a28436e0",
+      "size_bytes": 5444412,
+      "exact_337": false
+    },
+    "complete": {
+      "status": 200,
+      "verified_tls": "TLSv1.3",
+      "utc": "2026-12-12T22:42:15.075753+00:00",
+      "build": 337,
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "size_bytes": 11557899,
+      "exact_337": true
+    }
+  },
+  "edge_mac": {
+    "scope": "Headless Edge, intercepted local responses, no remote providers, navigation to map frame only",
+    "platform": "darwin",
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "start": "2026-12-12T22:48:51.823Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "three observed map frames 337",
+      "three observed map frames 342"
+    ],
+    "documents": 6,
+    "assets": 6,
+    "refused": 0,
+    "errors": 0,
+    "status": "PASS_SCOPED",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 3,
+      "meteo": 6,
+      "carto": 24,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "candidateSha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+    "samples": [
+      {
+        "build": 337,
+        "interactiveMs": 297,
+        "responseEndMs": 144,
+        "mapFrameMs": 423,
+        "afterResponseMs": 279,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 1
+      },
+      {
+        "build": 337,
+        "interactiveMs": 227,
+        "responseEndMs": 145,
+        "mapFrameMs": 261,
+        "afterResponseMs": 117,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 2
+      },
+      {
+        "build": 337,
+        "interactiveMs": 238,
+        "responseEndMs": 152,
+        "mapFrameMs": 273,
+        "afterResponseMs": 121,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 3
+      },
+      {
+        "build": 342,
+        "interactiveMs": 243,
+        "responseEndMs": 133,
+        "mapFrameMs": 315,
+        "afterResponseMs": 182,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 1
+      },
+      {
+        "build": 342,
+        "interactiveMs": 248,
+        "responseEndMs": 131,
+        "mapFrameMs": 383,
+        "afterResponseMs": 252,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 2
+      },
+      {
+        "build": 342,
+        "interactiveMs": 241,
+        "responseEndMs": 127,
+        "mapFrameMs": 363,
+        "afterResponseMs": 236,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 3
+      }
+    ],
+    "profileRemoved": true,
+    "end": "2026-12-12T22:48:59.258Z"
+  },
+  "edge_win": {
+    "scope": "Headless Edge, intercepted local responses, no remote providers, navigation to map frame only",
+    "platform": "win32",
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "start": "2026-12-12T22:48:19.630Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "three observed map frames 337",
+      "three observed map frames 342"
+    ],
+    "documents": 6,
+    "assets": 6,
+    "refused": 0,
+    "errors": 0,
+    "status": "PASS_SCOPED",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 3,
+      "meteo": 6,
+      "carto": 39,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "candidateSha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+    "samples": [
+      {
+        "build": 337,
+        "interactiveMs": 551,
+        "responseEndMs": 264,
+        "mapFrameMs": 792,
+        "afterResponseMs": 528,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 1
+      },
+      {
+        "build": 337,
+        "interactiveMs": 413,
+        "responseEndMs": 248,
+        "mapFrameMs": 498,
+        "afterResponseMs": 250,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 2
+      },
+      {
+        "build": 337,
+        "interactiveMs": 358,
+        "responseEndMs": 210,
+        "mapFrameMs": 437,
+        "afterResponseMs": 227,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 3
+      },
+      {
+        "build": 342,
+        "interactiveMs": 395,
+        "responseEndMs": 200,
+        "mapFrameMs": 576,
+        "afterResponseMs": 376,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 1
+      },
+      {
+        "build": 342,
+        "interactiveMs": 426,
+        "responseEndMs": 211,
+        "mapFrameMs": 1007,
+        "afterResponseMs": 795,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 2
+      },
+      {
+        "build": 342,
+        "interactiveMs": 389,
+        "responseEndMs": 201,
+        "mapFrameMs": 664,
+        "afterResponseMs": 463,
+        "width": 1360,
+        "height": 794,
+        "visible": true,
+        "gps": 0,
+        "violations": 0,
+        "run": 3
+      }
+    ],
+    "profileRemoved": true,
+    "end": "2026-12-12T22:48:30.946Z"
+  },
+  "compression": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "verified": [
+      {
+        "build": 337,
+        "ref": "02b5a7b80305057300b66047eaa940a59127281e",
+        "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+        "html": 11557899,
+        "igm": 6216735,
+        "variants": [
+          {
+            "format": "gzip",
+            "level": 1,
+            "bytes": 2603671,
+            "identical": true
+          },
+          {
+            "format": "gzip",
+            "level": 6,
+            "bytes": 2111329,
+            "identical": true
+          },
+          {
+            "format": "gzip",
+            "level": 9,
+            "bytes": 2095228,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 6,
+            "bytes": 1797937,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 9,
+            "bytes": 1738772,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 11,
+            "bytes": 1540757,
+            "identical": true
+          }
+        ]
+      },
+      {
+        "build": 342,
+        "ref": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+        "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+        "html": 11570852,
+        "igm": 6216735,
+        "variants": [
+          {
+            "format": "gzip",
+            "level": 1,
+            "bytes": 2608109,
+            "identical": true
+          },
+          {
+            "format": "gzip",
+            "level": 6,
+            "bytes": 2114881,
+            "identical": true
+          },
+          {
+            "format": "gzip",
+            "level": 9,
+            "bytes": 2098972,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 6,
+            "bytes": 1800431,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 9,
+            "bytes": 1741908,
+            "identical": true
+          },
+          {
+            "format": "br",
+            "level": 11,
+            "bytes": 1541193,
+            "identical": true
+          }
+        ]
+      }
+    ]
+  },
+  "services_changed": false
+}

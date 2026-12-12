@@ -17,9 +17,10 @@
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
-    "release_authority.py": "36dc7ea7fb35562f3e463108fae23a29998a0601ee8d0cd84a9404d9b06be321",
+    "release_authority.py": "cb1ab5c8a987c6c539e9864e0acd42970696f0a01fd9be554ed811fc4535c1fa",
     "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
-    "verify_build341_evidence.py": "92c36f14a9c3fde51c1dcf4ab05ee30db34f729b85a2be7f6d004ec8de71b1d2",
+    "verify_build341_evidence.py": "54b93d7d4aa8e041a120d3f779a089b79f762a1ca3700a28cd874293436f5b8e",
+    "verify_build342_evidence.py": "a0e010ce9b51a5164b41bf34fdd40d8836a0ff5d17284ffe1cf6c34441ecf340",
     "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "8f5b7b6484b07ad636fa2d8b0b0d4046b66a5458ab87f60e828ba71b284746a0",
     "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
     "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
@@ -27,7 +28,7 @@
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8"
   },
-  "snapshot_scope": "Historical Linux base only. The current inventory includes the two local deltas below.",
+  "snapshot_scope": "Historical Linux base only. This inventory includes the phase 2 and two authority deltas below.",
   "phase2_delta": {
     "baseline_main": "913ebd23356a961b74c462893a22f8d2684a210a",
     "files": [
@@ -44,5 +45,14 @@
       "verify_build341_evidence.py"
     ],
     "qualification": "Build341 first-release rule only, Mac unprivileged local verification. No production authority."
+  },
+  "writer_authority_delta": {
+    "baseline_main": "6c9c9f1d7e8d3f788d4d0e95ab18936e119cd3ad",
+    "files": [
+      "release_authority.py",
+      "verify_build341_evidence.py",
+      "verify_build342_evidence.py"
+    ],
+    "qualification": "Build342 first-release rule, local Mac fixture only. No production authority."
   }
 }

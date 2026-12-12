@@ -48,7 +48,7 @@ class DurableAuthorityIntegration(unittest.TestCase):
                 "infrastructure_review":"GPT_SUBSTITUTE_PASS_SCOPED",
                 "configuration_sha256":qualified})
             migration_commit=commit(records.GATE_PATH,migration)
-            # Exercise the generic subsequent-release path, outside the 337 -> 341 gate.
+            # Exercise the generic subsequent-release path, outside the 337 -> 342 gate.
             old=m.Snapshot(runtime_identity(342,b"synthetic runtime 342"),b"synthetic runtime 342")
             cache=root/"source"
             git(root,"clone","--no-checkout",str(upstream),str(cache))

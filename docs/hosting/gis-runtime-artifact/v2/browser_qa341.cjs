@@ -12,7 +12,8 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const trial342=['--profile-342','--race-342','--legacy-342','--history-342'].includes(scenario)?require('./profile342.cjs'):null;
+const trial342=scenario==='--startup-342'?require('./startup342.cjs'):
+  ['--profile-342','--race-342','--legacy-342','--history-342'].includes(scenario)?require('./profile342.cjs'):null;
 const handover=!!trial342||['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);
 const tabs=new Map();
 const single=(handover||fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;

@@ -1,6 +1,6 @@
 """Qualify an exact merged build on one disposable, unprivileged local site.
 
-Use --profile-342 for Build342. The default retains the historical 341 case.
+Use --profile-342 for Build342. The 341 case is historical and requires its original checkout.
 
 Run with python3 -E -s -S -B qualify_main341.py in v2 on a clean canonical
 main checkout. Only GitHub and loopback. No server credentials, installation,
@@ -26,7 +26,7 @@ from test_v2_local import site
 from prepare_v2_local import REPO, snapshot, verify, write_new
 import prepare_artifact as prep
 import artifact_publisher as pub
-import verify_build341_evidence as first
+import verify_build342_evidence as first
 from fixture_approval import FixtureApprovalReader
 from git_authority import GitAuthority
 from release_intake import encode_request, submit
@@ -64,24 +64,23 @@ def qualify_source(authority, head, candidate, merge, before):
     m.require(spec["production_authorized"] is pin["authorization"] is False
               and spec["phase2_transition"]["release_hold"] is True
               and old.identity == first.BASELINE and old.identity.build == 337
-              and all(pin[k] == v for k, v in asdict(CANDIDATE).items())
+              and candidate == first.FIRST
+              and all(pin[k] == v for k, v in asdict(candidate).items())
               and pin["evidence_commit"] == first.EVIDENCE_COMMIT, "release policy drift")
     evidence_pins = {"evidence_commit": pin["evidence_commit"],
                      "evidence_files": dict(first.REQUIRED_SIGNED_FILES)}
-    first.require_identity(CANDIDATE, old.identity, evidence_pins)
-    if candidate == WRITER.identity:
-        # The 341 evidence must never admit a different build.
-        try:
-            first.require_identity(candidate, old.identity, evidence_pins)
-        except m.Stop as error:
-            m.require(str(error) == "first release must be exact Build341 over migrated Build337",
-                      "unrelated writer gate failure")
-        else:
-            raise m.Stop("341 gate accepted 342")
+    first.require_identity(candidate, old.identity, evidence_pins)
     try:
-        first.require_identity(CANDIDATE, old.identity, {})
+        first.require_identity(CANDIDATE, old.identity, evidence_pins)
     except m.Stop as error:
-        m.require(str(error) == "signed Build341 evidence pins missing or changed",
+        m.require(str(error) == "first release must be exact Build342 over migrated Build337",
+                  "unrelated prior identity failure")
+    else:
+        raise m.Stop("342 gate accepted 341")
+    try:
+        first.require_identity(candidate, old.identity, {})
+    except m.Stop as error:
+        m.require(str(error) == "signed Build342 evidence pins missing or changed",
                   "unrelated gate failure")
     else:
         raise m.Stop("missing signed evidence accepted")
@@ -203,7 +202,7 @@ def main():
     print(json.dumps({"scope": "LOCAL DISPOSABLE SITE / fixture approval / no production authority",
                       "status": "PASS_SCOPED", "start": start,
                       "end": datetime.now(timezone.utc).isoformat(), "merge": merge,
-                      "candidate_excluded_by_341_pin": writer,
+                      "prior_341_excluded": True,
                       "packet": packet, "production_first_release_pin": first.FIRST.build,
                       "missing_evidence_refused": True, "install_authorized": False,
                       "release_authorized": False, "tls_negative_with_positive_control": True,
