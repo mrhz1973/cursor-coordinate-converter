@@ -1,4 +1,6 @@
-"""Qualify the merged 341 on one disposable, unprivileged local site.
+"""Qualify an exact merged build on one disposable, unprivileged local site.
+
+Use --profile-342 for Build342. The default retains the historical 341 case.
 
 Run with python3 -E -s -S -B qualify_main341.py in v2 on a clean canonical
 main checkout. Only GitHub and loopback. No server credentials, installation,
@@ -13,12 +15,13 @@ import os
 from pathlib import Path
 import ssl
 import stat
+import sys
 import tempfile
 
 from origin import LabServer, PINS, model as m, static
 from test_origin import contexts, running
 from test_transaction import reader
-from test341_lab import CANDIDATE
+from test341_lab import CANDIDATE, WRITER
 from test_v2_local import site
 from prepare_v2_local import REPO, snapshot, verify, write_new
 import prepare_artifact as prep
@@ -32,13 +35,28 @@ MERGE = "1944cb28520ed9621d4c1b1fba468d2259cdd626"
 BEFORE = "7f37db2b80ec24defbfa9c471ae4fea35d3800e9"
 
 
-def qualify_source(authority, head):
+WRITER_MERGE = "fda5c765e6bd262914053a903eb5afb276404697"
+WRITER_BEFORE = "43f5b907d161b7e73f5e0a97bb1b991ce452c619"
+
+
+def qualify_source(authority, head, candidate, merge, before):
     m.require(prep.line(REPO, "status", "--porcelain") == "", "dirty checkout")
-    m.require(prep.line(REPO, "show", "-s", "--format=%P", MERGE)
-              == BEFORE + " " + CANDIDATE.source_commit, "unknown integration")
-    prep.git(REPO, "merge-base", "--is-ancestor", MERGE, head)
-    m.require(prep.line(REPO, "diff", "--name-only", BEFORE, MERGE) == m.RUNTIME,
+    m.require(prep.line(REPO, "show", "-s", "--format=%P", merge)
+              == before + " " + candidate.source_commit, "unknown integration")
+    prep.git(REPO, "merge-base", "--is-ancestor", merge, head)
+    m.require(prep.line(REPO, "diff", "--name-only", before, merge) == m.RUNTIME,
               "runtime-only merge expected")
+    m.require(all(prep.line(REPO, "rev-parse", ref + ":" + m.RUNTIME) == candidate.git_blob_oid
+                  for ref in (candidate.source_commit, merge, head)), "merged payload drift")
+    if candidate == WRITER.identity:
+        m.require(prep.line(REPO, "merge-base", "--all", before, candidate.source_commit)
+                  == WRITER.base and
+                  prep.line(REPO, "show", "-s", "--format=%P", candidate.source_commit)
+                  == WRITER.base and
+                  prep.line(REPO, "diff", "--name-only", WRITER.base, candidate.source_commit)
+                  == m.RUNTIME and
+                  prep.line(REPO, "rev-parse", before + ":" + m.RUNTIME)
+                  == WRITER.base_blob, "writer candidate ancestry")
     spec = json.loads((REPO / "docs/hosting/gis-runtime-artifact/production-candidate/MANIFEST.json")
                       .read_bytes())
     pin = spec["first_release"]
@@ -48,10 +66,18 @@ def qualify_source(authority, head):
               and old.identity == first.BASELINE and old.identity.build == 337
               and all(pin[k] == v for k, v in asdict(CANDIDATE).items())
               and pin["evidence_commit"] == first.EVIDENCE_COMMIT, "release policy drift")
-    first.require_identity(CANDIDATE, old.identity, {
-        "evidence_commit": pin["evidence_commit"],
-        "evidence_files": dict(first.REQUIRED_SIGNED_FILES),
-    })
+    evidence_pins = {"evidence_commit": pin["evidence_commit"],
+                     "evidence_files": dict(first.REQUIRED_SIGNED_FILES)}
+    first.require_identity(CANDIDATE, old.identity, evidence_pins)
+    if candidate == WRITER.identity:
+        # The 341 evidence must never admit a different build.
+        try:
+            first.require_identity(candidate, old.identity, evidence_pins)
+        except m.Stop as error:
+            m.require(str(error) == "first release must be exact Build341 over migrated Build337",
+                      "unrelated writer gate failure")
+        else:
+            raise m.Stop("341 gate accepted 342")
     try:
         first.require_identity(CANDIDATE, old.identity, {})
     except m.Stop as error:
@@ -65,14 +91,14 @@ def qualify_source(authority, head):
         data = prep.git(REPO, "show", old.identity.source_commit + ":" + name)
         m.require(m.sha(data) == pin and
                   all(prep.git(REPO, "show", ref + ":" + name) == data
-                      for ref in (CANDIDATE.source_commit, head)), "changed fixed file")
+                      for ref in (candidate.source_commit, head)), "changed fixed file")
         assets[route] = data
     m.require(set(assets) == set(static.ASSETS) and len(assets) == 5, "unexpected surface")
     m.require(authority.fresh_main() == head, "source changed")
     return old, assets
 
 
-def local_run(old, assets, authority, packet, payload):
+def local_run(old, assets, authority, packet, payload, candidate):
     # This record exists only inside the private per-test directory. The
     # first-release identity check above cannot authorize this fixture.
     with ExitStack() as stack:
@@ -93,7 +119,7 @@ def local_run(old, assets, authority, packet, payload):
 
         def ready(snap):
             i = snap.identity
-            fail = reject and i == CANDIDATE
+            fail = reject and i == candidate
             h = valid._get(http, i)
             s = (untrusted if fail else valid)._get(https, i)
             expected = (200, True, i.sha256, i.size_bytes)
@@ -114,8 +140,8 @@ def local_run(old, assets, authority, packet, payload):
             return m.EndpointProof(h.status, s.status, h.sha256, s.sha256,
                                    h.size_bytes, s.size_bytes, both, both)
 
-        evidence = pub.encoded({"TEST_ONLY": True, "source": CANDIDATE.source_commit})
-        fixture = m.Approval(CANDIDATE, old.identity, "PASS_SCOPED",
+        evidence = pub.encoded({"TEST_ONLY": True, "source": candidate.source_commit})
+        fixture = m.Approval(candidate, old.identity, "PASS_SCOPED",
                              "GPT_SUBSTITUTE_PASS_SCOPED", "loopback-fixture-only",
                              m.sha(evidence), True)
         write_new(private / pub.EVIDENCE, evidence, 0o600)
@@ -128,8 +154,9 @@ def local_run(old, assets, authority, packet, payload):
             log.clear()
             result = submit(publisher, io.BytesIO(wire))
             expected = old if reject else target
-            sequence = [[337, 200, 200], [341, 200, 0], [337, 200, 200]] if reject else [
-                [337, 200, 200], [341, 200, 200]]
+            sequence = [[337, 200, 200], [candidate.build, 200, 0 if reject else 200]]
+            if reject:
+                sequence.append([337, 200, 200])
             m.require(result == ("ROLLED_BACK_VERIFIED" if reject else "TECHNICAL_RELEASE_VERIFIED")
                       and log == sequence, "transition mismatch")
             verify(public, expected, assets)
@@ -149,24 +176,34 @@ def local_run(old, assets, authority, packet, payload):
 
 def main():
     m.require(os.geteuid() != 0, "ordinary local account only")
+    m.require(sys.argv[1:] in ([], ["--profile-342"]), "unknown trial")
+    writer = bool(sys.argv[1:])
+    candidate, merge, before = ((WRITER.identity, WRITER_MERGE, WRITER_BEFORE)
+                                if writer else (CANDIDATE, MERGE, BEFORE))
     start = datetime.now(timezone.utc).isoformat()
     authority = GitAuthority(REPO)
     head = authority.fresh_main()
-    old, assets = qualify_source(authority, head)
+    old, assets = qualify_source(authority, head, candidate, merge, before)
     with tempfile.TemporaryDirectory() as temp:
-        folder, packet = prep.prepare(REPO, CANDIDATE.source_commit, head, CANDIDATE.git_blob_oid,
-                                      CANDIDATE.sha256, CANDIDATE.size_bytes, CANDIDATE.build,
-                                      CANDIDATE.block_id, Path(temp))
+        folder, packet = prep.prepare(REPO, candidate.source_commit, head, candidate.git_blob_oid,
+                                      candidate.sha256, candidate.size_bytes, candidate.build,
+                                      candidate.block_id, Path(temp))
         m.require(stat.S_IMODE(folder.stat().st_mode) == 0o700, "packet privacy")
         payload = (folder / m.RUNTIME).read_bytes()
-        m.require(m.candidate_identity(packet, payload).identity == CANDIDATE, "341 drift")
-        receipts = local_run(old, assets, authority, packet, payload)
+        m.require(m.candidate_identity(packet, payload).identity == candidate
+                  and packet["scope"] == "CANDIDATE_PREPARATION_ONLY"
+                  and packet["release_authorized"] is False
+                  and packet["observed_local_main"] == head
+                  and payload == prep.git(REPO, "show", merge + ":" + m.RUNTIME),
+                  "packet binding")
+        receipts = local_run(old, assets, authority, packet, payload, candidate)
         prep.verify_packet(folder, packet)
     m.require(not folder.exists() and authority.fresh_main() == head and
               prep.line(REPO, "status", "--porcelain") == "", "final state")
     print(json.dumps({"scope": "LOCAL DISPOSABLE SITE / fixture approval / no production authority",
                       "status": "PASS_SCOPED", "start": start,
-                      "end": datetime.now(timezone.utc).isoformat(), "merge": MERGE,
+                      "end": datetime.now(timezone.utc).isoformat(), "merge": merge,
+                      "candidate_excluded_by_341_pin": writer,
                       "packet": packet, "production_first_release_pin": first.FIRST.build,
                       "missing_evidence_refused": True, "install_authorized": False,
                       "release_authorized": False, "tls_negative_with_positive_control": True,
