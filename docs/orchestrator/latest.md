@@ -1,7 +1,5 @@
-# TMAR GIS Tool — ultimo pass operativo
+# TMAR GIS Tool — ultimo passaggio
 
-> FRONTIER.md unica LIVE STATE.
+12 dicembre 2026 · ChatGPT orchestra e implementa direttamente. Istruzioni del progetto salvate e verificate dopo riapertura. [Pulizia documentale](inbox/2026-12-12_0036_gis-direct-execution.md) · [Rapporto](../runtime/LAST_EXECUTION_REPORT.md).
 
-12/12/2026: fase 1 statica LIVE Build337 invariata. Adattamento fase 2 alla nuova baseline; unico test locale 1/1 PASS scoped, inventario 21 file e sei path, switch/restore 337/339 in fixture, nota IGM preservata. Firma indipendente e canale amministrativo ancora da qualificare. Zero Actions, nessuna mutazione VPS. [Rapporto](evidence/2026-12-12-artifact-phase2-transition/REPORT.md).
-
-[Storico precedente](https://github.com/mrhz1973/cursor-coordinate-converter/blob/913ebd23356a961b74c462893a22f8d2684a210a/docs/orchestrator/latest.md).
+[FRONTIER](../FRONTIER.md) resta l’unica fonte dello stato operativo. Build337 è l’ultima versione attestata in produzione. [Fase 2 sospesa](evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md). Rilasci congelati.
