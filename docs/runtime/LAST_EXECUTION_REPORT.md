@@ -4,44 +4,53 @@
 
 | Campo | Valore |
 | --- | --- |
-| BLOCK | GPS-REC-HUD-A · GIS-ARTIFACT-RELEASE-A fase 2 |
-| GATE | LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED |
-| NEXT | Mantenere fase 1 e congelamento dei rilasci. Fase 2 sospesa. Nessun nuovo tentativo della procedura bloccata. |
-| LIVE | Build337, fase 1 statica, ultima attestazione in [FRONTIER](../FRONTIER.md) |
+| BLOCK | GIS-ARTIFACT-RELEASE-A · GIS V2 locale |
+| GATE | GIS_V2_LOCAL_REHEARSAL_PASS_SCOPED · LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED |
+| NEXT | Qualifica installazione iniziale e separazione origine TEST. R2 ferma. |
+| LIVE | Build337 fase 1 ultima attestata. Nessun deploy. |
 | RUNTIME_CANDIDATE_SHA | c6294bad03619dbd0a669bbea17b5aae48a583ab |
-| Build candidata | 339 · blob 1fb4fb96af8e3dc706c98a273129e1773e2a22b5 · non distribuita |
-| Sviluppo | Build340 separata, non promossa |
-| Esito del passaggio | Allineamento documentale verificato, working tree pulito prima della sincronizzazione |
-| real_task_commit | dcd99389a895c6fed9d440bf8444fbd96e2c4ea1 |
-| REMOTE_HEAD_AT_EVIDENCE_TIME | dcd99389a895c6fed9d440bf8444fbd96e2c4ea1 |
+| Build / ID / blob | 339 · GPS-REC-HUD-A · 1fb4fb96af8e3dc706c98a273129e1773e2a22b5 |
+| Esito | Localmente 6/6, 18 file verificati. Produzione HOLD. |
+| Working tree | main pulito prima di autosync |
+| real_task_commit | dbf9321028fb01b8f828e8e22737d2237064e1bf |
+| REMOTE_HEAD_AT_EVIDENCE_TIME | dbf9321028fb01b8f828e8e22737d2237064e1bf |
+| previous_report_container | 21e31ea08398582b98cc5c1789f85da7fd049e85 |
+| docs/report HEAD | PENDING_SELF_REFERENCE |
 | current_report_container | PENDING_SELF_REFERENCE |
-| Esito pubblicazione del contenitore | EXTERNAL_ONLY |
+| final_remote_head_after_report_push | EXTERNAL_ONLY |
 
-## B · Riepilogo
+[Inbox](../orchestrator/inbox/2026-12-12_0143_gis-v2-local.md) · [Stato operativo](../FRONTIER.md)
 
-- [Decisione e limiti](../orchestrator/inbox/2026-12-12_0036_gis-direct-execution.md). Impostazioni esterne del solo progetto GIS aggiornate e verificate dopo riapertura. Riferimenti alla delega rimossi dalle istruzioni correnti.
-- [Elenco e differenze dei file](https://github.com/mrhz1973/cursor-coordinate-converter/commit/dcd99389a895c6fed9d440bf8444fbd96e2c4ea1). Indice LLM, QA, checkpoint, richieste, guida, rapporti e archivio. Cinque nomi obsoleti ritirati. Dump generato archiviato nella revisione precedente.
-- Il confronto con la base ha confermato 18 destinazioni già interrotte nel rapporto storico. Corrette 55 occorrenze. Verifica locale dei collegamenti relativi nuovi o interessati, 86 controlli e zero destinazioni mancanti. Nessuna convalida delle ancore o dei siti esterni.
-- Controllo dei percorsi e delle citazioni nei Markdown completato. Sette evidenze con hash referenziati conservate senza modifiche. Identificatore repository e ricevute tecniche immutati. Nessuna riscrittura della storia.
-- `git diff --cached --check` superato. SHA-256 del monolite 305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608. Funzioni, traduzioni, infrastruttura e FRONTIER invariati. Nessun test runtime, ABQA o passaggio sul VPS. Nessun workflow presente nella cartella GitHub Actions. Verifiche solo locali.
-- Sincronizzazione limitata a latest, una inbox e questo rapporto. Per il [blocco amministrativo](../orchestrator/evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md) resta valido lo stato di FRONTIER. Nessuna chiusura del blocco prodotto.
+## B · Riepilogo completo
 
-## C · Stato fresco da origin prima della sincronizzazione
+1. Mandato operatore del 12 dicembre 2026. Nuovi file per lo stesso VPS senza acquisto o reinstallazione, separazione dalla Build337. Avviata la qualifica locale. Rilascio e fase 2 restano sospesi.
+2. Commit dbf9321028fb01b8f828e8e22737d2237064e1bf. Due script Python in docs/hosting/gis-runtime-artifact per preparare le copie a SHA esatto e provare due siti su porte loopback temporanee. Aggiunti V2-LOCAL.md e rapporto con prove. In FRONTIER aggiornato soltanto NEXT con rinvio alla versione storica per preservare le istruzioni antecedenti.
+3. Inventario della base di ingresso 21e31ea08398582b98cc5c1789f85da7fd049e85 su GitHub. 3.411 file e 70 rami remoti rilevati. Lettura selettiva di metodo e infrastruttura. Nessuna attestazione di revisione integrale di ogni file o ramo. Nessun workflow presente nell'albero di main verificato prima del push. Nessuna Actions avviata. Runtime HTML, i18n, impostazioni e dati browser invariati.
+4. Mac, Python 3.13.0. Parsing dei due script riuscito. Suite finale 6/6, HTTP su loopback, 337 → 339 e ripristino 337 dopo errore simulato, 340 su origine locale separata. Inventario e digest dei 18 file in tre copie verificati indipendentemente. Git reale, permessi di prova a singolo utente, approvazione e TLS simulati. Nessuna autorizzazione di rilascio prodotta. ABQA del prodotto non applicabile a questo passaggio infrastrutturale, nessuna QA operatore dedotta. Review di produzione ancora aperta.
+5. SSH ordinaria in lettura. Servizio attivo, /opt non scrivibile dal proponente, percorso V2 non visibile. Nessun trasferimento, esecuzione R2, cambio di servizio o accesso amministrativo. La Build337 resta l'ultima versione attestata in produzione. Build339 prima candidata, Build340 sul ramo separato e3d9d0ff97edd1f163ba61712880ead7d09acc67. Nessuna promozione.
+6. Prossimo passo. Qualificare il perimetro GIS della configurazione iniziale e l'origine separata TEST prima di qualsiasi installazione. Nessun aggiramento dello STOP R2 e nessun intervento sui servizi condivisi. Limiti e dettagli nella [ricevuta](../orchestrator/evidence/2026-12-12-gis-v2-local/REPORT.md).
+7. Autosync limitato a latest, inbox e al presente rapporto. Git status pulito dopo il commit operativo, HEAD locale e remoto concordi prima del contenitore. Il commit di autosync e la verifica di pubblicazione finale sono esterni.
+
+## C · Output Git prima del commit di autosync (latest già aggiornato nel worktree)
+
 
 ```text
-$ git log --oneline -5
+dbf9321 GIS: rehearse independent sites and verified local rollback on pinned builds [skip ci]
+21e31ea GIS docs: record project settings and direct execution checks [skip ci]
 dcd9938 GIS docs: align project instructions and archives with direct execution [skip ci]
 da4ce77 GIS: record successful SSH authentication and blocked administrative execution
-$ git status --short
-
-$ git rev-parse HEAD
-dcd99389a895c6fed9d440bf8444fbd96e2c4ea1
-$ git rev-parse origin/main
-dcd99389a895c6fed9d440bf8444fbd96e2c4ea1
-$ git branch --show-current
+29fb2a3 GIS: stop legacy retirement retries pending SSH diagnosis
+ M docs/orchestrator/latest.md
+dbf9321028fb01b8f828e8e22737d2237064e1bf
+dbf9321028fb01b8f828e8e22737d2237064e1bf
 main
-$ git ls-remote origin refs/heads/main
-dcd99389a895c6fed9d440bf8444fbd96e2c4ea1	refs/heads/main
-$ git diff --shortstat HEAD^ HEAD
-294 files changed, 1432 insertions(+), 18621 deletions(-)
+dbf9321028fb01b8f828e8e22737d2237064e1bf GIS: rehearse independent sites and verified local rollback on pinned builds [skip ci]
+
+ docs/FRONTIER.md                                   |   2 +-
+ docs/hosting/gis-runtime-artifact/V2-LOCAL.md      |  31 ++++
+ .../gis-runtime-artifact/prepare_v2_local.py       | 129 +++++++++++++++++
+ docs/hosting/gis-runtime-artifact/test_v2_local.py | 161 +++++++++++++++++++++
+ .../evidence/2026-12-12-gis-v2-local/REPORT.md     |  35 +++++
+ 5 files changed, 357 insertions(+), 1 deletion(-)
+dbf9321028fb01b8f828e8e22737d2237064e1bf	refs/heads/main
 ```
