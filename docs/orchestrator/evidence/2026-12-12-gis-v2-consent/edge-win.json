@@ -1,0 +1,40 @@
+{
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "sha256": "d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b",
+  "bytes": 11563702,
+  "started": "2026-12-12T10:54:06.605Z",
+  "os": "win32",
+  "scope": "Edge / two HTTP loopback origins / synthetic data and intercepted providers only",
+  "status": "PASS_SCOPED",
+  "cases": [
+    "cookie scope 443 and 9443 on the same synthetic hostname",
+    "fresh desktop, synthetic waypoint, track, polygon and IndexedDB",
+    "fresh mobile, independent origin and cache",
+    "restored offline, export / validated GeoJSON import of tracks and polygons",
+    "refuse, repeated prompt, synthetic click and Escape",
+    "trusted opt-in, intercepted map and elevation, saved false",
+    "reload revokes consent, ordinary saves keep prior false, passive REC",
+    "legacy false + OPSEC strict, mobile confirmation does not unlock providers",
+    "revoke from badge, persisted true",
+    "legacy false without strict, incidental save and checkbox cancel",
+    "checkbox opt-in and immediate offline revocation",
+    "malformed preference ignored, OPSEC preserved, narrow viewport"
+  ],
+  "documents": 7,
+  "assets": 11,
+  "errors": [],
+  "blocked": 0,
+  "mocks": {
+    "carto": 48,
+    "meteo": 10
+  },
+  "realProviderTransfers": 0,
+  "sites": [
+    "http://127.0.0.1:55896",
+    "http://127.0.0.1:55897"
+  ],
+  "browser": "Edg/159.0.4402.55",
+  "cookieGate": "SHARED_BY_PORT_CONFIRMED_SYNTHETIC",
+  "profileRemoved": true,
+  "finished": "2026-12-12T10:54:25.747Z"
+}
