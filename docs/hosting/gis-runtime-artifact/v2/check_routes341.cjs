@@ -58,13 +58,22 @@ const code=[
   'tiles:['+tileUrls.join(',')+'].map(f=>f(1,0,0))})'
 ].join('\n');
 const script=new vm.Script(code);
-const host='ionos-n8n-new.tailc01234.ts.net';
+// The optional dedicated name selects the new authority only. Never echo it.
+const dedicated=process.env.GIS_V2_TEST_NAME;
+if(dedicated!==undefined && !/^gis-test-[a-f0-9]{8}\.internal$/.test(dedicated))
+  throw Error('Invalid TEST fixture name');
+const sibling=process.argv[2]==='--tailnet';
+assert.ok(!sibling||!dedicated,'select one authority only');
+const original=!dedicated&&!sibling;
+const host=sibling?'qa-synthetic.tailc01234.ts.net':dedicated??'ionos-n8n-new.tailc01234.ts.net';
 const report={source,blob,sha256,scope:'offline functions only, no endpoint reached',cases:[]};
+if(sibling)report.authority='synthetic sibling under same tailnet';
+if(dedicated)report.authority='dedicated TEST name, including controls for both legacy ports';
 for(const port of [443,8443,9443]){
   const location=new URL('https://'+host+':'+port+'/gis');
   const base=location.origin;
-  const proxied=port===443||port===8443;
-  const ors=port===443?base:port===8443?base+'/_routing':'';
+  const proxied=original&&(port===443||port===8443);
+  const ors=!proxied?'':port===443?base:base+'/_routing';
   for(const [mode,forceOffline,opsecStrict,onLine] of [
     ['boot',true,false,true],['consent',false,false,true],
     ['strict',false,true,true],['disconnected',false,false,false]
@@ -79,7 +88,7 @@ for(const port of [443,8443,9443]){
     const allowed=mode==='consent'&&proxied;
     assert.equal(r.graph.ok,allowed);
     assert.equal(r.gateOrs.ok,allowed);
-    assert.equal(r.forcedLive.ok,mode==='consent'&&port===443);
+    assert.equal(r.forcedLive.ok,allowed&&port===443);
     assert.equal(r.helper,'https://'+host+':8010');
     assert.equal(r.helperAllowed,mode==='consent');
     assert.equal(r.eox,false);

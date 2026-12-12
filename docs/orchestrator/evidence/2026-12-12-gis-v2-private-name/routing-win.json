@@ -1,0 +1,113 @@
+{
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "blob": "af89071bb5dcd35b7c2016a49b9f118c73432c16",
+  "sha256": "d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b",
+  "scope": "offline functions only, no endpoint reached",
+  "cases": [
+    {
+      "port": 443,
+      "mode": "boot",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorOffline",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 443,
+      "mode": "consent",
+      "graphhopper": "routing.errorNetwork",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": true
+    },
+    {
+      "port": 443,
+      "mode": "strict",
+      "graphhopper": "routing.errorOpsec",
+      "ors": "routing.errorOpsec",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 443,
+      "mode": "disconnected",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 8443,
+      "mode": "boot",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorOffline",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 8443,
+      "mode": "consent",
+      "graphhopper": "routing.errorNetwork",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": true
+    },
+    {
+      "port": 8443,
+      "mode": "strict",
+      "graphhopper": "routing.errorOpsec",
+      "ors": "routing.errorOpsec",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 8443,
+      "mode": "disconnected",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 9443,
+      "mode": "boot",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorOffline",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 9443,
+      "mode": "consent",
+      "graphhopper": "routing.errorNetwork",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": true
+    },
+    {
+      "port": 9443,
+      "mode": "strict",
+      "graphhopper": "routing.errorOpsec",
+      "ors": "routing.errorOpsec",
+      "explicit443": false,
+      "helperPolicy": false
+    },
+    {
+      "port": 9443,
+      "mode": "disconnected",
+      "graphhopper": "routing.errorOffline",
+      "ors": "routing.errorNetwork",
+      "explicit443": false,
+      "helperPolicy": false
+    }
+  ],
+  "authority": "dedicated TEST name, including controls for both legacy ports",
+  "test9443": {
+    "remoteGraphhopper": false,
+    "remoteOrs": false,
+    "implicit443Fallback": false,
+    "dflightTarget": "same hostname HTTPS 8010",
+    "tileTargets": "six same-host HTTP 5000",
+    "eox": false
+  }
+}

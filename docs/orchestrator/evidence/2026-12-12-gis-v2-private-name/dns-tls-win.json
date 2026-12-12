@@ -1,0 +1,21 @@
+{
+  "scope": "LOOPBACK_ONLY / ephemeral trust and synthetic DNS / no OS changes",
+  "start": "2026-12-12T13:56:20.034Z",
+  "platform": "win32",
+  "node": "v24.24.0",
+  "tests": [
+    "A only to fixture, UDP truncation followed by TCP",
+    "no AAAA",
+    "unrelated zone refused",
+    "no wildcard",
+    "exact DNS SAN and explicit in-process CA",
+    "wrong client hostname refused",
+    "untrusted issuer refused",
+    "sibling outside constraints refused",
+    "child outside constraints refused",
+    "addr outside constraints refused"
+  ],
+  "status": "PASS_SCOPED",
+  "keysRemovedFromDisk": true,
+  "end": "2026-12-12T13:56:20.737Z"
+}

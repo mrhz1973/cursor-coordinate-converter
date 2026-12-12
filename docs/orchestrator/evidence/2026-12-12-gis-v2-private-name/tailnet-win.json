@@ -1,0 +1,23 @@
+{
+  "scope": "synthetic sibling under same tailnet, ephemeral Edge contexts, virtual HTTPS only",
+  "platform": "win32",
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "start": "2026-12-12T14:11:20.109Z",
+  "tests": [
+    "same context shares parent cookie, excludes host-only cookie",
+    "fresh isolated context cannot see control cookies",
+    "TEST first open / LocalStorage, IndexedDB, Cache Storage",
+    "geolocation disabled under laboratory Permissions-Policy",
+    "TEST restore / LocalStorage, IndexedDB, Cache Storage",
+    "test parent cookie confined to isolated context"
+  ],
+  "documents": 2,
+  "assets": 4,
+  "refused": 0,
+  "errors": 0,
+  "status": "PASS_SCOPED",
+  "browser": "Edg/159.0.4402.55",
+  "sharedContext": "HOLD: parent cookie applicable on sibling",
+  "profileRemoved": true,
+  "end": "2026-12-12T14:11:24.939Z"
+}
