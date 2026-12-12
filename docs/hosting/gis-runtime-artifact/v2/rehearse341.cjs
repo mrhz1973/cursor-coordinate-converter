@@ -11,7 +11,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
 const newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
-let current,authorized,version,guarded=false;
+let current,authorized,version,guarded=false,experiment=null;
 // Candidate response header for a local recovery experiment only. Same CSP as
 // the offline lab in origin.py. No real proxy, production policy or HTML changes.
 const recoveryPolicy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
@@ -56,7 +56,7 @@ function replace(root,bytes,sha){
   check(root,sha);
 }
 const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-exports.respond=async({p,call,fulfilled,result,live})=>{
+exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
   const {requestId,request,resourceType}=p,u=new URL(request.url);
   const local=u.origin===live&&!u.search&&!u.hash;
   const doc=local&&u.pathname==='/gis'&&resourceType==='Document';
@@ -66,14 +66,18 @@ exports.respond=async({p,call,fulfilled,result,live})=>{
     const pin=doc?(version===337?oldSha:newSha):authorized.get(u.pathname);
     assert.equal(hash(bytes),pin);
     if(doc)result.documents++;else result.assets++;
-    body=bytes.toString('base64');
+    if(doc&&experiment){
+      assert.equal(version,341);
+      assert.equal(hash(bytes),newSha);
+      body=experiment(bytes,result).toString('base64');
+    }else body=bytes.toString('base64');
     type=doc?'text/html; charset=utf-8':u.pathname.endsWith('.svg')?'image/svg+xml':
       u.pathname.endsWith('.png')?'image/png':'text/plain';
   }else if(guarded&&!local){
     result.escaped++;
     result.refused++;
     return call('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
-  }else if(version===337&&request.method==='GET'&&u.protocol==='https:'){
+  }else if((version===337||baselineTab)&&request.method==='GET'&&u.protocol==='https:'){
     // Known baseline startup destinations get local synthetic responses only.
     if(u.hostname==='fonts.googleapis.com'&&u.pathname.startsWith('/css')){
       type='text/css';body='';result.baselineStubs.font++;
@@ -125,7 +129,7 @@ function spatial(mode){
     line:line.geometry.coordinates,shape:face.geometry.coordinates,
     prefs:[stored.settings.forceOffline,stored.settings.opsecStrict,stored.settings.lang]};
 }
-exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage})=>{
+exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage,tabs,scenario})=>{
   const baseline=layout.preserve_live.baseline;
   assert.equal(baseline.build,337);assert.equal(baseline.sha256,oldSha);
   result.scope='337 -> 341 -> 337 / same virtual HTTPS origin, local files, synthetic user data';
@@ -171,6 +175,25 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     await until('location.href==="about:blank"&&document.readyState==="complete"');
   };
   await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
+  if(tabs){
+    assert.equal(live,'https://tmar-handover.invalid');
+    const trial=scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs');
+    if(scenario==='--lock-lab')experiment=trial.patch;
+    return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
+      call,evaluate,wait,pass,stage,local,source,git,
+      switchTo(build){
+        assert.ok(build===337||build===341);
+        if(build===337){
+          check(backup,oldSha);
+          replace(current,get(backup,'/gis'),oldSha);
+        }else{
+          check(current,oldSha);
+          for(const route of authorized.keys())put(backup,route,get(current,route));
+          check(backup,oldSha);
+          replace(current,get(pack,'/gis'),newSha);
+        }
+      }});
+  }
   if(fallback){
     result.scope='341 -> 337 / simulated offline response headers on new document, virtual HTTPS';
     result.escaped=0;result.policyLogs=0;result.fetchDenials=0;

@@ -1,0 +1,41 @@
+{
+  "scope": "In-memory 341 writer experiment / synthetic HTTPS / same profile",
+  "platform": "darwin",
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "start": "2026-12-12T16:37:22.697Z",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "active page may write, offline defaults retained",
+    "second tab refused before boot, Escape and theme event unable to write",
+    "hidden owner retained lock and could save beta on return",
+    "stale preference and save attempts left both waypoints intact",
+    "manual retry after close loaded current data and retained both original IDs",
+    "missing API refused with no local or IndexedDB writes",
+    "rejected lock request refused with no local or IndexedDB writes"
+  ],
+  "documents": 5,
+  "assets": 6,
+  "refused": 0,
+  "errors": 0,
+  "status": "PASS_SCOPED",
+  "browser": "Edg/159.0.4402.55",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "font": 0,
+    "meteo": 0,
+    "carto": 0,
+    "favicon": 0
+  },
+  "releaseAuthorized": false,
+  "inputMain": "f6890dd3c3f51b6b150bcd3e9fb3c0a25211ae3d",
+  "build": 341,
+  "experimental": true,
+  "installAuthorized": false,
+  "experimentSha256": "94050fbd61280041ffddb2124be4713960e15989302a04cac41c1b20aaf9a313",
+  "afterOldWrite": 2,
+  "blockedWriterStorageCalls": 0,
+  "blockedWriterDBCalls": 0,
+  "legacyPagesCovered": false,
+  "profileRemoved": true,
+  "end": "2026-12-12T16:37:28.181Z"
+}

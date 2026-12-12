@@ -1,0 +1,34 @@
+{
+  "scope": "Same build in two tabs / synthetic HTTPS / fully intercepted responses",
+  "platform": "win32",
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "start": "2026-12-12T16:33:28.528Z",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "second tab opened with alpha and persisted beta",
+    "compared both tabs and persisted points after real change handler"
+  ],
+  "documents": 2,
+  "assets": 3,
+  "refused": 0,
+  "errors": 0,
+  "status": "FINDING",
+  "browser": "Edg/159.0.4402.55",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "font": 2,
+    "meteo": 4,
+    "carto": 24,
+    "favicon": 1
+  },
+  "releaseAuthorized": false,
+  "inputMain": "f6890dd3c3f51b6b150bcd3e9fb3c0a25211ae3d",
+  "build": 337,
+  "experimental": false,
+  "beforeOldWrite": 2,
+  "afterOldWrite": 1,
+  "liveTabPoints": 2,
+  "finding": "Same-build stale theme change overwrote beta",
+  "profileRemoved": true,
+  "end": "2026-12-12T16:33:33.939Z"
+}

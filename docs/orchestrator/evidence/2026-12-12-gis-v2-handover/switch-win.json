@@ -1,0 +1,50 @@
+{
+  "scope": "Two tabs and full process restarts / synthetic HTTPS / local responses only",
+  "platform": "win32",
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "start": "2026-12-12T16:30:24.354Z",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "337 stays open with waypoint, line, polygon and two decoded offline PNGs",
+    "341 opened on same URL and saved second waypoint using waypointAdd",
+    "identified GIS collections absent from the session export",
+    "measured shared storage and live tab separately after stale theme change",
+    "validated the actual GeoJSON download while the new point was still in memory",
+    "reopened 341 in a new Edge process with the same private profile",
+    "imported just the missing synthetic point, retained original first ID and verified metadata",
+    "with old tabs closed, 337 reopened with both waypoints, theme, geometries and identical PNGs"
+  ],
+  "documents": 4,
+  "assets": 7,
+  "refused": 0,
+  "errors": 0,
+  "status": "FINDING",
+  "browser": "Edg/159.0.4402.55",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "font": 2,
+    "meteo": 4,
+    "carto": 24,
+    "favicon": 1
+  },
+  "releaseAuthorized": false,
+  "inputMain": "f6890dd3c3f51b6b150bcd3e9fb3c0a25211ae3d",
+  "coldStarts": 2,
+  "beforeOldWrite": 2,
+  "sessionOmissions": [
+    "mapWaypoints",
+    "savedTracks",
+    "gisPolygons",
+    "namedAreas"
+  ],
+  "afterOldWrite": 1,
+  "liveTabPoints": 2,
+  "finding": "Older 337 theme change overwrote a waypoint saved in 341",
+  "exportedPoints": 2,
+  "afterColdStart": 1,
+  "recoveredIdChanged": true,
+  "afterSerializedRestore": 2,
+  "samePngs": 2,
+  "profileRemoved": true,
+  "end": "2026-12-12T16:30:34.572Z"
+}

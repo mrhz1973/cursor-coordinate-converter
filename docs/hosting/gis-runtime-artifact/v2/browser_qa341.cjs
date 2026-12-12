@@ -11,13 +11,16 @@ const {once} = require('node:events');
 const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
-const single=(fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
+const scenario=process.argv[2];
+const handover=['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);
+const tabs=new Map();
+const single=(handover||fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
 const tailnet=process.argv[2]==='--tailnet';
 const zone = 'tailc01234.ts.net';
 const host = single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
 if(!tailnet&&!single)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
 const test = 'https://'+host+':9443';
-const live = 'https://ionos-n8n-new.'+zone;
+const live = handover?'https://tmar-handover.invalid':'https://ionos-n8n-new.'+zone;
 const sibling = 'https://qa-synthetic.'+zone;
 const source = '834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
 const result = {scope:'virtual HTTPS, all responses intercepted, no DNS or TLS proof',
@@ -51,7 +54,10 @@ function call(method,params={},sessionId=session){
     ws.send(JSON.stringify({method,params,id,sessionId:sessionId??undefined}));
   });
 }
-async function route(p){
+async function route(p,sessionId){
+  // Route each paused request to its own tab, including the background tab.
+  if(handover)return single.respond({p,call:(m,args)=>call(m,args,sessionId),
+    fulfilled,result,live,baselineTab:tabs.get(sessionId)?.build===337});
   if(single)return single.respond({p,call,fulfilled,result,live});
   const req=p.request,u=new URL(req.url);
   const doc=p.resourceType==='Document' && req.url===active;
@@ -86,9 +92,9 @@ function handle(event){
     if(m.error)p.reject(Error(p.method+' '+m.error.code));else p.resolve(m.result);
     return;
   }
-  if(!session||m.sessionId!==session)return;
+  if(!session||(m.sessionId!==session&&!(handover&&tabs.has(m.sessionId))))return;
   const p=m.params;
-  if(m.method==='Fetch.requestPaused')route(p).catch(()=>result.errors++);
+  if(m.method==='Fetch.requestPaused')route(p,m.sessionId).catch(()=>result.errors++);
   if(m.method==='Network.responseReceived' && /^https?:/.test(p.response.url) &&
       (!fulfilled.has(p.requestId)||p.response.status!==200))result.errors++;
   if(fallback&&m.method==='Log.entryAdded'&&single.denial(p.entry,result))return;
@@ -121,6 +127,7 @@ async function attach(browserContextId){
   const {targetId}=await call('Target.createTarget',{url:'about:blank',browserContextId},null);
   appTab=targetId;
   session=(await call('Target.attachToTarget',{targetId,flatten:true},null)).sessionId;
+  if(handover)tabs.set(session,{id:targetId});
   for(const d of ['Page','Runtime','Network','Log'])await call(d+'.enable');
   await call('Network.setCacheDisabled',{cacheDisabled:true});
   await call('Fetch.enable',{patterns:[{urlPattern:'*',requestStage:'Request'}]});
@@ -225,7 +232,7 @@ async function page(origin,write){
   assert.equal(result.errors,0);assert.equal(result.refused,0);
   result.tests.push(step);
 }
-async function finish(){
+async function stopProcess(){
   if(child && child.exitCode===null){
     const done=once(child,'exit');
     if(ws?.readyState===1)await call('Browser.close',{},null).catch(()=>{});
@@ -235,6 +242,46 @@ async function finish(){
     assert.ok(child.exitCode!==null||child.signalCode);
   }
   ws?.close();
+}
+function tabControl(){
+  assert.ok(handover);
+  return {
+    current:()=>session,
+    mark:build=>{tabs.get(session).build=build},
+    async second(){
+      await attach();
+      return session;
+    },
+    async select(key){
+      const tab=tabs.get(key);
+      assert.ok(tab);
+      session=key;
+      await call('Page.bringToFront');
+    },
+    async close(key){
+      assert.ok(key!==session&&tabs.has(key));
+      assert.ok((await call('Target.closeTarget',{targetId:tabs.get(key).id},null)).success);
+      tabs.delete(key);
+    },
+    async restart(){
+      // Only restart this test's own, idle browser, with no GIS document left open.
+      assert.equal(tabs.size,1);
+      assert.equal(await evaluate('location.href'), 'about:blank');
+      await stopProcess();
+      assert.equal(child.exitCode,0);
+      tabs.clear();fulfilled.clear();
+      session=undefined;
+      const portFile=path.join(profile,'DevToolsActivePort');
+      if(fs.existsSync(portFile)){
+        assert.ok(fs.lstatSync(portFile).isFile());
+        fs.unlinkSync(portFile);
+      }
+      await start();
+    }
+  };
+}
+async function finish(){
+  await stopProcess();
   assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));
   assert.match(path.basename(profile),/^gis-name-[A-Za-z0-9]+$/);
   fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:250});
@@ -244,7 +291,8 @@ async function finish(){
   try{
     step='browser start';await start();
     if(single){
-      await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage:s=>{step=s}});
+      await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,
+        scenario,tabs:handover?tabControl():null,stage:s=>{step=s}});
     }else if(field){
       result.scope='Build341 synthetic recorder, tab visibility and offline area, virtual HTTPS';
       await field.run({open:()=>page(test,true),call,appTab,evaluate,delay,
@@ -260,7 +308,7 @@ async function finish(){
       assert.equal(result.documents,4);
     }
     assert.equal(result.errors,0);assert.equal(result.refused,0);
-    if(fallback&&result.finding){result.status='FINDING';process.exitCode=2}
+    if((fallback||handover)&&result.finding){result.status='FINDING';process.exitCode=2}
     else result.status='PASS_SCOPED';
   }catch(e){
     result.failedAt=step;result.reason=e.message.replaceAll(host,'[test]').slice(0,120);process.exitCode=1;

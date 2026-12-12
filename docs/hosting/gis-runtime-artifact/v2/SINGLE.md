@@ -15,6 +15,16 @@ La scelta aggiorna il requisito di separazione e il criterio 4 del mandato inizi
 3. Dopo review, autorizzazione di pubblicazione e gate reali, il publisher GIS dovrà conservare l’ultima copia funzionante fuori dalla superficie web, confrontarne gli hash e sostituire solo il pacchetto approvato. Nessuna compilazione del runtime, checkout pubblico, runner, firma generata in autonomia o comando amministrativo ordinario. Verificare subito da client autorizzato /gis, TLS, hash dei sei file, risorse negate, apertura GIS e assenza di rete implicita. Qualificare il comportamento delle schede già aperte e una riapertura offline. Evitare ricaricamenti forzati durante registrazione o scritture.
 4. A un controllo bloccante fallito ripristinare l’ultima copia verificata e ricontrollare servizio, byte e dati. Se il difetto consente di mantenere il servizio in sicurezza, preparare una correzione tracciabile con controllo del solo delta. Mai correggere silenziosamente byte già identificati. Se il ripristino fallisce, arrestare la pubblicazione e conservare evidenze e backup. La 337 ha un limite noto di rete all’avvio che si ripresenta in caso di ritorno. Valutarlo nel piano di ripristino prima di autorizzare il cambio. Nella [prova di emergenza](../../../orchestrator/evidence/2026-12-12-gis-v2-single/FALLBACK.md) la protezione del browser ha bloccato i tre provider, ma la 337 segnalava online. Non adottare questa variante come ripristino ordinario.
 
+## Schede già aperte e salvataggi
+
+**Rischio di perdita confermato sulla 337 e sulla 341.** [Prova con due schede e recupero](../../../orchestrator/evidence/2026-12-12-gis-v2-handover/REPORT.md). Anche un cambio di tema in una scheda vecchia può sovrascrivere i punti salvati nell’altra scheda dello stesso profilo. Se il punto è ancora visibile, potrebbe essere rimasto solo in memoria.
+
+- Utilizzare una sola scheda GIS per profilo, incluse finestre separate e copie ripristinate dal browser. Per un aggiornamento programmato, completare e verificare i salvataggi, interrompere le scritture e verificare che non restino vecchie schede. Non imporre riavvii o ricaricamenti a un dispositivo che potrebbe avere una registrazione o un trasferimento attivo.
+- Se due schede hanno dati diversi, sospendere le modifiche. Prima di ricaricare o chiudere, esportare i punti da ciascuna scheda in file GeoJSON distinti, custoditi localmente. Verificare i contenuti. Per le tracce e gli altri oggetti usare gli strumenti dedicati. L’esportazione della sessione non conserva l’intera mappa. Una copia dei file sul VPS non contiene i dati dei browser.
+- Confrontare le copie prima di un eventuale recupero. L’importazione dei punti è additiva. Non importare alla cieca tutti i file o dedurre duplicati solo dalla posizione. La prova ha recuperato un singolo punto sintetico con un nuovo identificativo. In caso di dubbio mantenere le copie separate.
+
+La [protezione sperimentale](writers341.cjs) usa una sola scheda di scrittura in laboratorio. Nessun effetto sulle versioni distribuite. La gestione delle schede resta aperta per il rilascio, inclusi i documenti precedenti che non partecipano al controllo.
+
 ## Prova locale eseguita
 
 Dalla radice del checkout canonico verificato, solo se cambia un oggetto della prova, con Node ed Edge già disponibili e oggetti Git già presenti.
