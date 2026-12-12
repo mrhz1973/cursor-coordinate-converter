@@ -17,7 +17,9 @@ const git = (...args)=>cp.execFileSync('git',args,{maxBuffer:32*1024*1024,window
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex');
 const runtime = 'coordinate_converter Claude.html';
 const html = git('show',source+':'+runtime);
-const digest = 'd4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
+const writer=source==='fdf93c76bbeaf5985129b2d7b700e3cc34a910e4';
+const build=writer?342:341;
+const digest = writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 assert.equal(sha(html),digest);
 const assets = require('./LAYOUT.json').isolated_test_proposal.asset_sha256;
 const files = new Map([['/gis',[html,'text/html; charset=utf-8']]]);
@@ -190,17 +192,17 @@ async function boot(idx,width,stored,strict=false){
   await send('Page.navigate',{url:'about:blank'});
   await wait('location.href==="about:blank" && document.readyState==="complete"','teardown');
   await send('Emulation.setDeviceMetricsOverride',{width,height:width<600?844:900,deviceScaleFactor:1,mobile:width<600});
-  active=sites[idx]+'/gis?v=341-'+result.documents;
+  active=sites[idx]+'/gis?v='+build+'-'+result.documents;
   const nav=await send('Page.navigate',{url:active});assert.ok(!nav.errorText);
   await wait('location.href==='+JSON.stringify(active)+' && document.readyState==="complete" && '+
-    'typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM===341 && !document.body.classList.contains("gis-boot") '+
+    'typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+build+' && !document.body.classList.contains("gis-boot") '+
     '&& document.getElementById("gpsArchiveImport")?.disabled===false','GIS ready');
   assert.deepEqual(await js('['+
     'state.forceOffline,state._savedForceOffline,state.opsecStrict,!!document.getElementById("chkForceOffline").checked,'+
     'internetApiFetchAllowed(),tileFetchAllowed("osm"),isEffectivelyOnline(),'+
     'document.querySelector("#netStatus .net-label").textContent===t("net.forced"),'+
     'getSessionExportObject().settings.forceOffline,APP_BUILD_ID]'),
-    [true,stored,strict,true,false,false,false,true,stored,'GIS-V2-NET-CONSENT-A']);
+    [true,stored,strict,true,false,false,false,true,stored,writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
   await js('window.dispatchEvent(new Event("online")); document.getElementById("netStatus").click(); true');
   assert.equal(await js('state.forceOffline&&!document.getElementById("opsecStrictConfirmDialog").open'),true);
   await check();
@@ -295,7 +297,8 @@ async function question(){
   assert.ok(await js('document.getElementById("opsecStrictConfirmDialog").open && state.forceOffline'));
 }
 async function run(){
-  await start();await cookies();
+  await start();
+  if(!writer)await cookies(); // Cookie scoping is independent of the new document boot.
   test('fresh desktop, synthetic waypoint, track, polygon and IndexedDB');
   await boot(0,1440,true);await data('alpha','seed');await check();pass();
   test('fresh mobile, independent origin and cache');

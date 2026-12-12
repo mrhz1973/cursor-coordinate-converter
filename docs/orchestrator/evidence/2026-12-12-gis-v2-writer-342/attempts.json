@@ -1,0 +1,83 @@
+[
+  {
+    "reason": "first owner boot",
+    "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+    "status": "INCOMPLETE",
+    "tests": [],
+    "experimental": true,
+    "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+    "experimentSha256": "94050fbd61280041ffddb2124be4713960e15989302a04cac41c1b20aaf9a313",
+    "releaseAuthorized": false,
+    "inputMain": "f6890dd3c3f51b6b150bcd3e9fb3c0a25211ae3d"
+  },
+  {
+    "reason": "first owner boot {\"state\":\"complete\",\"visible\":\"hidden\",\"secure\":true,\"locks\":\"object\",\"build\":\"number\",\"own\":true,\"boot\":true,\"rec\":false,\"obs\":{\"errors\":0,\"gps\":0,\"storage\":3,\"db\":0}}",
+    "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+    "status": "INCOMPLETE",
+    "tests": [],
+    "experimental": true,
+    "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+    "experimentSha256": "94050fbd61280041ffddb2124be4713960e15989302a04cac41c1b20aaf9a313",
+    "releaseAuthorized": false,
+    "inputMain": "35ba7f6e4f005e27b10d45d9fbd2a3d451bfcc65"
+  },
+  {
+    "scope": "342 / same synthetic HTTPS origin, intercepted responses, isolated profile",
+    "platform": "win32",
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "start": "2026-12-12T17:27:40.515Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources"
+    ],
+    "documents": 2,
+    "assets": 3,
+    "refused": 0,
+    "errors": 0,
+    "status": "INCOMPLETE",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 1,
+      "meteo": 2,
+      "carto": 24,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+    "scenario": "--legacy-342",
+    "physicalDevice": false,
+    "failedAt": "337 remaining open",
+    "reason": "Cannot access 'ready' before initialization",
+    "profileRemoved": true,
+    "end": "2026-12-12T17:27:45.957Z"
+  },
+  {
+    "reason": "owner released",
+    "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+    "status": "INCOMPLETE",
+    "tests": [
+      "first owner writes alpha offline",
+      "second tab denied on same store",
+      "owner still writes beta",
+      "no writes or sensor activation from blocked peer"
+    ],
+    "experimental": false,
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "releaseAuthorized": false,
+    "inputMain": "35ba7f6e4f005e27b10d45d9fbd2a3d451bfcc65",
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
+  },
+  {
+    "reason": "map revealed",
+    "scope": "macOS WebKit visible, shared nonpersistent profile, loopback, offline CSP",
+    "status": "INCOMPLETE",
+    "tests": [
+      "first owner writes alpha offline"
+    ],
+    "experimental": false,
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "releaseAuthorized": false,
+    "inputMain": "35ba7f6e4f005e27b10d45d9fbd2a3d451bfcc65",
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
+  }
+]

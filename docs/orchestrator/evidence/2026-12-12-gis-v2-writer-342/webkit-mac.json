@@ -1,0 +1,41 @@
+[
+  {
+    "reason": "",
+    "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+    "status": "PASS_SCOPED",
+    "tests": [
+      "first owner writes alpha offline",
+      "second tab denied on same store",
+      "owner still writes beta",
+      "no writes or sensor activation from blocked peer",
+      "owning WKWebView disposed",
+      "manual retry reads both points offline"
+    ],
+    "experimental": false,
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "releaseAuthorized": false,
+    "inputMain": "35ba7f6e4f005e27b10d45d9fbd2a3d451bfcc65",
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
+  },
+  {
+    "reason": "",
+    "scope": "macOS WebKit visible, shared nonpersistent profile, loopback, offline CSP",
+    "status": "PASS_SCOPED",
+    "tests": [
+      "first owner writes alpha offline",
+      "visible 1024 owner revealed",
+      "second tab denied on same store",
+      "visible 390 gate, Italian message and reachable retry",
+      "owner still writes beta",
+      "no writes or sensor activation from blocked peer",
+      "owning WKWebView disposed",
+      "manual retry reads both points offline",
+      "visible 390 owner revealed after retry"
+    ],
+    "experimental": false,
+    "source": "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4",
+    "releaseAuthorized": false,
+    "inputMain": "35ba7f6e4f005e27b10d45d9fbd2a3d451bfcc65",
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
+  }
+]

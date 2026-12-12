@@ -9,7 +9,7 @@ const {sensors,fixtures:{draft,saveArea,area}}=require('./field341.cjs');
 exports.sensors=sensors;
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
-const newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
+let newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
 let current,authorized,version,guarded=false,experiment=null;
 // Candidate response header for a local recovery experiment only. Same CSP as
@@ -129,7 +129,8 @@ function spatial(mode){
     line:line.geometry.coordinates,shape:face.geometry.coordinates,
     prefs:[stored.settings.forceOffline,stored.settings.opsecStrict,stored.settings.lang]};
 }
-exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage,tabs,scenario})=>{
+exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage,tabs,scenario,trial342})=>{
+  if(trial342)newSha=trial342.sha;
   const baseline=layout.preserve_live.baseline;
   assert.equal(baseline.build,337);assert.equal(baseline.sha256,oldSha);
   result.scope='337 -> 341 -> 337 / same virtual HTTPS origin, local files, synthetic user data';
@@ -177,12 +178,13 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
   await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
   if(tabs){
     assert.equal(live,'https://tmar-handover.invalid');
-    const trial=scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs');
+    const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
       switchTo(build){
-        assert.ok(build===337||build===341);
+        assert.ok(build===337||build===(trial342?342:341));
+        if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);
           replace(current,get(backup,'/gis'),oldSha);

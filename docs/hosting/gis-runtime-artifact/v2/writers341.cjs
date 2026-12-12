@@ -170,6 +170,8 @@ function watchWrites(){
   }
 }
 
+exports.watchWrites=watchWrites;
+
 async function lockTrial(ctx){
   const {tabs,result,read,go,until,evaluate,pass,stage,call}=ctx;
   result.scope='In-memory 341 writer experiment / synthetic HTTPS / same profile';

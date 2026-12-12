@@ -12,7 +12,8 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const handover=['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);
+const trial342=['--profile-342','--race-342','--legacy-342','--history-342'].includes(scenario)?require('./profile342.cjs'):null;
+const handover=!!trial342||['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);
 const tabs=new Map();
 const single=(handover||fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
 const tailnet=process.argv[2]==='--tailnet';
@@ -22,18 +23,19 @@ if(!tailnet&&!single)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
 const test = 'https://'+host+':9443';
 const live = handover?'https://tmar-handover.invalid':'https://ionos-n8n-new.'+zone;
 const sibling = 'https://qa-synthetic.'+zone;
-const source = '834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
+const source = trial342?trial342.source:'834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
 const result = {scope:'virtual HTTPS, all responses intercepted, no DNS or TLS proof',
   platform:process.platform,source,start:new Date(),tests:[],documents:0,assets:0,
   refused:0,errors:0,status:'INCOMPLETE'};
 const git=(...args)=>cp.execFileSync('git',['--no-lazy-fetch',...args],
   {windowsHide:true,maxBuffer:20*1024*1024});
-assert.equal(git('rev-parse','origin/candidate/gis-v2-offline-341').toString().trim(),source);
+if(trial342)trial342.pin(git);
+else assert.equal(git('rev-parse','origin/candidate/gis-v2-offline-341').toString().trim(),source);
 const dir = 'docs/hosting/gis-runtime-artifact/v2/';
 const layout = JSON.parse(git('show','HEAD:'+dir+'LAYOUT.json'));
 const files = new Map();
 for (const [route,sha] of Object.entries({
-  '/gis':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b',
+  '/gis':trial342?trial342.sha:'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b',
   ...layout.isolated_test_proposal.asset_sha256
 })){
   const data=git('show',source+':'+(route==='/gis'?'coordinate_converter Claude.html':route.slice(1)));
@@ -292,7 +294,7 @@ async function finish(){
     step='browser start';await start();
     if(single){
       await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,
-        scenario,tabs:handover?tabControl():null,stage:s=>{step=s}});
+        scenario,trial342,tabs:handover?tabControl():null,stage:s=>{step=s}});
     }else if(field){
       result.scope='Build341 synthetic recorder, tab visibility and offline area, virtual HTTPS';
       await field.run({open:()=>page(test,true),call,appTab,evaluate,delay,

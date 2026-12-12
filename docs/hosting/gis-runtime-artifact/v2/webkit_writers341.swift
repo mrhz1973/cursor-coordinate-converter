@@ -1,13 +1,16 @@
-// Concurrency test only. Both offscreen views share one nonpersistent store.
+// Concurrency test only. Both views share one nonpersistent store.
 import Foundation
 import AppKit
 import WebKit
 
-guard CommandLine.arguments.count == 2, let url=URL(string:CommandLine.arguments[1]),
+let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
+let writer = visible || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
+guard CommandLine.arguments.count == 2 || writer, let url=URL(string:CommandLine.arguments[1]),
       url.scheme=="http", url.host=="127.0.0.1", url.port != nil, url.path=="/gis",
       url.user==nil, url.password==nil, url.query==nil, url.fragment==nil else { exit(2) }
 let app=NSApplication.shared
 app.setActivationPolicy(.accessory)
+if visible { app.finishLaunching() }
 let config=WKWebViewConfiguration()
 config.websiteDataStore = .nonPersistent()
 let checks="""
@@ -34,10 +37,23 @@ let checks="""
 """
 config.userContentController.addUserScript(WKUserScript(source:checks,injectionTime:.atDocumentStart,
                                                         forMainFrameOnly:true))
+// Optional noninteractive rendering check. Never make this app key.
+let host:NSWindow? = visible ? NSWindow(contentRect:NSRect(x:0,y:0,width:390,height:720),
+    styleMask:[.borderless],backing:.buffered,defer:false) : nil
+host?.ignoresMouseEvents=true
+func render(_ view:WKWebView){
+    if let window=host {
+        window.setContentSize(view.frame.size)
+        window.contentView=view
+        window.center()
+        window.orderFrontRegardless()
+        window.displayIfNeeded()
+    }
+}
 var tests=[String]()
 func finish(_ status:String,_ reason:String="")->Never{
     let record:[String:Any]=["status":status,"reason":reason,"tests":tests,
-        "scope":"macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP"]
+        "scope":"macOS WebKit \(visible ? "visible" : "offscreen"), shared nonpersistent profile, loopback, offline CSP"]
     let bytes=try! JSONSerialization.data(withJSONObject:record,options:[.sortedKeys])
     print(String(decoding:bytes,as:UTF8.self))
     fflush(stdout)
@@ -60,7 +76,15 @@ func openTrial(_ width:Int)->WKWebView{
     view.load(URLRequest(url:url))
     return view
 }
-func pump(){RunLoop.current.run(until:Date(timeIntervalSinceNow:0.05))}
+func pump(){
+    let until=Date(timeIntervalSinceNow:0.05)
+    if visible {
+        while Date()<until, let event=app.nextEvent(matching:.any,until:until,inMode:.default,dequeue:true) {
+            app.sendEvent(event)
+        }
+        app.updateWindows()
+    } else { RunLoop.current.run(until:until) }
+}
 func probe(_ view:WKWebView,_ expression:String)->Bool{
     var answer:Bool?
     view.evaluateJavaScript(expression){value,error in
@@ -76,42 +100,86 @@ func waitFor(_ view:WKWebView,_ expression:String,_ step:String){
         if probe(view,expression){return}
         pump()
     }while Date()<cutoff
+    if visible {
+        let hidden=probe(view,"document.hidden")
+        let boot=probe(view,"document.body.classList.contains('gis-boot')")
+        let occluded=host?.occlusionState.contains(.visible) != true
+        finish("INCOMPLETE",step+" hidden=\(hidden) boot=\(boot) occluded=\(occluded)")
+    }
     finish("INCOMPLETE",step)
 }
 func check(_ view:WKWebView,_ expression:String,_ step:String){
     if !probe(view,expression){finish("FAIL",step)}
     tests.append(step)
 }
+// An offscreen WKWebView may defer the visual reveal until the first frame.
+// Require initialization and exclusive ownership. Do not claim a visible UI.
+let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===342&&gisProfile.writable())"
+                 : "(typeof profileTrialOwner==='boolean'&&profileTrialOwner)"
+let gate = writer ? "gisProfileGate" : "profileGateTrial"
 let ready="""
-document.readyState==='complete'&&typeof profileTrialOwner==='boolean'&&profileTrialOwner&&
-!document.body.classList.contains('gis-boot')&&document.getElementById('gpsArchiveImport')?.disabled===false
+document.readyState==='complete'&&\(own)&&!document.body.inert&&
+(document.hidden||!document.body.classList.contains('gis-boot'))&&
+document.getElementById('gpsArchiveImport')?.disabled===false
 """
 let quiet="trialQA.errors===0&&trialQA.gps===0"
-var first:WKWebView?=openTrial(1024)
-waitFor(first!,ready,"first owner boot")
-check(first!,"isSecureContext&&state.forceOffline&&waypointAdd(1,2,'alpha',null)&&trialQA.storage>0&&"+quiet,
-      "first owner writes alpha offline")
-let second=openTrial(390)
-waitFor(second,"document.getElementById('profileGateTrial')?.dataset.reason==='busy'","busy second tab")
-check(second,"!profileTrialOwner&&saveStore()===false&&loadStore().mapWaypoints.length===1&&"+quiet,
-      "second tab denied on same store")
-check(first!,"waypointAdd(3,4,'beta',null)&&loadStore().mapWaypoints.length===2&&"+quiet,
-      "owner still writes beta")
-waitFor(second,"loadStore().mapWaypoints.length===2","beta visible to peer")
-let stale="""
-(()=>{const el=document.getElementById('themeSelect');el.value='dark';
-el.dispatchEvent(new Event('change',{bubbles:true}));
-return saveStore()===false&&trialQA.storage===0&&trialQA.db===0&&
-loadStore().mapWaypoints.map(p=>p.name).join(',')==='alpha,beta'&&trialQA.errors===0&&trialQA.gps===0})()
-"""
-check(second,stale,"no writes or sensor activation from blocked peer")
-first=nil
+// AppKit can retain the first view until the autorelease pool drains.
+// Verify disposal, then independently wait for the browser lock to disappear.
+weak var previous:WKWebView?
+let second:WKWebView=autoreleasepool {
+    let first=openTrial(1024)
+    previous=first
+    render(first)
+    waitFor(first,ready,"first owner boot")
+    check(first,"isSecureContext&&state.forceOffline&&waypointAdd(1,2,'alpha',null)&&trialQA.storage>0&&"+quiet,
+          "first owner writes alpha offline")
+    if visible {
+        waitFor(first,"!document.hidden&&!document.body.classList.contains('gis-boot')","map revealed")
+        check(first,"innerWidth===1024&&document.body.classList.contains('gis-mode')&&"+quiet,
+              "visible 1024 owner revealed")
+    }
+    let second=openTrial(390)
+    render(second)
+    waitFor(second,"document.getElementById('\(gate)')?.dataset.reason==='busy'","busy second tab")
+    check(second,"!\(own)&&saveStore()===false&&loadStore().mapWaypoints.length===1&&"+quiet,
+          "second tab denied on same store")
+    if visible {
+        waitFor(second,"!document.hidden","second visible")
+        check(second,"""
+        (()=>{const g=document.getElementById('gisProfileGate'),b=document.getElementById('gisProfileRetry'),
+        r=b.getBoundingClientRect();
+        return innerWidth===390&&r.height>=44&&r.bottom<=innerHeight&&r.top>=0&&r.left>=0&&r.right<=innerWidth&&
+          g.scrollWidth<=g.clientWidth&&getComputedStyle(g).display!=='none'&&b.textContent==='Riprova'&&
+          document.getElementById('gisProfileTitle').textContent==='GIS è già aperto'})()
+        ""","visible 390 gate, Italian message and reachable retry")
+    }
+    check(first,"waypointAdd(3,4,'beta',null)&&loadStore().mapWaypoints.length===2&&"+quiet,
+          "owner still writes beta")
+    waitFor(second,"loadStore().mapWaypoints.length===2","beta visible to peer")
+    let stale="""
+    (()=>{const el=document.getElementById('themeSelect');el.value='dark';
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+    return saveStore()===false&&trialQA.storage===0&&trialQA.db===0&&
+    loadStore().mapWaypoints.map(p=>p.name).join(',')==='alpha,beta'&&trialQA.errors===0&&trialQA.gps===0})()
+    """
+    check(second,stale,"no writes or sensor activation from blocked peer")
+    return second
+}
+let deadline=Date(timeIntervalSinceNow:5)
+while previous != nil && Date()<deadline { autoreleasepool { pump() } }
+if previous != nil { finish("INCOMPLETE","first view retained") }
+tests.append("owning WKWebView disposed")
 waitFor(second,"""
 (()=>{navigator.locks.query().then(r=>{window.available=!r.held.some(l=>l.name==='tmar-gis-profile-writer-v1')});
 return window.available===true})()
 ""","owner released")
-_ = probe(second,"document.querySelector('#profileGateTrial button').click();true")
+_ = probe(second,"document.querySelector('#\(gate) button').click();true")
 waitFor(second,ready,"retry after release")
 check(second,"state.mapWaypoints.map(p=>p.name).join(',')==='alpha,beta'&&state.forceOffline&&"+quiet,
       "manual retry reads both points offline")
+if visible {
+    waitFor(second,"!document.hidden&&!document.body.classList.contains('gis-boot')","revealed after retry")
+    check(second,"document.getElementById('gisProfileGate').hidden&&innerWidth===390&&"+quiet,
+          "visible 390 owner revealed after retry")
+}
 finish("PASS_SCOPED")
