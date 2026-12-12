@@ -13856,9 +13856,49 @@ body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;m
  body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsHudHint{display:none!important}
 }
 
+/* GIS-V2-PROFILE-WRITER-A — no interactive app before exclusive ownership. */
+body.gis-profile-wait > :not(#gisProfileGate){ display:none !important; }
+#gisProfileGate[hidden], #gisProfileWarning[hidden]{ display:none !important; }
+#gisProfileGate{
+  position:fixed; inset:0; z-index:2147483646; overflow:auto;
+  display:flex; box-sizing:border-box; padding:clamp(14px,5vw,48px);
+  background:var(--surface-page,#f4f5f7); color:var(--text-primary,#0f172a);
+}
+#gisProfileGate > div{
+  box-sizing:border-box; width:min(100%,29rem); margin:auto; padding:clamp(18px,5vw,32px);
+  background:var(--surface-raised,#fff); border:1px solid var(--border-hairline,#cbd5e1);
+  border-radius:18px; box-shadow:var(--shadow-soft); line-height:1.5;
+}
+#gisProfileGate h1{ margin:.4em 0; font-size:1.35rem; line-height:1.25; }
+#gisProfileGate p, #gisProfileWarning p{ margin:.65rem 0 1rem; font-size:1rem; white-space:normal; }
+#gisProfileGate button, #gisProfileWarning button{
+  width:auto; min-height:44px; max-width:100%; padding:10px 16px; border:0; border-radius:10px;
+  background:#1649aa; color:white; font-size:1rem; font-weight:600; white-space:normal;
+}
+#gisProfileGate button:focus-visible, #gisProfileWarning :focus-visible{ outline:3px solid #2381e7; outline-offset:3px; }
+#gisProfileWarning{
+  position:fixed; z-index:2147483645; bottom:max(12px,env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); width:min(28rem,calc(100% - 28px));
+  max-height:55vh; overflow:auto; box-sizing:border-box; padding:12px 16px;
+  background:#fffbeb; color:#78350f; border:2px solid #b45309; border-radius:14px; line-height:1.4;
+}
+#gisProfileWarning summary{ font-weight:700; cursor:pointer; white-space:normal; }
 </style>
 </head>
-<body class="gis-boot">
+<body class="gis-boot gis-profile-wait" inert>
+<section id="gisProfileGate" lang="it" aria-labelledby="gisProfileTitle">
+  <div>
+    <strong>TMAR GIS</strong>
+    <h1 id="gisProfileTitle">Verifica dell’archivio</h1>
+    <p id="gisProfileMessage" role="status"></p>
+    <button type="button" id="gisProfileRetry" hidden>Riprova</button>
+  </div>
+</section>
+<details id="gisProfileWarning" lang="it" hidden>
+  <summary>Salvataggio della mappa sospeso</summary>
+  <p id="gisProfileWhy" role="alert"></p>
+  <button type="button" id="gisProfileExport">Esporta i punti in GeoJSON</button>
+</details>
 
 <header>
   <div class="header-inner">
@@ -18563,6 +18603,14 @@ window.SunCalc = SunCalc;
 /* ========================= SECTION 1: I18N ========================= */
 const I18N = {
   it: {
+    "profile.busy":"GIS è già aperto",
+    "profile.unavailable":"Impossibile aprire GIS in sicurezza",
+    "profile.busy.help":"Continua nella prima scheda. Se vuoi usare questa, termina il lavoro nell’altra scheda, chiudila e premi Riprova.",
+    "profile.unsupported.help":"Il browser non consente di proteggere i salvataggi. Apri GIS con un browser aggiornato tramite l’indirizzo HTTPS privato.",
+    "profile.unavailable.help":"Il browser ha impedito l’accesso esclusivo all’archivio. Verifica le impostazioni del browser e riprova.",
+    "profile.failed.help":"L’avvio si è interrotto. Prima di riprovare verifica che non ci siano altre schede GIS aperte.",
+    "profile.changed.help":"Un’altra pagina ha modificato l’archivio. Interrompi le modifiche ed esporta i dati da entrambe le pagine prima di chiuderle. Il GeoJSON dei punti non include tracce o aree.",
+    "profile.restored.help":"Il browser ha ripristinato una pagina precedente. Esporta eventuali dati da conservare, poi riapri GIS. Il GeoJSON dei punti non include tracce o aree.",
     "app.title":"TMAR GIS Tool",
     "app.titleBase":"TMAR GIS Tool",
     "app.titleMain":"TMAR GIS Tool",
@@ -27176,13 +27224,90 @@ function fmtMils(deg){ return Math.round(degToMils(deg)).toString(); }
 // reflects the current feature surface.
 const STORAGE_KEY = "coordconv_v2";
 const UI_STORAGE_KEY = "coordconv_ui_v1";
+/* GIS-V2-PROFILE-WRITER-A — reserve the shared profile before init reads or
+ * rewrites user data. The GPS journal has its own, independent lock. */
+const gisProfile = (function(){
+  const name = "tmar-gis-profile-writer-v1";
+  let owns = false, suspended = false;
+  function writable(){ return owns && !suspended; }
+
+  function refuse(reason){
+    owns = false;
+    const gate = document.getElementById("gisProfileGate");
+    gate.dataset.reason = reason;
+    document.body.classList.add("gis-profile-wait");
+    for (const child of document.body.children) if (child !== gate) child.inert = true;
+    gate.hidden = false;
+    document.body.inert = false;
+    document.getElementById("gisProfileTitle").textContent =
+      tIt(reason === "busy" ? "profile.busy" : "profile.unavailable");
+    document.getElementById("gisProfileMessage").textContent = tIt("profile." + reason + ".help");
+    const retry = document.getElementById("gisProfileRetry");
+    retry.hidden = false;
+    retry.addEventListener("click", () => location.reload(), {once:true});
+    retry.focus();
+  }
+
+  // A pre-upgrade page cannot cooperate with the lock. Keep the current map
+  // available for export and leave the recorder controls accessible.
+  function suspend(reason){
+    if (!owns || suspended) return;
+    suspended = true;
+    const warning = document.getElementById("gisProfileWarning");
+    warning.hidden = false;
+    warning.open = true;
+    document.getElementById("gisProfileWhy").textContent = tIt("profile." + reason + ".help");
+    const backup = document.getElementById("gisProfileExport");
+    backup.hidden = !state.mapWaypoints.length;
+    backup.addEventListener("click", waypointsExportGeoJSON);
+  }
+
+  async function start(){
+    try {
+      if (typeof navigator.locks?.request !== "function") return refuse("unsupported");
+      await navigator.locks.request(name, {mode:"exclusive", ifAvailable:true}, async lock => {
+        if (!lock) return refuse("busy");
+        owns = true;
+        window.addEventListener("storage", event => {
+          if ((event.key === STORAGE_KEY || event.key === null) && event.storageArea === localStorage)
+            suspend("changed");
+        });
+        window.addEventListener("pageshow", event => {
+          if (event.persisted) suspend("restored");
+        });
+        document.getElementById("gisProfileGate").hidden = true;
+        document.body.classList.remove("gis-profile-wait");
+        try {
+          init();
+          void tmarGpsIntegration.boot();
+          document.body.inert = false;
+        } catch (_) {
+          refuse("failed");
+        }
+        // Hold for the lifetime of this document, including hidden tabs.
+        // Never steal the lock or release it while background work may run.
+        await new Promise(() => {});
+      });
+    } catch (_) {
+      refuse("unavailable");
+    }
+  }
+  // Snapshot restores and error handlers also write directly to localStorage.
+  // Check permission here, including after an asynchronous operation.
+  function forWrite(){
+    if (!writable()) throw new Error("GIS_PROFILE_READ_ONLY");
+    return localStorage;
+  }
+  return Object.freeze({start, writable, forWrite});
+})();
+
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-V2-NET-CONSENT-A";
-const APP_BUILD_DETAIL = "Avvio offline e consenso alla rete per la sessione.";
+const APP_BUILD_ID = "GIS-V2-PROFILE-WRITER-A";
+const APP_BUILD_DETAIL = "Protezione dei salvataggi tra schede dello stesso browser.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 341;
+const APP_BUILD_NUM = 342;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -29610,6 +29735,7 @@ function loadStore(){
   } catch(_){ return null; }
 }
 function saveStore(){
+  if (!gisProfile.writable()) return false;
   try {
     ensureGisState();
     ensureRangeRingState();
@@ -29718,7 +29844,7 @@ function saveStore(){
       batchInputText: String(state.batchInputText || ""),
       rangeRingSets: (Array.isArray(state.rangeRingSets) ? state.rangeRingSets : []).slice(0, RANGE_RING_SETS_CAP)
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    gisProfile.forWrite().setItem(STORAGE_KEY, JSON.stringify(payload));
     return true;
   } catch(_){
     /* quota exceeded or storage disabled → fail observably for saveStoreReported */
@@ -30054,8 +30180,9 @@ function cartoArchiveDelete(archiveRecordId){
 /* ===== /CARTO-ARCHIVE-MATCH-A store ===== */
 
 function clearStore(){
-  try { localStorage.removeItem(STORAGE_KEY); } catch(_){}
-  try { localStorage.removeItem(UI_STORAGE_KEY); } catch(_){}
+  if (!gisProfile.writable()) return;
+  try { gisProfile.forWrite().removeItem(STORAGE_KEY); } catch(_){}
+  try { gisProfile.forWrite().removeItem(UI_STORAGE_KEY); } catch(_){}
 }
 
 const UI_PANEL_KEYS = Object.freeze(["track","waypoint","convert","search","favorites","layers","history","gpsRecorder"]);
@@ -30142,9 +30269,10 @@ function loadUiState(){
 }
 
 function saveUiState(){
+  if (!gisProfile.writable()) return;
   try {
     const payload = captureUiState();
-    localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(payload));
+    gisProfile.forWrite().setItem(UI_STORAGE_KEY, JSON.stringify(payload));
   } catch(_){}
 }
 
@@ -30159,9 +30287,10 @@ function scheduleSaveUiState(delayMs){
 
 /** Ripristina solo layout UI (pannelli GIS + larghezze colonne Nome in sessione). Nessun dato operativo. */
 function resetGisUiLayoutPanels(){
+  if (!gisProfile.writable()) return;
   const q = (typeof t === "function") ? (t("settings.resetLayoutConfirm") || "") : "";
   if (typeof window.confirm === "function" && q && !window.confirm(q)) return;
-  try { localStorage.removeItem(UI_STORAGE_KEY); } catch(_){}
+  try { gisProfile.forWrite().removeItem(UI_STORAGE_KEY); } catch(_){}
   if (typeof gPanelLayouts === "object" && gPanelLayouts){
     for (const k of UI_PANEL_KEYS){
       try { delete gPanelLayouts[k]; } catch(_){}
@@ -37110,8 +37239,8 @@ function gisImportHubRestoreSnapshot(snap){
     state.gisLayers = gisImportHubCloneJson(snap.gisLayers) || [];
   } catch(_){ return false; }
   try {
-    if (snap.storageRaw == null) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, snap.storageRaw);
+    if (snap.storageRaw == null) gisProfile.forWrite().removeItem(STORAGE_KEY);
+    else gisProfile.forWrite().setItem(STORAGE_KEY, snap.storageRaw);
   } catch(_){ return false; }
   return gisImportHubVerifySnapshotMatch(snap);
 }
@@ -53068,6 +53197,7 @@ async function prepareUiBeforeAppFullReset(){
 }
 
 async function performAppFullLocalReset(){
+  if (!gisProfile.writable()) return;
   const inp = document.getElementById("appFullResetConfirmInput");
   const typed = inp ? String(inp.value || "").trim() : "";
   if (typed !== APP_FULL_RESET_CONFIRM_WORD){
@@ -53099,7 +53229,7 @@ async function performAppFullLocalReset(){
     try {
       await tmarGpsIntegration.clearForFullReset();
       if (typeof clearStore === "function") clearStore();
-      try { localStorage.removeItem("coordconv_v1"); } catch (e){ throw e; }
+      try { gisProfile.forWrite().removeItem("coordconv_v1"); } catch (e){ throw e; }
       if (localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(UI_STORAGE_KEY) !== null){
         throw new Error("localStorage_clear_incomplete");
       }
@@ -65038,8 +65168,8 @@ async function savedTrackFillMissingImportedTerrain(original,imported,view){
    let rolled=false;
    try{
     if(localStorage.getItem(STORAGE_KEY)!==beforeRaw){
-      if(beforeRaw===null)localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY,beforeRaw);
+      if(beforeRaw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);
+      else gisProfile.forWrite().setItem(STORAGE_KEY,beforeRaw);
     }
     rolled=localStorage.getItem(STORAGE_KEY)===beforeRaw;
    }catch(_){}
@@ -65117,7 +65247,7 @@ async function savedTrackCalculateTerrainProfile(){
       delete st.elevationProfile;
       try {
         if (previousRaw !== null && localStorage.getItem(STORAGE_KEY) !== previousRaw)
-          localStorage.setItem(STORAGE_KEY,previousRaw);
+          gisProfile.forWrite().setItem(STORAGE_KEY,previousRaw);
       } catch(_){}
       throw Error("Salvataggio non verificato; profilo non applicato.");
     }
@@ -67457,9 +67587,9 @@ function trackBrushRollbackCreatedTrack(createdId, prevSelectedIds){
 function trackBrushRestoreStorageRaw(prevRaw){
   try {
     if (prevRaw == null){
-      localStorage.removeItem(STORAGE_KEY);
+      gisProfile.forWrite().removeItem(STORAGE_KEY);
     } else {
-      localStorage.setItem(STORAGE_KEY, prevRaw);
+      gisProfile.forWrite().setItem(STORAGE_KEY, prevRaw);
     }
   } catch(_){
     return false;
@@ -69179,7 +69309,7 @@ function ensureOfflineAreasNameColResizeWired(){
   }catch(_){}
   if(!ok){
    restore(d);
-   try{if(d.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("offcache.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -69242,7 +69372,7 @@ function ensureRangeRingsTableColResizeWired(){
   }catch(_){}
   if(!ok){
    restore(d);
-   try{if(d.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("rr.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -69308,8 +69438,8 @@ function ensureSavedTracksNameColResizeWired(){
    state._savedTracksColumnWidths=d.previous;
    d.table.style.setProperty("--saved-"+d.key+"-col",d.startW+"px");
    try{
-    if(d.raw===null)localStorage.removeItem(STORAGE_KEY);
-    else if(typeof d.raw==="string")localStorage.setItem(STORAGE_KEY,d.raw);
+    if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);
+    else if(typeof d.raw==="string")gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);
    }catch(_){}
    try{trackArchiveStatus(t("track.tablePrefSaveFail"),true);}catch(_){}
   }
@@ -69374,7 +69504,7 @@ function ensureWpModalNameColResizeWired(){
   if(!ok){
    state._wpTableColumnWidths=d.before;
    d.table.style.setProperty("--wp-"+d.key+"-col",d.startW+"px");
-   try{if(d.raw==null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw==null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("waypointModal.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -69673,7 +69803,7 @@ function ensureOfflineAreasListDelegation(){
         }catch(_){}
         if(!ok){
           state._offlineAreasSort=before;
-          try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+          try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
           try{setBadge("error",t("offcache.tablePrefSaveFail"));}catch(_){}
         }
       }
@@ -71310,6 +71440,7 @@ function trackRemovePoint(id){
 }
 
 function waypointAdd(lat, lon, name, meta, opts){
+  if (!gisProfile.writable()) return false;
   ensureMapWaypointsState();
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return false;
@@ -77962,7 +78093,7 @@ function favTableChangeSort(key){
  }catch(_){}
  if(!ok){
   state._favTableSort=old;
-  try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+  try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
   try{setBadge("error",t("fav.tablePrefSaveFail"));}catch(_){}
  }
  renderFavorites();return ok;
@@ -77992,7 +78123,7 @@ function favTableResizeOnce(){
   }catch(_){}
   if(!ok){
    restore(v);
-   try{if(v.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,v.raw);}catch(_){}
+   try{if(v.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,v.raw);}catch(_){}
    try{setBadge("error",t("fav.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -78596,7 +78727,7 @@ function astroTableSortChoose(kind,key){
  }catch(_){}
  if(!ok){
   state[prop]=old;
-  try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+  try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
   try{setBadge("error",t("astro.tablePrefSaveFail"));}catch(_){}
  }
  const inp=document.getElementById(kind==="wp"?"astroWaypointPickerSearch":"astroFavoritePickerSearch");
@@ -78635,7 +78766,7 @@ function astroTableResizeOnce(){
   }catch(_){}
   if(!ok){
    restore(d);
-   try{if(d.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("astro.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -80294,7 +80425,7 @@ function batchTableChangeSort(key){
  }catch(_){}
  if(!ok){
   state._batchTableSort=old;
-  try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+  try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
   try{setBadge("error",t("batch.tablePrefSaveFail"));}catch(_){}
  }
  const root=document.getElementById("batch-results");
@@ -80331,7 +80462,7 @@ function batchTableResizeOnce(){
   }catch(_){}
   if(!ok){
    restore(d);
-   try{if(d.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("batch.tablePrefSaveFail"));}catch(_){}
   }
  }
@@ -82829,7 +82960,7 @@ function rrTableChooseSort(key){
  }catch(_){}
  if(!ok){
   state._rrTableSort=old;
-  try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+  try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
   try{setBadge("error",t("rr.tablePrefSaveFail"));}catch(_){}
  }
  renderRangeRingsList();
@@ -91796,7 +91927,7 @@ function applyPolygonPanelListSortHeaderClick(key){
     }catch(_){}
     if(!ok){
       state._polygonPanelListSort=old;
-      try{if(raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+      try{if(raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
       try{setBadge("error",t("gis.polygonPanel.prefsSaveFail"));}catch(_){}
     }
   }
@@ -105002,7 +105133,7 @@ function ensurePolygonPanelListColResizeWired(){
    state._polygonPanelColumnWidths=d.before;
    d.table.style.setProperty("--poly-"+d.key+"-col",d.startW+"px");
    d.table.style.minWidth=tableTotal(d.before)+"px";
-   try{if(d.raw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,d.raw);}catch(_){}
+   try{if(d.raw===null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,d.raw);}catch(_){}
    try{setBadge("error",t("gis.polygonPanel.prefsSaveFail"));}catch(_){}
   }
  }
@@ -106867,8 +106998,8 @@ function trackArchiveBatchRestore(snap){
       return false;
     const current=localStorage.getItem(STORAGE_KEY);
     if (current !== snap.storageRaw){
-      if (snap.storageRaw===null) localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY,snap.storageRaw);
+      if (snap.storageRaw===null) gisProfile.forWrite().removeItem(STORAGE_KEY);
+      else gisProfile.forWrite().setItem(STORAGE_KEY,snap.storageRaw);
     }
     return gisImportHubVerifySnapshotMatch(snap) &&
       gisImportHubStoresEqual(state.track,snap.draft) &&
@@ -107193,7 +107324,7 @@ function wpTableApplySort(k){
  }catch(_){}
  if(!ok){
   state._wpTableSort=JSON.parse(prior);
-  try{if(raw==null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,raw);}catch(_){}
+  try{if(raw==null)gisProfile.forWrite().removeItem(STORAGE_KEY);else gisProfile.forWrite().setItem(STORAGE_KEY,raw);}catch(_){}
   try{setBadge("error",t("waypointModal.tablePrefSaveFail"));}catch(_){}
  }
  renderWpModalList();
@@ -109745,8 +109876,8 @@ function runSelfCheck(){
     state.redoStack = prevGis.redo;
     state.mapWaypoints = prevGis.waypoints;
     ensureGisState();
-    if (prev == null) try { localStorage.removeItem(STORAGE_KEY); } catch(_){}
-    else try { localStorage.setItem(STORAGE_KEY, prev); } catch(_){}
+    if (prev == null) try { gisProfile.forWrite().removeItem(STORAGE_KEY); } catch(_){}
+    else try { gisProfile.forWrite().setItem(STORAGE_KEY, prev); } catch(_){}
 
     // DMS parse
     const free = parseFreeTextLatLon("5°15'34.0\"N 4°02'38.1\"W");
@@ -111860,8 +111991,7 @@ const tmarGpsIntegration=(()=>{
 })();
 
 
-document.addEventListener("DOMContentLoaded", init);
-document.addEventListener("DOMContentLoaded",()=>{void tmarGpsIntegration.boot();});
+document.addEventListener("DOMContentLoaded", gisProfile.start, {once:true});
 </script>
 
 <dialog id="gpsRecorderDialog" class="app-modal" aria-labelledby="gpsRecorderTitle" aria-modal="false">
