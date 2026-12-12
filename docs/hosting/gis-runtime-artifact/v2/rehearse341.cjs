@@ -11,7 +11,28 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
 const newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
-let current,authorized,version;
+let current,authorized,version,guarded=false;
+// Candidate response header for a local recovery experiment only. Same CSP as
+// the offline lab in origin.py. No real proxy, production policy or HTML changes.
+const recoveryPolicy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
+  "img-src 'self' data: blob:; font-src data:; worker-src blob:; "+
+  "connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+function kind(url){
+  if(/^https:\/\/fonts\.googleapis\.com(?:\/|$)/.test(url))return 'font';
+  if(/^https:\/\/api\.open-meteo\.com(?:\/|$)/.test(url))return 'meteo';
+  if(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com(?:\/|$)/.test(url))return 'carto';
+  return 'other';
+}
+exports.denial=(entry,result)=>{
+  if(!guarded||entry.level!=='error'||!/Content Security Policy/i.test(entry.text))return false;
+  const fetchDenied=entry.source==='javascript'&&entry.text.startsWith('Fetch API cannot load ')&&
+    entry.text.includes('Refused to connect because it violates');
+  if(entry.source!=='security'&&!fetchDenied)return false;
+  const url=entry.text.match(/https:\/\/[^'\s"]+/)?.[0];
+  if(kind(url)==='other')return false;
+  if(fetchDenied)result.fetchDenials++;else result.policyLogs++;
+  return true;
+};
 function get(root,route){
   assert.ok(authorized.has(route));
   const file=path.join(root,name(route));
@@ -48,6 +69,10 @@ exports.respond=async({p,call,fulfilled,result,live})=>{
     body=bytes.toString('base64');
     type=doc?'text/html; charset=utf-8':u.pathname.endsWith('.svg')?'image/svg+xml':
       u.pathname.endsWith('.png')?'image/png':'text/plain';
+  }else if(guarded&&!local){
+    result.escaped++;
+    result.refused++;
+    return call('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
   }else if(version===337&&request.method==='GET'&&u.protocol==='https:'){
     // Known baseline startup destinations get local synthetic responses only.
     if(u.hostname==='fonts.googleapis.com'&&u.pathname.startsWith('/css')){
@@ -67,6 +92,8 @@ exports.respond=async({p,call,fulfilled,result,live})=>{
   fulfilled.add(p.networkId);
   const responseHeaders=[{name:'Content-Type',value:type},{name:'Cache-Control',value:'no-store'},
     {name:'X-Content-Type-Options',value:'nosniff'}];
+  if(guarded&&doc)responseHeaders.push({name:'Content-Security-Policy',value:recoveryPolicy},
+    {name:'Referrer-Policy',value:'no-referrer'},{name:'X-DNS-Prefetch-Control',value:'off'});
   if(!local)responseHeaders.push({name:'Access-Control-Allow-Origin',value:live});
   return call('Fetch.fulfillRequest',{requestId,responseCode:200,body,responseHeaders});
 };
@@ -98,7 +125,7 @@ function spatial(mode){
     line:line.geometry.coordinates,shape:face.geometry.coordinates,
     prefs:[stored.settings.forceOffline,stored.settings.opsecStrict,stored.settings.lang]};
 }
-exports.run=async({result,live,profile,files,layout,git,source,call,evaluate,delay,stage})=>{
+exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage})=>{
   const baseline=layout.preserve_live.baseline;
   assert.equal(baseline.build,337);assert.equal(baseline.sha256,oldSha);
   result.scope='337 -> 341 -> 337 / same virtual HTTPS origin, local files, synthetic user data';
@@ -135,7 +162,8 @@ exports.run=async({result,live,profile,files,layout,git,source,call,evaluate,del
       'typeof APP_BUILD_NUM!=="undefined"&&APP_BUILD_NUM==='+build+'&&'+
       '!document.body.classList.contains("gis-boot")&&document.getElementById("gpsArchiveImport")?.disabled===false');
     await delay(550);
-    assert.equal(await evaluate('isSecureContext && !violations && !fieldSignals.started'),true);
+    assert.equal(await evaluate(guarded?'isSecureContext && !fieldSignals.started':
+      'isSecureContext && !violations && !fieldSignals.started'),true);
     assert.equal(result.refused,0);assert.equal(result.errors,0);
   };
   const leave=async()=>{
@@ -143,6 +171,56 @@ exports.run=async({result,live,profile,files,layout,git,source,call,evaluate,del
     await until('location.href==="about:blank"&&document.readyState==="complete"');
   };
   await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
+  if(fallback){
+    result.scope='341 -> 337 / simulated offline response headers on new document, virtual HTTPS';
+    result.escaped=0;result.policyLogs=0;result.fetchDenials=0;
+    stage('prepare 341 state');
+    for(const route of authorized.keys())put(backup,route,get(current,route));
+    check(backup,oldSha);replace(current,get(pack,'/gis'),newSha);
+    await go(341);
+    const before=await read(spatial,'seed');
+    await read(saveArea);await read(area,0);const map=await read(area,1);
+    assert.equal(map.status,'complete');
+    // Reproduce an old saved preference for online use without enabling
+    // any provider in 341 or obtaining location or consent from a real user.
+    await evaluate('(()=>{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY));'+
+      'raw.settings.forceOffline=false;localStorage.setItem(STORAGE_KEY,JSON.stringify(raw))})()');
+    before.prefs[0]=false;
+    pass('341 creates synthetic GIS data, prior online preference set in private storage');
+    await leave();
+    stage('policy on restored HTML');
+    replace(current,get(backup,'/gis'),oldSha);
+    check(current,oldSha);
+    guarded=true;
+    await call('Page.addScriptToEvaluateOnNewDocument',{source:
+      "window.blockSummary={font:0,meteo:0,carto:0,other:0};"+
+      "document.addEventListener('securitypolicyviolation',e=>{"+
+      "const k=("+kind.toString()+")(e.blockedURI);"+
+      "window.blockSummary[e.disposition==='enforce'?k:'other']++})"});
+    await go(337);
+    await delay(1100);
+    result.blocked=await evaluate('window.blockSummary');
+    result.runtimeOnline=await evaluate('isEffectivelyOnline()');
+    result.offlineChecked=await evaluate('document.getElementById("chkForceOffline").checked');
+    result.onlineIndicator=await evaluate('document.getElementById("netStatus").classList.contains("online")'+
+      '&&document.querySelector("#netStatus .net-label").textContent===t("net.online")');
+    for(const flag of [result.offlineChecked,result.onlineIndicator,result.runtimeOnline])
+      assert.equal(typeof flag,'boolean');
+    result.policyMismatch=result.onlineIndicator||result.runtimeOnline||!result.offlineChecked;
+    const b=result.blocked;
+    assert.equal(b.other,0);assert.ok(b.font>0&&b.meteo>0&&b.carto>0);
+    assert.equal(await evaluate('violations'),b.font+b.meteo+b.carto);
+    assert.equal(result.escaped,0);assert.equal(result.refused,0);
+    assert.deepEqual([result.baselineStubs.font,result.baselineStubs.meteo,result.baselineStubs.carto],[0,0,0]);
+    pass('known 337 external resources stopped by policy before the interception fallback');
+    stage('read offline GIS');
+    assert.deepEqual(await read(spatial),before);assert.deepEqual(await read(area),map);
+    assert.equal(await evaluate('!fieldSignals.started'),true);
+    assert.equal(result.documents,2);result.finalBuild=337;
+    if(result.policyMismatch)result.finding='337 online state inconsistent with recovery CSP';
+    pass('same map bytes, area, waypoint, line, polygon and preferences under 337');
+    return;
+  }
   stage('baseline 337');
   await go(337);
   stage('seed spatial');

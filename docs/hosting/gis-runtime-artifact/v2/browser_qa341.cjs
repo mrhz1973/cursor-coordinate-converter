@@ -10,7 +10,8 @@ const {createHash} = require('node:crypto');
 const {once} = require('node:events');
 const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
-const single=process.argv[2]==='--single'?require('./rehearse341.cjs'):null;
+const fallback=process.argv[2]==='--fallback';
+const single=(fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
 const tailnet=process.argv[2]==='--tailnet';
 const zone = 'tailc01234.ts.net';
 const host = single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
@@ -90,6 +91,7 @@ function handle(event){
   if(m.method==='Fetch.requestPaused')route(p).catch(()=>result.errors++);
   if(m.method==='Network.responseReceived' && /^https?:/.test(p.response.url) &&
       (!fulfilled.has(p.requestId)||p.response.status!==200))result.errors++;
+  if(fallback&&m.method==='Log.entryAdded'&&single.denial(p.entry,result))return;
   if(m.method==='Runtime.exceptionThrown'||(m.method==='Runtime.consoleAPICalled'&&p.type==='error')
       ||(m.method==='Log.entryAdded'&&p.entry.level==='error'))result.errors++;
 }
@@ -242,7 +244,7 @@ async function finish(){
   try{
     step='browser start';await start();
     if(single){
-      await single.run({result,live,profile,files,layout,git,source,call,evaluate,delay,stage:s=>{step=s}});
+      await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage:s=>{step=s}});
     }else if(field){
       result.scope='Build341 synthetic recorder, tab visibility and offline area, virtual HTTPS';
       await field.run({open:()=>page(test,true),call,appTab,evaluate,delay,
@@ -258,7 +260,8 @@ async function finish(){
       assert.equal(result.documents,4);
     }
     assert.equal(result.errors,0);assert.equal(result.refused,0);
-    result.status='PASS_SCOPED';
+    if(fallback&&result.finding){result.status='FINDING';process.exitCode=2}
+    else result.status='PASS_SCOPED';
   }catch(e){
     result.failedAt=step;result.reason=e.message.replaceAll(host,'[test]').slice(0,120);process.exitCode=1;
   }finally{

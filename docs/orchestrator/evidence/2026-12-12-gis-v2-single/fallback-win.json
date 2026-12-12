@@ -1,0 +1,43 @@
+{
+  "scope": "341 -> 337 / simulated offline response headers on new document, virtual HTTPS",
+  "platform": "win32",
+  "source": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+  "start": "2026-12-12T14:30:25.648Z",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "341 creates synthetic GIS data, prior online preference set in private storage",
+    "known 337 external resources stopped by policy before the interception fallback",
+    "same map bytes, area, waypoint, line, polygon and preferences under 337"
+  ],
+  "documents": 2,
+  "assets": 2,
+  "refused": 0,
+  "errors": 0,
+  "status": "FINDING",
+  "browser": "Edg/159.0.4402.55",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "font": 0,
+    "meteo": 0,
+    "carto": 0,
+    "favicon": 1
+  },
+  "releaseAuthorized": false,
+  "escaped": 0,
+  "policyLogs": 53,
+  "fetchDenials": 52,
+  "blocked": {
+    "font": 1,
+    "meteo": 4,
+    "carto": 48,
+    "other": 0
+  },
+  "runtimeOnline": true,
+  "offlineChecked": false,
+  "onlineIndicator": true,
+  "policyMismatch": true,
+  "finalBuild": 337,
+  "finding": "337 online state inconsistent with recovery CSP",
+  "profileRemoved": true,
+  "end": "2026-12-12T14:30:31.668Z"
+}
