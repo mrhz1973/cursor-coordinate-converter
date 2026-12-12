@@ -1,0 +1,193 @@
+{
+  "errorsBySource": {
+    "security-font": 5,
+    "security-elevation": 8,
+    "javascript-elevation": 8,
+    "security-map": 64,
+    "javascript-map": 64,
+    "network-favicon": 2
+  },
+  "local": {
+    "/assets/measure-polygon.png": 5,
+    "/favicon.ico": 2,
+    "/assets/waypoint-map.png": 2
+  },
+  "external": {
+    "fonts.googleapis.com": 5
+  },
+  "policy": {
+    "style-src-elem fonts.googleapis.com": 5,
+    "connect-src api.open-meteo.com": 8,
+    "connect-src d.basemaps.cartocdn.com": 16,
+    "connect-src a.basemaps.cartocdn.com": 16,
+    "connect-src b.basemaps.cartocdn.com": 16,
+    "connect-src c.basemaps.cartocdn.com": 16
+  },
+  "foreignResponses": 0,
+  "missingIcon": 2,
+  "scope": "Mac / temporary loopback HTTP / synthetic storage",
+  "started": "2026-12-12T10:29:45.337Z",
+  "result": "NETWORK_FINDING",
+  "cases": [
+    {
+      "build": 337,
+      "tag": "ref",
+      "mobile": false,
+      "operation": "seed",
+      "url": "http://127.0.0.1:61162/gis?v=337-0",
+      "origin": "http://127.0.0.1:61162",
+      "initial": {
+        "offline": false,
+        "strict": false
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {
+        "style-src-elem fonts.googleapis.com": 1,
+        "connect-src api.open-meteo.com": 4,
+        "connect-src d.basemaps.cartocdn.com": 12,
+        "connect-src a.basemaps.cartocdn.com": 12,
+        "connect-src b.basemaps.cartocdn.com": 12,
+        "connect-src c.basemaps.cartocdn.com": 12
+      },
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 340,
+      "tag": "test",
+      "mobile": true,
+      "operation": "seed",
+      "url": "http://127.0.0.1:61163/gis?v=340-1",
+      "origin": "http://127.0.0.1:61163",
+      "initial": {
+        "offline": false,
+        "strict": false
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {
+        "style-src-elem fonts.googleapis.com": 1,
+        "connect-src api.open-meteo.com": 4,
+        "connect-src b.basemaps.cartocdn.com": 4,
+        "connect-src c.basemaps.cartocdn.com": 4,
+        "connect-src d.basemaps.cartocdn.com": 4,
+        "connect-src a.basemaps.cartocdn.com": 4
+      },
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 339,
+      "tag": "ref",
+      "mobile": false,
+      "operation": "restore",
+      "url": "http://127.0.0.1:61162/gis?v=339-2",
+      "origin": "http://127.0.0.1:61162",
+      "initial": {
+        "offline": true,
+        "strict": true
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {
+        "style-src-elem fonts.googleapis.com": 1
+      },
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 340,
+      "tag": "test",
+      "mobile": false,
+      "operation": "restore",
+      "url": "http://127.0.0.1:61163/gis?v=340-3",
+      "origin": "http://127.0.0.1:61163",
+      "initial": {
+        "offline": true,
+        "strict": true
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {
+        "style-src-elem fonts.googleapis.com": 1
+      },
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 337,
+      "tag": "ref",
+      "mobile": true,
+      "operation": "restore",
+      "url": "http://127.0.0.1:61162/gis?v=337-4",
+      "origin": "http://127.0.0.1:61162",
+      "initial": {
+        "offline": true,
+        "strict": true
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {
+        "style-src-elem fonts.googleapis.com": 1
+      },
+      "storageAndSensors": "PASS"
+    }
+  ],
+  "blocked": 0,
+  "exceptions": 0,
+  "errors": 0,
+  "interceptErrors": 0,
+  "requests": 5,
+  "origins": {
+    "ref": "127.0.0.1:61162",
+    "test": "127.0.0.1:61163"
+  },
+  "browser": "Edg/158.0.4370.61",
+  "storageAndSensors": "PASS",
+  "closed": true
+}

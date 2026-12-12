@@ -1,0 +1,143 @@
+{
+  "fixture": "DERIVED_BYTES_ONLY",
+  "errorsBySource": {},
+  "local": {
+    "/assets/measure-polygon.png": 4,
+    "/assets/waypoint-map.png": 2
+  },
+  "external": {},
+  "policy": {},
+  "foreignResponses": 0,
+  "missingIcon": 0,
+  "scope": "Mac / temporary loopback HTTP / synthetic storage",
+  "started": "2026-12-12T10:31:33.614Z",
+  "result": "PASS",
+  "cases": [
+    {
+      "build": 339,
+      "tag": "ref",
+      "mobile": false,
+      "operation": "seed",
+      "url": "http://127.0.0.1:61414/gis?v=339-0",
+      "origin": "http://127.0.0.1:61414",
+      "initial": {
+        "offline": true,
+        "strict": false
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {},
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 340,
+      "tag": "test",
+      "mobile": true,
+      "operation": "seed",
+      "url": "http://127.0.0.1:61415/gis?v=340-1",
+      "origin": "http://127.0.0.1:61415",
+      "initial": {
+        "offline": true,
+        "strict": false
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {},
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 339,
+      "tag": "ref",
+      "mobile": true,
+      "operation": "restore",
+      "url": "http://127.0.0.1:61414/gis?v=339-2",
+      "origin": "http://127.0.0.1:61414",
+      "initial": {
+        "offline": true,
+        "strict": true
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {},
+      "storageAndSensors": "PASS"
+    },
+    {
+      "build": 340,
+      "tag": "test",
+      "mobile": false,
+      "operation": "restore",
+      "url": "http://127.0.0.1:61415/gis?v=340-3",
+      "origin": "http://127.0.0.1:61415",
+      "initial": {
+        "offline": true,
+        "strict": true
+      },
+      "storage": {
+        "browser": true,
+        "map": true,
+        "route": true,
+        "saved": true,
+        "tile": true
+      },
+      "rec": "opened",
+      "sensors": {
+        "gps": 0,
+        "heading": 0
+      },
+      "policy": {},
+      "storageAndSensors": "PASS"
+    }
+  ],
+  "blocked": 0,
+  "exceptions": 0,
+  "errors": 0,
+  "interceptErrors": 0,
+  "requests": 4,
+  "derived": [
+    {
+      "base": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
+      "lab": "0dd37d71654ecc2ac9749fab2461281a9e4715c6be3895dba787c4854119af91"
+    },
+    {
+      "base": "18fd5da01b97cba0366c5a7c6697b9004c64563e3e3f55ea79a1430da36240c5",
+      "lab": "9e9d4d6082fb520757c90a715014440e13f69b38624d209d2427e65d6c91958e"
+    }
+  ],
+  "origins": {
+    "ref": "127.0.0.1:61414",
+    "test": "127.0.0.1:61415"
+  },
+  "browser": "Edg/158.0.4370.61",
+  "storageAndSensors": "PASS",
+  "closed": true
+}

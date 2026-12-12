@@ -1,0 +1,99 @@
+{
+  "scope": "GIS_ONLY_V2_DESIGN_LOCAL_EVIDENCE",
+  "install_authorized": false,
+  "release_authorized": false,
+  "production_ready": false,
+  "input_commit": "4960d691546597ae56d60b088d2f704872d7d143",
+  "preserve_live": {
+    "backend": {
+      "host": "100.99.54.93",
+      "port": 8000
+    },
+    "phase1": "/opt/tmar-gis-static-phase1",
+    "baseline": {
+      "source_commit": "02b5a7b80305057300b66047eaa940a59127281e",
+      "git_blob_oid": "073ec70d00d6131ba80739715e296c3b1057c2eb",
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "size_bytes": 11557899,
+      "build": 337,
+      "block_id": "GPS-REC-HUD-A"
+    },
+    "service": "goi-gis-app.service",
+    "dropin": "/etc/systemd/system/goi-gis-app.service.d/90-tmar-gis-static-phase1.conf",
+    "http_path": "/coordinate_converter%20Claude.html",
+    "https_path": "/gis",
+    "unchanged_public_origins": true,
+    "future_candidate": {
+      "build": 339,
+      "source_commit": "c6294bad03619dbd0a669bbea17b5aae48a583ab",
+      "git_blob_oid": "1fb4fb96af8e3dc706c98a273129e1773e2a22b5",
+      "sha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
+      "size_bytes": 11562742,
+      "evidence_commit": "21884f2ea410f2577b28e2ae6c3d6b5c3d61b208",
+      "supersedes_build": 338,
+      "authorization": false
+    }
+  },
+  "isolated_test_proposal": {
+    "service": "tmar-gis-v2-test.service",
+    "code": "/opt/tmar-gis-v2",
+    "public": "/var/lib/tmar-gis-v2/test/public",
+    "candidate": {
+      "block_id": "GPS-REC-A11Y-A",
+      "build": 340,
+      "git_blob_oid": "9b44aeadaef63967559613ef72900b91fbdb4bfd",
+      "sha256": "18fd5da01b97cba0366c5a7c6697b9004c64563e3e3f55ea79a1430da36240c5",
+      "size_bytes": 11564297,
+      "source_commit": "e3d9d0ff97edd1f163ba61712880ead7d09acc67"
+    },
+    "runtime_route": "/gis",
+    "asset_sha256": {
+      "/assets/coverage-tiles.svg": "881f1a0a5b5190428b68dced4869af5af6c2933f300afa3481632a287c2e935e",
+      "/assets/measure-distance.svg": "c16fe0ec3dfa190f276bb91e1b35743eda963d569f1ffd887e1cd17c471edd47",
+      "/assets/measure-polygon.png": "0023737969b9bd853684f90ef0398ae60cd1cc42ef0af0cd2c25d4ec02cc8675",
+      "/assets/waypoint-map.png": "cb894d71d47392fdfde43177d45994e648fae4555ca3b7b09749bab074021b8d",
+      "/data/carto/igm/NOTICE.md": "5c9842ebd7d64fd88d19a7d54b2d780ffb3f86da53a474a224361b40ec9994f7"
+    },
+    "interface": "private tailnet address only",
+    "port_candidate": 9443,
+    "reserved_existing_ports": [
+      443,
+      8000,
+      8443
+    ],
+    "approved_origin": null,
+    "qualified_TLS": false,
+    "additional_network_access": false,
+    "credential_store": "unassigned",
+    "activation": "HOLD",
+    "update_policy": "unique approved TEST digest only; no LIVE authority"
+  },
+  "boundaries": [
+    "shared Nginx/HTTPS gateway",
+    "Tailscale",
+    "SSH/sudo general configuration",
+    "firewall/ACL shared",
+    "credentials",
+    "other services and repositories",
+    "OS packages/reboot",
+    "cartography/cache",
+    "P0/DTM"
+  ],
+  "depends_on_files": {
+    "production-candidate/MANIFEST.json": "b62303f0b122aef8c206aa4cf1b6e039b4913922d17d5d51a3eef76cd1df2c06",
+    "production-candidate/SHA256.json": "18a0a172b412ed1fea3050e8d482260a30129174dbf32e37980a4c6518bc1cac",
+    "static_runtime.py": "c0d409e8e30663acb892e24a09b8a2ac975da922b70eb28be8cb6f9b9126679d",
+    "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
+    "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
+    "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
+    "artifact_publisher.py": "2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f",
+    "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
+    "v2/origin.py": "c57ccb5f427aed4bd0fe67afe37ade760b154ac736c429b4f5f473e980fa6446"
+  },
+  "blocked": [
+    "LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED",
+    "TEST_ORIGIN_AND_TLS_NOT_QUALIFIED",
+    "BOOT_NETWORK_FINDING",
+    "LINUX_INSTALL_NOT_QUALIFIED"
+  ]
+}
