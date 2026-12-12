@@ -200,20 +200,12 @@ def verify_bytes(files,previous_files,previous_delta,base_data,old_data,new_data
     }
 
 
-def verify(checkout,head):
-    repo=Path(checkout).resolve(strict=True)
-    authority=a.GitAuthority(repo)
-    m.require(m.hexid(head,40) and authority.fresh_main()==head and
-              old.git("rev-parse","HEAD",checkout=repo).decode().strip()==head and
-              old.git("rev-parse","refs/remotes/origin/main",checkout=repo).decode().strip()==head,
-              "source cache stale")
+def verify_history(repo,head,data):
+    """Validate pinned history only. Caller separately binds the current main runtime."""
     m.require(HISTORICAL_EVIDENCE_COMMIT.startswith(old.EVIDENCE_COMMIT),
               "historical evidence identity mismatch")
     for ref in (EVIDENCE_COMMIT,HISTORICAL_EVIDENCE_COMMIT):
         old.git("merge-base","--is-ancestor",ref,head,checkout=repo)
-    # Check current main's exact runtime identity and immutable source.
-    data,manifest=prep.candidate(repo,SOURCE,head,BLOB,SHA,SIZE,339,FIRST.block_id)
-    m.require(m.candidate_identity(manifest,data).identity==FIRST,"candidate identity")
     old_data=runtime_at(repo,m.Identity(old.SOURCE,old.BLOB,old.SHA,old.SIZE,338,
                                       FIRST.block_id),head)
     base_data=runtime_at(repo,BASELINE,head)
@@ -223,7 +215,20 @@ def verify(checkout,head):
                           PREVIOUS_DELTA_SHA)
     files={name:pinned(repo,EVIDENCE_COMMIT,head,PREFIX+name,digest)
            for name,digest in PINNED.items()}
-    result=verify_bytes(files,previous_files,previous_delta,base_data,old_data,data)
+    return verify_bytes(files,previous_files,previous_delta,base_data,old_data,data)
+
+
+def verify(checkout,head):
+    repo=Path(checkout).resolve(strict=True)
+    authority=a.GitAuthority(repo)
+    m.require(m.hexid(head,40) and authority.fresh_main()==head and
+              old.git("rev-parse","HEAD",checkout=repo).decode().strip()==head and
+              old.git("rev-parse","refs/remotes/origin/main",checkout=repo).decode().strip()==head,
+              "source cache stale")
+    # Check current main's exact runtime identity and immutable source.
+    data,manifest=prep.candidate(repo,SOURCE,head,BLOB,SHA,SIZE,339,FIRST.block_id)
+    m.require(m.candidate_identity(manifest,data).identity==FIRST,"candidate identity")
+    result=verify_history(repo,head,data)
     m.require(authority.fresh_main()==head,"HEAD drift")
     result["observed_main"]=head
     return result

@@ -23,7 +23,7 @@ import publication_model as m
 import release_config as c
 import source_lifecycle as source
 import verify_build338_evidence as v
-import verify_build339_evidence as first
+import verify_build341_evidence as first
 
 DECISION="docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json"
 SIGNATURE=DECISION+".sig"
@@ -142,8 +142,8 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
     baseline=p.identity(decision["baseline"])
     m.require(target.build>baseline.build>=337 and target.sha256!=baseline.sha256,
               "release progression")
-    m.require(baseline.build==337 or baseline.build>=339,
-              "superseded Build338 cannot be a release baseline")
+    m.require(baseline.build==337 or baseline.build>=first.FIRST.build,
+              "superseded or development build cannot be a release baseline")
     first_receipt=None
     if baseline.build==337:
         first.require_identity(target,baseline,decision)
@@ -163,13 +163,16 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
         data=pinned_blob(repo,decision["evidence_commit"],head,path,digest,
                          MAX_EVIDENCE_BYTES-total)
         total+=len(data)
-    # The corrected Build339 is the sole pinned first release. The 338
-    # verifier is consumed historically, never as authority to publish 338.
+    # Only the reviewed 341 can follow the migrated 337. The 339 and 338
+    # receipts remain part of the proof chain, never independent grants.
     if baseline.build==337:
         first_receipt=first.verify(repo,head)
         m.require(first_receipt["observed_main"]==head and
+                  first_receipt["candidate"]==asdict(target) and
+                  first_receipt["baseline"]==asdict(baseline) and
+                  first_receipt["evidence_commit"]==decision["evidence_commit"] and
                   first_receipt["release_authorized"] is False,
-                  "Build339 evidence HEAD drift")
+                  "Build341 evidence identity or HEAD drift")
     data,manifest=prep.candidate(repo,target.source_commit,head,target.git_blob_oid,
                                   target.sha256,target.size_bytes,target.build,target.block_id)
     m.require(m.candidate_identity(manifest,data).identity==target,"candidate identity")

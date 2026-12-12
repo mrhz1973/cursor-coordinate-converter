@@ -33,19 +33,17 @@ fase di preparazione.
 - Inventario amministrativo fresco, revisione effettiva del manifest,
   canale consentito e qualifica Linux di permessi, systemd, isolamento,
   backup, rollback, fonte Git e readiness; mantenere congelati i rilasci.
-- Approvazione esplicita dell'identità firmataria indipendente. Proposta:
-  l'operatore mantiene una chiave dedicata, protetta e distinta dalla
-  chiave SSH del proponente. Il VPS riceverà soltanto la chiave pubblica.
-  Nessuna chiave privata, passphrase, firma o record di produzione è
-  stato creato. Non generare o installare il trust senza questa decisione.
+- Identità di firma indipendente scelta e chiave pubblica verificata.
+  La [qualifica del trust](SIGNER-ENROLLMENT.md) resta da eseguire.
+  Nessuna firma di produzione o installazione in questo passaggio.
 - Dismissione e ripristinabilità della sola delega GIS legacy, secondo
   procedura amministrativa qualificata e separata; il grant non è
   modificato in questo pass. Nessun helper alternativo o sudo generico.
 - Cutover sulla Build337 esatta con publisher/timer non autorizzati
   finché non sono verificati tutti i gate di produzione. Ricevuta della
   migrazione completa e digest della configurazione solo dopo il pass
-  reale, mai ricavati dal fixture. Prima release 339 secondo le
-  verifiche esistenti e la decisione firmata indipendente.
+  reale, mai ricavati dal fixture. La [prima release 341](../../../orchestrator/evidence/2026-12-12-gis-v2-pin-341/REPORT.md)
+  richiede identità esatta, prove vincolate e decisione firmata indipendente.
 
 Il delta static_runtime/unit è qualificato in ambiente Mac locale
 mediante test_phase2_transition.py. Le prove precedenti dei moduli
@@ -55,4 +53,4 @@ nessuna mutazione VPS, nessun rilascio 339/340.
 
 ## Preflight e decisioni aggiornati — 12/12/2026
 
-Identità firmataria approvata, chiave pubblica verificata e passphrase non vuota confermata dall'operatore. Nessuna firma o trust installato. [Enrollment](SIGNER-ENROLLMENT.md). Inventario degli oggetti esistenti tramite canale ordinario Mac: dieci percorsi nuovi assenti, tre nomi identità liberi, dieci antenati root:root 0755 senza symlink o attributi ACL POSIX visibili, filesystem ext4 per i dati e tmpfs per /run; `getfacl` assente, nessun pacchetto aggiunto. [Rapporto](../../../orchestrator/evidence/2026-12-12-phase2-preflight/REPORT.md). Non è qualifica dei nuovi oggetti. Serve la specifica decisione di dismettere la sola delega GIS già censita con backup e rollback qualificati; non è autorizzata una modifica generale di sudo o SSH. Fase1 resta LIVE e tutti i rilasci congelati.
+Identità firmataria approvata, chiave pubblica verificata e passphrase non vuota confermata dall'operatore. Nessuna firma o trust installato. [Enrollment](SIGNER-ENROLLMENT.md). Inventario degli oggetti esistenti tramite canale ordinario Mac: dieci percorsi nuovi assenti, tre nomi identità liberi, dieci antenati root:root 0755 senza symlink o attributi ACL POSIX visibili, filesystem ext4 per i dati e tmpfs per /run; `getfacl` assente, nessun pacchetto aggiunto. [Rapporto](../../../orchestrator/evidence/2026-12-12-phase2-preflight/REPORT.md). Non è qualifica dei nuovi oggetti. Il successivo [blocco amministrativo](../../../orchestrator/evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md) impone STOP su R2. Nessun tentativo ulteriore, aggiramento o delega all’operatore. Fase1 resta LIVE e tutti i rilasci congelati.

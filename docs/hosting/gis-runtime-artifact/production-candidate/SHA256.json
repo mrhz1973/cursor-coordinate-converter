@@ -17,8 +17,9 @@
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
-    "release_authority.py": "31956eb8ca7b49ff52f69983bdb71344a828abc7d19a7d17ac1fb681edf3e24c",
-    "verify_build339_evidence.py": "48f34f285b4b5046320459c51f96636f9d226cd6c7c38dc8a73f85bad2737182",
+    "release_authority.py": "36dc7ea7fb35562f3e463108fae23a29998a0601ee8d0cd84a9404d9b06be321",
+    "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
+    "verify_build341_evidence.py": "92c36f14a9c3fde51c1dcf4ab05ee30db34f729b85a2be7f6d004ec8de71b1d2",
     "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "8f5b7b6484b07ad636fa2d8b0b0d4046b66a5458ab87f60e828ba71b284746a0",
     "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
     "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
@@ -26,7 +27,7 @@
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8"
   },
-  "snapshot_scope": "Historical Linux-qualified base snapshot; two files adapted for phase2 after LIVE phase1.",
+  "snapshot_scope": "Historical Linux base only. The current inventory includes the two local deltas below.",
   "phase2_delta": {
     "baseline_main": "913ebd23356a961b74c462893a22f8d2684a210a",
     "files": [
@@ -34,5 +35,14 @@
       "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf"
     ],
     "qualification": "local unprivileged integrated delta only; effective Linux systemd and administrative gate not qualified"
+  },
+  "authority_delta": {
+    "baseline_main": "9df962eb306f12c32024e916873858543b47e2a9",
+    "files": [
+      "release_authority.py",
+      "verify_build339_evidence.py",
+      "verify_build341_evidence.py"
+    ],
+    "qualification": "Build341 first-release rule only, Mac unprivileged local verification. No production authority."
   }
 }

@@ -134,7 +134,8 @@
     "static_service.py",
     "source_lifecycle.py",
     "release_authority.py",
-    "verify_build339_evidence.py"
+    "verify_build339_evidence.py",
+    "verify_build341_evidence.py"
   ],
   "code_destination": "/opt/tmar-gis-artifact",
   "code_owner": "root:root",
@@ -277,13 +278,14 @@
     }
   },
   "first_release": {
-    "build": 339,
-    "source_commit": "c6294bad03619dbd0a669bbea17b5aae48a583ab",
-    "git_blob_oid": "1fb4fb96af8e3dc706c98a273129e1773e2a22b5",
-    "sha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
-    "size_bytes": 11562742,
-    "evidence_commit": "21884f2ea410f2577b28e2ae6c3d6b5c3d61b208",
-    "supersedes_build": 338,
+    "build": 341,
+    "block_id": "GIS-V2-NET-CONSENT-A",
+    "source_commit": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640",
+    "git_blob_oid": "af89071bb5dcd35b7c2016a49b9f118c73432c16",
+    "sha256": "d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b",
+    "size_bytes": 11563702,
+    "evidence_commit": "bcd4df0d09ccbd4011506d0181fc71c1db57224c",
+    "supersedes_build": 339,
     "authorization": false
   },
   "phase2_transition": {
@@ -299,7 +301,7 @@
     "release_hold": true,
     "legacy_grant": "existing GIS-specific grant identified, still present; retirement/restore requires separate authorized procedure",
     "signer": "Operator-owned dedicated Ed25519 key; public fingerprint verified and non-empty passphrase confirmed by operator; actual trust installation and qualification pending",
-    "candidate_code_snapshot_scope": "historical Linux-qualified base; static_runtime.py and GIS unit adapted after LIVE phase1",
+    "candidate_code_snapshot_scope": "Historical Linux base only. See SHA256.json for the phase 2 and Build341 authority deltas verified locally.",
     "notice_storage_policy": "storage_path overrides path for filesystem only; source Git path and public URL remain path"
   }
 }

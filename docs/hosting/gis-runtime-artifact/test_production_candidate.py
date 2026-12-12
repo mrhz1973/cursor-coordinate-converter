@@ -252,8 +252,10 @@ class ManifestTests(unittest.TestCase):
                   "endpoint_readiness.py","git_authority.py","prepare_artifact.py",
                   "verify_build338_evidence.py","static_runtime.py","release_config.py",
                   "approval_issuer.py","release_entrypoint.py","static_service.py",
-                  "source_lifecycle.py","release_authority.py","verify_build339_evidence.py"}
+                  "source_lifecycle.py","release_authority.py","verify_build339_evidence.py",
+                  "verify_build341_evidence.py"}
         files=self.manifest["code_files"]
+        self.assertEqual(len(files),len(expected))
         self.assertEqual(set(files),expected)
         for name in files:self.assertTrue((HERE/name).is_file())
 

@@ -1,4 +1,4 @@
-"""Local integrated delta: actual 337/339 bytes, phase1 legal parity, new unit contract.
+"""Local integrated delta: actual 337/341 bytes, phase1 legal parity, new unit contract.
 No privileged operations, production endpoint calls, real approval, or systemd activation.
 """
 import hashlib
@@ -12,6 +12,7 @@ import threading
 import unittest
 
 import publication_model as m
+import verify_build341_evidence as first
 import static_runtime as static
 from static_service import BoundedStaticServer
 
@@ -36,8 +37,14 @@ class Phase2Transition(unittest.TestCase):
         self.assertIs(manifest["first_release"]["authorization"], False)
         self.assertIs(inventory["production_authorized"], False)
         self.assertEqual(manifest["baseline"]["source_commit"], BASE)
-        self.assertEqual(manifest["first_release"]["build"], 339)
-        self.assertEqual(len(inventory["files"]), 21)
+        pin = manifest["first_release"]
+        self.assertEqual(m.Identity(**manifest["baseline"]), first.BASELINE)
+        self.assertEqual(pin, dict(vars(first.FIRST), evidence_commit=first.EVIDENCE_COMMIT,
+                                   supersedes_build=339, authorization=False))
+        expected_files = set(manifest["code_files"]) | {
+            "production-candidate/units/" + name for name in manifest["unit_files"]}
+        self.assertEqual(len(inventory["files"]), 22)
+        self.assertEqual(set(inventory["files"]), expected_files)
         for name, digest in inventory["files"].items():
             self.assertEqual(sha((HERE / name).read_bytes()), digest, name)
         transition = manifest["phase2_transition"]
@@ -58,10 +65,9 @@ class Phase2Transition(unittest.TestCase):
         self.assertEqual(len(manifest["public_files"]), 6)
         self.assertEqual(set(static.ASSETS),
                          {*m.COMPAT_ASSETS, "/data/carto/igm/NOTICE.md"})
-        candidate = git("show", ENTRY + ":" + m.RUNTIME)
-        pin = manifest["first_release"]
+        candidate = git("show", first.SOURCE + ":" + m.RUNTIME)
         self.assertEqual((len(candidate), sha(candidate)), (pin["size_bytes"], pin["sha256"]))
-        self.assertEqual(git("rev-parse", ENTRY + ":" + m.RUNTIME).decode().strip(),
+        self.assertEqual(git("rev-parse", first.SOURCE + ":" + m.RUNTIME).decode().strip(),
                          pin["git_blob_oid"])
         with tempfile.TemporaryDirectory(prefix="tmar-phase2-local-") as tmp:
             root = Path(tmp)
@@ -133,8 +139,8 @@ class Phase2Transition(unittest.TestCase):
                         self.assertFalse(thread.is_alive())
             finally:
                 files.close()
-        print(json.dumps({"status":"PASS_SCOPED","baseline":337,"candidate":339,
-              "manifest_files":21,"public_paths":6,"get_head":12,
+        print(json.dumps({"status":"PASS_SCOPED","baseline":337,"candidate":341,
+              "manifest_files":22,"public_paths":6,"get_head":12,
               "denied_paths":9,"post_denied":True,"atomic_switch_restore":True,
               "notice_persistent":True,"notice_symlink_denied":True,
               "scope":"Mac non-root loopback; actual Git bytes; no production authority or systemd activation"}))

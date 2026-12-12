@@ -1,0 +1,74 @@
+{
+  "scope": "macOS arm64 / Python 3.13.0 / local unprivileged staging / canonical Git input",
+  "input_main": "9df962eb306f12c32024e916873858543b47e2a9",
+  "release_authorized": false,
+  "install_authorized": false,
+  "first_release": {
+    "baseline": 337,
+    "drift_and_expiry_refused": true,
+    "evidence_commit": "bcd4df0d09ccbd4011506d0181fc71c1db57224c",
+    "fallback_337_policy_mismatch": "FINDING",
+    "first": {
+      "block_id": "GIS-V2-NET-CONSENT-A",
+      "build": 341,
+      "git_blob_oid": "af89071bb5dcd35b7c2016a49b9f118c73432c16",
+      "sha256": "d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b",
+      "size_bytes": 11563702,
+      "source_commit": "834dd3f4a20f3c63f3a6ba1434c7b9b30854f640"
+    },
+    "invalid_trust_and_no_migration_refused": true,
+    "main": "9df962eb306f12c32024e916873858543b47e2a9",
+    "missing_or_changed_pin_denials": 42,
+    "positive_path": "in memory, signature and migration mocked, synthetic readiness",
+    "refused_targets_and_baselines": [
+      338,
+      339,
+      340
+    ],
+    "release_authorized": false,
+    "required_signed_files": 21,
+    "reversed": [
+      341,
+      339,
+      338,
+      337
+    ],
+    "status": "PASS_SCOPED",
+    "tampered_runtime_refused": true
+  },
+  "phase2_loopback": {
+    "status": "PASS_SCOPED",
+    "baseline": 337,
+    "candidate": 341,
+    "manifest_files": 22,
+    "public_paths": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "atomic_switch_restore": true,
+    "notice_persistent": true,
+    "notice_symlink_denied": true,
+    "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+  },
+  "mac_file_sha256": {
+    "release_authority.py": "36dc7ea7fb35562f3e463108fae23a29998a0601ee8d0cd84a9404d9b06be321",
+    "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
+    "verify_build341_evidence.py": "92c36f14a9c3fde51c1dcf4ab05ee30db34f729b85a2be7f6d004ec8de71b1d2",
+    "test_build341_first_release.py": "6dda5d4f3512f0c624ff98b00a061907b4b66462da9fc0ba53335e3d0f4a2ce3",
+    "test_phase2_transition.py": "8849dc4bc3b8cce7be26b890cd3307a4dc06448d16e5a6929bb4fa95cd1b7774",
+    "test_production_candidate.py": "455f375aec4140749d8ba3302d5717d4129bdef1e9092b2b3bff99b2e9f04d35",
+    "test_release_authority.py": "b25120102b05bb167949bf5e1ef79ada0f9e87e6ebb55bc9880040f16929aaf1",
+    "v2/qualify_main341.py": "dd2cf2bb91a274ed008534a46a9db567c9b8a39a6a5e6f477e1140845da5f597",
+    "production-candidate/MANIFEST.json": "0b90a2158e71db15ef0e2a1866a665217384772a6d6522d12f89882a82310c7e",
+    "production-candidate/SHA256.json": "da59f64f27581a9c6cc8b8c6a4b0e6b3aa87c56baf8407d026065512b0fc2d41"
+  },
+  "manifest_module_set": "PASS",
+  "generic_fixture": {
+    "status": "PASS_SCOPED real_fixture_signature_source_sync_bound_approval_transaction_revocation",
+    "scope": "subsequent releases / synthetic data / isolated ephemeral signing key / file-only Git",
+    "fixture_key_removed": true
+  },
+  "tests_run": 4,
+  "tests_passed": 4,
+  "production_mutations": false
+}

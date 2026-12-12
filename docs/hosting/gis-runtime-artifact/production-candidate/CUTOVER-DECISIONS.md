@@ -41,3 +41,7 @@ La Build339 corretta sostituisce la 338 non pubblicata. L'autorità candidata ri
 ## 12/12/2026 — fase 1 statica LIVE
 
 Il rollback ordinario della fase 2 deve ritornare al servizio statico già verificato, non alla pubblicazione diretta del checkout. La delega legacy identificata resta congelata, non revocata. Il manifest e il drop-in sono riallineati alla baseline reale, senza doppia autorità. [Transizione fase 2](PHASE2-TRANSITION.md). Rimangono la decisione esplicita sull'identità firmataria, la qualifica effettiva dell'installazione e la dismissione della delega; nessuna chiave reale o configurazione di produzione è stata creata.
+
+## 12 dicembre 2026 · Prima pubblicazione dopo la migrazione
+
+La [regola aggiornata e la prova locale](../../../orchestrator/evidence/2026-12-12-gis-v2-pin-341/REPORT.md) sostituiscono il riferimento alla 339. Dopo la migrazione qualificata della 337 è ammessa soltanto la 341 esatta. I controlli della firma indipendente e della configurazione restano obbligatori. La 337 statica rimane in esercizio. Nessuna decisione firmata, migrazione o pubblicazione di produzione. Fase 2 in attesa, R2 ferma.

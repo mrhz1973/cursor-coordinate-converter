@@ -23,7 +23,7 @@ from test_v2_local import site
 from prepare_v2_local import REPO, snapshot, verify, write_new
 import prepare_artifact as prep
 import artifact_publisher as pub
-import verify_build339_evidence as first
+import verify_build341_evidence as first
 from fixture_approval import FixtureApprovalReader
 from git_authority import GitAuthority
 from release_intake import encode_request, submit
@@ -41,19 +41,24 @@ def qualify_source(authority, head):
               "runtime-only merge expected")
     spec = json.loads((REPO / "docs/hosting/gis-runtime-artifact/production-candidate/MANIFEST.json")
                       .read_bytes())
-    m.require(spec["production_authorized"] is False and
-              spec["first_release"]["authorization"] is False and
-              spec["first_release"]["build"] == first.FIRST.build == 339,
-              "reassess after production policy change")
+    pin = spec["first_release"]
     old = snapshot(m.Identity(**spec["baseline"]))
-    m.require(old.identity == first.BASELINE and old.identity.build == 337, "baseline drift")
+    m.require(spec["production_authorized"] is pin["authorization"] is False
+              and spec["phase2_transition"]["release_hold"] is True
+              and old.identity == first.BASELINE and old.identity.build == 337
+              and all(pin[k] == v for k, v in asdict(CANDIDATE).items())
+              and pin["evidence_commit"] == first.EVIDENCE_COMMIT, "release policy drift")
+    first.require_identity(CANDIDATE, old.identity, {
+        "evidence_commit": pin["evidence_commit"],
+        "evidence_files": dict(first.REQUIRED_SIGNED_FILES),
+    })
     try:
         first.require_identity(CANDIDATE, old.identity, {})
     except m.Stop as error:
-        m.require(str(error) == "first release must be exact Build339 over migrated Build337",
+        m.require(str(error) == "signed Build341 evidence pins missing or changed",
                   "unrelated gate failure")
     else:
-        raise m.Stop("341 unexpected first-release eligibility")
+        raise m.Stop("missing signed evidence accepted")
     assets = {}
     for route, pin in PINS.items():
         name = route[1:]
@@ -69,7 +74,7 @@ def qualify_source(authority, head):
 
 def local_run(old, assets, authority, packet, payload):
     # This record exists only inside the private per-test directory. The
-    # real first-release rule was checked separately and still excludes 341.
+    # first-release identity check above cannot authorize this fixture.
     with ExitStack() as stack:
         root, port = stack.enter_context(site(old, assets))
         private = root / "private"
@@ -162,8 +167,8 @@ def main():
     print(json.dumps({"scope": "LOCAL DISPOSABLE SITE / fixture approval / no production authority",
                       "status": "PASS_SCOPED", "start": start,
                       "end": datetime.now(timezone.utc).isoformat(), "merge": MERGE,
-                      "packet": packet, "production_first_release_pin": 339,
-                      "production_identity_341_refused": True, "install_authorized": False,
+                      "packet": packet, "production_first_release_pin": first.FIRST.build,
+                      "missing_evidence_refused": True, "install_authorized": False,
                       "release_authorized": False, "tls_negative_with_positive_control": True,
                       "temporary_site_removed": True, "transactions": receipts}, indent=2))
 
