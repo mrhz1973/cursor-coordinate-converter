@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6E.1d — coesistenza Astro + Traccia (monolite locale)
 
 **Data:** 2026-05-01  
@@ -69,7 +71,7 @@ Messaggio: **`docs: memoria Pass 6 Step 6E1d astro track coexist local`**
 File inclusi: `docs/orchestrator/latest.md`, questo inbox.  
 **`coordinate_converter Claude.html` escluso.**
 
-_Hash commit e esito push: vedi RIEPILOGO Cursor / `git log -1` dopo push._
+_Hash commit e esito push: vedi RIEPILOGO esecutore storico / `git log -1` dopo push._
 
 ## Prossimo passo consigliato
 

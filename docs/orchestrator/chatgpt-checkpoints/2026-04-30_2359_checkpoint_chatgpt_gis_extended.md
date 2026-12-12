@@ -1,17 +1,19 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Checkpoint ChatGPT esteso — GOI GIS Tool
 
 **Data:** 2026-04-30 23:59  
 **Tipo:** memoria estesa per ChatGPT  
 **Creato da:** ChatGPT su richiesta esplicita dell’utente  
-**Uso previsto:** riprendere il contesto operativo quando Cursor non è disponibile o quando serve riallineare ChatGPT tramite GitHub.
+**Uso previsto:** riprendere il contesto operativo quando esecutore storico non è disponibile o quando serve riallineare ChatGPT tramite GitHub.
 
-Questo file è una memoria di supporto per ChatGPT. Non sostituisce i documenti ufficiali del progetto e non deve essere usato da Cursor come unica fonte operativa, salvo richiesta esplicita dell’utente.
+Questo file è una memoria di supporto per ChatGPT. Non sostituisce i documenti ufficiali del progetto e non deve essere usato dallo strumento dell’epoca come unica fonte operativa, salvo richiesta esplicita dell’utente.
 
 ---
 
 ## 1. Regola nuova: checkpoint ChatGPT su GitHub
 
-L’utente ha chiesto che ChatGPT possa salvare una memoria propria direttamente su GitHub, senza passare da Cursor, solo quando riceve il comando:
+L’utente ha chiesto che ChatGPT possa salvare una memoria propria direttamente su GitHub, senza passare dallo strumento dell’epoca, solo quando riceve il comando:
 
 ```text
 checkpoint
@@ -26,8 +28,8 @@ docs/orchestrator/chatgpt-checkpoints/
 ```
 
 - il file serve principalmente a ChatGPT;
-- Cursor non deve leggerlo obbligatoriamente;
-- se un giorno Cursor dovrà usarlo, l’utente lo dirà esplicitamente;
+- esecutore storico non deve leggerlo obbligatoriamente;
+- se un giorno esecutore storico dovrà usarlo, l’utente lo dirà esplicitamente;
 - il file non deve modificare il workflow operativo del repository.
 
 File breve già creato:
@@ -68,13 +70,13 @@ coordinate_converter Claude.html
 docs/roadmap.md
 docs/checkpoint.md
 docs/session-geolocalizzazione-e-mappa.md
-.cursor/rules/
+docs/method-rules/
 docs/orchestrator/latest.md
 ```
 
-Eccezione: solo se l’utente chiede esplicitamente una modifica diretta a uno di questi file e il rischio di conflitto con Cursor è stato valutato.
+Eccezione: solo se l’utente chiede esplicitamente una modifica diretta a uno di questi file e il rischio di conflitto con esecutore storico è stato valutato.
 
-Motivo pratico: Cursor lavora sul repository locale. Se ChatGPT modifica file operativi sul remoto mentre Cursor ha modifiche locali, possono nascere disallineamenti o conflitti.
+Motivo pratico: esecutore storico lavora sul repository locale. Se ChatGPT modifica file operativi sul remoto mentre esecutore storico ha modifiche locali, possono nascere disallineamenti o conflitti.
 
 ---
 
@@ -92,11 +94,11 @@ Scopo:
 
 - aiutare ChatGPT a riprendere il contesto;
 - mantenere decisioni conversazionali non sempre presenti nei documenti ufficiali;
-- servire quando Cursor non è disponibile.
+- servire quando esecutore storico non è disponibile.
 
 Questa memoria non è il registro ufficiale del lavoro tecnico.
 
-### 3.2 Orchestratore Cursor
+### 3.2 Orchestratore esecutore storico
 
 Percorsi:
 
@@ -108,7 +110,7 @@ docs/orchestrator/inbox/
 Scopo:
 
 - stato operativo sintetico;
-- piani generati da Cursor;
+- piani generati dallo strumento dell’epoca;
 - riepiloghi di Agent;
 - riepiloghi di chiusura sessione;
 - informazioni leggibili da ChatGPT tramite `aggio`.
@@ -124,8 +126,8 @@ docs/checkpoint.md
 Scopo:
 
 - indice breve del progetto;
-- stato repository riconosciuto dal workflow Cursor;
-- aggiornato normalmente da Cursor, specialmente con `finito`.
+- stato repository riconosciuto dal workflow storico;
+- aggiornato normalmente dallo strumento dell’epoca, specialmente con `finito`.
 
 ### 3.4 Session log lungo
 
@@ -155,7 +157,7 @@ Stato del piano:
 
 - è solo documentazione;
 - il monolite non è stato modificato da quel piano;
-- l’implementazione deve ancora essere fatta in Cursor Agent.
+- l’implementazione deve ancora essere fatta nell’editor Agent.
 
 Ultimo aggiornamento workflow noto:
 
@@ -250,7 +252,7 @@ Il piano è stato letto da ChatGPT e giudicato approvabile con correzioni.
 
 ## 7. Correzioni obbligatorie al piano Range Rings
 
-Prima dell’implementazione Cursor deve rispettare queste tre correzioni.
+Prima dell’implementazione esecutore storico deve rispettare queste tre correzioni.
 
 ```text
 1. NON fare commit e push selettivo in questo blocco.
@@ -373,7 +375,7 @@ Non fare:
 
 ## 10. QA previsto dopo implementazione
 
-Dopo Cursor Agent, verificare:
+Dopo la fase di sviluppo Agent, verificare:
 
 - `git diff --stat`;
 - `git diff --check -- "coordinate_converter Claude.html"`;
@@ -407,28 +409,28 @@ Comportamento richiesto a ChatGPT:
 
 - non preparare prompt lunghi senza conferma;
 - non saltare al blocco successivo;
-- chiedere o attendere il risultato di Cursor;
-- dopo ogni output Cursor, verificare prima di procedere;
+- chiedere o attendere il risultato dell’editor;
+- dopo ogni output esecutore storico, verificare prima di procedere;
 - non proporre commit manuali nel flusso normale;
-- ricordare che `finito` è comando di Cursor.
+- ricordare che `finito` è comando dell’editor.
 
 Comandi utente:
 
 - `aggio` o `aggiornati`: leggere GitHub, soprattutto `docs/orchestrator/latest.md`;
 - `checkpoint`: creare memoria ChatGPT in `docs/orchestrator/chatgpt-checkpoints/`;
 - `vai`: procedere al prossimo passo operativo già concordato;
-- `finito`: comando da usare in Cursor, non in ChatGPT.
+- `finito`: comando da usare nell’editor, non in ChatGPT.
 
 ---
 
 ## 12. Prossimo passo consigliato
 
-Far implementare a Cursor Agent il piano Range Rings Blocco 1, includendo le tre correzioni obbligatorie.
+Far implementare allo strumento dell’epoca Agent il piano Range Rings Blocco 1, includendo le tre correzioni obbligatorie.
 
-Dopo Cursor, l’utente deve riportare:
+Dopo la fase di sviluppo, l’utente deve riportare:
 
 ```text
-Riepilogo Cursor:
+Riepilogo del lavoro:
 git status --short:
 git diff --stat:
 eventuali errori/test:

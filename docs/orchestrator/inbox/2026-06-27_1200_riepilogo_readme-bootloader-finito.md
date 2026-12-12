@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — README bootloader rules (docs-only) + finito
 
 ## Task principale
@@ -9,7 +11,7 @@
 
 ## Contenuto inserito
 
-Tre regole AI front-loaded in README (da OM §4): `git ls-remote`/read-set pinnato; `finito` condizionale in coda prompt; Cursor write+commit = Agent+Auto.
+Tre regole AI front-loaded in README (da OM §4): `git ls-remote`/read-set pinnato; `finito` condizionale in coda prompt; esecutore storico write+commit = Agent+Auto.
 
 ## Finito sessione
 

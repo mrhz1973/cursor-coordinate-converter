@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — P0 applicazione autorizzata, accesso browser interno bloccato
 
-> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander e tentativo nel browser interno richiesto. Implementazione e review delegate; nessun pass Cursor eseguito o nuovo dispatch Cursor.
+> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander e tentativo nel browser interno richiesto. Implementazione e review delegate; nessun pass esecutore storico eseguito o nuovo dispatch esecutore storico.
 
 Redazione: 2026-11-22T00:22:37+01:00 (Europe/Rome). Prova Git acquisita dopo il push del task, prima di questo autosync.
 
@@ -16,7 +18,7 @@ Redazione: 2026-11-22T00:22:37+01:00 (Europe/Rome). Prova Git acquisita dopo il 
 | **Candidate FULL SHA** | Nessun nuovo candidato runtime. Snapshot candidato già qualificato 2cbf48cea7f6baef931018185f031d244f56ba9223924f0cda567c0c983bf865; package applicativo reale NON GENERATO. |
 | **Build / ID / blob** | Build317 / aff215323c97a309cbd5c6c7e0c694d35dd45ad0 / 4578788467822123ea7ad7e929d3bdf0e262b1a8. |
 | **Deployed state** | Invariato nel perimetro del pass. |
-| **Result Cursor** | N/A — pass ChatGPT/TMAR. Helper revisionato e 21/21 nuovi controlli sintetici PASS; nessuna applicazione reale, zero scritture di recupero. |
+| **Result esecutore storico** | N/A — pass ChatGPT/TMAR. Helper revisionato e 21/21 nuovi controlli sintetici PASS; nessuna applicazione reale, zero scritture di recupero. |
 | **Requested browser** | Interno disponibile Chrome/CDP; navigazione HTTPS fallita HTTP2, osservazione pagina errore respinta dalla URL policy. Archivio non identificato. |
 | **Working tree** | CLEAN al task pubblicato, prima del container autosync. |
 
@@ -152,7 +154,7 @@ docs/orchestrator/evidence/2026-11-21-selective-recovery-application/validate-ap
 
 ## HISTORY
 
-Base del pass e precedente report-container: `007859329a8b154d27945a5605f6fa15233e200a`. Il nuovo consenso supera l’attesa di autorizzazione applicativa; la successiva richiesta del browser interno determina l’ambiente corrente. Task reale pubblicato: `c295eb15850d07e9bd74a7d630a2dfe730b23555`. Il precedente [report-container](https://github.com/mrhz1973/cursor-coordinate-converter/blob/007859329a8b154d27945a5605f6fa15233e200a/docs/runtime/LAST_CURSOR_REPORT.md) resta storico della qualifica sulle copie.
+Base del pass e precedente report-container: `007859329a8b154d27945a5605f6fa15233e200a`. Il nuovo consenso supera l’attesa di autorizzazione applicativa; la successiva richiesta del browser interno determina l’ambiente corrente. Task reale pubblicato: `c295eb15850d07e9bd74a7d630a2dfe730b23555`. Il precedente [report-container](https://github.com/mrhz1973/cursor-coordinate-converter/tree/007859329a8b154d27945a5605f6fa15233e200a/docs/runtime) resta storico della qualifica sulle copie.
 
 ## LIMITI DEL REPORT
 

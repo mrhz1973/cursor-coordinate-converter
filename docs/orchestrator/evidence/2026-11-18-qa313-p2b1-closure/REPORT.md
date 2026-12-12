@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura Build313 / P2-B1 — QA operatore PASS
 
 Data attestazione: 18 novembre 2026 (Europe/Rome).
@@ -21,7 +23,7 @@ Ricevuta direttamente dal proprietario nella chat dopo il deploy e la Automated 
 
 ## Chiusura Regola H
 
-CLOSED. L'attestazione QA operatore sblocca la chiusura, eseguita esclusivamente sui documenti canonici: FRONTIER, autosync latest/inbox/LAST_CURSOR_REPORT, commit/push selettivi e sincronizzazione VPS dei soli file documentali. Nessuna nuova build, nessuna modifica HTML, nessun deploy né riavvio. Il runtime LIVE rimane Build313.
+CLOSED. L'attestazione QA operatore sblocca la chiusura, eseguita esclusivamente sui documenti canonici: FRONTIER, autosync latest/inbox/EXECUTION_HISTORY, commit/push selettivi e sincronizzazione VPS dei soli file documentali. Nessuna nuova build, nessuna modifica HTML, nessun deploy né riavvio. Il runtime LIVE rimane Build313.
 
 ## NEXT / limiti
 

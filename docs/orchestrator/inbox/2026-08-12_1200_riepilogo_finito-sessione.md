@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-08-12
 
 ## Commit task (step 2)
@@ -17,8 +19,8 @@ git diff --stat: nessun diff
 
 - `docs/OPERATING_MEMORY.md` — §7.1 FRONTIER / §7.2 RECENT / §7.3 HISTORY (229→35 righe §7)
 - `docs/work-units/WU-0010..0013` — hot-header standardizzati
-- `.cursor/rules/00-project-core.mdc` — `finito` maint frontier + SHA semantiche + anti-self-reference
-- `.cursor/rules/30-output-workflow.mdc` — nota inbox HISTORY ↔ §7.2
+- `docs/method-rules/00-project-core.md` — `finito` maint frontier + SHA semantiche + anti-self-reference
+- `docs/method-rules/30-output-workflow.md` — nota inbox HISTORY ↔ §7.2
 
 **Monolite:** invariato.
 

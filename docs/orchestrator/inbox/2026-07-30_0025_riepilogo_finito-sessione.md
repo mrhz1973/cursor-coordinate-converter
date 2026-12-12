@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — TRACK-MODAL-DISPLAY-PREFS-A
 
 **Data:** 2026-07-30 ~00:25 (locale)  
@@ -20,7 +22,7 @@
 - **SHA-256 LF:** `27f646a13e0d6902eeb24e19671134314df2d67943a2e18b676fbc6939077433`
 - **Display:** `B6.0TDP-A · build 77` / `APP_BUILD_ID` `B6.0TDP-A`
 - **Review:** PASS REVIEW GPT-SOSTITUTIVA TRACK-MODAL-DISPLAY-PREFS-A
-- **Deploy GIS-only:** PASS (Cursor SSH; solo `goi-gis-app`)
+- **Deploy GIS-only:** PASS (esecutore storico SSH; solo `goi-gis-app`)
 - **Monolite in commit docs:** **no** (già versionato)
 
 ## File nel commit task

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — B5.5C PASS operatore (docs)
 
 **Data:** 2026-06-21  
@@ -42,4 +44,4 @@
 
 - Tile raster interpolate attese; B5.5Z fuori scope
 - Proxy/cache/IndexedDB non verificati in blocco docs
-- QA attribuita all'operatore, non a Cursor
+- QA attribuita all'operatore, non allo strumento dell’epoca

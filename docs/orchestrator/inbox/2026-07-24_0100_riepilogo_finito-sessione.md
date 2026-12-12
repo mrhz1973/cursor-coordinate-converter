@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — TRACK-CREATE-EDIT-UX-A + FIX1
 
 **Data:** 2026-07-24  
@@ -28,7 +30,7 @@ Dopo push del commit task e **prima** di questo autosync: `git status --short` *
 - `docs/OPERATING_MEMORY.md` (§7)
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/HANDOFF.md` (stato fresco)
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## QA / deploy
 
@@ -43,6 +45,6 @@ Da scegliere da roadmap/backlog. OFFLINE-DOWNLOAD-CONTROLS / MAJOR-3/4 backlog b
 
 ## Limiti
 
-- Autosync corrente: SHA/push/HEAD finale = **EXTERNAL_ONLY** (report Cursor esterno)
+- Autosync corrente: SHA/push/HEAD finale = **EXTERNAL_ONLY** (report esecutore storico esterno)
 - QA touch/tablet non attestata
 - Deploy non ripetuto in chiusura docs

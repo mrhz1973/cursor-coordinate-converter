@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # WU-0007 B6.7a — Range Rings titolo opzionale + sezione Stili comprimibile
 
 **Data:** 2026-06-22  
@@ -35,7 +37,7 @@
 ## QA
 
 - **QA operatore:** pending (non attestata)
-- **Smoke browser Cursor:** non eseguito (checklist manuale consigliata)
+- **Smoke browser esecutore storico:** non eseguito (checklist manuale consigliata)
 
 ## Working tree pre-autosync
 

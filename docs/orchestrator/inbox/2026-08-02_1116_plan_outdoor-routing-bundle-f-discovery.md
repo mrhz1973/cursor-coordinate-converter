@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 ﻿# OUTDOOR-ROUTING-BUNDLE-F-DISCOVERY-A — Piano discovery (pubblicazione memoria)
 
 **Tipo:** pubblicazione memoria orchestratore del piano Plan (read-only).  
@@ -388,7 +390,7 @@ state._routing.selectedAlternative: number | null   // indice in alternatives, d
 
 ### Test browser (post-deploy, ChatGPT QA Regola D2)
 
-- ChatGPT emette QA tre righe; Cursor non emette.
+- ChatGPT emette QA tre righe; esecutore storico non emette.
 
 ### Review downstream
 
@@ -401,9 +403,9 @@ state._routing.selectedAlternative: number | null   // indice in alternatives, d
 
 ### QA ChatGPT (Regola D2)
 
-- Post-deploy PASS → Cursor fermo → `QA FINALE CHATGPT — PENDING`.
+- Post-deploy PASS → esecutore storico fermo → `QA FINALE CHATGPT — PENDING`.
 - ChatGPT: 1 messaggio, passaggi `Dove:`/`Azione:`/`Risultato atteso:`.
-- In Cursor solo `QA ROUTING-ALTERNATIVE-ROUTES-A PASS operatore`.
+- In esecutore storico solo `QA ROUTING-ALTERNATIVE-ROUTES-A PASS operatore`.
 
 ### Auto-finito (Regola H)
 
@@ -500,10 +502,10 @@ Prima di qualsiasi implementazione, all'interno dello stesso blocco:
 ## 16. Blocco copiabile
 
 ```text
-STATO FRESCO DA CURSOR
+STATO FRESCO DA esecutore storico
 origin/main HEAD: da5615656e3a10b028136e4abd843a3f1d163f98 — docs: orchestratore — riconciliazione finito sessione (baseline intatta)
 working tree: ## main...origin/main (pulito)
-ultimo blocco PASS: QA-CHATGPT-3LINE-CURSOR-RULES-A CLOSED / PASS docs-only
+ultimo blocco PASS: QA-CHATGPT-3LINE-WORKFLOW-A CLOSED / PASS docs-only
 prossimo candidato: discovery OUTDOOR-ROUTING-BUNDLE-F-DISCOVERY-A (read-only; nessuna apertura runtime)
 note operative: tip 1f7c05f / B6.5RGM-A-FIX2 · 101; Bundle F non aperto; Oggetti GIS FROZEN; primo sottoblocco raccomandato ROUTING-ALTERNATIVE-ROUTES-A con step 0 probe (operatore ha scelto probe-step0)
 ```
@@ -515,7 +517,7 @@ note operative: tip 1f7c05f / B6.5RGM-A-FIX2 · 101; Bundle F non aperto; Oggett
 - Capacità GraphHopper V3 su `alternative_route`/`round_trip`/`custom_model` runtime: **UNKNOWN** fino a probe step 0. Non inventate.
 - WU-0010 §3 menziona `alternatives`/`selectedAlternative`/`lastResult`/`requestGeneration`/`abortController` come piano: il runtime li chiama diversamente o non li ha (`requestSequence`/`requestController`). Allineamento nominale WU ↔ runtime = backlog docs futuro, non in questo blocco read-only.
 - Nessuna richiesta `/route` inviata in questa discovery (vincolo rispettato).
-- `.cursor/rules/30-output-workflow.mdc` e OM §4 Regola D2/H applicabili invariati al futuro blocco (già allineate).
+- `docs/method-rules/30-output-workflow.md` e OM §4 Regola D2/H applicabili invariati al futuro blocco (già allineate).
 
 ---
 

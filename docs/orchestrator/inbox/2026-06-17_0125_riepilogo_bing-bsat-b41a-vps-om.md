@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — OM §7 micro-nota Bing `bsat` B4.1A-VPS smoke PASS
 
 **Data:** 2026-06-17  
@@ -25,7 +27,7 @@
 
 - `coordinate_converter Claude.html` — non modificato, non nel commit
 - Roadmap, README, runtime docs, Planet-Clone — non toccati
-- **`docs/runtime/LAST_CURSOR_REPORT.md`** — esplicitamente escluso (micro-fix docs-only)
+- **`docs/runtime/EXECUTION_HISTORY.md`** — esplicitamente escluso (micro-fix docs-only)
 
 ## QA
 

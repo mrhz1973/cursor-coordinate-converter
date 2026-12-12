@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 5 Step E.1 — Polish picker Astro Favoriti/Waypoint (monolite solo locale)
 
 **Data:** 2026-05-01  
@@ -36,7 +38,7 @@
 
 ## 6. Test browser
 
-**Non eseguiti** in Cursor. Checklist: Favoriti senza ripetizione blu in Meta; resize/chiusura/riapertura; switch Waypoint↔Favoriti; i18n con picker aperto; Esc; Usa/sort/colonne.
+**Non eseguiti** nell’editor. Checklist: Favoriti senza ripetizione blu in Meta; resize/chiusura/riapertura; switch Waypoint↔Favoriti; i18n con picker aperto; Esc; Usa/sort/colonne.
 
 ## 7. Commit memoria
 

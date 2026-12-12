@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — WU-0006 POLY-EDIT-B3
 
 **Data:** 2026-06-23  
@@ -36,7 +38,7 @@
 - **Review byte B3:** pending
 - **Deploy VPS:** non eseguito
 - **QA operatore:** non eseguita / non attestata
-- **Smoke browser:** non eseguito in ambiente Cursor
+- **Smoke browser:** non eseguito in ambiente esecutore storico
 
 ## Stato documentale
 

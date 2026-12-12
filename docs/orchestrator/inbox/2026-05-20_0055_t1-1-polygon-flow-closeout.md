@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # T1.1 Polygon Flow — Closeout
 
 **Data:** 2026-05-20  
@@ -116,7 +118,7 @@ Risk level: medium
 Target file(s):
   - docs/orchestrator/latest.md
   - docs/orchestrator/inbox/*.md
-Preferred implementer: Cursor
+Preferred implementer: esecutore storico
 Commit: authorized
 Push: authorized
 

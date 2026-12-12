@@ -1,8 +1,10 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Range Rings: loop infinito su lista vuota
 
 **Data:** 2026-04-30
 
-## Evidenza runtime (`.cursor/debug-bf0d51.log`)
+## Evidenza runtime (`debug-bf0d51.log`)
 
 - All’apertura pannello RR: molte voci `renderMiniMap:entry` nello stesso millisecondo con stack  
   `refreshTileMapForTrackUi` → `rrClearRangeRingsEditSession` → `renderRangeRingsList` → `rrCancelPendingRename` → `renderRangeRingsList` (ripetuto).

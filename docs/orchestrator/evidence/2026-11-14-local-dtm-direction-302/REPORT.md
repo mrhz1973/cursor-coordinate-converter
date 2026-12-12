@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build302 - ROUTING-LOCAL-DTM-DIRECTION-INVARIANCE-B
 
-Data: 14 novembre 2026. Task svolto da GPT attraverso TMAR Desktop Commander Win; non Cursor. Fonte canonica operativa: GitHub origin/main. Review e QA automatizzata sono distinte dalla QA operatore sul percorso reale.
+Data: 14 novembre 2026. Task svolto da GPT attraverso TMAR Desktop Commander Win; non esecutore storico. Fonte canonica operativa: GitHub origin/main. Review e QA automatizzata sono distinte dalla QA operatore sul percorso reale.
 
 ## Difetto riprodotto Build301
 

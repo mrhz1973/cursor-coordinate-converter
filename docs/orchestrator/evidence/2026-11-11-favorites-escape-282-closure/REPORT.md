@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura Preferiti/Escape — Build 282
 
 **Registrazione:** 2026-11-11 02:05:08 Europe/Rome. **Blocco:** `GIS-FAVORITES-MINIMIZED-ESCAPE-A` — CLOSED / QA PASS operatore.
@@ -28,4 +30,4 @@ Repository VPS `/root/local-files/handoff-runtime/cursor-coordinate-converter`: 
 
 `GIS-DFLIGHT-MINIMIZED-ESCAPE-DIAG-A`: prima riproduzione browser in sola lettura di D-Flight minimizzato, Escape e priorità dei pannelli; non attribuire difetto senza evidence. Nessun PASS generale delle 38 finestre; sviluppo telefono in pausa.
 
-Fonte LIVE STATE: [FRONTIER](../../../FRONTIER.md). Esecuzione GPT tramite TMAR Desktop Commander Win, senza Cursor/Codex.
+Fonte LIVE STATE: [FRONTIER](../../../FRONTIER.md). Esecuzione GPT tramite TMAR Desktop Commander Win, senza strumento esterno.

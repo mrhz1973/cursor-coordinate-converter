@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # REVIEW PACKAGE — D-FLIGHT-CLOSE-CLEANUP-A (build 234)
 
 BLOCK-ID: D-FLIGHT-CLOSE-CLEANUP-A  
@@ -76,7 +78,7 @@ CommitDate: Thu Aug 20 20:40:52 2026 +0200
 
     fix(dflight): clear session map visuals on complete panel close, build 234
     
-    Co-authored-by: Cursor <cursoragent@cursor.com>
+    [Attribuzione tecnica omessa nella copia di consultazione]
 
  coordinate_converter Claude.html | 203 ++++++++++++++++++++++-----------------
  1 file changed, 117 insertions(+), 86 deletions(-)

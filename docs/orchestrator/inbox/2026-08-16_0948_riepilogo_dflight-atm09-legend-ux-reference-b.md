@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — D-FLIGHT-ATM09-LEGEND-UX-REFERENCE-B
 
 **Data:** 2026-08-16  
@@ -15,7 +17,7 @@
 | PARTIAL | **6** |
 | UNKNOWN TECH | **≥3** |
 | D-Flight label pubbliche | **NOT FOUND** |
-| Helper legend | **UNAVAILABLE** (`:8010` da Cursor) |
+| Helper legend | **UNAVAILABLE** (`:8010` dallo strumento dell’epoca) |
 | `real_task_commit` | `45556d95d86f01b0784b062121f4e4548381d5b9` |
 | LIVE | `d2d3ab3` / 197 invariato |
 

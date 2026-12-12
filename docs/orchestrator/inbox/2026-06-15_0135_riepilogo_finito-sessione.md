@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — WU-0008 8c-B Esri catalogo
 
 **Data:** 2026-06-15  
@@ -28,7 +30,7 @@
 
 - Endpoint Esri 5/5 HTTP 200
 - `node --check` 2× script — OK
-- Browser QA operatore — non eseguito in sessione Cursor
+- Browser QA operatore — non eseguito in sessione di sviluppo
 
 ## Conferme
 

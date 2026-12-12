@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — post B2 correttivo + prossimo blocco toolbar
 
 **Data:** 2026-06-14 16:02 Europe/Rome  
@@ -13,7 +15,7 @@
 - `origin/main` è arrivato a `5201ff8` — `fix(gis): remove accidental B2 monolite changes`.
 - Il commit `3eb167c` — `docs(memory): define Claude counselor role limits` — aveva inglobato per errore anche artefatti runtime B2 nel monolite.
 - Il commit correttivo `5201ff8` ha rimosso gli artefatti B2 dal monolite mantenendo la modifica docs.
-- `docs/OPERATING_MEMORY.md` contiene la nuova regola sul ruolo Claude: Claude non scrive prompt per Cursor; i prompt per Cursor li scrive GPT.
+- `docs/OPERATING_MEMORY.md` contiene la nuova regola sul ruolo Claude: Claude non scrive prompt per esecutore storico; i prompt per esecutore storico li scrive GPT.
 
 ---
 
@@ -38,7 +40,7 @@ Ultimo stato riportato:
 ## main...origin/main
 ```
 
-Nota: `C:\Users\mrhz` da solo non è una working copy Git. Tutti i comandi Git progetto vanno eseguiti nel path sopra oppure nel terminale integrato Cursor già aperto su quel repo.
+Nota: `C:\Users\mrhz` da solo non è una working copy Git. Tutti i comandi Git progetto vanno eseguiti nel path sopra oppure nel terminale integrato esecutore storico già aperto su quel repo.
 
 ---
 
@@ -76,12 +78,12 @@ Prima di chiudere WU-0004, serve un piccolo riallineamento docs se si decide di 
 
 Regola ora pubblicata in `docs/OPERATING_MEMORY.md`:
 
-- Claude NON scrive prompt per Cursor, mai.
+- Claude NON scrive prompt per esecutore storico, mai.
 - Claude lavora a monte come consigliere e a valle come revisore/verificatore.
-- GPT scrive sempre i prompt per Cursor.
-- Se Claude sta producendo testo destinato a Cursor, deve fermarsi e passare la sostanza a GPT, non il prompt.
+- GPT scrive sempre i prompt per esecutore storico.
+- Se Claude sta producendo testo destinato allo strumento dell’epoca, deve fermarsi e passare la sostanza a GPT, non il prompt.
 
-Implicazione pratica: i prompt Cursor devono essere emessi da GPT. Claude può criticare, verificare `origin`, proporre decisioni o segnalare rischi.
+Implicazione pratica: i istruzioni di implementazione devono essere emessi da GPT. Claude può criticare, verificare `origin`, proporre decisioni o segnalare rischi.
 
 ---
 
@@ -89,7 +91,7 @@ Implicazione pratica: i prompt Cursor devono essere emessi da GPT. Claude può c
 
 Non aprire subito un blocco grande senza nuovo piano. Il prossimo lavoro operativo è **UX toolbar laterale / pulsanti mappa**, separato da WU-0004 B2.
 
-Richiesta utente da trasformare in piano/prompt Cursor, passo-passo:
+Richiesta utente da trasformare in piano/istruzioni di implementazione, passo-passo:
 
 1. Rimuovere definitivamente l'idea del pulsante `Basemap visibile`.
 2. Ridurre/razionalizzare i pulsanti laterali perché coprono la barra cache in basso, soprattutto al cambio zoom.
@@ -103,7 +105,7 @@ Richiesta utente da trasformare in piano/prompt Cursor, passo-passo:
 
 ---
 
-## 6. Vincoli per il prossimo prompt Cursor
+## 6. Vincoli per il prossimo istruzioni di implementazione
 
 - Procedere a blocchi piccoli.
 - Prima fare analisi/piano, non patch massiva.
@@ -145,9 +147,9 @@ Poi leggere read-set:
 
 ## 8. Decisione operativa consigliata
 
-Prima di generare il prompt per Cursor sulla toolbar:
+Prima di generare il prompt per esecutore storico sulla toolbar:
 
 1. chiedere conferma all'operatore se vuole un blocco solo di **analisi/piano UX toolbar**;
-2. poi preparare prompt Cursor con modalità **Plan + Auto**;
-3. chiedere a Cursor di non modificare codice nel primo giro, ma di mappare regioni/funzioni/pulsanti coinvolti e proporre micro-blocchi;
+2. poi preparare istruzioni di implementazione con modalità **Plan + Auto**;
+3. chiedere allo strumento dell’epoca di non modificare codice nel primo giro, ma di mappare regioni/funzioni/pulsanti coinvolti e proporre micro-blocchi;
 4. solo dopo il piano, implementare il primo micro-blocco.

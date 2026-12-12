@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — OFFLINE-DOWNLOAD-CONTROLS-A + FIX1 + FIX2 + FIX3
 
 **Data:** 2026-07-24  
@@ -30,7 +32,7 @@
 ## Working tree pre-autosync (dopo push task, prima di questo commit)
 
 ```text
- M docs/runtime/LAST_CURSOR_REPORT.md
+ M docs/runtime/EXECUTION_HISTORY.md
  (plus latest.md + questo inbox in staging autosync)
 ```
 
@@ -50,7 +52,7 @@
 
 ## Autosync corrente (EXTERNAL_ONLY)
 
-SHA / push / HEAD finale di **questo** commit autosync: **non autorati qui** — attestazione esterna (report Cursor + `git ls-remote`).
+SHA / push / HEAD finale di **questo** commit autosync: **non autorati qui** — attestazione esterna (report esecutore storico + `git ls-remote`).
 
 ## Prossimo passo
 

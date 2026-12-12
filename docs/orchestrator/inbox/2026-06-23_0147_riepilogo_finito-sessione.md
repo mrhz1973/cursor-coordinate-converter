@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — POLY-PARITY-P1
 
 **Data:** 2026-06-23  
@@ -55,7 +57,7 @@ git diff --stat
 
 ## QA
 
-- **QA operatore P1:** non eseguita (smoke browser locale non eseguito in Cursor)
+- **QA operatore P1:** non eseguita (smoke browser locale non eseguito nell’editor)
 - **Review byte Claude:** pending
 
 ## Prossimo passo

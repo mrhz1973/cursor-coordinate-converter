@@ -1,9 +1,11 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # TRACK-BRUSH-A — Piano implementazione corretto (docs-only)
 
 > **Stato:** piano salvato in memoria orchestratore — **TRACK-BRUSH-A non aperto** — runtime invariato.
 > **Classificazione:** bundle **DELICATO** unico (build target futura **39**).
 > **Correzioni rispetto al Plan read-only precedente:** (1) antimeridiano fuori scope → fail-closed + backlog `TRACK-BRUSH-ANTIMERIDIAN`; (2) raw cap 4096 termina il gesto e passa a review; (3) renderer brush dedicato/transiente; (4) lifecycle UI senza nuove modali.
-> **Sorgente:** report Plan TRACK-BRUSH-A nella chat Cursor immediatamente precedente, con le sole correzioni obbligatorie sotto applicate.
+> **Sorgente:** report Plan TRACK-BRUSH-A nella chat esecutore storico immediatamente precedente, con le sole correzioni obbligatorie sotto applicate.
 
 # TRACK-BRUSH-A — Diagnosi e piano read-only
 
@@ -37,7 +39,7 @@ git ls-remote origin refs/heads/main
   3. [`/workspace/docs/work-units/WU-0005-0009-roadmap.md`](/workspace/docs/work-units/WU-0005-0009-roadmap.md)
   4. [`/workspace/docs/QA-CHECKLIST.md`](/workspace/docs/QA-CHECKLIST.md)
   5. [`/workspace/docs/HANDOFF.md`](/workspace/docs/HANDOFF.md)
-  6. [`/workspace/docs/runtime/LAST_CURSOR_REPORT.md`](/workspace/docs/runtime/LAST_CURSOR_REPORT.md)
+  6. [`/workspace/docs/runtime/EXECUTION_HISTORY.md`](../../runtime/EXECUTION_HISTORY.md)
   7. regioni pertinenti del monolite
 - Stato vivo coerente: TRACK-STYLE-A/FIX1/FIX2 CLOSED, TRACK-BRUSH-A non aperto e non implementato; nel monolite non esistono occorrenze `trackBrush`, `TRACK-BRUSH`, `brush` o `Pennello`.
 - Incoerenza documentale osservata, non corretta per vincolo read-only: [`docs/HANDOFF.md`](/workspace/docs/HANDOFF.md) L120 etichetta `40c97b6` come “HEAD remoto”, mentre l’HEAD documentale reale è `87aaca9`; L123 identifica correttamente `40c97b6` come runtime. `ls-remote` prevale e il pre-flight resta PASS.

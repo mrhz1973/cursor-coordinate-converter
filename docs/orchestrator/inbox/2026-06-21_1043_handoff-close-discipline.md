@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff & Close Discipline — chiusura docs/governance
 
 **Data:** 2026-06-21  
@@ -9,7 +11,7 @@
 
 ## Obiettivo
 
-Codificare la disciplina **Handoff & Close Discipline — minimizzazione copia-incolla** in memoria operativa e read-set, sostituendo la precedente pipeline fissa GPT↔Claude↔Cursor.
+Codificare la disciplina **Handoff & Close Discipline — minimizzazione copia-incolla** in memoria operativa e read-set, sostituendo la precedente pipeline fissa GPT↔Claude↔esecutore storico.
 
 ## File task (commit 1)
 
@@ -20,13 +22,13 @@ Codificare la disciplina **Handoff & Close Discipline — minimizzazione copia-i
 ## Clausole incompatibili sostituite (OM §4)
 
 1. **Regola generale `finito`** — ex «Non usare finito salvo richiesta esplicita» → workflow interno condizionale/manuale + pointer Regola A.
-2. **Pipeline fissa** — ex «Pipeline prompt Cursor (revisione incrociata a passi fissi)» con 5 passi e «Catena CHIUSA» → **Handoff & Close Discipline** con Regole A–F (Regola B = review tiered).
+2. **Pipeline fissa** — ex «Pipeline istruzioni di implementazione (revisione incrociata a passi fissi)» con 5 passi e «Catena CHIUSA» → **Handoff & Close Discipline** con Regole A–F (Regola B = review tiered).
 3. **QA frammentata** — ex «checklist numerata; … una voce alla volta» → checklist unica/precompilata/restituita una sola volta (Regola D).
 
 ## Regole A–F codificate
 
 - **A** — `finito` condizionale nel prompt; manuale per blocchi delicati e casi elencati.
-- **B** — Review tiered (routine vs delicato); Claude non scrive prompt Cursor.
+- **B** — Review tiered (routine vs delicato); Claude non scrive istruzioni di implementazione.
 - **C** — Report a un solo destinatario.
 - **D** — QA checklist unica; fonte `docs/QA-CHECKLIST.md`.
 - **E** — Tutto copiabile e fenced (prompt, finito, URL QA, checklist, seed).
@@ -34,7 +36,7 @@ Codificare la disciplina **Handoff & Close Discipline — minimizzazione copia-i
 
 ## Invarianti preservati
 
-Session/repo guard · Remote hash / PASS tecnico · autorità `ls-remote` · QA evidence / PASS operatore fail-closed · LAST_CURSOR_REPORT F3 · Chiusura blocco (commit separati, published = verified) · sequenza runtime · deploy VPS GIS-only · byte-match · Claude non scrive prompt Cursor · comandi manuali uno alla volta · prompt copiabili · OM §7 stato vivo · roadmap piano/backlog · README bootloader.
+Session/repo guard · Remote hash / PASS tecnico · autorità `ls-remote` · QA evidence / PASS operatore fail-closed · EXECUTION_HISTORY F3 · Chiusura blocco (commit separati, published = verified) · sequenza runtime · deploy VPS GIS-only · byte-match · Claude non scrive istruzioni di implementazione · comandi manuali uno alla volta · prompt copiabili · OM §7 stato vivo · roadmap piano/backlog · README bootloader.
 
 ## Orphan cleanup (OM §4)
 
@@ -56,11 +58,11 @@ Ricerche case-insensitive su stringhe obsolete (`passo 4`, `5 passi`, `cinque pa
 
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/2026-06-21_1043_handoff-close-discipline.md` (questo file)
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## Follow-up separato (non aperto automaticamente)
 
-Valutare l'allineamento di `.cursor/rules/**` come eventuale mirror di OM §4 (Handoff & Close Discipline). **Fuori scope** di questo blocco.
+Valutare l'allineamento di `docs/method-rules/**` come eventuale mirror di OM §4 (Handoff & Close Discipline). **Fuori scope** di questo blocco.
 
 ## Prossimo passo consigliato
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` — sessione 2026-05-01
 
 ## Commit principale (step 2 `finito`)
@@ -18,7 +20,7 @@
 ## Contesto chat (memoria operativa)
 
 - Utente: convenzione **prompt operativi** — ogni richiesta operativa deve già includere: implementazione; verifiche automatiche obbligatorie; test browser se possibile; pubblicazione memoria orchestratore; RIEPILOGO con esito. Secondo prompt solo per output mancante/contraddittorio, test fallito, rischio reale pre-commit, o dichiarazione di impossibilità a eseguire controlli.
-- **Nota:** in questo `finito` la convenzione è registrata in checkpoint/sessione; **non** è stata aggiunta a `.cursor/rules/` (opzionale follow-up).
+- **Nota:** in questo `finito` la convenzione è registrata in checkpoint/sessione; **non** è stata aggiunta a `docs/method-rules/` (opzionale follow-up).
 
 ## QA in sessione
 
@@ -29,7 +31,7 @@
 ## Prossimo passo consigliato
 
 - **Pass 5 Step B:** pannello floating Astro (`#astroPanel`) allineato al piano inbox `2026-05-01_0804_plan_astro-source-picker-floating-panel.md`.
-- Opzionale: codificare la convenzione prompt in `.cursor/rules/30-output-workflow.mdc` o rule dedicata se il team la vuole vincolante oltre la sessione.
+- Opzionale: codificare la convenzione prompt in `docs/method-rules/30-output-workflow.md` o rule dedicata se il team la vuole vincolante oltre la sessione.
 
 ## Riconciliazione orchestratore (step 4)
 

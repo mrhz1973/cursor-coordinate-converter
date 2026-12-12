@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — Build320 LIVE, gate browser HTTPS bloccato
 
 > Report del pass. `docs/FRONTIER.md` è l’unica LIVE STATE; questo documento registra sviluppo, rilascio e arresto al gate effettivo.
@@ -21,7 +23,7 @@ Redazione: **2026-11-22T17:17:57+01:00 · Europe/Rome**. Evidenza Git pre-contai
 | Automated QA | Candidato qualificato tramite evidenze originarie e chiusure distinte, supplemento49/49 PASS; QA browser LIVE ferma prima del prodotto, zero scenari LIVE eseguiti. |
 | Published review | REVIEW GPT-SOSTITUTIVA PASS su raw@FULL_SHA; review AI esterna post-hoc PENDING quando disponibile. |
 | Human QA | Build320 PENDING e non richiesta prima della risoluzione del gate browser; Build319 PASS già registrato. |
-| Result Cursor | N/A — pass eseguito da ChatGPT con strumenti autorizzati; Cursor non utilizzato. |
+| Result esecutore storico | N/A — pass eseguito da ChatGPT con strumenti autorizzati; esecutore storico non utilizzato. |
 | Working tree | CLEAN a `8106e6832ca6f7014ff1c6167e0bc1ff3b21de68` prima del presente container. |
 | Coda Regola H | FINITO NON INNESCATO: QA browser bloccata e QA operatore320 pendente. Autosync dello stato effettivo, senza chiusura del bundle. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED; nessun intervento sugli archivi operatore. |

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Evidence B — BRANDING-TMART-IMPL-A-REVIEW-EVIDENCE-B
 
 **Tipo:** DIAGNOSTIC / DOCS — evidence-only  
@@ -279,7 +281,7 @@ File nel commit runtime candidate:
 
 **Non** nel commit candidate (storico non riscritto): `docs/checkpoint.md`, `docs/session-*`, inbox storici, chatgpt-checkpoints.
 
-Commit docs tip **dopo** candidate (operativo, non parte del blob runtime): `c4cba40` — FRONTIER/WU/evidence IMPL / LAST_CURSOR_REPORT (stato gate). Questo pass **REVIEW-EVIDENCE-B** aggiunge solo evidence/docs operative.
+Commit docs tip **dopo** candidate (operativo, non parte del blob runtime): `c4cba40` — FRONTIER/WU/evidence IMPL / EXECUTION_HISTORY (stato gate). Questo pass **REVIEW-EVIDENCE-B** aggiunge solo evidence/docs operative.
 
 Nessuna modifica documentale fuori da: living brand · stato operativo WU/FRONTIER/orchestrator.
 

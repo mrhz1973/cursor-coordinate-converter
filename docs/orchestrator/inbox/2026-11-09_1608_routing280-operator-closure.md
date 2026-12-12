@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # RIEPILOGO — PASS operatore routing 280 e avvio audit finestre
 
-Data evidenza Git: `2026-11-09T15:08:01.669270+00:00` (2026-11-09 16:08:01 Europe/Rome). Esecutore: GPT. **Codex e Cursor NOT_RUN**; il nome canonico LAST_CURSOR_REPORT non implica un'esecuzione Cursor.
+Data evidenza Git: `2026-11-09T15:08:01.669270+00:00` (2026-11-09 16:08:01 Europe/Rome). Esecutore: GPT. **agenti esterni NOT_RUN**; il nome canonico EXECUTION_HISTORY non implica un'esecuzione esecutore storico.
 
 ## A. Header sintetico
 
@@ -45,12 +47,12 @@ Il collegamento TMAR Desktop Commander Win via OpenAI Tunnel è stato invece ver
 
 Commit task: `6 files changed, 149 insertions(+), 11 deletions(-)`, esclusivamente FRONTIER e cinque artefatti della chiusura. Check whitespace PASS; monolite invariato. Il runtime recuperato nell'area di test del secondo PC coincide con lo SHA e i byte della Build280. Nessun force push.
 
-Il contenitore corrente modifica solo latest, una nuova inbox e LAST_CURSOR_REPORT. `real_task_commit` rimane l'anchor del task; esito del proprio autosync e HEAD finale sono EXTERNAL_ONLY. Non viene creato un terzo commit per attestare l'hash del contenitore stesso.
+Il contenitore corrente modifica solo latest, una nuova inbox e EXECUTION_HISTORY. `real_task_commit` rimane l'anchor del task; esito del proprio autosync e HEAD finale sono EXTERNAL_ONLY. Non viene creato un terzo commit per attestare l'hash del contenitore stesso.
 
-### STATO FRESCO DA CURSOR — fonte GPT
+### STATO FRESCO DA esecutore storico — fonte GPT
 
 ```text
-Cursor: NOT_RUN
+esecutore storico: NOT_RUN
 origin/main al momento dell'evidenza: 1a2a0a10d9db9aec4dc74ea8ba2a6b6dde1d45f8
 working tree prima dell'autosync: clean
 ultimo blocco accettato: ROUTING-LAND-ONLY-NO-FERRY-A / PASS operatore aggregato

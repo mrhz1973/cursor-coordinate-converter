@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` sessione — DOCS-STATE-REALIGN-A
 
 **Data/ora locale:** 2026-07-23 ~09:50 (W. Europe)
@@ -28,7 +30,7 @@ Dopo commit/push task e **prima** di questo autosync: albero pulito.
 - `coordinate_converter Claude.html`
 - `README.md`
 - `docs/OPERATING_MEMORY.md` (già coerente §7)
-- `docs/runtime/LAST_CURSOR_REPORT.md` — sentinels `PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY` **invariati**
+- `docs/runtime/EXECUTION_HISTORY.md` — sentinels `PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY` **invariati**
 
 ## Controlli
 

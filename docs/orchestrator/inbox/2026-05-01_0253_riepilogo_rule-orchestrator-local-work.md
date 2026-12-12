@@ -1,11 +1,13 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — regola workflow orchestratore (memoria obbligatoria anche con monolite solo locale)
 
 **Timestamp:** 2026-05-01_0253  
-**Tipo:** aggiornamento `.cursor/rules` + memoria orchestratore (commit selettivo).
+**Tipo:** aggiornamento `docs/method-rules` + memoria orchestratore (commit selettivo).
 
 ## Cosa è stato cambiato nella rule
 
-In **`.cursor/rules/30-output-workflow.mdc`**, sezione *Autosync orchestratore*, sono state aggiunte:
+In **`docs/method-rules/30-output-workflow.md`**, sezione *Autosync orchestratore*, sono state aggiunte:
 
 1. **`### Principio: memoria sempre pubblicata (anche senza commit monolite)`** — testo normativo che ripete il principio di visibilità ChatGPT: lavoro completato ma non in `latest.md` + `inbox/` = non visibile a ChatGPT con `aggio`. Se il monolite è stato toccato ma **non** va committato, si pubblica **comunque** la memoria con commit/push **selettivo** senza monolite.
 2. Elenco operativo (default dopo ogni intervento operativo): `latest.md`, file `inbox`, commit/push selettivi senza `git add .`.
@@ -30,7 +32,7 @@ Saltare orchestratore solo con: **«non aggiornare orchestratore»** oppure **«
 
 ## File modificati (questo intervento)
 
-- `.cursor/rules/30-output-workflow.mdc`
+- `docs/method-rules/30-output-workflow.md`
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/2026-05-01_0253_riepilogo_rule-orchestrator-local-work.md` (questo file)
 
@@ -41,10 +43,10 @@ Saltare orchestratore solo con: **«non aggiornare orchestratore»** oppure **«
 - `docs/checkpoint.md`
 - `docs/session-geolocalizzazione-e-mappa.md`
 - `docs/roadmap.md`
-- `.cursor/rules/00-project-core.mdc`
-- `.cursor/rules/10-html-architecture.mdc`
-- `.cursor/rules/20-domain-knowledge.mdc`
-- `.cursor/rules/99-known-state.mdc`
+- `docs/method-rules/00-project-core.md`
+- `docs/method-rules/10-html-architecture.md`
+- `docs/method-rules/20-domain-knowledge.md`
+- `docs/method-rules/99-known-state.md`
 - Altri file sotto `docs/` oltre orchestratore sopra.
 
 ## Commit autosync di questo intervento

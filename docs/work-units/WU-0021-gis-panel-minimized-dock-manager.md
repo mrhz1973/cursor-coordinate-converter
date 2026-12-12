@@ -360,7 +360,7 @@ Derivata da geometria LIVE + vincoli prodotto:
 
 ## 17. File toccati da AUDIT-A
 
-Solo memoria/docs: questo WU, `FRONTIER.md`, OM §7.2, roadmap candidato G, inbox/latest, LAST_CURSOR_REPORT. **Monolite non toccato.**
+Solo memoria/docs: questo WU, `FRONTIER.md`, OM §7.2, roadmap candidato G, inbox/latest, EXECUTION_HISTORY. **Monolite non toccato.**
 
 ## 18. EVIDENCE-B (2026-08-16) — runtime probe LIVE 207
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build317 P3 — LIVE riconciliata, QA operatore PENDING
 
 Data: **19 novembre 2026, Europe/Rome**. Blocco `GIS-SAVED-TRACK-PARTIAL-ALTITUDE-FILL-A`, tier DELICATO, closure `STANDARD_RUNTIME_BUNDLE`.
@@ -6,7 +8,7 @@ Data: **19 novembre 2026, Europe/Rome**. Blocco `GIS-SAVED-TRACK-PARTIAL-ALTITUD
 
 **Build317 già servita dal VPS e ora verificata: identità GitHub/VPS/HTTP/HTTPS concorde; Automated Browser QA HTTPS LIVE 151/151 PASS. QA FINALE CHATGPT — PENDING; QA operatore non attestata.**
 
-Il CORE BOOT ha trovato FRONTIER ancora fermo alla chiusura P2/Build316; la successiva lettura on-demand di LAST_CURSOR_REPORT ha confermato lo stesso stato storico. La review Build317 già pubblicata attestava soltanto il candidato. Questo pass riconcilia il servizio realmente attivo e aggiorna la documentazione: nessuna modifica runtime, nessun nuovo deploy, nessun riavvio di servizi. P2 resta CLOSED con il PASS operatore del 18/11; P3 resta aperto in attesa della propria QA umana.
+Il CORE BOOT ha trovato FRONTIER ancora fermo alla chiusura P2/Build316; la successiva lettura on-demand di EXECUTION_HISTORY ha confermato lo stesso stato storico. La review Build317 già pubblicata attestava soltanto il candidato. Questo pass riconcilia il servizio realmente attivo e aggiorna la documentazione: nessuna modifica runtime, nessun nuovo deploy, nessun riavvio di servizi. P2 resta CLOSED con il PASS operatore del 18/11; P3 resta aperto in attesa della propria QA umana.
 
 ## Identità e distribuzione osservata
 

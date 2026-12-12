@@ -7,7 +7,7 @@
 **Rollback:** **no**
 
 Nessun secret/token/password/cookie/Authorization.  
-Nessuna modifica monolite / FRONTIER / inbox / latest / LAST_CURSOR_REPORT / runtime GIS.  
+Nessuna modifica monolite / FRONTIER / inbox / latest / EXECUTION_HISTORY / runtime GIS.
 GIS VPS HEAD invariato: `ac4789ea420bc691f9f8de5d7f751e040d3e6dc9` (LIVE **247**).
 
 ---

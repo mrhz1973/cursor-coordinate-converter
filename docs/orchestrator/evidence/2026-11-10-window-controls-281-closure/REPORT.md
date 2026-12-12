@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura GIS-WINDOW-CONTROLS-A — Build 281
 
 ## Stato corrente
@@ -40,9 +42,9 @@ La review AI esterna dei bundle routing 280 e finestre 281 resta **NOT_PERFORMED
 | SHA-256 | `e8bd8c1d354919064cfd09033f97fe294f366d34c12f1e92dc1d5a3bcd38ca62` |
 | Dimensione | 11.108.861 byte |
 
-Il pass è documentale: FRONTIER e questo rapporto, seguiti dal pacchetto F3. Nessun runtime, build, deploy, servizio VPS, roadmap generale, i18n o funzione applicativa modificati. Codex e Cursor non invocati; registrazione eseguita da GPT tramite il Remote Desktop Commander originale del lavoro.
+Il pass è documentale: FRONTIER e questo rapporto, seguiti dal pacchetto F3. Nessun runtime, build, deploy, servizio VPS, roadmap generale, i18n o funzione applicativa modificati. agenti esterni non invocati; registrazione eseguita da GPT tramite il Remote Desktop Commander originale del lavoro.
 
-La pubblicazione usa un commit sostanziale, poi un solo commit autosync con latest, una inbox e LAST_CURSOR_REPORT. L'anchor stabile è `real_task_commit`; il container corrente resta `PENDING_SELF_REFERENCE` nei propri documenti, con esito del proprio push e HEAD finale `EXTERNAL_ONLY`. Nessun terzo commit per autocitazione.
+La pubblicazione usa un commit sostanziale, poi un solo commit autosync con latest, una inbox e EXECUTION_HISTORY. L'anchor stabile è `real_task_commit`; il container corrente resta `PENDING_SELF_REFERENCE` nei propri documenti, con esito del proprio push e HEAD finale `EXTERNAL_ONLY`. Nessun terzo commit per autocitazione.
 
 ## Prosecuzione desktop autorizzata
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — Build319 LIVE tecnica PASS, QA operatore PENDING
 
 > Report del pass. `docs/FRONTIER.md` è l’unica LIVE STATE; questo documento registra evidenze e limiti acquisiti.
@@ -20,7 +22,7 @@ Redazione: **2026-11-22T03:41:16+01:00 · Europe/Rome**. Evidenza Git pre-contai
 | Deployed state | DEPLOY_TECHNICAL_PASS; GIS-only; servizio active; backup verificato e smoke HTTP/HTTPS200. |
 | Automated QA | Candidato 196/196 su quattro suite complete più prova Tab/scroll; LIVE HTTPS reale 112/112, documenti verificati 3/3. |
 | Human QA | PENDING; nessun PASS operatore319, CLOSED319 o FINITO attribuito. |
-| Result Cursor | N/A — pass eseguito da ChatGPT con strumenti autorizzati; Cursor non utilizzato. |
+| Result esecutore storico | N/A — pass eseguito da ChatGPT con strumenti autorizzati; esecutore storico non utilizzato. |
 | Browser della prova | Edge157.0.4341.60, profili esclusivi e viewport/touch emulati; dispositivi fisici non attestati. |
 | Working tree | CLEAN a `8a6a0fe08b58d3467d2e7006a77874cf03c9070e` prima del presente container. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED; recupero non applicato in questo pass. |

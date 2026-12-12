@@ -1,10 +1,12 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # EVIDENCE-B — GIS-PANEL-DOCK-MGR-AUDIT-A
 
 **BLOCK-ID:** `GIS-PANEL-DOCK-MGR-AUDIT-A-EVIDENCE-B`  
 **WU:** WU-0021  
 **Data:** 2026-08-16  
 **LIVE:** `508dd039981b1878e427c9440033fcad854351b1` · build **207** · `APP_BUILD_ID=BRANDING-TMART-IMPL-A-FIX1` · helper **0.1.3**  
-**Metodo:** read-only — Cursor browser LIVE + Playwright Chromium headless contro stessa URL LIVE (nessuna patch monolite).  
+**Metodo:** read-only — esecutore storico browser LIVE + Playwright Chromium headless contro stessa URL LIVE (nessuna patch monolite).
 **Raw JSON:** [`2026-08-16_2240_gis-panel-dock-mgr-audit-a-evidence-b.json`](2026-08-16_2240_gis-panel-dock-mgr-audit-a-evidence-b.json)
 
 ---
@@ -16,8 +18,8 @@
 | **A** 1 min + floating | PASS | favorites min + measure open; dock z**=22**, panel z**=26**; su viewport molto largo measure può non overlap geometrico, ma stacking già inferiore |
 | **B** ≥3 min | PASS | favorites+measure+layers chip FIFO; dock unico body |
 | **C** panel sopra dock | PASS **root cause CONFIRMED** | astro forzato `top≈70` → overlap dock area **20300** (1400×900); `elementFromPoint` → `app-modal-title` / body, **onChip=false**; panel z**=29** vs dock **22** |
-| **D** convert / backdrop-like | PASS | convert z**=29** overlap dock (wide/stretto); tools backdrop CSS **z=990** occlude chip quando open (Cursor probe) |
-| **E** desktop larga | PASS | 1400×900 (PW) + 2227×1253 (Cursor) |
+| **D** convert / backdrop-like | PASS | convert z**=29** overlap dock (wide/stretto); tools backdrop CSS **z=990** occlude chip quando open (esecutore storico probe) |
+| **E** desktop larga | PASS | 1400×900 (PW) + 2227×1253 (esecutore storico) |
 | **F** 360×640 | PASS (PW) | mq768/520 true; dock wrap h**=106**; chip ancora z22 |
 | **G** restore chip | PASS | favorites rimosso da `_gisMinimizedPanels`; panel restored open non-min |
 | **H** resize con chip | PASS | 1400→360: dock y 78→92, wrap 3 chip su 2 righe; **topbar mobile overlap banda dock** (topbar top≈99 vs chip y≈102) |

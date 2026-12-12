@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — GIS-WAYPOINT-POLYGON-UI-MAINTENANCE-A
 
 **Data:** 2026-08-22  
@@ -18,5 +20,5 @@ Finding residui restano backlog NOT OPENED (storico triage preservato).
 ## Finito (docs-only)
 
 - FRONTIER: GATE **none** · BLOCCO CLOSED / PASS · LIVE **248**
-- OM · roadmap · latest · questo inbox · LAST_CURSOR_REPORT
+- OM · roadmap · latest · questo inbox · EXECUTION_HISTORY
 - Monolite **invariato** in questo commit (runtime già \a6e8f5\)

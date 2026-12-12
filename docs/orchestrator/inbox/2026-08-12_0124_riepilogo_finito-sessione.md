@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-B CLOSED
 
 **Data:** 2026-08-12 ~01:24 Europe/Rome  
@@ -35,7 +37,7 @@ Chiusura ufficiale blocco **D-FLIGHT-B** (normalized semantic model):
 - Automated Browser QA D-FLIGHT-B: **PASS**
 - QA operatore: **PASS** — `QA D-FLIGHT-B PASS operatore`
 - Finding rotella: **MAP-WHEEL-LATENCY DIAGNOSIS — PREEXISTING / EXPECTED** (idle 140 ms; non regressione B)
-- Provenienza QA: operatore (Cursor)
+- Provenienza QA: operatore (esecutore storico)
 
 ## Helper VPS
 

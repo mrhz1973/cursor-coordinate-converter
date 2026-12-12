@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — ROUTING-UX-POLISH-BUNDLE-A-FIX1
 
 **Data:** 2026-07-31  
@@ -64,6 +66,6 @@ Candidato: backlog UX profilo (**ROUTING-PROFILE-EDIT-A** / **TRACK-PROFILE-POIN
 
 ## Limiti
 
-- Autosync corrente: SHA / push / HEAD finale = **EXTERNAL_ONLY** (report Cursor esterno).
+- Autosync corrente: SHA / push / HEAD finale = **EXTERNAL_ONLY** (report esecutore storico esterno).
 - WU-0010 non chiusa (Bundle F futuro).
 - Nessun nuovo deploy in questo finito.

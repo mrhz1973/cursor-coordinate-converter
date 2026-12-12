@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — MAJOR-2E-a
 
 **Data:** 2026-07-01  
@@ -57,7 +59,7 @@ URL QA = http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=d9238b6
 - `docs/OPERATING_MEMORY.md` §7
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/HANDOFF.md`
-- `docs/runtime/LAST_CURSOR_REPORT.md` (container corrente: PENDING_SELF_REFERENCE)
+- `docs/runtime/EXECUTION_HISTORY.md` (container corrente: PENDING_SELF_REFERENCE)
 
 ## Prossimo passo
 

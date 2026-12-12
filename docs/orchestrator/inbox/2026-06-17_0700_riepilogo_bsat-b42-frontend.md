@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B4.2 frontend GIS Bing Satellite `bsat`
 
 **Data:** 2026-06-17  
@@ -34,7 +36,7 @@ Sotto OPSEC strict senza consenso, `hydrateMapTiles` è **cache-first**: tile gi
 ## Esclusi
 
 - Planet-Clone, VPS, systemd, deploy
-- `LAST_CURSOR_REPORT` aggiornato nel commit autosync/report separato
+- `EXECUTION_HISTORY` aggiornato nel commit autosync/report separato
 
 ## Prossimo passo
 

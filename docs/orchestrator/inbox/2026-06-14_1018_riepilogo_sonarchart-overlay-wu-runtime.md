@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — SonarChart overlay WU-0003 (runtime + PASS locale)
 
 **Data:** 2026-06-14  
@@ -47,7 +49,7 @@ Implementazione SonarChart overlay nel monolite GIS completata in tre commit run
 
 | Commit | Contenuto |
 | --- | --- |
-| `0612481` | Pipeline prompt Cursor (revisione incrociata a passi fissi) in `OPERATING_MEMORY` §4 |
+| `0612481` | Pipeline istruzioni di implementazione (revisione incrociata a passi fissi) in `OPERATING_MEMORY` §4 |
 | `cb32c4f` | Regola chiusura blocco: «pubblicato» = pushato su `origin` e verificato sul remoto |
 
 Read-set autorevole invariato: `README.md` + `docs/OPERATING_MEMORY.md` + WU corrente.

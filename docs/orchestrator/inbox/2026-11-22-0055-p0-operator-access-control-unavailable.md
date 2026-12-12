@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — P0 caricamento operatore confermato, controllo browser non disponibile
 
-> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT, con ricognizione CUA/Browser e pubblicazione documentale tramite TMAR Desktop Commander. Review documentale delegata; nessun pass Cursor eseguito o nuovo dispatch Cursor.
+> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT, con ricognizione CUA/Browser e pubblicazione documentale tramite TMAR Desktop Commander. Review documentale delegata; nessun pass esecutore storico eseguito o nuovo dispatch esecutore storico.
 
 Redazione: 2026-11-22T00:55:01+01:00 (Europe/Rome). Prova Git acquisita dopo il push del task, prima di questo autosync.
 
@@ -16,7 +18,7 @@ Redazione: 2026-11-22T00:55:01+01:00 (Europe/Rome). Prova Git acquisita dopo il 
 | **Candidate FULL SHA** | Nessun nuovo candidato runtime. Snapshot candidato già qualificato 2cbf48cea7f6baef931018185f031d244f56ba9223924f0cda567c0c983bf865; package applicativo reale NON GENERATO. |
 | **Build / ID / blob** | Build317 / aff215323c97a309cbd5c6c7e0c694d35dd45ad0 / 4578788467822123ea7ad7e929d3bdf0e262b1a8. |
 | **Deployed state** | Invariato nel perimetro del pass. |
-| **Result Cursor** | N/A — pass documentale ChatGPT/TMAR. Review documentale PASS; nessuna nuova prova runtime o helper, nessuna applicazione reale, zero scritture di recupero. |
+| **Result esecutore storico** | N/A — pass documentale ChatGPT/TMAR. Review documentale PASS; nessuna nuova prova runtime o helper, nessuna applicazione reale, zero scritture di recupero. |
 | **Requested browser** | Interno; caricamento dichiarato dall’operatore. CUA senza schede e bootstrap Browser senza contesto browser d’origine. Archivio non identificato. |
 | **Working tree** | CLEAN al task pubblicato, prima del container autosync. |
 
@@ -126,7 +128,7 @@ docs/orchestrator/evidence/2026-11-22-internal-browser-operator-access/evidence.
 
 ## HISTORY
 
-Container precedente: [`f045e7b8b6475dcd643b2f4fbd2b47b9a5ae0d60`](https://github.com/mrhz1973/cursor-coordinate-converter/blob/f045e7b8b6475dcd643b2f4fbd2b47b9a5ae0d60/docs/runtime/LAST_CURSOR_REPORT.md). Autorizzazione, qualificazione copie e helper 21/21 PASS restano acquisite. Gli errori HTTP2/policy precedenti restano storici; il gate corrente riguarda il contesto di controllo agente.
+Container precedente: [`f045e7b8b6475dcd643b2f4fbd2b47b9a5ae0d60`](https://github.com/mrhz1973/cursor-coordinate-converter/tree/f045e7b8b6475dcd643b2f4fbd2b47b9a5ae0d60/docs/runtime). Autorizzazione, qualificazione copie e helper 21/21 PASS restano acquisite. Gli errori HTTP2/policy precedenti restano storici; il gate corrente riguarda il contesto di controllo agente.
 
 ## LIMITI DEL REPORT
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B4.4 Browser QA OPSEC strict PASS operatore (`bsat`)
 
 **Data:** 2026-06-17  
@@ -10,7 +12,7 @@
 - **Provenienza:** operatore, browser manuale tailnet
 - **GIS deploy:** `fe6b289` — `http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=fe6b289`
 - **Proxy `/bsat/`:** Planet-Clone `1e8944d`
-- **Runtime task attestato:** `8d4deab` (B4.2) — aggiornamento IN LOCO `LAST_CURSOR_REPORT` LATEST, no duplicato
+- **Runtime task attestato:** `8d4deab` (B4.2) — aggiornamento IN LOCO `EXECUTION_HISTORY` LATEST, no duplicato
 
 ## Evidenza Step 1–7
 
@@ -41,7 +43,7 @@ Discoverability OPSEC strict migliorabile (toggle sotto geocoding).
 
 - `docs/OPERATING_MEMORY.md` §7
 - `docs/work-units/WU-0005-0009-roadmap.md` §B4
-- `docs/runtime/LAST_CURSOR_REPORT.md` (LATEST `8d4deab` aggiornata IN LOCO)
+- `docs/runtime/EXECUTION_HISTORY.md` (LATEST `8d4deab` aggiornata IN LOCO)
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/` (questo file)
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Autosync post QA operatore — Build320 CLOSED
 
 - Fonte: attestazione esplicita `QA MAP-PAN-TILE-OVERSCAN-A PASS operatore` ricevuta nella chat corrente il 22/11/2026; dettagli dispositivo/browser/ora della QA umana non comunicati.
@@ -6,4 +8,4 @@
 - Runtime live Build320 inalterato; nessun test/deploy o modifica agli archivi dell'operatore nella chiusura.
 - Residui: P0 autorizzato/non applicato; DTM5/10m HOLD; P4 FUTURO; requisito cross-browser/mobile aperto come obiettivo generale e non certificazione già acquisita.
 - NEXT: selezione mirata della prossima voce MAP UX nel backlog, secondo AUTO-VIA, senza aprire implicitamente un nuovo candidato nel pass docs-only.
-- Il presente autosync aggiorna `latest.md` e `LAST_CURSOR_REPORT.md`; non modifica `docs/HANDOFF.md`.
+- Il presente autosync aggiorna `latest.md` e `EXECUTION_HISTORY.md`; non modifica `docs/HANDOFF.md`.

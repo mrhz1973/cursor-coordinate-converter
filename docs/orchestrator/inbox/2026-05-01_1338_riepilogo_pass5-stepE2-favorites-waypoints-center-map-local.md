@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 5 Step E.2 — Favoriti/Waypoint: riga duplicata, Centra, map-first (monolite locale)
 
 **Data:** 2026-05-01  
@@ -29,7 +31,7 @@
 
 ## Test browser
 
-**Non eseguiti** in Cursor. Checklist: modal Favoriti senza summary duplicato; Centra su favorito/waypoint; badge «Mappa centrata»; Astro picker / Range Rings; console.
+**Non eseguiti** nell’editor. Checklist: modal Favoriti senza summary duplicato; Centra su favorito/waypoint; badge «Mappa centrata»; Astro picker / Range Rings; console.
 
 ## Commit memoria
 

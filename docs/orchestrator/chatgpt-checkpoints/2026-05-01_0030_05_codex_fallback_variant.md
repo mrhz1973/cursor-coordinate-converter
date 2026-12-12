@@ -1,40 +1,42 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Checkpoint ChatGPT esteso — 05 Variante Codex fallback
 
 **Data:** 2026-05-01  
-**Scopo:** mantenere aperte due modalità operative: Cursor quando disponibile, Codex quando Cursor non è utilizzabile per circa 20 giorni.
+**Scopo:** mantenere aperte due modalità operative: esecutore storico quando disponibile, Codex quando esecutore storico non è utilizzabile per circa 20 giorni.
 
 ---
 
 ## 1. Premessa
 
-L’utente potrebbe non poter usare Cursor per circa 20 giorni. In quel periodo si userà Codex al posto di Cursor come implementatore.
+L’utente potrebbe non poter usare esecutore storico per circa 20 giorni. In quel periodo si userà Codex al posto dell’editor come implementatore.
 
-Questa variante non sostituisce il workflow Cursor. Aggiunge un percorso parallelo.
+Questa variante non sostituisce il workflow storico. Aggiunge un percorso parallelo.
 
 ---
 
 ## 2. Due opzioni aperte
 
-### Opzione A — Cursor disponibile
+### Opzione A — esecutore storico disponibile
 
 Continuare con il workflow normale:
 
-1. ChatGPT pianifica e prepara prompt Cursor.
-2. Cursor implementa.
+1. ChatGPT pianifica e prepara istruzioni di implementazione.
+2. esecutore storico implementa.
 3. Utente riporta riepilogo, `git status --short`, `git diff --stat`.
 4. ChatGPT verifica.
-5. A fine sessione, l’utente usa `finito` in Cursor.
-6. Cursor aggiorna docs, commit, push e orchestratore.
+5. A fine sessione, l’utente usa `finito` nell’editor.
+6. esecutore storico aggiorna docs, commit, push e orchestratore.
 
-### Opzione B — Cursor non disponibile, usare Codex
+### Opzione B — esecutore storico non disponibile, usare Codex
 
-Durante il blocco Cursor, Codex sostituisce Cursor come implementatore.
+Durante il blocco esecutore storico, Codex sostituisce esecutore storico come implementatore.
 
 Regole:
 
 1. ChatGPT resta cervello operativo.
 2. Codex esegue modifiche tecniche.
-3. ChatGPT deve preparare prompt Codex più espliciti rispetto a Cursor.
+3. ChatGPT deve preparare prompt Codex più espliciti rispetto allo strumento dell’epoca.
 4. Codex deve rispettare gli stessi vincoli del progetto.
 5. Ogni intervento deve restare piccolo e verificabile.
 6. Non cambiare architettura.
@@ -42,12 +44,12 @@ Regole:
 
 ---
 
-## 3. Differenza pratica Cursor vs Codex
+## 3. Differenza pratica esecutore storico vs Codex
 
-Cursor aveva:
+esecutore storico aveva:
 
 - progetto locale aperto;
-- rules `.cursor/rules/`;
+- rules `docs/method-rules/`;
 - workflow `finito`;
 - memoria orchestratore;
 - possibilità di lavorare direttamente nel workspace.
@@ -92,7 +94,7 @@ Dopo Codex riportami:
 - eventuali errori/test
 ```
 
-Il prompt a Codex deve essere più completo di un prompt Cursor perché non si può assumere che legga automaticamente le rules Cursor.
+Il prompt a Codex deve essere più completo di un istruzioni di implementazione perché non si può assumere che legga automaticamente le rules esecutore storico.
 
 ---
 
@@ -122,7 +124,7 @@ Ogni prompt Codex operativo deve includere almeno:
 
 ## 6. GitHub durante periodo Codex
 
-Senza Cursor, GitHub resta ancora più importante.
+Senza esecutore storico, GitHub resta ancora più importante.
 
 ChatGPT deve usare:
 
@@ -151,9 +153,9 @@ Se Codex non aggiorna `docs/orchestrator/latest.md`, ChatGPT può mantenere memo
 
 ---
 
-## 7. Fine sessione senza Cursor
+## 7. Fine sessione in chat
 
-Se Cursor non è disponibile, il comando `finito` potrebbe non esistere.
+Se esecutore storico non è disponibile, il comando `finito` potrebbe non esistere.
 
 Alternativa manuale/assistita con Codex:
 
@@ -165,7 +167,7 @@ Alternativa manuale/assistita con Codex:
 4. Commit e push.
 5. Riporta commit hash e repo pulito.
 
-ChatGPT deve essere esplicito: questo è un fallback, non il flusso preferito quando Cursor è disponibile.
+ChatGPT deve essere esplicito: questo è un fallback, non il flusso preferito quando esecutore storico è disponibile.
 
 ---
 
@@ -173,10 +175,10 @@ ChatGPT deve essere esplicito: questo è un fallback, non il flusso preferito qu
 
 Quando l’utente dice “vai” o chiede un prompt, ChatGPT deve prima capire quale implementatore si userà:
 
-- Cursor disponibile → prompt Cursor;
-- Cursor non disponibile → prompt Codex.
+- esecutore storico disponibile → istruzioni di implementazione;
+- esecutore storico non disponibile → prompt Codex.
 
-Se l’utente ha già detto che Cursor non è disponibile, assumere Codex come default fino a nuova indicazione.
+Se l’utente ha già detto che esecutore storico non è disponibile, assumere Codex come default fino a nuova indicazione.
 
 ---
 
@@ -188,7 +190,7 @@ Stato attuale al momento di questa variante:
 - prossimo passo reale: QA Range Rings in browser;
 - dopo QA, possibile backlog 5F: drag avanzato anelli / spostamento centro / editing mappa.
 
-Se Cursor non è disponibile e si prosegue con Codex, il primo task Codex non deve essere una nuova feature grande: deve essere prima verifica/QA o microfix derivato dal QA.
+Se esecutore storico non è disponibile e si prosegue con Codex, il primo task Codex non deve essere una nuova feature grande: deve essere prima verifica/QA o microfix derivato dal QA.
 
 ---
 
@@ -196,7 +198,7 @@ Se Cursor non è disponibile e si prosegue con Codex, il primo task Codex non de
 
 Tenere aperte entrambe le opzioni:
 
-- Cursor quando torna disponibile;
+- esecutore storico quando torna disponibile;
 - Codex come implementatore temporaneo.
 
 ChatGPT resta il punto di coordinamento e deve mantenere continuità tramite GitHub, `aggio` e checkpoint ChatGPT.

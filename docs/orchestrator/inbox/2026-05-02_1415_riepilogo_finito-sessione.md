@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riconciliazione `finito` — sessione 2026-05-02
 
 ## Commit principale (`finito` step 2)
@@ -22,11 +24,11 @@
 
 ## Non toccato in questo `finito`
 
-- `docs/roadmap.md`, `.cursor/rules/*`, `docs/PROJECT_notes.md` (per questa chiusura).
+- `docs/roadmap.md`, `docs/method-rules/*`, `docs/PROJECT_notes.md` (per questa chiusura).
 
 ## QA
 
-- Pre-`finito` su monolite (sessione Cursor): script **2/2**, `node --check` sui due blocchi inline, assenza `<script src>` / `type="module"`; test browser **non eseguiti** dall’agente.
+- Pre-`finito` su monolite (sessione di sviluppo): script **2/2**, `node --check` sui due blocchi inline, assenza `<script src>` / `type="module"`; test browser **non eseguiti** dall’agente.
 
 ## Commit riconciliazione orchestratore (step 4)
 

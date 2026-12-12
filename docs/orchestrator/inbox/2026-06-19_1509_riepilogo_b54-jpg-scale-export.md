@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B5.4 export JPEG con scala opzionale
 
 **Data:** 2026-06-19  
@@ -29,4 +31,4 @@
 
 1. `feat(gis): optional scale on JPG export via canvas 2D (B5.4)`
 2. `docs: OM §7 — B5.4 JPG scale export PASS tecnico`
-3. `docs: orchestratore + LAST_CURSOR_REPORT — B5.4 JPG scale export`
+3. `docs: orchestratore + EXECUTION_HISTORY — B5.4 JPG scale export`

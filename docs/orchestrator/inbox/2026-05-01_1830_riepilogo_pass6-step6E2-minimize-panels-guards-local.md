@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Pass 6 Step 6E.2 (minimizza pannelli GIS + guard ratificate)
 
 **Data:** 2026-05-01  
@@ -39,7 +41,7 @@ GPS, Converti, OPSEC, tile/cache, geocoding, IndexedDB, schema dati, `localStora
 
 - Due blocchi `<script>` invariati come struttura; nessun `<script src>`, nessun `type="module"`.
 - `node --check` OK su estratto **9598–9724** (SunCalc) e **9728–41284** (core).
-- **Test browser:** non eseguiti in ambiente Cursor (checklist manuale: minimizza/restore per ogni pannello; prova guard con conferma inline preferiti, dialog bozza offline, picker Astro, picker RR + delete confirm + batch bar; Esc con pannello minimizzato; bottone Waypoint sulla mappa con waypoint minimizzato).
+- **Test browser:** non eseguiti in ambiente esecutore storico (checklist manuale: minimizza/restore per ogni pannello; prova guard con conferma inline preferiti, dialog bozza offline, picker Astro, picker RR + delete confirm + batch bar; Esc con pannello minimizzato; bottone Waypoint sulla mappa con waypoint minimizzato).
 
 ## Git (post-modifica)
 

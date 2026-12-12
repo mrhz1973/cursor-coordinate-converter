@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — conferma noop
 
 **Data:** 2026-07-24  
@@ -31,5 +33,5 @@ Da scegliere da roadmap/backlog.
 
 ## Limiti
 
-- Conferma noop: nessun nuovo aggiornamento OM/WU/HANDOFF/LAST_CURSOR_REPORT (già freschi).
+- Conferma noop: nessun nuovo aggiornamento OM/WU/HANDOFF/EXECUTION_HISTORY (già freschi).
 - Fatti del commit autosync corrente = **EXTERNAL_ONLY**.

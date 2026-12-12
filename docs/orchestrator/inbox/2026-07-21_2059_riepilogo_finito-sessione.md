@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — IMPORT-DROP-B-TRACK-MODAL-UX-A
 
 **Data:** 2026-07-21  
@@ -21,8 +23,8 @@
 
 ## Deploy / QA
 
-- Deploy Cursor cloud: SSH `ionos-n8n` irrisolvibile → **non eseguito da Cursor**; deploy manuale lato operatore presupposto dall’attestazione QA
-- CMP/byte VPS: **non** ri-verificati da Cursor in chiusura
+- Deploy esecutore storico cloud: SSH `ionos-n8n` irrisolvibile → **non eseguito dallo strumento dell’epoca**; deploy manuale lato operatore presupposto dall’attestazione QA
+- CMP/byte VPS: **non** ri-verificati dallo strumento dell’epoca in chiusura
 - QA operatore: PASS — «QA IMPORT-DROP-B-TRACK-MODAL-UX-A PASS operatore»
 
 ## Working tree pre-autosync (dopo step 2, prima di questo commit)
@@ -38,7 +40,7 @@
 - `docs/OPERATING_MEMORY.md` (§7)
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/HANDOFF.md`
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## Chiusure / backlog
 
@@ -53,5 +55,5 @@ Candidati **TRACK-STYLE-A** / **TRACK-BRUSH-A** oppure **OFFLINE-DOWNLOAD-CONTRO
 ## Limiti
 
 - Docs-only in questo finito; nessun tocco monolite
-- Deploy VPS CMP non verificato da Cursor
+- Deploy VPS CMP non verificato dallo strumento dell’epoca
 - Autosync corrente: fatti post-push **EXTERNAL_ONLY** (omessi qui)

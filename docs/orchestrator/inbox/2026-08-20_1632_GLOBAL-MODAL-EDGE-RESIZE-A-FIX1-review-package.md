@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # REVIEW PACKAGE — GLOBAL-MODAL-EDGE-RESIZE-A-FIX1 (build 233)
 
 BLOCK-ID: GLOBAL-MODAL-EDGE-RESIZE-A-FIX1  
@@ -97,7 +99,7 @@ CommitDate: Thu Aug 20 16:08:37 2026 +0200
 
     fix(ui): full-perimeter edge hit-zones and safe-top first-open, build 233
     
-    Co-authored-by: Cursor <cursoragent@cursor.com>
+    [Attribuzione tecnica omessa nella copia di consultazione]
 
  coordinate_converter Claude.html | 285 ++++++++++++++++++++++++++-------------
  1 file changed, 188 insertions(+), 97 deletions(-)

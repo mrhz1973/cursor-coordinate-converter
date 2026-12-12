@@ -1,7 +1,9 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Range Rings: centro Favoriti/Waypoint/GeoJSON, I/O, rename
 
 **Data:** 2026-04-30 (completamento integrazione post-blocco JS)  
-**File toccati:** `coordinate_converter Claude.html`, `.cursor/rules/00-project-core.mdc`, `.cursor/rules/10-html-architecture.mdc`, `docs/PROJECT_notes.md`, `docs/orchestrator/*`
+**File toccati:** `coordinate_converter Claude.html`, `docs/method-rules/00-project-core.md`, `docs/method-rules/10-html-architecture.md`, `docs/PROJECT_notes.md`, `docs/orchestrator/*`
 
 ## 1. Standard Import/Export (regole + note)
 

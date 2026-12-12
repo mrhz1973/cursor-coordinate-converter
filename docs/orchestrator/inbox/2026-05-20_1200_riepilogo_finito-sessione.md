@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — WU-0009A layer gsat
 
 **Data:** 2026-05-20  
@@ -32,7 +34,7 @@
 
 ## Non toccato
 
-- `proxy.py`, README, OM, roadmap, `.cursor/rules/**`, LAST_CURSOR_REPORT
+- `proxy.py`, README, OM, roadmap, `docs/method-rules/**`, EXECUTION_HISTORY
 
 ## Working tree post step 2
 

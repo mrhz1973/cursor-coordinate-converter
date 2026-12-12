@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6C.2 — polish Traccia + GPS visual (monolite locale)
 
 **Data:** 2026-05-01  
@@ -33,7 +35,7 @@
 
 ## 6. Test browser
 
-- **Non eseguiti** in Cursor; checklist Task 7 del prompt.
+- **Non eseguiti** nell’editor; checklist Task 7 del prompt.
 
 ## 7. Non implementato / backlog
 

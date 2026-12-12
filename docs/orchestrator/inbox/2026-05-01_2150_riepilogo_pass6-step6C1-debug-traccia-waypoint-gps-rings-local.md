@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6C.1 — debug Traccia / Waypoint, context menu tracce, icona Range Rings, GPS mappa (monolite locale)
 
 **Data:** 2026-05-01  
@@ -31,7 +33,7 @@
 - **Nessuna** modifica schema `savedTracks` / **`state.lastResult`** / nuove chiavi `localStorage`.
 - **Non** toccati: SunCalc/WMM/OLC/QR, OPSEC geocoding/tile/IndexedDB, Step **6D** globale.
 
-## 6. QA automatico (Cursor)
+## 6. QA automatico (esecutore storico)
 
 - `git status --short`: atteso **`M coordinate_converter Claude.html`** (+ file memoria dopo commit).
 - `git diff --stat`: monolite con diff ampio locale.
@@ -41,7 +43,7 @@
 
 ## 7. Test browser
 
-- **Non eseguiti** in ambiente Cursor; checklist manuale come da prompt Task 7 (Waypoint+Traccia aperti, context menu, conferma delete, RR, GPS solo al click, Astro/offline spot).
+- **Non eseguiti** in ambiente esecutore storico; checklist manuale come da prompt Task 7 (Waypoint+Traccia aperti, context menu, conferma delete, RR, GPS solo al click, Astro/offline spot).
 
 ## 8. Cosa non è stato fatto
 

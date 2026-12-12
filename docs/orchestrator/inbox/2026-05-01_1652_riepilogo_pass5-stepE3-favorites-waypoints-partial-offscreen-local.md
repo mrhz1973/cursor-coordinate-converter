@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 5 Step E.3 — Favoriti / Waypoint modal partial-offscreen (monolite locale)
 
 **Data:** 2026-05-01  
@@ -29,7 +31,7 @@
 
 ## Test browser
 
-**Non eseguiti** in Cursor. Checklist: trascinare Favoriti/Waypoint oltre bordo; resize; Centra non chiude/sposta reset; Astro + RR + console.
+**Non eseguiti** nell’editor. Checklist: trascinare Favoriti/Waypoint oltre bordo; resize; Centra non chiude/sposta reset; Astro + RR + console.
 
 ## Commit memoria
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — Browser QA operatore gsat OPSEC strict (docs)
 
 **Data:** 2026-06-16  
@@ -32,7 +34,7 @@ Working tree pulito salvo inbox orchestratore step 4.
 - Browser QA operatore `gsat` OPSEC strict — TEST 1–8 PASS (2026-06-16)
 - GIS `100.114.7.53:8000`, proxy `:5000`
 - Consenso Google ≠ Navionics; Annulla fail-closed
-- Attestazione operatore, non inferita da Cursor
+- Attestazione operatore, non inferita dallo strumento dell’epoca
 
 ## Prossimo passo
 

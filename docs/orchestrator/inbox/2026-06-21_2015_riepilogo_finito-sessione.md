@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito — B5.5Z-FIX0 offline-export JPG `layer` undefined
 
 **Data:** 2026-06-21  
@@ -50,4 +52,4 @@
 
 ## Fatti container autosync corrente
 
-`EXTERNAL_ONLY` — SHA push autosync, HEAD finale post-autosync e `git ls-remote` del container corrente: verifica esterna post-push (report Cursor + seed Regola F).
+`EXTERNAL_ONLY` — SHA push autosync, HEAD finale post-autosync e `git ls-remote` del container corrente: verifica esterna post-push (report esecutore storico + seed Regola F).

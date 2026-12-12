@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build 282 live — handoff desktop
 
-**Data:** 2026-11-10 13:19:38 Europe/Rome. **Esecuzione:** GPT tramite Remote Desktop Commander originale sul PC del lavoro; Codex e Cursor non invocati.
+**Data:** 2026-11-10 13:19:38 Europe/Rome. **Esecuzione:** GPT tramite Remote Desktop Commander originale sul PC del lavoro; agenti esterni non invocati.
 
 ## Stato e riscontri
 
@@ -22,4 +24,4 @@ Checkpoint sostanziale `5ffed1797d39fba4b9e82795c868eb134d428e08`, verificato pr
 
 `real_task_commit = 5ffed1797d39fba4b9e82795c868eb134d428e08`; source runtime separata. `previous_report_container = b7ba9e1af0da4e3a4bbf6790790d39dec20041d4`; `current_report_container = PENDING_SELF_REFERENCE`. Proprio push, HEAD finale e PASS remoto: `EXTERNAL_ONLY`. Nessun commit per autocitazione.
 
-[FRONTIER](../../FRONTIER.md) · [Handoff A/B/C](../../runtime/LAST_CURSOR_REPORT.md).
+[FRONTIER](../../FRONTIER.md) · [Handoff A/B/C](../../runtime/EXECUTION_HISTORY.md).

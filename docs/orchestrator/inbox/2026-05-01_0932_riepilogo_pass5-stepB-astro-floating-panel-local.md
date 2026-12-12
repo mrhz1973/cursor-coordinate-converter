@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Pass 5 Step B Astro floating panel (monolite **solo locale**)
 
 **Timestamp:** 2026-05-01_0932
@@ -22,7 +24,7 @@
 
 ## File **non** toccati
 
-- `docs/PROJECT_notes.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/roadmap.md`, `.cursor/rules/*`, SunCalc vendored, OPSEC/geocoding/tile/IDB/persistenza nuove chiavi.
+- `docs/PROJECT_notes.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/roadmap.md`, `docs/method-rules/*`, SunCalc vendored, OPSEC/geocoding/tile/IDB/persistenza nuove chiavi.
 
 ## Test automatici (eseguiti)
 
@@ -34,7 +36,7 @@
 
 ## Test browser
 
-- **Non eseguiti** da Cursor (server HTTP dell’utente non garantito sul path del repo). **Checklist manuale** consigliata:
+- **Non eseguiti** dallo strumento dell’epoca (server HTTP dell’utente non garantito sul path del repo). **Checklist manuale** consigliata:
   1. Aprire app in GIS mode, conversione valida.
   2. Strumenti → **Astro** → verificare **`#astroPanel`** (non solo `#sec-astro` nel drawer).
   3. Sorgente **Risultato corrente** → **Calcola** → tabella in `#astro-result-floating`.

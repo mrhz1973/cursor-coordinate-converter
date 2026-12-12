@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — DFLIGHT-HELPER-H2-A-FIX1
 
 **Data:** 2026-08-11 ~23:57 Europe/Rome  
@@ -41,7 +43,7 @@
 
 ## QA
 
-- Provenienza: operatore (riga esatta in Cursor)
+- Provenienza: operatore (riga esatta nell’editor)
 - Ambiente: VPS helper Tailscale (non monolite browser)
 - Attestazione: `QA DFLIGHT-HELPER-H2-A-FIX1 PASS operatore`
 

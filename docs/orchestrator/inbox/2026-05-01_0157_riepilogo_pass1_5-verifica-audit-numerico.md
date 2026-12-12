@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo Pass 1.5 — verifica audit numerico `PROJECT_notes.md`
 
 **Timestamp locale:** 2026-05-01_0157  
@@ -51,7 +53,7 @@ Nessuna correzione necessaria (già intero senza migliaia).
 - `docs/checkpoint.md`
 - `docs/session-geolocalizzazione-e-mappa.md`
 - `docs/roadmap.md`
-- `.cursor/rules/*`
+- `docs/method-rules/*`
 
 ## Stato Pass 1
 

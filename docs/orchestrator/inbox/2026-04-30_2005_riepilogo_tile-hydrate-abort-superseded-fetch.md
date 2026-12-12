@@ -1,7 +1,9 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Abort fetch su supersede `renderTileMap` / `hydrateMapTiles`
 
 **Data:** 2026-04-30  
-**Sessione debug:** `bf0d51` (log `.cursor/debug-bf0d51.log`)
+**Sessione debug:** `bf0d51` (log `debug-bf0d51.log`)
 
 ## Evidenza runtime (pre-fix nel log)
 

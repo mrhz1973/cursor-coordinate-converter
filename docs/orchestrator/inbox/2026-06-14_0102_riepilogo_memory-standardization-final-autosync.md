@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finale — Memory standardization wiki-LLM
 
 ## Stato
@@ -19,7 +21,7 @@
 - `4d52e8c` docs(orchestrator): record memory standardization plan
 - `61d7223` docs(memory): introduce GIS operating memory model
 - `fd36cbe` docs(memory): mark legacy memory files as historical
-- `5680886` docs(cursor): flip GIS memory read-set to wiki-LLM model
+- `5680886` docs(workflow): flip GIS memory read-set to wiki-LLM model
 
 ## File legacy / storici
 
@@ -48,9 +50,9 @@ Nota: questi file non sono più memoria corrente primaria dopo il flip di Fase 3
 
 ## Residui / verifica successiva
 
-1. In `.cursor/rules/30-output-workflow.mdc` resta una frase circa «checkpoint ufficiali» che non è stata modificata perché fuori scope del flip finale. Valutare in Fase 5 se è solo storico/lessicale o se genera ambiguità operativa.
+1. In `docs/method-rules/30-output-workflow.md` resta una frase circa «checkpoint ufficiali» che non è stata modificata perché fuori scope del flip finale. Valutare in Fase 5 se è solo storico/lessicale o se genera ambiguità operativa.
 
-2. In Fase 5 valutare audit mirato delle rules `.cursor/rules/10*`, `.cursor/rules/20*`, `.cursor/rules/99*` per eventuali riferimenti legacy residui come current-state. In Fase 4 non modificare queste rules.
+2. In Fase 5 valutare audit mirato delle rules `docs/method-rules/10*`, `docs/method-rules/20*`, `docs/method-rules/99*` per eventuali riferimenti legacy residui come current-state. In Fase 4 non modificare queste rules.
 
 3. Valutare in Fase 5 se fissare in `docs/OPERATING_MEMORY.md` il pattern ufficiale dei nomi file inbox: `AAAA-MM-GG_HHMM_<tipo>_<slug>.md` per evitare futuri nomi con doppio underscore o senza segmento tipo.
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — chiusura P-VERTEX-MODAL
 
 **Data:** 2026-06-26  
@@ -39,7 +41,7 @@ QA FAIL operatore — controlli header ×/− non affidabili (5f8f73d)
 * `docs/OPERATING_MEMORY.md` §7
 * `docs/work-units/WU-0005-0009-roadmap.md`
 * `docs/QA-CHECKLIST.md`
-* `docs/runtime/LAST_CURSOR_REPORT.md`
+* `docs/runtime/EXECUTION_HISTORY.md`
 
 **Monolite:** non toccato — escluso dal commit.
 

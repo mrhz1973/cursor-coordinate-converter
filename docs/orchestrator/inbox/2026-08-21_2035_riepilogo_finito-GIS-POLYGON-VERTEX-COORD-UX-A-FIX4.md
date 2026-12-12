@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — GIS-POLYGON-VERTEX-COORD-UX-A-FIX4
 
 **Data:** 2026-08-21  
@@ -17,5 +19,5 @@
 ## Finito (docs-only)
 
 - FRONTIER: GATE **none** · BLOCCO CLOSED / PASS · LIVE 243
-- OM §7.2 rotato · roadmap CLOSED · latest + questo inbox · LAST_CURSOR_REPORT
+- OM §7.2 rotato · roadmap CLOSED · latest + questo inbox · EXECUTION_HISTORY
 - Monolite **invariato** (docs-only)

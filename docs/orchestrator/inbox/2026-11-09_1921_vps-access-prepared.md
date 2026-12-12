@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Checkpoint — accesso VPS preparato
 
 Data rapporto: 2026-11-09T19:21:42.151140+01:00. Task documentale pubblicato e verificato indipendentemente: 2026-11-09T19:20:15.957038+01:00.
@@ -20,4 +22,4 @@ Rimane distinta la QA operatore Astro della Build 281. La conferma routing prece
 
 `real_task_commit = 2137bbbecb869236cfaade368b43d329c4742cd6`; `current_report_container = PENDING_SELF_REFERENCE`; esito del proprio autosync e HEAD finale `EXTERNAL_ONLY`.
 
-Questo autosync contiene esattamente latest, questa nuova inbox e LAST_CURSOR_REPORT. Non aggiungere un commit per citare il proprio hash o il proprio push.
+Questo autosync contiene esattamente latest, questa nuova inbox e EXECUTION_HISTORY. Non aggiungere un commit per citare il proprio hash o il proprio push.

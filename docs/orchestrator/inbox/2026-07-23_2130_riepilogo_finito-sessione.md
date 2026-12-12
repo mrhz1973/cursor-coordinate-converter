@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` sessione — TRACK-BRUSH-ANTIMERIDIAN
 
 **Data/ora locale:** 2026-07-23 ~21:30 (W. Europe)
@@ -36,7 +38,7 @@ Dopo commit/push task e **prima** di questo autosync: albero pulito.
 1. `docs/OPERATING_MEMORY.md` §7
 2. `docs/work-units/WU-0005-0009-roadmap.md`
 3. `docs/HANDOFF.md`
-4. `docs/runtime/LAST_CURSOR_REPORT.md` — LATEST antimeridiano; `PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY`
+4. `docs/runtime/EXECUTION_HISTORY.md` — LATEST antimeridiano; `PENDING_SELF_REFERENCE` / `EXTERNAL_ONLY`
 
 **Non toccati:** monolite, README, checkpoint/session legacy.
 

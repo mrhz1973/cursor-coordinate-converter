@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — P0 candidato selettivo e gate driver
 
-> Documento di report del pass; FRONTIER resta l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander; review delegate su codice e metadati. Nessun pass Cursor eseguito né TASK DELTA inviato in questo pass.
+> Documento di report del pass; FRONTIER resta l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander; review delegate su codice e metadati. Nessun pass esecutore storico eseguito né TASK DELTA inviato in questo pass.
 
 Data redazione: 2026-11-21T15:31:28+01:00 (Europe/Rome). Evidenza Git pre-container acquisita dopo il push del task e prima di questo autosync.
 
@@ -15,7 +17,7 @@ Data redazione: 2026-11-21T15:31:28+01:00 (Europe/Rome). Evidenza Git pre-contai
 | **Candidate FULL SHA** | Nessun candidato runtime successivo; candidato dati SHA256 2cbf48cea7f6baef931018185f031d244f56ba9223924f0cda567c0c983bf865, PREPARED_NOT_APPLIED. |
 | **Build / ID / blob** | Build317 / aff215323c97a309cbd5c6c7e0c694d35dd45ad0 / 4578788467822123ea7ad7e929d3bdf0e262b1a8. |
 | **Deployed state** | Invariato nel perimetro del pass. |
-| **Result Cursor** | N/A — esecuzione ChatGPT/TMAR; preparazione candidata PASS, gate driver STOP. |
+| **Result esecutore storico** | N/A — esecuzione ChatGPT/TMAR; preparazione candidata PASS, gate driver STOP. |
 | **Working tree** | CLEAN al task pubblicato, prima del container autosync. |
 
 ### Identità SHA non autoreferenziali
@@ -39,7 +41,7 @@ Evidence puntata: `docs/orchestrator/inbox/2026-11-21-1531-p0-selective-recovery
 3. **Verifiche nuove e gate.** 28 asserzioni sintetiche dell’assembler e review indipendenti distinte; nessuna ripetizione QA317/151. Runner staticamente approvato, unico pilot sintetico STOP, unica diagnostica vuota STOP. Nessun braccio privato eseguito. La diagnostica non identifica causa completa, compromissione o provenienza dei target EXTENSION. Il flag del seed dello STOP1 è post-ack, non prova di mancata trasmissione.
 4. **File, regioni e funzioni.** Il task modifica sette file docs-only: FRONTIER, rapporto, evidenza e quattro helper pubblici per preparazione, roundtrip, diagnosi dei target e riproduzione delle fixture sintetiche. Nessuna regione runtime o i18n modificata; nessun framework, dipendenza runtime o nuovo bundle applicativo. Il settimo file conserva separatamente la diagnostica nata dal gate fallito.
 5. **Limiti e backlog.** Copie e profili conservati; compatibilità applicativa e readiness non attestate. P0 resta aperto, con copertura residua ACCESS_DENIED_BEFORE_BYTES e backup completo origine non attestato. P3 CLOSED, Build317 invariata; mobile PAUSA, DTM5/10m HOLD e P4 FUTURO.
-6. **Commit e autosync.** Task principale c8bc308d548b7da7144deefab91ed738c039b5a3, pubblicazione e CLEAN verificati prima di questo container. L’autosync corrente modifica esattamente LAST_CURSOR_REPORT, latest e l’inbox indicata. Il proprio SHA e il PASS remoto finale restano EXTERNAL_ONLY; nessun terzo commit/finalize.
+6. **Commit e autosync.** Task principale c8bc308d548b7da7144deefab91ed738c039b5a3, pubblicazione e CLEAN verificati prima di questo container. L’autosync corrente modifica esattamente EXECUTION_HISTORY, latest e l’inbox indicata. Il proprio SHA e il PASS remoto finale restano EXTERNAL_ONLY; nessun terzo commit/finalize.
 7. **Prossimo pass.** TASK DELTA riportato integralmente nel dossier seguente, soltanto proposto e non inviato. Prima gate sintetico del driver; poi, solo se qualificato, controllo HTTPS/candidato su copie. Qualsiasi applicazione successiva richiede attualità e perimetro residuo adeguati; questa fase non la autorizza.
 
 ### File modificati nel task
@@ -170,7 +172,7 @@ Il catalogo fisico residuo conserva il distinto esito **`ACCESS_DENIED_BEFORE_BY
 
 **STOP.** Relazioni o capacità non chiarite; isolamento non dimostrabile; necessità di nuove disabilitazioni o modifiche di estensioni/protezioni per superare il guard; ammissioni indiscriminate; modifica del runtime o uso del profilo personale; binding errato, seed ambiguo, target non qualificato o dati privati in output. Produrre evidenza e proposta circoscritta, senza ulteriori run o passaggio ai dati reali. Nessuna nuova WU/Build, QA151, migrazione o pulizia rientra nel task.
 
-### STATO FRESCO DA CURSOR — etichetta del contratto, esecutore effettivo ChatGPT/TMAR
+### STATO FRESCO DA esecutore storico — etichetta del contratto, esecutore effettivo ChatGPT/TMAR
 
 ```text
 origin/main HEAD al pre-container: c8bc308d548b7da7144deefab91ed738c039b5a3

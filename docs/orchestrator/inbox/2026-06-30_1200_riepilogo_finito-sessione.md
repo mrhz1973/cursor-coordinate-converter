@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — MAJOR-5A1
 
 **Data:** 2026-06-30  
@@ -63,5 +65,5 @@ URL QA = http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=d74cbb7
 
 ## Limiti
 
-- Nessun test automatico browser in Cursor
+- Nessun test automatico browser nell’editor
 - Highlight e selezione bidirezionale rimandati a 5A2

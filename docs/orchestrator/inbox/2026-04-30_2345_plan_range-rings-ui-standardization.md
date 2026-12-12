@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Piano — Range Rings Blocco 1 UI/UX standardizzazione
 
-**Stato:** pianificato in Cursor; **non ancora implementato** nel monolite.  
+**Stato:** pianificato nell’editor; **non ancora implementato** nel monolite.
 **File operativo previsto:** `coordinate_converter Claude.html` (nessuna modifica al momento di questo salvataggio).
 
 **Scopo:** allineare Range Rings al pattern UI dei pannelli GIS già esistenti (toggle pulsante mappa, lista/azioni uniformi, default distanza `1, 5, 10 km`, drag con offset parziale fuori viewport tramite `gisPanelClampRect` esteso a tutti i pannelli GIS). Nessuna riscrittura massiva, nessun framework.
@@ -73,7 +75,7 @@
 
 ## QA (dopo implementazione)
 
-Vedi elenco test nel piano originale Cursor (toggle, zero set, rename, drag clamp, console pulita, ecc.).
+Vedi elenco test nel piano originale esecutore storico (toggle, zero set, rename, drag clamp, console pulita, ecc.).
 
 ## Diagramma toggle (riferimento)
 

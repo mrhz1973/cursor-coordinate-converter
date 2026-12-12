@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — chiusura INFRA-GH-1D (QA PASS)
 
 **Data:** 2026-07-29  
@@ -51,4 +53,4 @@
 
 ## Working tree pre-autosync
 
-Pulito dopo push task (solo memoria orchestratore + LAST_CURSOR_REPORT da creare in questo autosync).
+Pulito dopo push task (solo memoria orchestratore + EXECUTION_HISTORY da creare in questo autosync).

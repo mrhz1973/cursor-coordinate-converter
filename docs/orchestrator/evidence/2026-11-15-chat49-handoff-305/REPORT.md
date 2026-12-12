@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff chat49 e ripresa — Build305 LIVE
 
 Data: **15 novembre 2026, Europe/Rome**. Progetto: TMAR GIS Tool, repository canonico `mrhz1973/cursor-coordinate-converter`. Esecuzione: ChatGPT orchestratore con subagenti; GitHub e TMAR Desktop Commander Win. Questo rapporto è evidenza datata; lo stato vivo rimane [FRONTIER](../../../FRONTIER.md).
@@ -12,7 +14,7 @@ CORE BOOT effettuato: `git ls-remote origin refs/heads/main`, README AI-BOOT, FR
 
 | Fonte al passaggio | Riscontro |
 | --- | --- |
-| FRONTIER / LAST_CURSOR_REPORT | Dichiaravano Build303 LIVE, source `2f02a24c0320ee44f9814f7378a8392f901d7c75`. |
+| FRONTIER / EXECUTION_HISTORY | Dichiaravano Build303 LIVE, source `2f02a24c0320ee44f9814f7378a8392f901d7c75`. |
 | Monolite in HEAD iniziale | Build304, commit `938b2b3…`, blob `2d02d72e1fb28300a11ba5db9e8abbe3ebd8a93b`, SHA-256 `6e31044dbd4eb2e331db93a4f25194f105e6cb60ff4c1a8d6311990cc04a6240`, 11.169.790 byte. |
 | HTTPS e VPS verificati in questa sessione | Build304 e stesso hash; VPS su `main`, HEAD `938b2b3…`, working tree pulito, servizio attivo. |
 | Handoff stabile | Conteneva puntatori superati a OM §7.1; corretti verso `docs/FRONTIER.md` e WU condizionale. |
@@ -80,7 +82,7 @@ Backup304: `/var/backups/goi-gis-runtime/20261115T171540Z-build305`. File, HTTP 
 
 ## 7. Handoff persistente e richieste ancora aperte
 
-FRONTIER è stato riportato alla sola frontiera corrente. I precedenti checkpoint, **75.967 byte preservati integralmente**, sono in [FRONTIER_HISTORY_20261115.md](../../../FRONTIER_HISTORY_20261115.md), mantenendo validi i link relativi. L'originale resta nella storia Git. Non sono stati retroattivamente riscritti PASS o gate storici. HANDOFF contiene solo il protocollo stabile, con puntatori corretti. Autosync finale: `latest.md`, una inbox e `LAST_CURSOR_REPORT.md`, senza commit autoreferenziale.
+FRONTIER è stato riportato alla sola frontiera corrente. I precedenti checkpoint, **75.967 byte preservati integralmente**, sono in [FRONTIER_HISTORY_20261115.md](../../../FRONTIER_HISTORY_20261115.md), mantenendo validi i link relativi. L'originale resta nella storia Git. Non sono stati retroattivamente riscritti PASS o gate storici. HANDOFF contiene solo il protocollo stabile, con puntatori corretti. Autosync finale: `latest.md`, una inbox e `EXECUTION_HISTORY.md`, senza commit autoreferenziale.
 
 | Voce | Stato al passaggio |
 | --- | --- |

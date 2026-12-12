@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — convenzione QA operatore minima narrativa
 
 **Data:** 2026-06-22  
@@ -8,7 +10,7 @@
 
 Aggiornata la convenzione canonica QA operatore:
 
-1. **Default:** QA minima narrativa (PASS tecnico + «Ora serve solo la QA operatore minima, senza Cursor» + URL runtime + pochi passaggi + risposta `QA <BLOCK-ID> PASS operatore`).
+1. **Default:** QA minima narrativa (PASS tecnico + «Ora serve solo la QA operatore minima, in chat» + URL runtime + pochi passaggi + risposta `QA <BLOCK-ID> PASS operatore`).
 2. **Eccezione:** checklist estesa solo per OPSEC, rete/tile/proxy, cache/storage, migrazioni, architettura, diff multi-area, alto rischio, richiesta esplicita.
 3. Fail-closed e distinzione PASS tecnico / PASS operatore invariati.
 
@@ -16,7 +18,7 @@ Aggiornata la convenzione canonica QA operatore:
 
 - `docs/QA-CHECKLIST.md` — riscrittura struttura default/eccezione + esempio generico
 - `docs/OPERATING_MEMORY.md` — §4 Regola D + passo 5 sequenza blocco (QA condotta)
-- `.cursor/rules/30-output-workflow.mdc` — sezione «QA operatore minima (default)» + allineamento controlli standard
+- `docs/method-rules/30-output-workflow.md` — sezione «QA operatore minima (default)» + allineamento controlli standard
 
 ## Non toccato
 

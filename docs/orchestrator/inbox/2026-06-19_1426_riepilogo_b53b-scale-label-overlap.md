@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B5.3b fix overlap label scala metrica
 
 **Data:** 2026-06-19  
@@ -34,4 +36,4 @@ La label centrale (es. `1000 km`) usava `position:absolute; top:100%` sul `.tile
 
 1. `fix(gis): resolve metric scale label overlap (B5.3b)` — monolite
 2. `docs: OM §7 — B5.3b scale label overlap PASS tecnico`
-3. `docs: orchestratore + LAST_CURSOR_REPORT — B5.3b scale label overlap`
+3. `docs: orchestratore + EXECUTION_HISTORY — B5.3b scale label overlap`

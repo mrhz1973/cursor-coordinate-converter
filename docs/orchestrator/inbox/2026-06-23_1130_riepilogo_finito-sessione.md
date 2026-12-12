@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — POLY-PARITY-P2 drag vertici
 
 **Data:** 2026-06-23  
@@ -39,7 +41,7 @@ Implementato drag vertici in modalità Modifica poligono GIS (POLY-PARITY-P2):
 ## QA
 
 - `node --check`: PASS
-- QA operatore P2: **pending** (non attestata da Cursor)
+- QA operatore P2: **pending** (non attestata dallo strumento dell’epoca)
 
 ## Deploy
 

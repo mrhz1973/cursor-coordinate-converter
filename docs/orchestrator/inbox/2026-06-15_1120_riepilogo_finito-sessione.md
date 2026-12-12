@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # 2026-06-15 — Riepilogo finito sessione — WU-0008 8d-B0 browse-cache guard
 
 ## Chiusura `finito`
@@ -8,7 +10,7 @@ Sessione chiusa con commit monolite + memoria lean.
 
 - **Hash:** `23db6b4`
 - **Subject:** `fix(gis): make cacheable:false authoritative in browse-cache (WU-0008 8d-B0)`
-- **Push step 2:** da verificare in RIEPILOGO Cursor (comando eseguito nello stesso intervento)
+- **Push step 2:** da verificare in RIEPILOGO esecutore storico (comando eseguito nello stesso intervento)
 
 ## File nel commit principale
 

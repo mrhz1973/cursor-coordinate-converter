@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # P0 — attualità verificata e recupero selettivo da qualificare
 
 Aggiornamento: **21 novembre 2026**. Orari delle evidenze sotto in UTC; Europe/Rome = UTC+1. [Metadati completi](evidence.json). FRONTIER resta l'unica LIVE STATE.
@@ -101,7 +103,7 @@ Questa selezione è una proposta esplicita. Impostazioni HTTP, UI, cronologia, a
 
 Prima di applicare occorrono il contratto pertinente qualificato sulle copie, copertura residua risolta per l'azione prevista o decisione esplicita su un perimetro limitato, basi correnti nuovamente verificate e gestione degli scrittori concorrenti. Una lettura seguita da localStorage.setItem non è un confronto-e-scrittura atomico fra schede. Nessuna chiusura delle schede personali o scrittura storage autorizzata da questa proposta.
 
-### TASK DELTA preparatorio per un prossimo pass — non emesso a Cursor
+### TASK DELTA preparatorio per un prossimo pass — non emesso allo strumento dell’epoca
 
 **Obiettivo:** qualificare su copie il recupero selettivo concordato, producendo una proposta applicabile e verificabile senza perdite o modifiche estranee.
 

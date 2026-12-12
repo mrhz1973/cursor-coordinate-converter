@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0010 Outdoor Routing GraphHopper plan (docs-only) + RECOVERY
 
 **Data:** 2026-07-24 ~10:45 (Europe/Rome)
@@ -51,7 +53,7 @@
 
 ## Prossimo passo
 
-- Prompt Cursor dedicato per **B1** (Planner UI no-route) + review downstream pre-deploy
+- Prompt esecutore storico dedicato per **B1** (Planner UI no-route) + review downstream pre-deploy
 - Non avviare B1 senza autorizzazione operatore
 
 ## Limiti

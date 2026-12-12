@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — finito OUTDOOR-ROUTING-F-AVOID-AREAS-A-FIX1
 
 **Data:** 2026-08-18  
@@ -35,7 +37,7 @@
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/2026-08-18_0130_outdoor-routing-f-avoid-areas-a-fix1-deploy-qa.md`
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## Non toccato
 

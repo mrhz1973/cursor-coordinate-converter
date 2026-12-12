@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-06-16 00:03
 
 ## Tipo intervento
@@ -14,7 +16,7 @@ Chiusura **`finito`** — **metodo Blocco B**: session-and-repo-guard (adattamen
 
 | File | Natura |
 |------|--------|
-| `.cursor/rules/30-output-workflow.mdc` | Sezione Session / repo guard |
+| `docs/method-rules/30-output-workflow.md` | Sezione Session / repo guard |
 | `docs/OPERATING_MEMORY.md` | §4 bullet |
 | `docs/work-units/WU-0005-0009-roadmap.md` | Blocco B |
 | `docs/checkpoint.md` | Snapshot 2026-06-16 |
@@ -26,11 +28,11 @@ Chiusura **`finito`** — **metodo Blocco B**: session-and-repo-guard (adattamen
 
 ## Regola introdotta (sintesi)
 
-Prima di patch non read-only: verificare repo root, branch `main`, `git status --short`; STOP e riporto se anomalie; Cursor non decide autonomamente se procedere.
+Prima di patch non read-only: verificare repo root, branch `main`, `git status --short`; STOP e riporto se anomalie; esecutore storico non decide autonomamente se procedere.
 
 ## Fuori scope Blocco B
 
-remote-hash PASS, QA evidence, legacy governance, LAST_CURSOR_REPORT, two-commit.
+remote-hash PASS, QA evidence, legacy governance, EXECUTION_HISTORY, two-commit.
 
 ## Prossimo passo
 

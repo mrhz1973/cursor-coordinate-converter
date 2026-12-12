@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # T1.3 — PCN / Geoportale Nazionale OGC Layer — Gate Decision Packet
 
 **Data:** 2026-05-20  
@@ -69,7 +71,7 @@ T1.3 **non** passa a implementation planning nel monolite finché: (a) origine d
 
 | Scenario | Esito | Evidenza |
 |----------|-------|----------|
-| Air-gapped / classificato | **FAIL** | Piano Tier 1: default blocco scenario (a). Ogni consultazione WMS online espone richieste verso infrastruttura governativa italiana (IP, bbox, layer, timing). Incompatibile con OPSEC offline-first del progetto ([`.cursor/rules/00-project-core.mdc`](../../../.cursor/rules/00-project-core.mdc)). |
+| Air-gapped / classificato | **FAIL** | Piano Tier 1: default blocco scenario (a). Ogni consultazione WMS online espone richieste verso infrastruttura governativa italiana (IP, bbox, layer, timing). Incompatibile con OPSEC offline-first del progetto ([`docs/method-rules/00-project-core.md`](../../method-rules/00-project-core.md)). |
 | Online opt-in esplicito | UNKNOWN | `state.forceOffline` / tile offline esistenti; layer WMS richiederebbe rete **non** silenziosa — serve UI opt-in dedicata + policy operativa (non in scope T1.3). |
 | Metadati query leakage | FAIL soft | GetMap/WMS rivelano area di interesse operativa sul server remoto. |
 

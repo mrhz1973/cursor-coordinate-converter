@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-A CLOSED
 
 **Data:** 2026-08-12 ~00:55 Europe/Rome  
@@ -41,7 +43,7 @@ Chiusura ufficiale blocco **D-FLIGHT-A** (pure parser/adapter client GIS in-memo
 - Deploy GIS-only: **PASS**
 - Automated Browser QA D-FLIGHT-A: **PASS**
 - QA operatore: **PASS** — attestazione esatta `QA D-FLIGHT-A PASS operatore`
-- Provenienza: operatore (Cursor)
+- Provenienza: operatore (esecutore storico)
 
 ## Helper VPS
 

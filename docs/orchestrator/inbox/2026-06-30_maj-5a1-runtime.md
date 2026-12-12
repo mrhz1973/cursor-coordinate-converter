@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # MAJOR-5A1 — GIS Object Workbench catalogo read-only + filtri + fly-to
 
 **Data:** 2026-06-30  
@@ -68,7 +70,7 @@
 
 `QA MAJOR-5A1 PASS operatore`
 
-→ trigger auto-`finito` (Regola H): OM §7, WU/HANDOFF, LAST_CURSOR_REPORT, autosync chiusura.
+→ trigger auto-`finito` (Regola H): OM §7, WU/HANDOFF, EXECUTION_HISTORY, autosync chiusura.
 
 ## 6. Prossimo passo
 

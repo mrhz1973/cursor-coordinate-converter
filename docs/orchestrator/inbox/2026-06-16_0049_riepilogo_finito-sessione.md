@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-06-16 00:49
 
 ## Tipo intervento
@@ -14,7 +16,7 @@ Chiusura **`finito`** — **metodo Fase E**: legacy checkpoint/session governanc
 
 | File | Natura |
 |------|--------|
-| `.cursor/rules/30-output-workflow.mdc` | Precisazioni autosync item 6 + sezione `finito` |
+| `docs/method-rules/30-output-workflow.md` | Precisazioni autosync item 6 + sezione `finito` |
 | `docs/OPERATING_MEMORY.md` | §3 Legacy — append audit, conflitti, no rewrite |
 | `docs/work-units/WU-0005-0009-roadmap.md` | Fase E PASS |
 
@@ -24,7 +26,7 @@ Chiusura **`finito`** — **metodo Fase E**: legacy checkpoint/session governanc
 
 ## Regola introdotta (sintesi)
 
-Checkpoint/session restano legacy/storico; **`finito`** può appendere come audit. In conflitto con OM §7 o roadmap → segnalare nel RIEPILOGO, precedenza documenti vivi; non riscrivere log pushati salvo richiesta esplicita. **Non** modifica meccanismo **`finito`**. No LAST_CURSOR_REPORT / Fase F.
+Checkpoint/session restano legacy/storico; **`finito`** può appendere come audit. In conflitto con OM §7 o roadmap → segnalare nel RIEPILOGO, precedenza documenti vivi; non riscrivere log pushati salvo richiesta esplicita. **Non** modifica meccanismo **`finito`**. No EXECUTION_HISTORY / Fase F.
 
 ## QA
 
@@ -43,7 +45,7 @@ Checkpoint/session restano legacy/storico; **`finito`** può appendere come audi
 
 ## Prossimo passo
 
-Fase F (LAST_CURSOR_REPORT) o WU-0009 Tier B.
+Fase F (EXECUTION_HISTORY) o WU-0009 Tier B.
 
 ## Riconciliazione orchestratore
 

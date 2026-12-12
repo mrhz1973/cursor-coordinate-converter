@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Review indipendente Codex — FIX7
 
 Reviewer: subagente Codex /root/review_fix7, distinto dall'implementatore storico. Non costituisce attestazione di un reviewer esterno non coinvolto né QA operatore.
@@ -37,7 +39,7 @@ Riproduzione: node parser-review.cjs <percorso-clone-git>.
 
 ## Decisione orchestratore
 
-Gate FIX7 FAIL confermato da review distinta e riproduzione browser. Il mandato utente del 2026-10-28 autorizza subagenti Codex, correzione scoped e ripetizione review; i riferimenti legacy a Cursor non comportano utilizzo di Cursor. Nessuna attestazione di review esterna o QA operatore. Runtime LIVE invariato e non verificato via HTTP in questa sessione. FIX8 in lavorazione, nessun nuovo candidate ancora pubblicato.
+Gate FIX7 FAIL confermato da review distinta e riproduzione browser. Il mandato utente del 2026-10-28 autorizza subagenti Codex, correzione scoped e ripetizione review; i riferimenti legacy allo strumento dell’epoca non comportano utilizzo dell’editor. Nessuna attestazione di review esterna o QA operatore. Runtime LIVE invariato e non verificato via HTTP in questa sessione. FIX8 in lavorazione, nessun nuovo candidate ancora pubblicato.
 
 Preflight VPS: SSH alias canonico rifiutato per host key cambiata; endpoint HTTP tailnet timeout. Non modificati known_hosts, servizi o infrastruttura. Verifica dell'identità richiesta attraverso console IONOS prima dell'accesso/deploy.
 

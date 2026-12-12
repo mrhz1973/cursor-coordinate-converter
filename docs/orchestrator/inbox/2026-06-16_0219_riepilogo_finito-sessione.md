@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — OM §7 Backlog metodo F1–F3 — 2026-06-16 02:19
 
 ## Commit finito (step 2)
@@ -16,7 +18,7 @@
 
 ## Non toccato (commit finito)
 
-- Roadmap, README, LAST_CURSOR_REPORT, rules, runtime
+- Roadmap, README, EXECUTION_HISTORY, rules, runtime
 
 ## `git status --short` post step 2
 

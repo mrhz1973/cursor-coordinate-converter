@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — OM §4/§7 verifica-a-valle + anti-reflow
 
 **Data:** 2026-06-20  
@@ -6,7 +8,7 @@
 
 ## Cosa è stato fatto
 
-1. **OM §4 passo 6 — *published = verified*:** verifica indipendente a valle dopo `finito`/push/deploy; non basarsi solo su self-report Cursor; autorità `git ls-remote origin main`, SHA-pinned/raw, blob SHA per parti non-target; post-deploy Content-Length `:8000` vs `wc -c` su origin.
+1. **OM §4 passo 6 — *published = verified*:** verifica indipendente a valle dopo `finito`/push/deploy; non basarsi solo su self-report esecutore storico; autorità `git ls-remote origin main`, SHA-pinned/raw, blob SHA per parti non-target; post-deploy Content-Length `:8000` vs `wc -c` su origin.
 
 2. **OM §7 — nota anti-reflow mega-bullet:** bullet dedicato prima del mega-bullet WU-0009B B4→B5.x→B6.1; edit solo puntuale; nuovi blocchi/backlog come bullet separati; verifica blob non-target (rimando §4 passo 6).
 

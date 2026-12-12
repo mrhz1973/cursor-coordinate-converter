@@ -51,7 +51,7 @@ Hash e messaggi da repository locale a `4d52e8c`. Non ricostruire hash a memoria
 - GitHub e VPS allineati (dichiarato post Step 4).
 - Step 3 smoke test: VPS pull ok / strict gate ok / nav consent ok / seamarks blocked ok / cache ok.
 - Step 4 smoke test: VPS pull ok / Step 4 smoke ok / OPSEC cycle closed.
-- `NODE_CHECK=OK` negli step Cursor finali del monolite.
+- `NODE_CHECK=OK` negli step esecutore storico finali del monolite.
 
 ---
 

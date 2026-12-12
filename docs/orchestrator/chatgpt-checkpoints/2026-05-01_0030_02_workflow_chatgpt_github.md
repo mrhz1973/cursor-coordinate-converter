@@ -1,4 +1,6 @@
-# Checkpoint ChatGPT esteso — 02 Workflow ChatGPT / Cursor / GitHub
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
+# Checkpoint ChatGPT esteso — 02 Workflow ChatGPT / esecutore storico / GitHub
 
 **Data:** 2026-05-01
 
@@ -7,7 +9,7 @@
 ## 1. Ruoli
 
 - ChatGPT: cervello, pianificazione, validazione, prompt.
-- Cursor: implementazione codice.
+- esecutore storico: implementazione codice.
 - GitHub: stato persistente del progetto.
 
 ---
@@ -17,18 +19,18 @@
 1. Idea / problema.
 2. ChatGPT analizza e propone prossimo passo.
 3. Utente conferma.
-4. ChatGPT prepara prompt Cursor.
-5. Cursor esegue.
+4. ChatGPT prepara istruzioni di implementazione.
+5. esecutore storico esegue.
 6. Utente riporta output.
 7. ChatGPT verifica diff/stato.
 8. Iterazione.
-9. Chiusura con `finito` in Cursor.
+9. Chiusura con `finito` nell’editor.
 
 ---
 
 ## 3. Comando `finito`
 
-`finito` in Cursor significa:
+`finito` nell’editor significa:
 
 - riepilogo finale;
 - aggiornamento docs;
@@ -46,22 +48,22 @@ Sempre:
 
 - lavorare a piccoli blocchi;
 - non generare prompt lunghi senza conferma;
-- separare istruzioni esterne e prompt Cursor;
-- non inserire spiegazioni nel prompt Cursor;
+- separare istruzioni esterne e istruzioni di implementazione;
+- non inserire spiegazioni nel istruzioni di implementazione;
 - non toccare codice non correlato.
 
 ---
 
-## 5. Modalità Cursor
+## 5. Modalità esecutore storico
 
 - Plan + Auto → architettura / feature complesse.
 - Agent + Auto → fix e patch localizzate.
-- Chat Cursor → analisi.
+- Chat esecutore storico → analisi.
 - Inline edit → micro modifiche.
 
 ---
 
-## 6. Controlli post Cursor
+## 6. Controlli post esecutore storico
 
 Quando serve:
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito — POLY-UX-STABILITY-A1 handle vertici ingresso Modifica
 
 **Data:** 2026-06-23  
@@ -39,7 +41,7 @@
 
 - `node --check`: PASS (2 blocchi inline)
 - `APP_BUILD_ID`: B5.5Z invariato
-- QA browser Cursor: non eseguita
+- QA browser esecutore storico: non eseguita
 - QA operatore A1: **pending**
 
 ## Prossimo

@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Range Rings floating: cleanup titolo duplicato
 
-**Data:** 2026-04-29 18:26 (locale Cursor)  
+**Data:** 2026-04-29 18:26 (locale esecutore storico)
 **File monolite:** `coordinate_converter Claude.html` (modifiche locali; **non** incluso nel commit autosync orchestratore).
 
 ## Obiettivo

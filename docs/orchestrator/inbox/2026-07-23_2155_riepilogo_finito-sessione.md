@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` sessione — TRACK-BRUSH-ANTIMERIDIAN QA PASS
 
 **Data:** 2026-07-23  
@@ -21,7 +23,7 @@
 - `docs/OPERATING_MEMORY.md` — §7: CLOSED / PASS end-to-end + QA attestata
 - `docs/HANDOFF.md` — snapshot + sezione CLOSED / PASS end-to-end
 - `docs/work-units/WU-0005-0009-roadmap.md` — stesso upgrade
-- `docs/runtime/LAST_CURSOR_REPORT.md` — LATEST con `pass_operatore: PASS`; `real_task_commit: 9cc7937…`; `current_report_container: PENDING_SELF_REFERENCE`; `final_remote_head…: EXTERNAL_ONLY`
+- `docs/runtime/EXECUTION_HISTORY.md` — LATEST con `pass_operatore: PASS`; `real_task_commit: 9cc7937…`; `current_report_container: PENDING_SELF_REFERENCE`; `final_remote_head…: EXTERNAL_ONLY`
 
 ## QA / deploy
 

@@ -32,7 +32,7 @@
 
 **Audit rules** (sola lettura, nessuna modifica):
 
-- `.cursor/rules/10*`, `20*`, `99*`: **PASS** — nessun riferimento legacy bloccante come current-state.
+- `docs/method-rules/10*`, `20*`, `99*`: **PASS** — nessun riferimento legacy bloccante come current-state.
 - Residuo riga ~141 in `30-output-workflow.mdc` («checkpoint ufficiali»): classificato **lessicale/non-bloccante** (prosa descrittiva, non trigger operativo); lasciato invariato.
 
 **Pattern nomi inbox:** aggiunto in `docs/OPERATING_MEMORY.md` (§ Pattern nomi inbox orchestratore).

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6E.1 — Pilot minimizza `#trackModal` + `#waypointModal` (monolite locale)
 
 **Data:** 2026-05-02  
@@ -65,7 +67,7 @@ Waypoint/Traccia: **skip** chiusura se `gisPanelIsMinimized` (non interferisce c
 
 ## Test browser
 
-**Non eseguiti** in Cursor; checklist obbligatoria utente (sub-dialog block + minimizza normale senza sub-dialog + Esc + dock).
+**Non eseguiti** nell’editor; checklist obbligatoria utente (sub-dialog block + minimizza normale senza sub-dialog + Esc + dock).
 
 ## Diff baseline locale
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-06-16 00:23
 
 ## Tipo intervento
@@ -14,7 +16,7 @@ Chiusura **`finito`** — **metodo Fase D**: QA evidence / PASS operatore (attes
 
 | File | Natura |
 |------|--------|
-| `.cursor/rules/30-output-workflow.mdc` | Sezione QA evidence / PASS operatore |
+| `docs/method-rules/30-output-workflow.md` | Sezione QA evidence / PASS operatore |
 | `docs/OPERATING_MEMORY.md` | §4 bullet |
 | `docs/work-units/WU-0005-0009-roadmap.md` | Fase D + Stato |
 | `docs/checkpoint.md` | Snapshot |
@@ -26,7 +28,7 @@ Chiusura **`finito`** — **metodo Fase D**: QA evidence / PASS operatore (attes
 
 ## Regola introdotta (sintesi)
 
-PASS operatore ≠ PASS tecnico remoto. Attestazione esplicita nel flusso (utente/operatore/orchestratore); Cursor non inferisce PASS operatore da hash/`node --check`/diff pulito; default fail-closed; RIEPILOGO/docs registrano provenienza, esiti concreti, ambiente, limiti se attestato. Fonte principio control-plane SHA frozen `df046f6…`. No LAST_CURSOR_REPORT; **`finito`** invariato.
+PASS operatore ≠ PASS tecnico remoto. Attestazione esplicita nel flusso (utente/operatore/orchestratore); esecutore storico non inferisce PASS operatore da hash/`node --check`/diff pulito; default fail-closed; RIEPILOGO/docs registrano provenienza, esiti concreti, ambiente, limiti se attestato. Fonte principio control-plane SHA frozen `df046f6…`. No EXECUTION_HISTORY; **`finito`** invariato.
 
 ## QA
 

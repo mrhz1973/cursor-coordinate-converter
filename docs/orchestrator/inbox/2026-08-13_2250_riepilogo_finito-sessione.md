@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-PERF-VISUAL-READY-A-FIX2
 
 **Data:** 2026-08-13 ~22:50 (locale)  
@@ -26,7 +28,7 @@
 - Review GPT sostitutiva PASS
 - Deploy GIS-only PASS
 - Automated Browser QA PASS (A–K; selftest 208/208)
-- QA operatore **PASS** (attestazione esplicita in Cursor)
+- QA operatore **PASS** (attestazione esplicita nell’editor)
 
 ## README / HANDOFF
 

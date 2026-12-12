@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # GIS-WORKSPACE-LEGENDS-F-BATCH1 — evidence unica
 
 **BLOCK-ID:** `GIS-WORKSPACE-LEGENDS-F-BATCH1`  
@@ -87,4 +89,4 @@ JSON: [`2026-08-17_2335_gis-workspace-legends-f-batch1-abqa.json`](2026-08-17_23
 
 **QA FINALE CHATGPT — PENDING**
 
-**NON** emettere QA umana da Cursor. **NON** attestare PASS operatore. **NON** `finito`.
+**NON** emettere QA umana dallo strumento dell’epoca. **NON** attestare PASS operatore. **NON** `finito`.

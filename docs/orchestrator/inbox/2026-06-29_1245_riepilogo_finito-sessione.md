@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — MAJOR-2A CLOSED
 
 **Data:** 2026-06-29  
@@ -44,7 +46,7 @@ OPSEC, fetch, proxy, geocoding, sanitizer, import/export, `saveStore`/`loadStore
 - `docs/OPERATING_MEMORY.md` §7
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/HANDOFF.md` snapshot
-- Autosync orchestratore + `LAST_CURSOR_REPORT.md`
+- Autosync orchestratore + `EXECUTION_HISTORY.md`
 
 ## Prossimo passo
 

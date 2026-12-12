@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B5.3 legenda scala multi-unità
 
 **Data:** 2026-06-19  
@@ -9,7 +11,7 @@
 ## 1. Autosync orchestratore
 
 - **Eseguito:** sì (commit selettivo memoria + push)
-- **File memoria:** `docs/orchestrator/latest.md`, `docs/orchestrator/inbox/2026-06-19_1127_riepilogo_b53-scale-legend.md`, `docs/runtime/LAST_CURSOR_REPORT.md`
+- **File memoria:** `docs/orchestrator/latest.md`, `docs/orchestrator/inbox/2026-06-19_1127_riepilogo_b53-scale-legend.md`, `docs/runtime/EXECUTION_HISTORY.md`
 - **Monolite nel commit autosync:** **escluso** (policy default — monolite nel commit runtime dedicato)
 - **Push autosync:** da verificare post-commit
 
@@ -28,7 +30,7 @@
 | `coordinate_converter Claude.html` | +149 / -14 (circa) |
 | `docs/OPERATING_MEMORY.md` | nota B5.3 §7 |
 | `docs/work-units/WU-0005-0009-roadmap.md` | B5.3 PASS tecnico |
-| `docs/runtime/LAST_CURSOR_REPORT.md` | LATEST B5.3 |
+| `docs/runtime/EXECUTION_HISTORY.md` | LATEST B5.3 |
 | `docs/orchestrator/latest.md` | sintesi |
 | `docs/orchestrator/inbox/2026-06-19_1127_riepilogo_b53-scale-legend.md` | nuovo |
 
@@ -39,7 +41,7 @@
 1. `coordinate_converter Claude.html` — runtime B5.3
 2. `docs/OPERATING_MEMORY.md` — §7 nota minima B5.3
 3. `docs/work-units/WU-0005-0009-roadmap.md` — B5.3 PASS tecnico statico
-4. `docs/runtime/LAST_CURSOR_REPORT.md`
+4. `docs/runtime/EXECUTION_HISTORY.md`
 5. `docs/orchestrator/latest.md`
 6. `docs/orchestrator/inbox/2026-06-19_1127_riepilogo_b53-scale-legend.md`
 
@@ -133,19 +135,19 @@
 
 1. `feat(gis): add multi-unit map scale legend (B5.3)` — monolite
 2. `docs: OM §7 — B5.3 scale legend PASS tecnico` — OM + roadmap
-3. `docs: orchestratore + LAST_CURSOR_REPORT — B5.3 scale legend` — orchestratore + report
+3. `docs: orchestratore + EXECUTION_HISTORY — B5.3 scale legend` — orchestratore + report
 
 ---
 
 ## 14. Limiti / backlog
 
-- QA visuale operatore non eseguita in Cursor
+- QA visuale operatore non eseguita nell’editor
 - Hint statico Layers (B5.x backlog) invariato
 
 ---
 
 ```text
-STATO FRESCO DA CURSOR
+STATO FRESCO DA esecutore storico
 origin/main HEAD: (post-push)
 working tree: pulito atteso
 ultimo blocco PASS: B5.3 legenda scala multi-unità (PASS tecnico statico)

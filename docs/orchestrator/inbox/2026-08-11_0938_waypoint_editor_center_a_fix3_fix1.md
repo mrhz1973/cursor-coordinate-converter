@@ -1,8 +1,10 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # WAYPOINT-EDITOR-CENTER-A-FIX3-FIX1
 
 **Tipo:** MICRO-FIX REVIEW — stale conversion/copy state  
 **Data:** 2026-08-11 09:38 (locale)  
-**Esito Cursor:** IMPLEMENTED — REVIEW GPT-SOSTITUTIVA REQUIRED  
+**Esito esecutore storico:** IMPLEMENTED — REVIEW GPT-SOSTITUTIVA REQUIRED
 **Deploy:** NO  
 **QA operatore:** NON eseguita / NON richiesta in questo giro  
 **finito:** NON eseguito

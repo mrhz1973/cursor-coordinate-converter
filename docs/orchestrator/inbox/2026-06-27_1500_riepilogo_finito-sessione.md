@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — P-POLYGON-LIST-ENRICHMENT chiusura docs-only end-to-end
 
 **Data:** 2026-06-27  
@@ -21,7 +23,7 @@
 
 **Review byte Claude FIX1:** PASS con osservazioni.
 
-**FIX2 — dettaglio tecnico documentato:** tabella con scroll orizzontale e verticale; `#polygonPanelList` `overflow:auto`; tabella `min-width:720px`, `width:max-content`, `table-layout:auto`; colonna Nome con `min-width` e `title` completo; Unità di misura in cima (incluso selettore P-VERTEX-FORMAT); lista Poligoni in fondo; sorting FIX1 e stacking FIX1 invariati; regressione `5449cb9` statica/harness PASS; controlli Cursor `git diff --check` OK, `node --check` OK, harness **17/17 PASS**.
+**FIX2 — dettaglio tecnico documentato:** tabella con scroll orizzontale e verticale; `#polygonPanelList` `overflow:auto`; tabella `min-width:720px`, `width:max-content`, `table-layout:auto`; colonna Nome con `min-width` e `title` completo; Unità di misura in cima (incluso selettore P-VERTEX-FORMAT); lista Poligoni in fondo; sorting FIX1 e stacking FIX1 invariati; regressione `5449cb9` statica/harness PASS; controlli esecutore storico `git diff --check` OK, `node --check` OK, harness **17/17 PASS**.
 
 ## Chiusura docs-only (questo blocco)
 

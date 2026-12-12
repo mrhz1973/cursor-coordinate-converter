@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # DOCS-MAP-TRANSPARENT-OVERLAY-STACK-A-OPEN — CLOSED / PASS docs-only
 
 **Data:** 2026-08-07  
@@ -10,7 +12,7 @@
 ## Cosa è stato fatto
 
 1. Preflight PASS: repo corretto, `main`, WT pulito, HEAD=origin/main=ls-remote=`d5ce8fe`, divergenza `0 0`.
-2. Read-set: README, OM §4/§7, WU roadmap, HANDOFF, latest, LAST_CURSOR_REPORT, inbox backlog waypoint/overlays.
+2. Read-set: README, OM §4/§7, WU roadmap, HANDOFF, latest, EXECUTION_HISTORY, inbox backlog waypoint/overlays.
 3. Promozione formale **MAP-TRANSPARENT-OVERLAY-STACK-A**: `BACKLOG / NOT OPENED` → **`OPEN / READY FOR IMPLEMENTATION`**.
 4. Registrati fatti diagnostic / product scope / proxy ready (fuori runtime GIS).
 5. WU-0012: ordine SERIES→provider→MODAL-OPEN **preservato e sospeso** (non cancellato né riordinato).

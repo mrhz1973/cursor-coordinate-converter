@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` — sessione 2026-05-02 (Pass 6 Step 6E.2)
 
 ## Commit principale (step 2 `finito`)
@@ -37,7 +39,7 @@
 
 ## QA
 
-- Stesso QA dichiarato per 6E.2 in inbox **`2026-05-01_1830_riepilogo_pass6-step6E2-minimize-panels-guards-local.md`** (2× script, `node --check` su estratti); **test browser non eseguiti** in CI/Cursor.
+- Stesso QA dichiarato per 6E.2 in inbox **`2026-05-01_1830_riepilogo_pass6-step6E2-minimize-panels-guards-local.md`** (2× script, `node --check` su estratti); **test browser non eseguiti** in CI/esecutore storico.
 
 ## Prossimo passo
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # P0 — attualità, copia HTTP aggiornata e recupero da qualificare
 
 Data: 21/11/2026 14:38 Europe/Rome. FRONTIER è l'unica LIVE STATE.
@@ -22,7 +24,7 @@ EVIDENCE: [Rapporto e proposta](../evidence/2026-11-21-http-recovery-preparation
 
 5. **Indicatori conservativi chiariti.** Il referto iniziale BLOCKED segnalava 1 ID punto ripetuto, 396 campi data non numerici originali e 11 meta non-object; questi ultimi non erano un terzo blocker. Review semantica e classificazione mirata conclusa 13:29:47.160 UTC, processo 50616, exit code 0: tutti i 396 sono campi assenti, altri 4 campi già numerici finiti; tutti gli 11 meta sono null negli 11 punti HTTP, senza ID duplicati. L'unica ripetizione è dentro una delle 5 tracce HTTPS preesistenti, senza identificarne la singola traccia. Il loader può preservare assenza e null. Nessuna corruzione/perdita/riparazione HTTP dimostrata; nessuna simulazione completa load/save. Il referto originale è conservato con la sua interpretazione, non trasformato in errore reale dei dati.
 
-6. **Contratto e gate residuo.** La via UI ordinaria ricostruisce ID/date e non conserva tutti i metadati/addon. saveStore riscrive l'intera coordconv_v2; unione raw non basta a provare il roundtrip o la conservazione delle sezioni HTTPS estranee. Proposta e TASK DELTA preparatorio documentati, non emessi a Cursor. Profilo Edge Default identificato dalla UI; letture OS dei cataloghi WebStorage/QuotaManager, File System/Origins/CURRENT e Service Worker/Database/CURRENT ACCESS_DENIED(5) alle 12:57:22.970 UTC prima dei byte. Nessun parser SQLite/LevelDB aperto sulle sorgenti. Residui non mappati, backup completo origine non attestato; nessuna autorizzazione implicita di migrazione/pulizia.
+6. **Contratto e gate residuo.** La via UI ordinaria ricostruisce ID/date e non conserva tutti i metadati/addon. saveStore riscrive l'intera coordconv_v2; unione raw non basta a provare il roundtrip o la conservazione delle sezioni HTTPS estranee. Proposta e TASK DELTA preparatorio documentati, non emessi allo strumento dell’epoca. Profilo Edge Default identificato dalla UI; letture OS dei cataloghi WebStorage/QuotaManager, File System/Origins/CURRENT e Service Worker/Database/CURRENT ACCESS_DENIED(5) alle 12:57:22.970 UTC prima dei byte. Nessun parser SQLite/LevelDB aperto sulle sorgenti. Residui non mappati, backup completo origine non attestato; nessuna autorizzazione implicita di migrazione/pulizia.
 
 7. **Qualificazione e limiti.** Nuove logiche soltanto: helper di attualità 44 asserzioni, audit 27 asserzioni e classificazione 11 asserzioni PASS; review statiche indipendenti e review dei metadati/documentazione PASS. Nessuna QA o suite precedente ripetuta. Classificatore eseguito a5841… e archivio 9bd0… differiscono per un solo LF finale in più nell'eseguito: prova byte per byte e review indipendente PASS, nessuna logica cambiata o riesecuzione. Finding di metodo e recuperi ristretti nei metadati. Payload geografici rimasti sul PC; nessun nome/ID/coordinata/hash per record pubblicato.
 
@@ -38,7 +40,7 @@ RUNTIME_LIVE_SOURCE: aff215323c97a309cbd5c6c7e0c694d35dd45ad0
 REMOTE_HEAD_AT_EVIDENCE_TIME: b164e9fea3d866e1634c77da355f358daf94e924
 current_report_container: PENDING_SELF_REFERENCE
 Autosync publication verification: EXTERNAL_ONLY
-Autosync files: docs/runtime/LAST_CURSOR_REPORT.md; docs/orchestrator/latest.md; docs/orchestrator/inbox/2026-11-21_1438_p0-current-content-recovery-gate.md.
+Autosync files: docs/runtime/EXECUTION_HISTORY.md; docs/orchestrator/latest.md; docs/orchestrator/inbox/2026-11-21_1438_p0-current-content-recovery-gate.md.
 
 ## Diff task pubblicato
 

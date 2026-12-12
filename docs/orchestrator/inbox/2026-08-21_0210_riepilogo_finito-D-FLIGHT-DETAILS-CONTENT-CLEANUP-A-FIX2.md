@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-DETAILS-CONTENT-CLEANUP-A-FIX2
 
 **Data:** 2026-08-21  
@@ -16,7 +18,7 @@
 ## Finito (docs-only)
 
 - FRONTIER: GATE **none** · BLOCCO CLOSED / PASS · LIVE 238
-- OM §7.2 rotato · roadmap + WU-0013 §23 CLOSED · latest + questo inbox · LAST_CURSOR_REPORT
+- OM §7.2 rotato · roadmap + WU-0013 §23 CLOSED · latest + questo inbox · EXECUTION_HISTORY
 - Monolite **invariato** (docs-only)
 
 ## Nota catena

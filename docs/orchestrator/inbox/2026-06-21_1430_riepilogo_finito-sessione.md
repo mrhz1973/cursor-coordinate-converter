@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — F3 anti-terzo-commit esteso (metodo)
 
 **Data:** 2026-06-21  
@@ -6,16 +8,16 @@
 
 ## Cosa è stato fatto
 
-- Estesa disciplina F3 anti-self-reference e anti-terzo-commit a `inbox/**` e `latest.md` (`.cursor/rules/30-output-workflow.mdc`)
-- Allineato step 3 `finito` in `.cursor/rules/00-project-core.mdc` (solo fatti pre-autosync in latest/inbox; `EXTERNAL_ONLY` post-autosync)
+- Estesa disciplina F3 anti-self-reference e anti-terzo-commit a `inbox/**` e `latest.md` (`docs/method-rules/30-output-workflow.md`)
+- Allineato step 3 `finito` in `docs/method-rules/00-project-core.md` (solo fatti pre-autosync in latest/inbox; `EXTERNAL_ONLY` post-autosync)
 - Mirror breve in `docs/OPERATING_MEMORY.md` §4
 - Incident storico `b525512` (terzo commit «completa inbox») **non** riscritto — fix-forward
 - Review Claude downstream: step 1 GO; step 2 NO-GO scope incompleto; step 3 completamento `00-project-core.mdc`
 
 ## File modificati (commit task `e92484a`)
 
-- `.cursor/rules/30-output-workflow.mdc`
-- `.cursor/rules/00-project-core.mdc`
+- `docs/method-rules/30-output-workflow.md`
+- `docs/method-rules/00-project-core.md`
 - `docs/OPERATING_MEMORY.md`
 
 ## Monolite
@@ -41,4 +43,4 @@
 ## Limiti
 
 - Nessun deploy, nessuna QA visiva, nessun runtime modificato
-- Fatti post-autosync del container corrente: **EXTERNAL_ONLY** (report Cursor step 4 + seed Regola F)
+- Fatti post-autosync del container corrente: **EXTERNAL_ONLY** (report esecutore storico step 4 + seed Regola F)

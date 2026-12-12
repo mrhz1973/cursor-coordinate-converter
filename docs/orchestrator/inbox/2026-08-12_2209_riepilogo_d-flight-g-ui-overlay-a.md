@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # D-FLIGHT-G-UI-OVERLAY-A — implementazione + deploy + Automated Browser QA
 
 **Data:** 2026-08-12  
@@ -71,7 +73,7 @@ AUTOMATED BROWSER QA D-FLIGHT-G-UI-OVERLAY-A PASS
 
 `QA FINALE CHATGPT — PENDING`
 
-QA operatore: **non attestata** (Cursor non emette passaggi umani).
+QA operatore: **non attestata** (esecutore storico non emette passaggi umani).
 
 ## Non toccato
 

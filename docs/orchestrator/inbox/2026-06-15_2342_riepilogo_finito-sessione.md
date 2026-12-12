@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-06-15 23:42
 
 ## Tipo intervento
@@ -28,7 +30,7 @@ Chiusura **`finito`** — **metodo Blocco 0**: freeze SHA `mrhz1973/control-plan
 
 - **`coordinate_converter Claude.html`:** non modificato
 - **`docs/OPERATING_MEMORY.md`:** non modificato
-- **`.cursor/rules/**`:** non modificato
+- **`docs/method-rules/**`:** non modificato
 
 ## Prossimo passo
 

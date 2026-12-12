@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # `finito` sessione — Pass 5 Step B→E.2 versionati su `main`
 
-**Data:** 2026-05-01 (ora locale macchina Cursor al commit)
+**Data:** 2026-05-01 (ora locale macchina esecutore storico al commit)
 
 ## Commit principale (`finito` step 2)
 

@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo operativo — Range Rings **5A-ter** (resize/drag floating)
 
-**Timestamp nome file:** 2026-04-29 19:35 (locale Cursor).
+**Timestamp nome file:** 2026-04-29 19:35 (locale esecutore storico).
 
 ## Problema osservato
 

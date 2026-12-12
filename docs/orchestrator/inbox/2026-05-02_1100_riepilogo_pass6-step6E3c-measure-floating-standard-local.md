@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6E.3c — Misura floating standard (monolite solo locale)
 
 **Data:** 2026-05-02  
@@ -56,7 +58,7 @@
 - **Non toccati:** GPS (`requestGisMapCurrentLocation`, `_gisMapGpsFixTransient`, logica acquisizione), **`#convertModal`**, **`state.lastResult`**, **`state.mapWaypoints`**, **`state.favorites`**, **`state.savedTracks`**, schema persistenza / nessuna nuova chiave `localStorage`, OPSEC/geocoding/tile/IndexedDB, calcolo/geometrie/export Misura (solo contenitore + navigazione).
 - **Non implementato:** 6F.1 (Converti → waypoint), rimozione Preferiti da Waypoint, `finito`, commit monolite, `git add .`.
 
-## QA automatica (eseguita in Cursor)
+## QA automatica (eseguita nell’editor)
 
 - `git status --short`: atteso **`M coordinate_converter Claude.html`** (oltre a `docs/orchestrator/**` dopo commit).
 - `git diff --stat`: vedi shell sessione (~544 insertions, ~120 deletions sul monolite).

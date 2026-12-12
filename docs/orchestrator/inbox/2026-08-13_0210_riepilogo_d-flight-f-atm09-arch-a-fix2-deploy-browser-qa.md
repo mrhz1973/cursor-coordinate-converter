@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # D-FLIGHT-F-ATM09-ARCH-A-FIX2 — deploy + Automated Browser QA
 
 ## Trigger
@@ -53,7 +55,7 @@ Eseguito su URL live `?v=887d3219`:
 QA FINALE CHATGPT — PENDING
 ```
 
-Cursor **non** emette QA operatore. Attende attestazione:
+esecutore storico **non** emette QA operatore. Attende attestazione:
 
 ```text
 QA D-FLIGHT-F-ATM09-ARCH-A-FIX2 PASS operatore

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — D-FLIGHT-CDE implemented (pending QA operatore)
 
 **Blocco:** `D-FLIGHT-CDE`  
@@ -78,7 +80,7 @@ Prove (fixture sintetiche, zero rete helper/D-Flight):
 ## QA / prossimo passo
 
 - **QA operatore:** PENDING — gate **`QA FINALE CHATGPT — PENDING`**
-- Cursor **non** emette istruzioni QA umane (Regola D2)
+- esecutore storico **non** emette istruzioni QA umane (Regola D2)
 - Attesa attestazione: `QA D-FLIGHT-CDE PASS operatore` oppure FAIL
 - `finito` **non** eseguito in questo intervento (attesa QA; coda Regola H non nel prompt implement)
 

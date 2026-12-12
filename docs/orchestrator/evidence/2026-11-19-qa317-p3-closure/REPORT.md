@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build317 / P3 — QA operatore PASS, CLOSED
 
 Data registrazione: 19/11/2026 08:52:45 Europe/Rome.
@@ -25,7 +27,7 @@ Il PASS umano del 19 novembre 2026 chiude il gate residuo P3. È distinto dalla 
 
 Applicato METHOD-QA-PASS-AUTO-FINITO, OM §4 Regola H: attestazione esatta, review sostitutiva loggata, distribuzione tecnica verificata e Automated Browser QA PASS. **P3 CLOSED / QA operatore PASS.**
 
-Pass esclusivamente documentale: aggiornamento dello stato vivo FRONTIER e di questa ricevuta; contenitore autosync separato per latest, un solo inbox e LAST_CURSOR_REPORT secondo F3. Nessun nuovo runtime, deploy, riavvio di servizi o ripetizione di prove già consumate. Il monolite mantiene il blob qualificato sopra.
+Pass esclusivamente documentale: aggiornamento dello stato vivo FRONTIER e di questa ricevuta; contenitore autosync separato per latest, un solo inbox e EXECUTION_HISTORY secondo F3. Nessun nuovo runtime, deploy, riavvio di servizi o ripetizione di prove già consumate. Il monolite mantiene il blob qualificato sopra.
 
 ## Perimetro e prossimo residuo
 

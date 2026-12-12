@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Deploy Build 283 — esito tecnico
 
-**Deploy:** 11 novembre 2026, 03:09:05 Europe/Rome. **Esito file/servizio:** PASS. **Esecuzione:** GPT tramite TMAR Desktop Commander Win sull'AsusDesktop, SSH VPS; nessun Cursor/Codex.
+**Deploy:** 11 novembre 2026, 03:09:05 Europe/Rome. **Esito file/servizio:** PASS. **Esecuzione:** GPT tramite TMAR Desktop Commander Win sull'AsusDesktop, SSH VPS; nessun strumento esterno.
 
 | Identità | Valore |
 | --- | --- |

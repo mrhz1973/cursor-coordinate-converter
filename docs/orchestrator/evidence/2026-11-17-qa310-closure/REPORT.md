@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura Build310 — QA operatore PASS
 
 Data attestazione: 17 novembre 2026, Europe/Rome.
@@ -17,7 +19,7 @@ QA GIS-SAVED-TRACK-PROFILE-XY-A PASS operatore
 
 ## Esito Regola H
 
-CLOSED, chiusura solo documentale. FRONTIER / latest / inbox / LAST_CURSOR_REPORT aggiornati. Nessuna nuova versione HTML, nessun deploy o riavvio GIS per la chiusura. PASS operatore riferito solo al blocco Build310.
+CLOSED, chiusura solo documentale. FRONTIER / latest / inbox / EXECUTION_HISTORY aggiornati. Nessuna nuova versione HTML, nessun deploy o riavvio GIS per la chiusura. PASS operatore riferito solo al blocco Build310.
 
 ## NEXT backlog
 

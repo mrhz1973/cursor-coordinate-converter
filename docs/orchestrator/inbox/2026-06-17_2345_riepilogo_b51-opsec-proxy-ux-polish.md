@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # WU-0009B B5.1 — OPSEC strict / proxy discoverability UX polish
 
 **Data:** 2026-06-17  
@@ -23,7 +25,7 @@
 | `coordinate_converter Claude.html` | label, help-line, i18n, CSS |
 | `docs/OPERATING_MEMORY.md` | §7 nota B5.1 |
 | `docs/work-units/WU-0005-0009-roadmap.md` | B5.1 PASS tecnico; B6 QA pending |
-| `docs/runtime/LAST_CURSOR_REPORT.md` | nuova LATEST `150d6ac` |
+| `docs/runtime/EXECUTION_HISTORY.md` | nuova LATEST `150d6ac` |
 | `docs/orchestrator/latest.md` | sintesi |
 | questo inbox | riepilogo completo |
 
@@ -33,7 +35,7 @@
 | --- | --- |
 | `150d6ac` | feat(gis): improve OPSEC strict proxy discoverability (WU-0009B B5.1) |
 | `8475ff7` | docs: OM §7 — B5.1 OPSEC proxy UX polish PASS tecnico |
-| *(autosync)* | docs: orchestratore + LAST_CURSOR_REPORT — B5.1 OPSEC proxy UX polish |
+| *(autosync)* | docs: orchestratore + EXECUTION_HISTORY — B5.1 OPSEC proxy UX polish |
 
 ## Controlli eseguiti
 

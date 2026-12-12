@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # DOCS-AUTOMATED-BROWSER-QA-PREOP-A — riepilogo
 
 **Data:** 2026-08-11 ~22:05 Europe/Rome  
@@ -7,15 +9,15 @@
 
 ## Cosa è stato fatto
 
-Introdotto come default permanente il gate **AUTOMATED BROWSER QA PRE-OPERATORE** (`AUTOMATED-BROWSER-QA-PREOP`), eseguito da Cursor dopo deploy tecnico PASS e **prima** della QA finale ChatGPT/operatore.
+Introdotto come default permanente il gate **AUTOMATED BROWSER QA PRE-OPERATORE** (`AUTOMATED-BROWSER-QA-PREOP`), eseguito dallo strumento dell’epoca dopo deploy tecnico PASS e **prima** della QA finale ChatGPT/operatore.
 
 ## File modificati (commit task)
 
 - `docs/OPERATING_MEMORY.md` — §4 Regola D2bis + D2 aggiornata; sequenza runtime; template coda; §7 voce chiusura
 - `docs/QA-CHECKLIST.md` — principi tre gate; sezione Automated Browser QA; procedura/template ChatGPT; coda bundle
-- `docs/HANDOFF.md` — ruoli Cursor, disciplina QA, tabella PASS
-- `.cursor/rules/30-output-workflow.mdc` — post-deploy / tre gate / D2bis
-- `.cursor/rules/31-qa-single-message.mdc` — trigger ChatGPT dopo Automated Browser QA PASS/N/A
+- `docs/HANDOFF.md` — ruoli esecutore storico, disciplina QA, tabella PASS
+- `docs/method-rules/30-output-workflow.md` — post-deploy / tre gate / D2bis
+- `docs/method-rules/31-qa-single-message.md` — trigger ChatGPT dopo Automated Browser QA PASS/N/A
 
 ## Non toccati
 
@@ -30,7 +32,7 @@ Introdotto come default permanente il gate **AUTOMATED BROWSER QA PRE-OPERATORE*
 2. controlli tecnici  
 3. pubblicazione  
 4. deploy tecnico PASS  
-5. Automated Browser QA Cursor  
+5. Automated Browser QA esecutore storico
 6. solo se PASS/N/A → `QA FINALE CHATGPT — PENDING`  
 7. ChatGPT QA umana residua (`Dove:` / `Azione:` / `Risultato atteso:`)  
 8. operatore  
@@ -39,8 +41,8 @@ Introdotto come default permanente il gate **AUTOMATED BROWSER QA PRE-OPERATORE*
 
 ## Semantica attestazioni
 
-- `AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE` — Cursor  
-- `QA <BLOCK-ID> PASS operatore` — solo umano (Cursor non può emetterla)
+- `AUTOMATED BROWSER QA <BLOCK-ID> PASS|FAIL|NOT APPLICABLE` — esecutore storico
+- `QA <BLOCK-ID> PASS operatore` — solo umano (esecutore storico non può emetterla)
 
 ## QA
 

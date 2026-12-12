@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — P-VERTEX-MODAL-FIX2
 
 **Data:** 2026-06-26  
@@ -52,7 +54,7 @@ body.gis-mode dialog#polygonPanel.polygon-panel:not([open]) {
 ## Stato repo pre-autosync
 
 * Monolite **incluso** nel commit task `5449cb9` (già pushato).
-* Working tree pre-autosync: docs aggiornati (OM §7, WU, QA-CHECKLIST, LAST_CURSOR_REPORT).
+* Working tree pre-autosync: docs aggiornati (OM §7, WU, QA-CHECKLIST, EXECUTION_HISTORY).
 
 ## Non toccato
 

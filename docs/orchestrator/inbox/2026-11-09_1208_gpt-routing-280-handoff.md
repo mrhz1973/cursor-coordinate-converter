@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # RIEPILOGO — ripresa GPT e routing Build 280
 
-Data evidenza Git: `2026-11-09T12:08:11.664581+00:00`. Autore operativo: GPT. Il nome canonico `LAST_CURSOR_REPORT.md` non implica un'esecuzione Cursor: **Cursor e Codex non eseguiti**.
+Data evidenza Git: `2026-11-09T12:08:11.664581+00:00`. Autore operativo: GPT. Il nome canonico `EXECUTION_HISTORY.md` non implica un'esecuzione esecutore storico: **esecutore storico e Codex non eseguiti**.
 
 ## A. Header sintetico
 
@@ -12,7 +14,7 @@ Data evidenza Git: `2026-11-09T12:08:11.664581+00:00`. Autore operativo: GPT. Il
 | Runtime LIVE | Build 279, `GIS-CONVERT-VIEWPORT-A`, 11.082.679 byte, SHA-256 `bb6db0079ad5376e256191ef5a32c51b21c53fab8de653454c184d41f673f253` |
 | RUNTIME_CANDIDATE_SHA | `1e6c11cf0825d5c76dd06147cec2378f023a4c323ba4dfcdb623cdce2a57576a` |
 | Candidate build / blob / deploy | Build 280, 11.108.273 byte; blob Git non creato; staging Windows, non committato né distribuito |
-| Result Cursor | `NOT_RUN`; esecuzione e QA della ripresa effettuate da GPT |
+| Result esecutore storico | `NOT_RUN`; esecuzione e QA della ripresa effettuate da GPT |
 | Working tree al momento dell'evidenza Git | Pulito, prima della scrittura dei tre file autosync |
 | REMOTE_HEAD_AT_EVIDENCE_TIME | `b8da23141cc8a38cc32a1079139da43d675a5557` |
 | real_task_commit | `b8da23141cc8a38cc32a1079139da43d675a5557` — checkpoint documentale/evidenze già pushato |
@@ -27,7 +29,7 @@ FRONTIER è l'unica LIVE STATE. Questo file è EVIDENCE/HANDOFF. Il [rapporto co
 
 Il commit task `b8da23141cc8a38cc32a1079139da43d675a5557` ha aggiornato FRONTIER e pubblicato le evidenze della ripresa e il pacchetto infrastrutturale proposto. Il monolite canonico non è modificato. Il push diretto dall'ambiente cloud è fallito per assenza di credenziali; il medesimo commit è stato trasferito come Git bundle verificato e pubblicato usando Git Credential Manager già configurato sul PC, da un repository bare nuovo e isolato. Nessun force push e nessuna modifica ai checkout preesistenti. Un successivo `git fetch origin` e `git ls-remote` dal cloud hanno confermato il commit.
 
-Il contenitore corrente modifica esclusivamente `docs/orchestrator/latest.md`, `docs/orchestrator/inbox/2026-11-09_1208_gpt-routing-280-handoff.md` e `docs/runtime/LAST_CURSOR_REPORT.md`. Il suo esito commit/push è `EXTERNAL_ONLY`, senza commit ulteriore di autocitazione. Nessun commit runtime creato in questo pass.
+Il contenitore corrente modifica esclusivamente `docs/orchestrator/latest.md`, `docs/orchestrator/inbox/2026-11-09_1208_gpt-routing-280-handoff.md` e `docs/runtime/EXECUTION_HISTORY.md`. Il suo esito commit/push è `EXTERNAL_ONLY`, senza commit ulteriore di autocitazione. Nessun commit runtime creato in questo pass.
 
 ### Git status e diff stat
 
@@ -156,10 +158,10 @@ Dopo approvazione infra: controllare precondizioni/hash, applicare con registro 
 - `docs/orchestrator/evidence/2026-11-09-gpt-routing-280/runtime-scope.json`
 - `docs/orchestrator/evidence/2026-11-09-gpt-routing-280/syntax.json`
 
-### STATO FRESCO DA CURSOR — campi canonici, fonte GPT
+### STATO FRESCO DA esecutore storico — campi canonici, fonte GPT
 
 ```text
-Cursor: NOT_RUN
+esecutore storico: NOT_RUN
 origin/main HEAD al momento dell'evidenza: b8da23141cc8a38cc32a1079139da43d675a5557
 working tree prima dell'autosync: clean
 ultimo blocco PASS: QA scoped descritta sopra; blocco routing complessivo ancora aperto

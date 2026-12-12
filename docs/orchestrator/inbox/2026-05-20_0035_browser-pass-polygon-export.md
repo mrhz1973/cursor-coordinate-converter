@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Browser PASS — T1.1 Pass D Polygon Export GeoJSON/KML
 
 **Data:** 2026-05-20  
@@ -71,7 +73,7 @@ Questo record **non** modifica `coordinate_converter Claude.html` né altro runt
 ```markdown
 TASK: GIS — T1.1 Pass E — polygon polish/edit/delete
 Mode: CODE
-Preferred implementer: Cursor
+Preferred implementer: esecutore storico
 Effort: medium
 
 SESSION / REPO GUARD:

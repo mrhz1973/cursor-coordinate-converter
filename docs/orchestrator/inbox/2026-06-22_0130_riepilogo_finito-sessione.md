@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — B5.5Z-DELTA-A1 + B5.5Z PASS operatore end-to-end
 
 **Data:** 2026-06-22  
@@ -43,7 +45,7 @@ git status --short
 
 ## QA operatore
 
-- **Esito:** PASS attestato dall'operatore (non da Cursor)
+- **Esito:** PASS attestato dall'operatore (non dallo strumento dell’epoca)
 - **Copertura:** select zoom fino a `maxZoom`; entro-cap B5.5Z-3; oltre-cap segmentato tile-only; stima/egress/hard-stop; download sequenziale; cleanup/cancel; force-offline; regressione Mappe Offline
 
 ## Stato finale registrato

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura Build311 — QA PASS operatore
 
 Data attestazione: 18 novembre 2026 (Europe/Rome).
@@ -22,7 +24,7 @@ Ricevuta nella chat dopo deploy e Automated Browser QA della Build311. Non dedur
 ## Esito Regola H
 
 **CLOSED**, attestazione operatore acquisita e chiusura **soltanto documentale**.
-Registrare ricevuta, FRONTIER, autosync latest/inbox/LAST_CURSOR_REPORT e commit/push selettivo; sincronizzare HEAD documentale sul VPS senza nuovo restart. Nessuna modifica al monolite o nuova build; nessun nuovo deploy. Il runtime LIVE rimane Build311. Non ripetere QA tecnica o umana già conclusa.
+Registrare ricevuta, FRONTIER, autosync latest/inbox/EXECUTION_HISTORY e commit/push selettivo; sincronizzare HEAD documentale sul VPS senza nuovo restart. Nessuna modifica al monolite o nuova build; nessun nuovo deploy. Il runtime LIVE rimane Build311. Non ripetere QA tecnica o umana già conclusa.
 
 ## NEXT e limiti
 

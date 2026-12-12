@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — finito IMPL-A + WU-0017 CLOSED/PASS
 
 **Data:** 2026-08-16  
@@ -31,4 +33,4 @@
 
 ## Autosync
 
-Vedere commit successivo orchestrator + `docs/runtime/LAST_CURSOR_REPORT.md` (F3).
+Vedere commit successivo orchestrator + `docs/runtime/EXECUTION_HISTORY.md` (F3).

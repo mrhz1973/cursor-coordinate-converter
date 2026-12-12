@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — OM deploy VPS + chiusura QA B6.4/B6.1
 
 **Data:** 2026-06-20  
@@ -6,7 +8,7 @@
 
 ## Cosa è stato fatto
 
-1. **OM §4 — Sequenza blocco runtime GIS:** formalizzati i 6 passi (implement Cursor → QA locale opzionale → `finito`/push → deploy VPS pull+restart+smoke → QA operatore tailnet `:8000?v=<hash>` → registrazione OM §7). Nota chiave: push GitHub ≠ app aggiornata; `:8000` = clone VPS pullato. Riferimento `docs/runtime/VPS_DEPLOY_RUNTIME.md`.
+1. **OM §4 — Sequenza blocco runtime GIS:** formalizzati i 6 passi (implement esecutore storico → QA locale opzionale → `finito`/push → deploy VPS pull+restart+smoke → QA operatore tailnet `:8000?v=<hash>` → registrazione OM §7). Nota chiave: push GitHub ≠ app aggiornata; `:8000` = clone VPS pullato. Riferimento `docs/runtime/VPS_DEPLOY_RUNTIME.md`.
 2. **OM §7 B6.4 spokes/radiali:** QA operatore non più pending — **COPERTA da regressione B6.6B (2026-06-20)**; attestazione operatore «spokes/radiali B6.4 invariati» PASS.
 3. **OM §7 B6.1 creazione manuale (mega-bullet):** QA operatore **N/A — SUPERATO da B6.2** (flusso «Crea anelli» rimosso).
 4. **WU-0005-0009-roadmap:** allineamento minimo B6.1 e B6.4.

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Checkpoint — preferenza TMAR e stop del percorso hosted
 
 Rapporto: 2026-11-09T23:20:14.201040+01:00. Task pubblicato con verifica remota del publisher il 2026-11-09T22:19:16.212256Z.
@@ -18,4 +20,4 @@ Build 281 invariata, source commit 0c0f6785654dbba279774bb8569788088f0762e9, blo
 
 `real_task_commit = a3bc2b189d2ad4cc8dfe26fe5d71ab4f64b3bf62`; `current_report_container = PENDING_SELF_REFERENCE`; proprio push e HEAD finale `EXTERNAL_ONLY`.
 
-Autosync limitato a latest, questa nuova inbox e LAST_CURSOR_REPORT. Nessun commit aggiuntivo per citare il proprio hash o il proprio esito.
+Autosync limitato a latest, questa nuova inbox e EXECUTION_HISTORY. Nessun commit aggiuntivo per citare il proprio hash o il proprio esito.

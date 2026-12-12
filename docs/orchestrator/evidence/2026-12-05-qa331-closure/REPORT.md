@@ -1,10 +1,12 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build331 — QA operatore PASS / CLOSED
 
 Data: 05/12/2026. Attestazione esatta ricevuta dall'operatore nella chat corrente:
 
 > QA STORAGE-SESSION-GUARDS-A PASS operatore
 
-Regola H, DELICATO / STANDARD_RUNTIME_BUNDLE. Chiusura documentale da GPT tramite connettore GitHub; nessuna attribuzione a Cursor.
+Regola H, DELICATO / STANDARD_RUNTIME_BUNDLE. Chiusura documentale da GPT tramite connettore GitHub; nessuna attribuzione allo strumento dell’epoca.
 
 - Build331 STORAGE-SESSION-GUARDS-A, source 74bd8919e16787163fbcf609404dfe45bce2a801, integrazione/deploy 0ca945090eb3d8b546584473910e3ae44c6c91ac, blob 3cfa1ff1fe82ee12c415b9c8aed03b7688c760e1, SHA256 f9e7d3c150769f91cbaf98ad78de8d101d85e63bcb2a32a3fda0a3f404a0e84d, 11.375.447 byte; HTTP/HTTPS integrità PASS; Edge ABQA LIVE R3 24/24 PASS scoped; QA operatore PASS; CLOSED.
 - Riferimento deploy e ABQA: [rapporto LIVE](../2026-12-05-build331-live-release/REPORT.md). Candidato e review sostitutiva: [rapporto](../2026-12-04-storage-session-guards-331/REPORT.md). I primi due tentativi ABQA incompleti restano documentati. Review esterna post-hoc PENDING.

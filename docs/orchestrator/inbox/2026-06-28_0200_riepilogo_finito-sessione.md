@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito — METHOD-BUNDLING-DEFAULT codifica metodo
 
 **Data:** 2026-06-28  
@@ -15,8 +17,8 @@ Codificare definitivamente l'invariante **METHOD-BUNDLING-DEFAULT**: bundling di
 
 - `README.md` — regola #4 front-load AI boot (bundle-first)
 - `docs/OPERATING_MEMORY.md` — §4 Regola B aggiornata (gate a livello bundle) + **Regola G** (METHOD-BUNDLING-DEFAULT completa + checklist sostitutiva GPT)
-- `docs/HANDOFF.md` — gate bundle, disciplina Cursor, snapshot metodo vivo
-- `.cursor/rules/30-output-workflow.mdc` — sezione bundling default per Cursor
+- `docs/HANDOFF.md` — gate bundle, disciplina esecutore storico, snapshot metodo vivo
+- `docs/method-rules/30-output-workflow.md` — sezione bundling default per esecutore storico
 
 ## Contenuto codificato (sintesi)
 

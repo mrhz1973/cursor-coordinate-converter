@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # D-FLIGHT-H-AUTOLOAD-UX-A-FIX5 — REMOVE LIVE LEGEND DOM FROM SELFTEST
 
 **Gate:** `D-FLIGHT-H-AUTOLOAD-UX-A-FIX5 IMPLEMENTED — REVIEW GPT-SOSTITUTIVA REQUIRED`
@@ -87,4 +89,4 @@ Anomalie: CORS locale↔helper limita B/D su candidate non deployato; non blocca
 
 ## Monolite in autosync
 
-Incluso nel **commit task** `fb773c9`. Questo commit autosync: **solo** `docs/orchestrator/**` + `LAST_CURSOR_REPORT.md`.
+Incluso nel **commit task** `fb773c9`. Questo commit autosync: **solo** `docs/orchestrator/**` + `EXECUTION_HISTORY.md`.

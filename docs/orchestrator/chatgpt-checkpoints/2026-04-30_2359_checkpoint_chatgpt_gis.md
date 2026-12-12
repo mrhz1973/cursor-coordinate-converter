@@ -1,10 +1,12 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Checkpoint ChatGPT permanente — GOI GIS Tool
 
 **Data:** 2026-04-30 23:59  
 **Creato da:** ChatGPT su comando esplicito `checkpoint`  
 **Scopo:** memoria stabile per ChatGPT leggibile da GitHub con `aggio`.
 
-Questo file non sostituisce `docs/checkpoint.md`, non modifica il workflow Cursor e non deve essere considerato fonte primaria per implementazioni. Serve solo a ChatGPT per riprendere il contesto.
+Questo file non sostituisce `docs/checkpoint.md`, non modifica il workflow storico e non deve essere considerato fonte primaria per implementazioni. Serve solo a ChatGPT per riprendere il contesto.
 
 ---
 
@@ -22,7 +24,7 @@ Vincoli:
 - non modificare `docs/roadmap.md`;
 - non modificare `docs/checkpoint.md`;
 - non modificare `docs/session-geolocalizzazione-e-mappa.md`;
-- non modificare `.cursor/rules/`;
+- non modificare `docs/method-rules/`;
 - non modificare `docs/orchestrator/latest.md`, salvo richiesta esplicita.
 
 ---
@@ -35,7 +37,7 @@ L’ultimo stato letto con `aggio` indica che è stato pubblicato il piano:
 docs/orchestrator/inbox/2026-04-30_2345_plan_range-rings-ui-standardization.md
 ```
 
-Il piano è solo documentazione: il monolite non risulta modificato da quel piano. L’implementazione resta da fare in Cursor Agent.
+Il piano è solo documentazione: il monolite non risulta modificato da quel piano. L’implementazione resta da fare nell’editor Agent.
 
 Ultimo aggiornamento workflow noto:
 
@@ -67,8 +69,8 @@ Il piano è stato valutato da ChatGPT come approvabile con tre correzioni operat
 
 ## Decisioni già prese
 
-- I plan Cursor devono essere salvati su GitHub se devono essere letti da ChatGPT con `aggio`.
-- `finito` resta comando da usare in Cursor, non in ChatGPT.
+- I piani di sviluppo devono essere salvati su GitHub se devono essere letti da ChatGPT con `aggio`.
+- `finito` resta comando da usare nell’editor, non in ChatGPT.
 - ChatGPT non deve proporre commit manuali nel flusso normale.
 - Il checkpoint ChatGPT su GitHub è una memoria separata, destinata a ChatGPT.
 
@@ -84,12 +86,12 @@ Il piano è stato valutato da ChatGPT come approvabile con tre correzioni operat
 
 ## Prossimo passo consigliato
 
-Far implementare a Cursor il piano Range Rings UI Blocco 1, applicando le tre correzioni sopra.
+Far implementare allo strumento dell’epoca il piano Range Rings UI Blocco 1, applicando le tre correzioni sopra.
 
-Dopo Cursor, riportare a ChatGPT:
+Dopo la fase di sviluppo, riportare a ChatGPT:
 
 ```text
-Riepilogo Cursor:
+Riepilogo del lavoro:
 git status --short:
 git diff --stat:
 eventuali errori/test:

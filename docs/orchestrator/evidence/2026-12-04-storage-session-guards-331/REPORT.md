@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build331 — STORAGE-SESSION-GUARDS-A — candidato verificato, integrazione main
 
 Registrazione UTC 2026-12-04T05:28:38.483075+00:00. DELICATO / STANDARD_RUNTIME_BUNDLE. Base Build330 CLOSED 28a01be7a28ea9853d72d3de93dc25cd08b7a251; operatore ha autorizzato il proseguimento dopo la chiusura Build330.
@@ -15,7 +17,7 @@ Chrome ed Edge macOS, profili temporanei, file locale, rete pagina bloccata e of
 - Restrizioni locali attive: 2/2 preservazione e 2/2 reload; rete bloccata nel test. Zero eccezioni JS non gestite nei casi esaminati.
 
 ## REVIEW GPT-SOSTITUTIVA — PASS limitato al perimetro
-Reviewer esterno indipendente non disponibile nel pass; non attribuire review a Cursor o altro agente. Regola B, verifica diff e sorgente Git pin al commit remoto completo.
+Reviewer esterno indipendente non disponibile nel pass; non attribuire review allo strumento dell’epoca o altro agente. Regola B, verifica diff e sorgente Git pin al commit remoto completo.
 1. Storage/sanitizer: nessun nuovo campo persistito, nessun type-check esistente allentato; preflight rafforzato. Stessi percorsi di salvataggio e sanitizzazione esistenti, nessuna scrittura diretta alternativa. Rollback dei campi direttamente importati verificato con errore di quota e con archivi canonici sintetici. Roundtrip obbligatorio su traccia e poligono eseguito nei due browser attraverso i percorsi esistenti. PASS.
 2. Rete/OPSEC/offline: nessuna nuova chiamata o endpoint; rimosse assegnazioni delle sei impostazioni locali dall'importazione. Test sia con valori iniziali ordinari sia con offline e OPSEC attivi e tentativo di disattivazione tramite file. Preferenze restrittive preservate al reload; percorsi locali funzionanti in ambiente senza rete. PASS.
 3. Diff e integrità: cambiamenti limitati al perimetro, runtime singolo HTML invariato fuori dalle sezioni dichiarate, QA candidato PASS. Lifecycle modali e altri create-path non toccati. PASS.

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Workflow `finito`: riconciliazione orchestratore obbligatoria
 
 **Data:** 2026-04-30  
@@ -6,9 +8,9 @@
 
 ## Cosa è cambiato
 
-1. **`.cursor/rules/00-project-core.mdc`** — sezione **«Finito»**: dopo `git commit`/`git push` principale (step 2), nuovo **step 3** obbligatorio: aggiornare `docs/orchestrator/latest.md`, creare `docs/orchestrator/inbox/YYYY-MM-DD_HHMM_riepilogo_finito-sessione.md` con contenuto minimo prescritto (hash, push, `git status`, `git diff --stat`, file principali, monolite incluso o no, QA, prossimo passo), poi **step 4**: `git add` orchestratore, `git commit` dedicato, `git push`. Gestione fallimenti push (step 2 o 4) con inbox/`latest` che documentano esito parziale. Bypass editing rules esteso a `docs/orchestrator/latest.md` e `inbox/*_riepilogo_finito-sessione.md`.
+1. **`docs/method-rules/00-project-core.md`** — sezione **«Finito»**: dopo `git commit`/`git push` principale (step 2), nuovo **step 3** obbligatorio: aggiornare `docs/orchestrator/latest.md`, creare `docs/orchestrator/inbox/YYYY-MM-DD_HHMM_riepilogo_finito-sessione.md` con contenuto minimo prescritto (hash, push, `git status`, `git diff --stat`, file principali, monolite incluso o no, QA, prossimo passo), poi **step 4**: `git add` orchestratore, `git commit` dedicato, `git push`. Gestione fallimenti push (step 2 o 4) con inbox/`latest` che documentano esito parziale. Bypass editing rules esteso a `docs/orchestrator/latest.md` e `inbox/*_riepilogo_finito-sessione.md`.
 
-2. **`.cursor/rules/30-output-workflow.mdc`** — blocco *Confronto con chiusura ufficiale: `finito`*: richiamo esplicito alla riconciliazione orchestratore post-`finito`.
+2. **`docs/method-rules/30-output-workflow.md`** — blocco *Confronto con chiusura ufficiale: `finito`*: richiamo esplicito alla riconciliazione orchestratore post-`finito`.
 
 3. **`docs/orchestrator/chatgpt-checkpoint.md`** e **`docs/orchestrator/README.md`** — allineamento descrittivo per ChatGPT/team (stesso significato delle regole).
 

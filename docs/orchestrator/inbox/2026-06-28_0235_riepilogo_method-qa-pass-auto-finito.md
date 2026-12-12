@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # METHOD-QA-PASS-AUTO-FINITO — codifica regola auto-finito dopo QA PASS
 
 **Data:** 2026-06-28  
@@ -10,7 +12,7 @@ Codificata la regola **QA-PASS AUTO-INNESCA FINITO** (METHOD-QA-PASS-AUTO-FINITO
 
 - Nei prompt **bundle runtime**, la coda `finito` è **pre-autorizzata** nel prompt.
 - **Trigger:** riga esatta `QA <BLOCK-ID> PASS operatore`.
-- Cursor esegue **automaticamente** chiusura docs (OM §7, roadmap/WU, QA-CHECKLIST, HANDOFF se previsti), autosync orchestratore, commit/push, verifica HEAD = origin/main = ls-remote, workspace pulito.
+- esecutore storico esegue **automaticamente** chiusura docs (OM §7, roadmap/WU, QA-CHECKLIST, HANDOFF se previsti), autosync orchestratore, commit/push, verifica HEAD = origin/main = ls-remote, workspace pulito.
 - **Non** chiedere un secondo messaggio «finito» / «ora lancia finito» dopo QA PASS di bundle autorizzato.
 - La chiusura docs resta **obbligatoria**; saltarla = OM §7 stale = errore di metodo.
 - **Eccezioni** (no auto): read-only/diagnosi; review Claude pendente; review sostitutiva GPT non loggata; errori; scope drift; workspace sporco; deploy/smoke non PASS; prompt senza coda pre-autorizzata.
@@ -20,10 +22,10 @@ Codificata la regola **QA-PASS AUTO-INNESCA FINITO** (METHOD-QA-PASS-AUTO-FINITO
 | File | Modifica |
 | --- | --- |
 | `docs/OPERATING_MEMORY.md` | §4 Regola A aggiornata; **Regola H** nuova; Regola B/D aggiornate; template coda bundle |
-| `.cursor/rules/30-output-workflow.mdc` | Sezione METHOD-QA-PASS-AUTO-FINITO; QA minima → trigger auto-finito |
+| `docs/method-rules/30-output-workflow.md` | Sezione METHOD-QA-PASS-AUTO-FINITO; QA minima → trigger auto-finito |
 | `docs/QA-CHECKLIST.md` | Template coda prompt bundle canonico; nota post-QA PASS |
 | `README.md` | Bootloader regole #2 e #5 (auto-finito) |
-| `docs/HANDOFF.md` | Disciplina Cursor + metodo vivo |
+| `docs/HANDOFF.md` | Disciplina esecutore storico + metodo vivo |
 
 ## Monolite
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo Pass 3 — feature storiche, OPSEC strict, valutazione §4.8
 
 **Timestamp file:** `2026-05-01_0221` (da `date '+%Y-%m-%d_%H%M'` sul sistema al momento della creazione).
@@ -6,7 +8,7 @@
 
 - Aggiornato **`docs/PROJECT_notes.md`**: sezioni **OPSEC strict — definizione operativa** e **Valutazione roadmap §4.8**; §4 con marcature **`REMOVED 2026-04-24`** e distinzione attivo/storico; §7 DTG e OPSEC allineati; §5 backlog UI floating panels; nota su limiti sessione vs `watchPosition`.
 - Aggiornato **`docs/orchestrator/latest.md`** (Pass 3 + prossimo passo).
-- Rules **minime**: `.cursor/rules/20-domain-knowledge.mdc`, `.cursor/rules/99-known-state.mdc` — allineamento principio vs implementazione geocoding.
+- Rules **minime**: `docs/method-rules/20-domain-knowledge.md`, `docs/method-rules/99-known-state.md` — allineamento principio vs implementazione geocoding.
 - **Non modificati:** monolite, `docs/roadmap.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `00-project-core.mdc`, `10-html-architecture.mdc`.
 
 ## Feature marcate come rimosse / storiche
@@ -46,14 +48,14 @@
 - `docs/PROJECT_notes.md`
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/2026-05-01_0221_riepilogo_pass3-opsec-file-size.md`
-- `.cursor/rules/20-domain-knowledge.mdc`
-- `.cursor/rules/99-known-state.mdc`
+- `docs/method-rules/20-domain-knowledge.md`
+- `docs/method-rules/99-known-state.md`
 
 ## File non toccati
 
 - `coordinate_converter Claude.html`
 - `docs/roadmap.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`
-- `.cursor/rules/00-project-core.mdc`, `.cursor/rules/10-html-architecture.mdc`
+- `docs/method-rules/00-project-core.md`, `docs/method-rules/10-html-architecture.md`
 
 ## Limiti / incertezze
 

@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — P0 recupero qualificato sulle copie e portabilità GIS
 
-> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander. Implementazione e review delegate; nessun pass Cursor eseguito e nessun dispatch di un nuovo task Cursor.
+> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander. Implementazione e review delegate; nessun pass esecutore storico eseguito e nessun dispatch di un nuovo task esecutore storico.
 
 Redazione: 2026-11-21T23:32:27+01:00 (Europe/Rome). Prova Git acquisita dopo il push del task, prima di questo autosync.
 
@@ -15,7 +17,7 @@ Redazione: 2026-11-21T23:32:27+01:00 (Europe/Rome). Prova Git acquisita dopo il 
 | **Candidate FULL SHA** | Nessun nuovo candidato runtime. Candidato dati 2cbf48cea7f6baef931018185f031d244f56ba9223924f0cda567c0c983bf865, qualificato sulle copie e NON APPLICATO. |
 | **Build / ID / blob** | Build317 / aff215323c97a309cbd5c6c7e0c694d35dd45ad0 / 4578788467822123ea7ad7e929d3bdf0e262b1a8. |
 | **Deployed state** | Invariato nel perimetro del pass. |
-| **Result Cursor** | N/A — pass ChatGPT/TMAR. Un pilot sintetico, un roundtrip privato e una classificazione offline completati, exit0. |
+| **Result esecutore storico** | N/A — pass ChatGPT/TMAR. Un pilot sintetico, un roundtrip privato e una classificazione offline completati, exit0. |
 | **Product direction** | Portabilità Windows/macOS/browser desktop/mobile/iPad; lavoro mobile di compatibilità riaperto. Nessun PASS universale attribuito. |
 | **Working tree** | CLEAN al task pubblicato, prima del container autosync. |
 
@@ -188,7 +190,7 @@ docs/orchestrator/evidence/2026-11-21-edge-owned-roundtrip/roundtrip-runner.cjs
 
 ## HISTORY
 
-Base di questo pass e precedente report-container: `0e65851ab15441e65bebfbf4244d2ef9aa7f25c4`. La decisione A dell’operatore e il nuovo requisito di portabilità superano l’attesa A/B e la pausa mobile riportate in quel container. Task reale pubblicato: `d1dd339490a5c04067ccde7fa42d4f50a74bd488`. Il precedente [report-container](https://github.com/mrhz1973/cursor-coordinate-converter/blob/0e65851ab15441e65bebfbf4244d2ef9aa7f25c4/docs/runtime/LAST_CURSOR_REPORT.md) resta consultabile come storico.
+Base di questo pass e precedente report-container: `0e65851ab15441e65bebfbf4244d2ef9aa7f25c4`. La decisione A dell’operatore e il nuovo requisito di portabilità superano l’attesa A/B e la pausa mobile riportate in quel container. Task reale pubblicato: `d1dd339490a5c04067ccde7fa42d4f50a74bd488`. Il precedente [report-container](https://github.com/mrhz1973/cursor-coordinate-converter/tree/0e65851ab15441e65bebfbf4244d2ef9aa7f25c4/docs/runtime) resta consultabile come storico.
 
 ## LIMITI DEL REPORT
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — B6.4a-2 Range Rings panel full-height + build label
 
 **Data:** 2026-06-20  
@@ -52,7 +54,7 @@
 ## `git status --short` (post step 2, pre step 4)
 
 ```
-(vuoto dopo commit principale; step 4 aggiunge orchestrator + LAST_CURSOR_REPORT)
+(vuoto dopo commit principale; step 4 aggiunge orchestrator + EXECUTION_HISTORY)
 ```
 
 ## `git diff --stat` (post step 2)

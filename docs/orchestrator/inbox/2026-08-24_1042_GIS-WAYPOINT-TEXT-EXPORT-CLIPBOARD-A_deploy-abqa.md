@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # GIS-WAYPOINT-TEXT-EXPORT-CLIPBOARD-A — ROUTINE + deploy GIS + ABQA PASS
 
 **BLOCK-ID:** `GIS-WAYPOINT-TEXT-EXPORT-CLIPBOARD-A`  
@@ -35,4 +37,4 @@ Sblocco funzionale **limitato esclusivamente** a questo blocco.
 
 ## Gate
 
-**QA FINALE CHATGPT — PENDING** — Cursor non emette istruzioni QA umane.
+**QA FINALE CHATGPT — PENDING** — esecutore storico non emette istruzioni QA umane.

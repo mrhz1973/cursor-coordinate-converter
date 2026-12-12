@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-TEMPORAL-FILTER-UI-A-FIX3
 
 ## Trigger
@@ -24,7 +26,7 @@ WU-0014 **CLOSED / PASS**.
 - Helper: **0.1.3** invariato
 - Deploy tecnico: PASS (GIS-only; URL `?v=20b1b49`)
 - Automated Browser QA: PASS (casi 1–10, pre-operatore)
-- QA operatore: PASS — provenienza **operatore** (riga esatta in Cursor, 2026-08-14)
+- QA operatore: PASS — provenienza **operatore** (riga esatta nell’editor, 2026-08-14)
 - Diagnosi pre-PASS: filtro FUTURE non invertito (B+C); HTML Messaggio = `properties.note` escaped (leggibilità)
 
 ## Working tree pre-autosync

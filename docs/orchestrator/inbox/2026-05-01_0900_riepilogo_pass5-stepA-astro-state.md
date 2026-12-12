@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 5 — Step A: `state.astro` transient + `runAstroUI` da coordinate Astro con fallback `lastResult`
 
 **Data:** 2026-05-01  
@@ -20,7 +22,7 @@
 
 ## Cosa non è stato toccato
 
-- Markup sezione Astro (`#sec-astro`), `#astroPanel`, Range Rings, WMM/OLC/QR, blocco SunCalc vendored, OPSEC/geocoding/tiles, `syncOpsFieldsFromState` (solo `#astroDate` come prima), persistenza `localStorage` / nuove chiavi storage, `docs/PROJECT_notes.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/roadmap.md`, `.cursor/rules/*`.
+- Markup sezione Astro (`#sec-astro`), `#astroPanel`, Range Rings, WMM/OLC/QR, blocco SunCalc vendored, OPSEC/geocoding/tiles, `syncOpsFieldsFromState` (solo `#astroDate` come prima), persistenza `localStorage` / nuove chiavi storage, `docs/PROJECT_notes.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`, `docs/roadmap.md`, `docs/method-rules/*`.
 
 ## Conferme analisi (Task 1)
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # `finito` sessione — METHOD-QA-PASS-AUTO-FINITO
 
 **Data:** 2026-06-28  
@@ -8,7 +10,7 @@
 
 Blocco **METHOD-QA-PASS-AUTO-FINITO** già implementato e pubblicato in sessione precedente:
 - Task: `78ea6c9440943308d7588652167022f36a270352` — `docs(method): auto-run finito after bundle QA pass`
-- Autosync: `bacabef9b5c7cc756cf60d41e222afcadbb20cde` — orchestratore + LAST_CURSOR_REPORT
+- Autosync: `bacabef9b5c7cc756cf60d41e222afcadbb20cde` — orchestratore + EXECUTION_HISTORY
 
 Questo `finito` allinea OM §7, WU roadmap e HANDOFF seed alla chiusura formale sessione.
 
@@ -34,7 +36,7 @@ Push **`finito`** **riuscito** (`bacabef..11cdb1f main -> main`).
 
 ```
  M docs/orchestrator/latest.md
- M docs/runtime/LAST_CURSOR_REPORT.md
+ M docs/runtime/EXECUTION_HISTORY.md
 ?? docs/orchestrator/inbox/2026-06-28_0250_riepilogo_finito-sessione.md
 ```
 

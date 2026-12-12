@@ -357,7 +357,7 @@ Il bundle corregge il nome accessibile di Converti, l'evento Escape consumato du
 
 Prima del deploy: 9 casi e 123 check, più un controllo di scroll/Calcola (1 caso e 11 assert), tutti PASS sul candidato iniettato in Edge/Windows. Dopo il deploy: 3 documenti HTTPS nativi, 3 casi e 23 assert PASS, SHA verificato prima delle azioni; nessun HTML sostituito, nessun POST/routing/pageerror. Il browser Windows usa la CA locale ESET, distinta dalla verifica TLS effettuata sul VPS. I viewport mobili restano emulazioni, non prove Safari/iPhone fisico.
 
-Rimane un solo caso umano breve su Astro nel telefono dell'operatore. I tre casi routing già confermati non vanno ripetuti e non valgono come nuova attestazione della 281. Codex e Cursor non sono stati invocati; il passaggio GPT conserva stato ed evidenze nel repository. L'autosync finale segue F3 senza commit aggiuntivi per citare il proprio hash.
+Rimane un solo caso umano breve su Astro nel telefono dell'operatore. I tre casi routing già confermati non vanno ripetuti e non valgono come nuova attestazione della 281. agenti esterni non sono stati invocati; il passaggio GPT conserva stato ed evidenze nel repository. L'autosync finale segue F3 senza commit aggiuntivi per citare il proprio hash.
 
 ---
 
@@ -395,7 +395,7 @@ Il candidato iniziale 1e6c11cf… aveva superato 54 casi routing mock, 15 timeou
 
 Sul definitivo: sintassi 2/2, regressione selezione 8/8 con 9 salvataggi/reload/riaperture, aggiornamento Compare offline e QA reale di tutti i 7 profili con esattamente 7 POST PASS. Review GPT sostitutiva completa per composizione, nessun blocker di codice residuo. Dopo il deploy, Automated Browser QA sulla pagina effettivamente servita, senza sostituzione HTML: SHA verificato prima dei 2 POST del confronto MTB, selezione/salvataggio/riapertura e blocchi offline/OPSEC PASS. I tentativi iniziali falliti e i limiti dell'harness sono conservati separatamente, senza trasformarli in PASS.
 
-HTTP precedente e HTTPS restano disponibili e servono la stessa Build 280, ma hanno archivi browser separati. Nessuna migrazione automatica; le esportazioni esistenti non sono un backup completo. Nessun profilo utente reale aperto. Il test Safari/iPhone fisico e la plausibilità dei percorsi nel territorio restano alla QA operatore. Le conferme di Build precedenti non valgono come PASS della 280. Codex e Cursor non eseguiti; stato, evidenze e ripresa affidati al repository.
+HTTP precedente e HTTPS restano disponibili e servono la stessa Build 280, ma hanno archivi browser separati. Nessuna migrazione automatica; le esportazioni esistenti non sono un backup completo. Nessun profilo utente reale aperto. Il test Safari/iPhone fisico e la plausibilità dei percorsi nel territorio restano alla QA operatore. Le conferme di Build precedenti non valgono come PASS della 280. agenti esterni non eseguiti; stato, evidenze e ripresa affidati al repository.
 
 ---
 

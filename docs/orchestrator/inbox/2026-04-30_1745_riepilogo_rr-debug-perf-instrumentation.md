@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Strumentazione DEBUG Range Rings (performance)
 
 **Data:** 2026-04-30  
@@ -21,7 +23,7 @@
 
 ## QA / prossimo passo
 
-1. Hard refresh su localhost, aprire Range Rings, incollare in chat le righe console `[RR-DEBUG-PERF]` e/o verificare `.cursor/debug-bf0d51.log` dopo ingest.
+1. Hard refresh su localhost, aprire Range Rings, incollare in chat le righe console `[RR-DEBUG-PERF]` e/o verificare `debug-bf0d51.log` dopo ingest.
 2. Confermare ipotesi (overlay+vincenty vs lista+innerHTML vs `renderTileMap` durante open).
 3. Solo dopo evidenze: applicare max 3 patch ordinate per rischio.
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # 2026-08-11 20:30 — DOCS-DFLIGHT-WU-0013-OPEN-A — Apertura WU-0013 UAS-GEOZONE-DFLIGHT (docs-only)
 
 ## Tipologia intervento
@@ -13,7 +15,7 @@ Base di partenza: report discovery **`CARTO-DFLIGHT-DISCOVERY-A — DIAGNOSTIC C
 - **`docs/work-units/WU-0005-0009-roadmap.md`** — aggiunta sezione **"WU-0013 — UAS-GEOZONE-DFLIGHT"** subito dopo `CARTO-INDEX-FEDERATED-A`.
 - **`docs/OPERATING_MEMORY.md`** — aggiunta voce WU-0013 in §7 (stato vivo) + riga WU-0013 nella tabella §8 Work unit.
 - **`docs/orchestrator/latest.md`** — aggiornato "Ultimo aggiornamento" con apertura WU-0013 docs-only.
-- **`docs/runtime/LAST_CURSOR_REPORT.md`** — LATEST + HISTORY aggiornati (disciplina F3: container corrente `PENDING_SELF_REFERENCE`, HEAD finale `EXTERNAL_ONLY`).
+- **`docs/runtime/EXECUTION_HISTORY.md`** — LATEST + HISTORY aggiornati (disciplina F3: container corrente `PENDING_SELF_REFERENCE`, HEAD finale `EXTERNAL_ONLY`).
 
 ## File NON modificati
 
@@ -41,7 +43,7 @@ D-Flight è semanticamente un **layer operativo di spazio aereo UAS** (dataset v
 **`DFLIGHT-REAL-DATA-VALIDATE-A`** — diagnostic read-only, gate obbligatorio prima di qualsiasi runtime:
 
 - Operatore fornisce copia JSON reale IT in `C:\tmp\goi-carto-provider-next\dflight\` (uso ordinario portale D-Flight con credenziali BASE/PRO dell'operatore; nessuna condivisione credenziali; nessun login automatico).
-- Cursor: parsing diagnostico fuori repo; verifica variante V1/V2/V3; metriche reali (byte, SHA-256, count zone, primitive Polygon/Circle, vertici max/avg/median, bbox, distribuzione restriction/reason).
+- esecutore storico: parsing diagnostico fuori repo; verifica variante V1/V2/V3; metriche reali (byte, SHA-256, count zone, primitive Polygon/Circle, vertici max/avg/median, bbox, distribuzione restriction/reason).
 - Output: report diagnostico in `/tmp/NN-goi-gis-riepilogo.md` + inbox; nessun runtime; nessun commit dataset nel repo.
 
 ## Piano blocchi futuro (NON auto-aperti)
@@ -89,7 +91,7 @@ Nessun auto-start.
 
 ## Working tree (pre-autosync)
 
-`git status --short` post-scrittura docs (prima del commit autosync corrente): `EXTERNAL_ONLY` per la disciplina F3; lo stato finale post-autosync appartiene al report Cursor esterno + commit task `docs: open WU-0013 UAS-GEOZONE-DFLIGHT (docs-only)`.
+`git status --short` post-scrittura docs (prima del commit autosync corrente): `EXTERNAL_ONLY` per la disciplina F3; lo stato finale post-autosync appartiene al report esecutore storico esterno + commit task `docs: open WU-0013 UAS-GEOZONE-DFLIGHT (docs-only)`.
 
 ## Disciplina F3
 

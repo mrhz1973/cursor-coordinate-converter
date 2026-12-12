@@ -1,7 +1,9 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — TRACK-STYLE-A (+ FIX1 + FIX2)
 
 **Data:** 2026-07-21  
-**Trigger:** autorizzazione esplicita `finito` post «QA TRACK-STYLE-A PASS operatore» + deploy VPS PASS attestato fuori Cursor
+**Trigger:** autorizzazione esplicita `finito` post «QA TRACK-STYLE-A PASS operatore» + deploy VPS PASS attestato separatamente
 
 ## Commit task (step 2 — docs finito)
 
@@ -22,8 +24,8 @@
 
 ## Deploy / QA
 
-- Deploy VPS: **PASS** attestato operatore **fuori** sessione Cursor — `goi-gis-app.service` active/enabled; HTTP **200**; byte serviti **2655368**; SHA-256 servito **`952550ef…`**; contenuto coincidente con runtime approvato
-- **Deploy NON ripetuto** da Cursor in chiusura `finito`
+- Deploy VPS: **PASS** attestato operatore **fuori** sessione di sviluppo — `goi-gis-app.service` active/enabled; HTTP **200**; byte serviti **2655368**; SHA-256 servito **`952550ef…`**; contenuto coincidente con runtime approvato
+- **Deploy NON ripetuto** dallo strumento dell’epoca in chiusura `finito`
 - QA operatore: PASS — «QA TRACK-STYLE-A PASS operatore»
 - Autorizzazione: «AUTORIZZAZIONE ESPLICITA FINITO — TRACK-STYLE-A»
 
@@ -40,7 +42,7 @@
 - `docs/OPERATING_MEMORY.md` (§7)
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - `docs/HANDOFF.md`
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## Chiusure / backlog
 
@@ -55,5 +57,5 @@ Candidato **TRACK-BRUSH-A** (non aperto); **OFFLINE-DOWNLOAD-CONTROLS** backlog 
 ## Limiti
 
 - Docs-only in questo finito; nessun tocco monolite
-- Deploy VPS non ripetuto da Cursor (evidenze operatore usate)
+- Deploy VPS non ripetuto dallo strumento dell’epoca (evidenze operatore usate)
 - Autosync corrente: fatti post-push **EXTERNAL_ONLY** (omessi qui)

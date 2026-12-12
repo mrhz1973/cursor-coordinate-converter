@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # 2026-08-15 23:30 — D-FLIGHT-UX-COHERENCE-MASTER-VIS-A · REVIEW GPT-SOSTITUTIVA + deploy + Automated Browser QA
 
 ## Fatti stabili (pre-autosync, EXTERNAL_ONLY)
@@ -26,13 +28,13 @@
   - **I** regressioni: Aggiorna B3 OK; Apply pending-only separato; pan/zoom; pannello/scroll; legende D-Flight + ATM09; zero errori Console rilevanti nel probe.
   - **J** Selftest LIVE (pagina pulita post-reload `?v=c7d1734&r=selftest`): sync **332/332 PASS** (20 MVISA); async **348/348 PASS** (3 MVISA async + 11 OptB async). Nota: una prima run dopo stub ABQA era dirty (3 FAIL per fixture residuali) → reload → PASS pulito.
 - **RUNTIME LIVE = `c7d1734a488d59def2237fc42648f7c9020758bb` / build 196.**
-- QA operatore: **pending** — NON dichiarata PASS. Istruzioni QA umane: **non** emesse da Cursor (ChatGPT).
+- QA operatore: **pending** — NON dichiarata PASS. Istruzioni QA umane: **non** emesse dallo strumento dell’epoca (ChatGPT).
 
 ## Git
 
 - Pre-intervento: HEAD = origin/main = ls-remote = `fc4419dc2eef114710c2195d3a41a3de14e9078c`, status pulito (solo `_tmp_*` locali non tracciati).
 - Monolite **NON** modificato in questa fase (nessun commit runtime; nessun finding che richiedesse patch).
-- Questo autosync: solo memoria orchestratore (`docs/orchestrator/**`, OM/WU, `LAST_CURSOR_REPORT`), monolite escluso.
+- Questo autosync: solo memoria orchestratore (`docs/orchestrator/**`, OM/WU, `EXECUTION_HISTORY`), monolite escluso.
 
 ## Prossimo passo
 

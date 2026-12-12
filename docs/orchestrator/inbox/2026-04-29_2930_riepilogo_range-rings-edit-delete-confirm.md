@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Range Rings: conferma eliminazione, Modifica set, sposta centro (2026-04-29)
 
 ## Obiettivo
@@ -15,8 +17,8 @@ La logica `_rrPendingDelete` + `rrDeleteConfirm` esisteva già; è stata **raffo
 
 ## Standard «Modifica» (progetto)
 
-- **`.cursor/rules/10-html-architecture.mdc`**: nuovo §6 *Liste operative nei modal* (azione Modifica esplicita, conferme interne per delete, spostamento geometrico esplicito/annullabile).
-- **`.cursor/rules/00-project-core.mdc`**: richiamo breve a Modifica + conferme in-pannello.
+- **`docs/method-rules/10-html-architecture.md`**: nuovo §6 *Liste operative nei modal* (azione Modifica esplicita, conferme interne per delete, spostamento geometrico esplicito/annullabile).
+- **`docs/method-rules/00-project-core.md`**: richiamo breve a Modifica + conferme in-pannello.
 - **`docs/PROJECT_notes.md`**: nota sugli standard (notifiche interne, Modifica, conferme delete, geometria map-first esplicita).
 
 ## Applicato ai Range Rings (HTML)
@@ -36,7 +38,7 @@ Implementato **pick-to-move** (un clic sulla mappa aggiorna `center` del set in 
 ## File toccati
 
 - `coordinate_converter Claude.html`
-- `.cursor/rules/10-html-architecture.mdc`, `.cursor/rules/00-project-core.mdc`
+- `docs/method-rules/10-html-architecture.md`, `docs/method-rules/00-project-core.md`
 - `docs/PROJECT_notes.md`
 - `docs/orchestrator/latest.md`, questo file inbox
 

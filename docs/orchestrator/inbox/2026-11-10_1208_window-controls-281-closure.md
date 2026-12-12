@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # 2026-11-10 — Chiusura finestre 281 e pausa sviluppo telefono
 
 ## Attestazione esatta
@@ -20,8 +22,8 @@ Il gate successivo è la riproduzione UI desktop di Preferiti/D-Flight minimizza
 
 ## Scope e F3
 
-Commit sostanziale: esclusivamente FRONTIER e nuovo rapporto di chiusura, 2 file, 71 inserimenti e 7 rimozioni. Runtime Build 281, blob `3dcff61081a2f461f8841953986ced17b058eab1`, invariato. Nessun deploy, modifica VPS, roadmap generale, funzione o i18n. Esecuzione GPT, Codex e Cursor non invocati.
+Commit sostanziale: esclusivamente FRONTIER e nuovo rapporto di chiusura, 2 file, 71 inserimenti e 7 rimozioni. Runtime Build 281, blob `3dcff61081a2f461f8841953986ced17b058eab1`, invariato. Nessun deploy, modifica VPS, roadmap generale, funzione o i18n. Esecuzione GPT, agenti esterni non invocati.
 
-Autosync corrente: latest, questa unica inbox e LAST_CURSOR_REPORT A/B/C. `current_report_container = PENDING_SELF_REFERENCE`; proprio push, HEAD finale e PASS remoto `EXTERNAL_ONLY`. Nessun terzo commit di autocitazione.
+Autosync corrente: latest, questa unica inbox e EXECUTION_HISTORY A/B/C. `current_report_container = PENDING_SELF_REFERENCE`; proprio push, HEAD finale e PASS remoto `EXTERNAL_ONLY`. Nessun terzo commit di autocitazione.
 
-[Handoff completo](../../runtime/LAST_CURSOR_REPORT.md) · [LIVE STATE](../../FRONTIER.md).
+[Handoff completo](../../runtime/EXECUTION_HISTORY.md) · [LIVE STATE](../../FRONTIER.md).

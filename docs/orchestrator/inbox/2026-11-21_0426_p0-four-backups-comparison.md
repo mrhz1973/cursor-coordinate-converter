@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # P0 — acquisizione diretta, confronto e gate residuo
 
 Data: 21/11/2026 04:26 Europe/Rome
@@ -17,4 +19,4 @@ NEXT: Decisione sul trattamento dei dati HTTP distinti nelle copie confrontate; 
 
 Scope task sei file docs, runtime blob 4578788467822123ea7ad7e929d3bdf0e262b1a8 invariato, task pubblicato e verificato con working tree pulito. Autosync tre file; verifica finale esterna e nessun terzo commit.
 
-[Rapporto completo](../../runtime/LAST_CURSOR_REPORT.md) · [Dossier](../evidence/2026-11-19-http-origin-p0-inventory/REPORT.md) · [Confronto e qualificazione](../evidence/2026-11-19-http-origin-p0-inventory/origin-comparison.json) · [FRONTIER](../../FRONTIER.md).
+[Rapporto completo](../../runtime/EXECUTION_HISTORY.md) · [Dossier](../evidence/2026-11-19-http-origin-p0-inventory/REPORT.md) · [Confronto e qualificazione](../evidence/2026-11-19-http-origin-p0-inventory/origin-comparison.json) · [FRONTIER](../../FRONTIER.md).

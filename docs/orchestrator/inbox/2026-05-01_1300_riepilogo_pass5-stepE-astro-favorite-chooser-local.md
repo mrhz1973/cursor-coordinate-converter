@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 5 Step E — Astro favorite chooser (monolite solo locale)
 
 **Data:** 2026-05-01  
@@ -49,7 +51,7 @@
 
 ## Test browser
 
-**Non eseguiti** in ambiente Cursor (nessun browser automatizzato). Checklist manuale: aprire GIS → Astro → «Da favorito…» → colonne/sort/ricerca/Usa → Calcola; Esc su popover e dialog; verificare result/mapCenter/mapPick/waypoint e Range Rings.
+**Non eseguiti** in ambiente esecutore storico (nessun browser automatizzato). Checklist manuale: aprire GIS → Astro → «Da favorito…» → colonne/sort/ricerca/Usa → Calcola; Esc su popover e dialog; verificare result/mapCenter/mapPick/waypoint e Range Rings.
 
 ## Git / commit memoria
 

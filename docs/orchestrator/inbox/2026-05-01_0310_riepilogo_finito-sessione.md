@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` — sessione 2026-05-01 (Pass 4B SunCalc + memoria orchestratore)
 
 ## Commit principale (step 2 regola `finito`)
@@ -36,7 +38,7 @@ Nessun diff (albero pulito).
 ## QA
 
 - Commit/push principale eseguiti da terminale; hook non bypassati.
-- **Test browser:** non eseguiti in questa sessione Cursor (smoke Astro consigliato post-deploy).
+- **Test browser:** non eseguiti in questa sessione di sviluppo (smoke Astro consigliato post-deploy).
 
 ## Commit riconciliazione orchestratore (step 4 regola `finito`)
 

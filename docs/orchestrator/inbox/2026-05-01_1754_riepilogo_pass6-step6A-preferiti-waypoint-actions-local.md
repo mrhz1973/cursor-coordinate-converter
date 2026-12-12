@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 6 Step 6A — Preferiti (UI IT) + lista tabellare + azioni compatte; Waypoint azioni compatte (monolite locale)
 
 **Data:** 2026-05-01 (timestamp inbox `1754`)  
@@ -45,7 +47,7 @@
 
 ## Test browser
 
-**Non eseguiti** in ambiente Cursor (nessun browser avviato). Checklist manuale consigliata: tab Preferiti IT, tabella + colonne + icone + tooltip, rename/note/centra/carica/elimina, Waypoint modal icone, Astro picker favoriti, Range Rings, cambio lingua IT/EN/FR, console pulita, clamp E.3 ancora ok.
+**Non eseguiti** in ambiente esecutore storico (nessun browser avviato). Checklist manuale consigliata: tab Preferiti IT, tabella + colonne + icone + tooltip, rename/note/centra/carica/elimina, Waypoint modal icone, Astro picker favoriti, Range Rings, cambio lingua IT/EN/FR, console pulita, clamp E.3 ancora ok.
 
 ## Git / commit memoria
 

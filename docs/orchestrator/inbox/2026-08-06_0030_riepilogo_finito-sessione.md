@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — CARTO-UI-RESULTS-A (+ FIX1–FIX3)
 
 **Data:** 2026-08-06  
@@ -33,7 +35,7 @@ Pulito rispetto al monolite (`git status --short` vuoto dopo push task, prima di
 - FIX2: deploy tecnico PASS; QA non iniziata; review successivamente **revocata** (finding L10N: `t()` → chiavi grezze EN/FR)
 - FIX3: `cartoUiT` fallback IT scoped; superamento finding
 - Deploy GIS-only FIX3: **PASS tecnico** (solo `goi-gis-app`; HTTP 200; CMP_PASS)
-- QA operatore: «**QA CARTO-UI-RESULTS-A-FIX3 PASS operatore**» (provenienza: operatore via ChatGPT → Cursor)
+- QA operatore: «**QA CARTO-UI-RESULTS-A-FIX3 PASS operatore**» (provenienza: operatore via ChatGPT → esecutore storico)
 - URL: `http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=62d24eb`
 
 ## File principali nel commit task docs

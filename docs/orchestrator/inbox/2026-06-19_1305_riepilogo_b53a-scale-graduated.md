@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — WU-0009B B5.3a scala senza toggle + barre graduate
 
 **Data:** 2026-06-19  
@@ -65,4 +67,4 @@
 
 1. `feat(gis): remove scale m/km toggle; add graduated scale bars (B5.3a)` — monolite
 2. `docs: OM §7 — B5.3a scale graduated bars PASS tecnico` — OM + roadmap B5.4 backlog
-3. `docs: orchestratore + LAST_CURSOR_REPORT — B5.3a scale graduated bars` — autosync
+3. `docs: orchestratore + EXECUTION_HISTORY — B5.3a scale graduated bars` — autosync

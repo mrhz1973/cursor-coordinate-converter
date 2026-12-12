@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — D-FLIGHT-CDE CLOSED
 
 **Data:** 2026-08-12 ~01:54 Europe/Rome  
@@ -34,7 +36,7 @@ Chiusura ufficiale blocco **D-FLIGHT-CDE** (SVG overlay + Cataloghi toggle/legen
 - Deploy GIS-only: **PASS**
 - Automated Browser QA D-FLIGHT-CDE: **PASS** (fixture sintetiche; zero rete helper)
 - QA operatore: **PASS** — `QA D-FLIGHT-CDE PASS operatore`
-- Provenienza QA: operatore (Cursor / Regola H)
+- Provenienza QA: operatore (esecutore storico / Regola H)
 
 ## Helper VPS
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — MAP-TRANSPARENT-OVERLAY-STACK-A-FIX4
 
 **Data:** 2026-08-10  
@@ -13,7 +15,7 @@
 - SHA-256 LF: `50e9bedd3f6d5992546feac166d9a3c2d05ee44026b3c65ba30cda5831b5d1c3`
 - Display: `MAP-TRANSPARENT-OVERLAY-STACK-A-FIX4 · build 143`
 - Catena: `de8e053`(139)→`d42e3d2`(140)→`5aaa54b`(141)→`261fcdf`(142)→`a667f74`(143)
-- Deploy GIS-only: **presupposto dall’attestazione QA** (Cursor non ha ripetuto smoke/VPS in chiusura docs)
+- Deploy GIS-only: **presupposto dall’attestazione QA** (esecutore storico non ha ripetuto smoke/VPS in chiusura docs)
 
 ## Commit task (step 2 finito)
 
@@ -30,7 +32,7 @@
 ## QA
 
 - Attestazione: `QA MAP-TRANSPARENT-OVERLAY-STACK-A-FIX4 PASS operatore`
-- Provenienza: operatore (via flusso ChatGPT → Cursor)
+- Provenienza: operatore (via flusso ChatGPT → esecutore storico)
 - Ambiente atteso: VPS Tailscale `http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=a667f74`
 
 ## Stato WU / prossimo passo
@@ -42,4 +44,4 @@
 ## Limiti
 
 - Fatti del commit autosync corrente: EXTERNAL_ONLY
-- Deploy/smoke VPS non ri-verificati da Cursor in questa chiusura
+- Deploy/smoke VPS non ri-verificati dallo strumento dell’epoca in questa chiusura

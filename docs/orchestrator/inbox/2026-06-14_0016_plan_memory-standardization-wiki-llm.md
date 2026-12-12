@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # PIANO FINALE — Standardizzazione memoria GIS su modello “wiki-LLM” lean
 
 Data piano: 2026-06-13
@@ -21,7 +23,7 @@ L’obiettivo pratico è ridurre:
 * duplicazioni tra checkpoint, session log, latest e README;
 * consumo token;
 * rischio di usare fonti storiche come stato corrente;
-* ambiguità tra orchestratore ChatGPT e implementor Cursor.
+* ambiguità tra orchestratore ChatGPT e implementor esecutore storico.
 
 A regime, un agente deve leggere solo:
 
@@ -98,7 +100,7 @@ Struttura proposta:
 .
 ├── README.md
 ├── coordinate_converter Claude.html
-├── .cursor/
+├── docs/method-rules/
 │   └── rules/
 │       └── *.mdc
 └── docs/
@@ -213,9 +215,9 @@ Schema corretto:
 
 ## 3. Protocollo orchestratore minimo
 
-- ChatGPT e Cursor leggono README + OPERATING_MEMORY + WU corrente.
+- ChatGPT e esecutore storico leggono README + OPERATING_MEMORY + WU corrente.
 - Il flusso aggio aggiorna OPERATING_MEMORY/WU, non chatgpt-checkpoint.md.
-- Prompt Cursor: istruzioni esterne fuori, blocco operativo pulito dentro.
+- Prompt esecutore storico: istruzioni esterne fuori, blocco operativo pulito dentro.
 - Procedere per blocchi piccoli.
 - Non toccare aree non correlate.
 - Non usare finito salvo richiesta esplicita del workflow.
@@ -401,9 +403,9 @@ Avviso previsto:
 
 ---
 
-### 5.10 `.cursor/rules/*.mdc`
+### 5.10 `docs/method-rules/*.md`
 
-Ruolo target: regole esecutive Cursor.
+Ruolo target: regole esecutive esecutore storico.
 
 Azione:
 
@@ -512,7 +514,7 @@ Non aggiorna più come current-state:
 Punto B recepito:
 
 ```text
-Il nuovo read-set vale anche per il flusso aggio di ChatGPT, non solo per Cursor.
+Il nuovo read-set vale anche per il flusso aggio di ChatGPT, non solo per esecutore storico.
 Dopo il flip, aggio deve puntare a docs/OPERATING_MEMORY.md e alla WU corrente,
 non a docs/orchestrator/chatgpt-checkpoint.md.
 ```
@@ -524,7 +526,7 @@ non a docs/orchestrator/chatgpt-checkpoint.md.
 Dopo il flip:
 
 ```text
-finito = chiusura workflow Cursor secondo modello lean.
+finito = chiusura workflow storico secondo modello lean.
 ```
 
 Deve verificare:
@@ -650,13 +652,13 @@ Scopo:
 Micro-correzione B recepita.
 
 ```text
-docs(cursor): flip GIS memory read-set to wiki-LLM model
+docs(workflow): flip GIS memory read-set to wiki-LLM model
 ```
 
 File probabili:
 
 ```text
-.cursor/rules/*.mdc
+docs/method-rules/*.md
 docs/OPERATING_MEMORY.md
 docs/work-units/WU-0002-memory-standardization.md
 ```
@@ -664,7 +666,7 @@ docs/work-units/WU-0002-memory-standardization.md
 Questo commit deve riallineare:
 
 ```text
-- Cursor;
+- esecutore storico;
 - ChatGPT;
 - flusso aggio;
 - flusso finito;
@@ -675,7 +677,7 @@ Requisito esplicito:
 
 ```text
 Dopo il flip, il nuovo read-set README + OPERATING_MEMORY + WU corrente vale anche
-per il flusso aggio di ChatGPT, non solo per le rules Cursor.
+per il flusso aggio di ChatGPT, non solo per le rules esecutore storico.
 ```
 
 Verifica richiesta:
@@ -799,7 +801,7 @@ docs(memory): mark legacy memory files as historical
 
 Azioni:
 
-* aggiornare `.cursor/rules/*.mdc`;
+* aggiornare `docs/method-rules/*.md`;
 * dichiarare nuovo read-set;
 * ridefinire `aggio`;
 * ridefinire `finito`;
@@ -810,7 +812,7 @@ Azioni:
 Commit:
 
 ```text
-docs(cursor): flip GIS memory read-set to wiki-LLM model
+docs(workflow): flip GIS memory read-set to wiki-LLM model
 ```
 
 ---
@@ -893,7 +895,7 @@ autosync non autoritativo.
 
 ---
 
-### 13.5 `.cursor/rules`
+### 13.5 `docs/method-rules`
 
 Ratificato:
 
@@ -964,7 +966,7 @@ Mitigazione:
 * finestra di coesistenza chiusa al commit di flip;
 * `aggio` e `finito` ridefiniti.
 
-### Rischio 2 — ChatGPT e Cursor leggono fonti diverse
+### Rischio 2 — ChatGPT e esecutore storico leggono fonti diverse
 
 Mitigazione:
 
@@ -1011,7 +1013,7 @@ Questo piano non prevede:
 - modifiche systemd;
 - modifiche ACL/firewall;
 - uso di finito;
-- prompt Cursor in questo turno;
+- istruzioni di implementazione in questo turno;
 - salvataggio inbox in questo turno;
 - commit in questo turno.
 ```

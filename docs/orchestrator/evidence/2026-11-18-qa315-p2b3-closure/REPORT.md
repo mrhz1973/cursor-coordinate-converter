@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build315 / P2-B3 Aree offline — chiusura QA operatore
 
 Data: 18 novembre 2026 (Europe/Rome).
@@ -19,7 +21,7 @@ Il proprietario ha inviato questa stringa seguita dall'ordine: «vai avanti al p
 
 ## Chiusura
 
-P2-B3 CLOSED con PASS esatto; Regola H eseguita docs-only: FRONTIER, latest, inbox, LAST_CURSOR_REPORT, commit/push selettivo e sync VPS senza modifica runtime o restart. Resta Build315 LIVE.
+P2-B3 CLOSED con PASS esatto; Regola H eseguita docs-only: FRONTIER, latest, inbox, EXECUTION_HISTORY, commit/push selettivo e sync VPS senza modifica runtime o restart. Resta Build315 LIVE.
 
 ## NEXT (modifica esplicita scope QA)
 

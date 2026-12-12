@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` sessione — 2026-05-01
 
 ## Commit step 2 (chiusura ufficiale)
@@ -53,4 +55,4 @@ Verificato su repo post-`git push` del commit **`b4fd873`**.
 
 ## Note
 
-- **`docs/roadmap.md`**, **`.cursor/rules`**: non toccati nel commit `9a90fbc`.
+- **`docs/roadmap.md`**, **`docs/method-rules`**: non toccati nel commit `9a90fbc`.

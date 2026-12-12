@@ -389,63 +389,6 @@ http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=0c078ae
 **URL (storico):**
 http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=1f7c05f
 
-## Formato legacy — QA minima narrativa (storico; non procedura viva)
-
-> **Storico.** Prima di **QA-CHATGPT-3LINE-HANDOFF-PREF** (2026-08-02) il formato predefinito era la «QA minima narrativa» spesso emessa da Cursor. Il formato a tre etichette `Dove:` / `Azione:` / `Risultato atteso:` (**QA-CHATGPT-3LINE-HANDOFF-PREF**) è a sua volta **SUPERSEDED** (2026-08-13) da **`QA-HUMAN-SHORT-TARGETED`**. **Procedura viva = sezione «Procedura canonica ChatGPT — corta e mirata»** e OM §4 Regola D2. I template sotto restano solo come riferimento storico.
-
-Per **micro-fix UI** e blocchi di routine, lo **spirito** resta: breve, operativa, **in italiano**, limitata al blocco — ma l’**autore** è ChatGPT e il formato vivo è **corto e mirato** (`QA-HUMAN-SHORT-TARGETED`), non le tre etichette obbligatorie.
-
-**Non usare come formato ordinario:** tabelle; caselle `[ ]`; audit generale; percorsi UI con nomi tecnici non visibili.
-
-### Struttura canonica (storica — sostituita prima da Dove/Azione/Risultato atteso, poi da QA-HUMAN-SHORT-TARGETED)
-
-> Non usare come procedura viva. Vedi **Procedura canonica ChatGPT — corta e mirata**.
-
-1. **Apertura:** `Il deploy tecnico di <BLOCK-ID> è PASS:`
-2. **Elenco breve** dei fatti tecnici già verificati.
-3. **Frase storica:** `Ora serve solo la QA operatore minima, senza Cursor.`
-4. **Sezione `Apri:`** URL VPS.
-5. **Sezione `Poi:`** passaggi (storico intermedio: ogni passaggio = Dove/Azione/Risultato atteso).
-6. **Sezione `verifica che:`** esiti (storico).
-7. **Chiusura:** riga `QA <BLOCK-ID> PASS operatore` da riportare in Cursor.
-
-### Esempio generico (template)
-
-```
-Il deploy tecnico di <BLOCK-ID> è PASS:
-
-- VPS aggiornata a <deploy-sha>;
-- runtime <runtime-sha> servito correttamente;
-- servizio attivo;
-- HTTP 200;
-- byte-match e SHA-256 match;
-- componenti fuori scope non toccati;
-- repository pulito.
-
-Ora serve solo la QA operatore minima, senza Cursor.
-
-Apri:
-
-http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=<runtime-short-sha>
-
-Poi:
-
-- <azione operatore 1>;
-- <azione operatore 2>;
-
-verifica che:
-
-- <esito specifico 1>;
-- <esito specifico 2>;
-- l'app resti utilizzabile.
-
-Riportami:
-
-QA <BLOCK-ID> PASS operatore
-
-oppure il messaggio esatto dell'errore e il punto in cui si verifica.
-```
-
 ## Come innescare il rifiuto canonico del poligono per la QA
 
 Nota operativa per **innescare volontariamente** il rifiuto in creazione poligono durante la QA. Non descrive un uso comune dell'app: serve a verificare i contratti **P5-B1**, **P5-B1-FIX**, **P5-B2-F** e blocchi futuri sullo stesso percorso (`polygonFinishDraw` → `gisFeatureAdd` → sanitizer).

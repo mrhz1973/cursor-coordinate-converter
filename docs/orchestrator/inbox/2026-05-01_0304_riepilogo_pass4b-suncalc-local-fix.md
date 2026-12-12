@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Pass 4B: fix runtime Astro dopo split SunCalc (monolite solo locale)
 
 **Timestamp:** 2026-05-01_0304  
@@ -41,7 +43,7 @@ Atteso: ` M "coordinate_converter Claude.html"` e nessun altro file modificato p
 - **`coordinate_converter Claude.html`:** modificato **solo in locale**; **NON incluso** nel commit/push della memoria orchestratore di questo intervento.
 - **Motivo esclusione:** richiesta esplicita workflow — pubblicazione memoria obbligatoria **senza** versionare il monolite nello stesso commit.
 
-## File toccati da questo intervento Cursor
+## File toccati da questo intervento esecutore storico
 
 - `coordinate_converter Claude.html` (fix).
 - `docs/orchestrator/latest.md` (sintesi).
@@ -50,7 +52,7 @@ Atteso: ` M "coordinate_converter Claude.html"` e nessun altro file modificato p
 ## File non toccati
 
 - `docs/*` escluso orchestratore sopra.
-- `.cursor/rules/*`.
+- `docs/method-rules/*`.
 - Altri path non elencati.
 
 ## Prossimo passo consigliato

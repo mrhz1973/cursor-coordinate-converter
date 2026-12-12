@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — GIS-PANEL-DOCK-MGR-AUDIT-A (candidato G)
 
 **Data:** 2026-08-16  
@@ -29,5 +31,5 @@
 ## File
 
 - WU-0021 (nuovo)
-- FRONTIER, OM §7.2–7.3, roadmap G, latest, questo inbox, LAST_CURSOR_REPORT
+- FRONTIER, OM §7.2–7.3, roadmap G, latest, questo inbox, EXECUTION_HISTORY
 - Monolite: **escluso**

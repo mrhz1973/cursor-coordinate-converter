@@ -1,3 +1,5 @@
+> Historical request. For the current workflow see [README AI-BOOT](../../README.md).
+
 # Request — Classification markings on exports
 
 Date: 2026-05-27
@@ -37,7 +39,7 @@ Preferred first step:
 
 This commit should trigger workflow 42.
 Codex CLI should inspect the request and classify risk.
-Cursor should be used for implementation only if Codex recommends a small safe implementation.
+Implementation was conditional on a small, safe change.
 
 ## Result
 

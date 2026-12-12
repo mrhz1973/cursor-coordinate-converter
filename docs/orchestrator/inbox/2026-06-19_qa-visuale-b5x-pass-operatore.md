@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Attestazione QA visuale bundlata B5.x — PASS operatore
 
 **Data:** 2026-06-19  
@@ -17,7 +19,7 @@ Dopo deploy VPS di B5.3b (`fec53ca`), l'operatore ha completato la QA visuale bu
 - **Smoke HTTP:** PASS — `Content-Length: 2107749`
 - **URL testato:** `http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=fec53ca`
 - **Esito:** `QA visuale bundlata B5.1+B5.2+B5.3b: PASS operatore`
-- **Attestazione:** operatore umano — **non** eseguita/attestata da AI/Cursor
+- **Attestazione:** operatore umano — **non** eseguita/attestata da AI/esecutore storico
 
 ## Copertura QA
 
@@ -48,7 +50,7 @@ Dopo deploy VPS di B5.3b (`fec53ca`), l'operatore ha completato la QA visuale bu
 ## File modificati (docs-only)
 
 - `docs/OPERATING_MEMORY.md` §7
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 - `docs/orchestrator/latest.md`
 - `docs/work-units/WU-0005-0009-roadmap.md`
 - questo inbox

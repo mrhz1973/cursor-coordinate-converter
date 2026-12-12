@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — DOCS-LEAN-README-HANDOFF-A
 
 **Data:** 2026-08-13 ~22:05 (locale)  
@@ -23,8 +25,8 @@
 - `README.md`
 - `docs/HANDOFF.md`
 - `docs/OPERATING_MEMORY.md` (§4 F/I + §7.2 registrazione chiusura; §7.1 gate runtime non convertito)
-- `.cursor/rules/00-project-core.mdc`
-- `.cursor/rules/30-output-workflow.mdc`
+- `docs/method-rules/00-project-core.md`
+- `docs/method-rules/30-output-workflow.md`
 
 ## Esclusi
 

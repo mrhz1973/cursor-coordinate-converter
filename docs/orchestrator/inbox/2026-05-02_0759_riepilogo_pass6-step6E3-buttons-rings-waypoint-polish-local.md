@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Pass 6 Step 6E.3 (Range Rings minimizza + Waypoint active + toolbar/mappa)
 
 **Data:** 2026-05-02  
@@ -51,7 +53,7 @@ Nella colonna **`.tile-map .tile-ctrls`**: **`tile-size`** (half/full), **`tile-
 
 ## Test browser
 
-**Non eseguiti** in Cursor. Checklist: Task 7 del prompt utente.
+**Non eseguiti** nell’editor. Checklist: Task 7 del prompt utente.
 
 ## Non implementato
 

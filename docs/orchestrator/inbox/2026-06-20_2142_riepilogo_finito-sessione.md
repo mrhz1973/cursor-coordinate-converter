@@ -1,12 +1,14 @@
-# Riepilogo finito sessione — LAST_CURSOR_REPORT backfill B5.5A-1
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
+# Riepilogo finito sessione — EXECUTION_HISTORY backfill B5.5A-1
 
 **Data:** 2026-06-20  
 **Trigger:** `finito`  
-**Commit principale:** `0a550e9` — `docs: LAST_CURSOR_REPORT — backfill finito B5.5A-1 autosync self-reference`
+**Commit principale:** `0a550e9` — `docs: EXECUTION_HISTORY — backfill finito B5.5A-1 autosync self-reference`
 
 ## Cosa è stato fatto
 
-- Backfill `PENDING_SELF_REFERENCE` → `ba342604dacbf0b365005cf07a723c500561fef3` in `docs/runtime/LAST_CURSOR_REPORT.md`.
+- Backfill `PENDING_SELF_REFERENCE` → `ba342604dacbf0b365005cf07a723c500561fef3` in `docs/runtime/EXECUTION_HISTORY.md`.
 - Campi aggiornati: `autosync_commit` (LATEST) + riga HISTORY `a9cb078` (`orchestrator ba34260`).
 - Blocco **solo documentale**; OM §7 e WU roadmap già aggiornati in `a9cb078` (invariati).
 
@@ -17,7 +19,7 @@
 
 ## File modificati (commit principale)
 
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 ## Monolite
 

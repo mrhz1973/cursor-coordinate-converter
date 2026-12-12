@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — P0 catalogo browser e decisione sul confine di fiducia
 
-> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander. Review delegate su codice/metadati; nessun pass Cursor eseguito e nessun dispatch di un nuovo task Cursor.
+> Report del pass; FRONTIER rimane l’unica LIVE STATE. Esecutore effettivo: ChatGPT tramite TMAR Desktop Commander. Review delegate su codice/metadati; nessun pass esecutore storico eseguito e nessun dispatch di un nuovo task esecutore storico.
 
 Redazione: 2026-11-21T22:42:44+01:00 (Europe/Rome). Prova Git acquisita dopo il push del task, prima di questo autosync.
 
@@ -15,7 +17,7 @@ Redazione: 2026-11-21T22:42:44+01:00 (Europe/Rome). Prova Git acquisita dopo il 
 | **Candidate FULL SHA** | Nessun nuovo candidato runtime. Candidato dati 2cbf48cea7f6baef931018185f031d244f56ba9223924f0cda567c0c983bf865, PREPARED_NOT_APPLIED. |
 | **Build / ID / blob** | Build317 / aff215323c97a309cbd5c6c7e0c694d35dd45ad0 / 4578788467822123ea7ad7e929d3bdf0e262b1a8. |
 | **Deployed state** | Invariato nel perimetro del pass. |
-| **Result Cursor** | N/A — pass eseguito da ChatGPT/TMAR; due osservazioni native complete, nessun PASS GIS/isolamento. |
+| **Result esecutore storico** | N/A — pass eseguito da ChatGPT/TMAR; due osservazioni native complete, nessun PASS GIS/isolamento. |
 | **Working tree** | CLEAN al task pubblicato, prima del container autosync. |
 
 ### Identità SHA non autoreferenziali
@@ -141,7 +143,7 @@ Fonti consultate il **21 novembre 2026**; righe riferite al testo web acquisito.
 
 Un errore di quoting JS/PowerShell si è verificato **prima dell’esecuzione dello strumento**, senza azione nativa; è stato corretto usando `Environment.NewLine`. Il prerequisito resta datato 20:58 UTC. Nessuna di queste correzioni costituisce QA o qualificazione dell’isolamento.
 
-### STATO FRESCO DA CURSOR — etichetta del contratto, esecutore effettivo ChatGPT/TMAR
+### STATO FRESCO DA esecutore storico — etichetta del contratto, esecutore effettivo ChatGPT/TMAR
 
 ```text
 origin/main HEAD al pre-container: 2ab7df4426f1b1cd7358193edca1c0a6d22a1f4d

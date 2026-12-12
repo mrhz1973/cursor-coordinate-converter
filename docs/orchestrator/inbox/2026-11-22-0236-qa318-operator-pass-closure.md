@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — Build318 QA operatore PASS, blocco CLOSED
 
 > Report del pass. `docs/FRONTIER.md` è l’unica LIVE STATE; questo documento registra la chiusura e le relative evidenze.
@@ -20,7 +22,7 @@ Redazione ed evidenza Git pre-container: **2026-11-22T02:36:23+01:00** (Europe/R
 | Deployed state | PASS già acquisito; nessun nuovo deploy in questo pass. |
 | Automated QA | Candidato 6/6 e LIVE HTTPS 3/3 PASS già acquisiti; nessuna ripetizione. |
 | Human QA | PASS esplicito dell’operatore, 22/11/2026. Dispositivo/browser non specificati. |
-| Result Cursor | N/A — chiusura eseguita da ChatGPT con TMAR Desktop Commander; Cursor non lanciato. |
+| Result esecutore storico | N/A — chiusura eseguita da ChatGPT con TMAR Desktop Commander; esecutore storico non lanciato. |
 | Working tree | CLEAN a `4cb6ce186022b4e6ae2de0840a0eade674de84e5` prima del presente container. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED; prerequisiti tecnici mancanti, nessuna nuova autorizzazione richiesta. |
 
@@ -78,7 +80,7 @@ Il refresh minimo ha confermato `origin/main` a `98b527d9a97fd428b93d3a4d37a3139
 
 Il task aggiorna soltanto FRONTIER e la ricevuta dedicata, conservando byte-identico lo storico precedente. Nessun aggiornamento aggiuntivo a OM §7.2, roadmap, QA-CHECKLIST o HANDOFF è richiesto dal gate corrente. Non sono stati ripetuti sviluppo, test o deploy; il monolite conserva blob, dimensione e SHA256 della versione318.
 
-Il commit documentale operativo è già pubblicato e verificato prima di questo container. L’autosync aggiorna `LAST_CURSOR_REPORT.md`, `latest.md` e una sola nuova inbox con contenuto identico. La pubblicazione usa la copia Git posseduta dalla sessione e controlli di parent/tree/commit e blob runtime, senza force-push.
+Il commit documentale operativo è già pubblicato e verificato prima di questo container. L’autosync aggiorna `EXECUTION_HISTORY.md`, `latest.md` e una sola nuova inbox con contenuto identico. La pubblicazione usa la copia Git posseduta dalla sessione e controlli di parent/tree/commit e blob runtime, senza force-push.
 
 ### NEXT effettivo e lavori residui
 

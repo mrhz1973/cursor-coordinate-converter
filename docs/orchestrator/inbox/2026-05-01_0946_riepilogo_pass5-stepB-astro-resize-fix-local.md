@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — fix resize `#astroPanel` (monolite **solo locale**)
 
 **Timestamp:** 2026-05-01_0946
@@ -25,7 +27,7 @@ Gli handle `.gis-panel-resize-handle` sono `position:absolute` con hit area 22×
 
 ## Test browser
 
-- **Non eseguiti** da Cursor in questa sessione. **Checklist utente** (dopo pull locale / apertura file):
+- **Non eseguiti** dallo strumento dell’epoca in questa sessione. **Checklist utente** (dopo pull locale / apertura file):
   1. GIS → Strumenti → Astro → ridimensionare da **almeno due angoli**; clamp parziale; drag; Calcola result/mapCenter; Esc; verificare **Range Rings** ancora ridimensionabile.
 
 ## Commit memoria

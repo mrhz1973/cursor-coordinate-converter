@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # DOCS-QA-HUMAN-SHORT-TARGETED-A
 
 Data: 2026-08-13 (~02:38 +02)  
@@ -20,11 +22,11 @@ Rendere permanente il formato QA operatore **corta e mirata** (`QA-HUMAN-SHORT-T
 ## File modificati (task)
 
 1. `docs/OPERATING_MEMORY.md` — Regola D2 + sequenza §4 punto 7
-2. `docs/QA-CHECKLIST.md` — Principi, procedura, template, legacy pointer, footer Cursor
+2. `docs/QA-CHECKLIST.md` — Principi, procedura, template, legacy pointer, footer esecutore storico
 3. `README.md` — boot AI punto 7 (richiamo breve)
 4. `docs/HANDOFF.md` — bullet vivo + tabella CLOSED/SUPERSEDED
-5. `.cursor/rules/31-qa-single-message.mdc` — formato vivo SHORT-TARGETED
-6. `.cursor/rules/30-output-workflow.mdc` — sezione QA post-deploy punto 5
+5. `docs/method-rules/31-qa-single-message.md` — formato vivo SHORT-TARGETED
+6. `docs/method-rules/30-output-workflow.md` — sezione QA post-deploy punto 5
 
 ## Nuova regola (sintesi)
 

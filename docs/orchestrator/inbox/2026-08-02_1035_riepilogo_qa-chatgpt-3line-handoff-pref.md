@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — QA-CHATGPT-3LINE-HANDOFF-PREF (docs-only)
 
 **Data:** 2026-08-02  
@@ -12,8 +14,8 @@
 ## Cosa è stato fatto
 
 1. OM §4: Regola D aggiornata (superseded nel formato); **Regola D2** prevalente (QA ChatGPT a tre righe).
-2. Sequenza runtime + template coda bundle: Cursor non emette QA; gate `QA FINALE CHATGPT — PENDING`.
-3. `docs/QA-CHECKLIST.md`: procedura canonica Dove/Azione/Risultato atteso; template ChatGPT; istruzioni Cursor post-deploy; coda bundle allineata.
+2. Sequenza runtime + template coda bundle: esecutore storico non emette QA; gate `QA FINALE CHATGPT — PENDING`.
+3. `docs/QA-CHECKLIST.md`: procedura canonica Dove/Azione/Risultato atteso; template ChatGPT; istruzioni esecutore storico post-deploy; coda bundle allineata.
 4. `docs/HANDOFF.md`: ruoli / disciplina / PASS aggiornati.
 5. Roadmap: nota metodologica D2 + prossimo ordine.
 6. OM §7: voce **QA-CHATGPT-3LINE-HANDOFF-PREF CLOSED / PASS docs-only**.
@@ -39,4 +41,4 @@
 ## Limiti
 
 - Fatti del commit autosync corrente: **EXTERNAL_ONLY**
-- `.cursor/rules` (es. 30-output-workflow) possono ancora citare «QA minima narrativa» da Cursor — backlog di allineamento rules non in questo blocco
+- `docs/method-rules` (es. 30-output-workflow) possono ancora citare «QA minima narrativa» dallo strumento dell’epoca — backlog di allineamento rules non in questo blocco

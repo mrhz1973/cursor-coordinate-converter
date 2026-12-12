@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # WU-0009B B5.2 — mobile viewport containment iPhone
 
 **Data:** 2026-06-18  
@@ -25,7 +27,7 @@
 | --- | --- |
 | `32418de` | feat(gis): contain mobile viewport for iPhone layout (B5.2) |
 | `8856f31` | docs: OM §7 — B5.2 mobile viewport PASS tecnico |
-| *(autosync)* | docs: orchestratore + LAST_CURSOR_REPORT — B5.2 mobile viewport |
+| *(autosync)* | docs: orchestratore + EXECUTION_HISTORY — B5.2 mobile viewport |
 
 ## Controlli
 

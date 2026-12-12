@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build338 — preflight rifiutato dal gate scope helper
 
 Data UTC registrazione: 2026-12-11T07:12:52+00:00. GPS-REC-HUD-A. Pass di rilascio autorizzato, arrestato prima del deploy. Nessuna modifica del runtime o dei privilegi.
@@ -29,19 +31,19 @@ Nessuna ricevuta TMAR_GIS_PREFLIGHT_PASS; deploy NON richiesto. Exit code numeri
 Confronto locale fra i due tree esatti (fetch shallow della base): 156 path complessivi; 14 incompatibili con predicati tipo/path, 142 conformi a questi due predicati (non significa preflight PASS). La migrazione documentale precedente ha introdotto questi path. L'helper non accetta le cancellazioni né le modifiche root. Elenco:
 
 ```text
-D	.cursor/rules/00-project-core.mdc
-D	.cursor/rules/10-html-architecture.mdc
-D	.cursor/rules/20-domain-knowledge.mdc
-D	.cursor/rules/30-output-workflow.mdc
-D	.cursor/rules/31-qa-single-message.mdc
-D	.cursor/rules/32-l10n-en-fr-freeze.mdc
-D	.cursor/rules/32-qa-human-no-opsec.mdc
-D	.cursor/rules/99-known-state.mdc
-D	Cursor.code-workspace
+D	docs/method-rules/00-project-core.md
+D	docs/method-rules/10-html-architecture.md
+D	docs/method-rules/20-domain-knowledge.md
+D	docs/method-rules/30-output-workflow.md
+D	docs/method-rules/31-qa-single-message.md
+D	docs/method-rules/32-l10n-en-fr-freeze.md
+D	docs/method-rules/32-qa-human-no-opsec.md
+D	docs/method-rules/99-known-state.md
+D	TMAR-GIS.code-workspace
 M	LLMS.md
 M	README.md
 A	TMAR-GIS.code-workspace
-D	docs/runtime/LAST_CURSOR_REPORT.template.md
+D	docs/runtime/LAST_EXECUTION_REPORT.template.md
 M	repomix.config.json
 ```
 

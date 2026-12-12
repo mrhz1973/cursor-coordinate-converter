@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — docs/HANDOFF.md method A
 
 **Data:** 2026-06-27  
@@ -20,7 +22,7 @@
 
 ## Contenuto HANDOFF
 
-Regola stato, read-set, precedenza fonti, ruoli GPT/Claude/Cursor, disciplina Cursor, gate Ramo A/B, deploy GIS-only, PASS, snapshot stato fresco, backlog UX/cleanup build display.
+Regola stato, read-set, precedenza fonti, ruoli GPT/Claude/esecutore storico, disciplina esecutore storico, gate Ramo A/B, deploy GIS-only, PASS, snapshot stato fresco, backlog UX/cleanup build display.
 
 ## Prossimo ordine operativo
 

@@ -1,6 +1,10 @@
+# Archivio dei rapporti di esecuzione
+
+> Raccolta storica. Per lo stato corrente consultare [FRONTIER](../FRONTIER.md). Per il rapporto più recente consultare [LAST_EXECUTION_REPORT](LAST_EXECUTION_REPORT.md).
+
 # Build335 — LIVE / ABQA PASS / QA operatore PENDING
 
-> Autosync GPT, non attestazione Cursor. FRONTIER prevale.
+> Autosync GPT, esecuzione diretta. FRONTIER prevale.
 
 06/12/2026. Source 91b534ac3bd17903aaa5805667ff608d044352e4; deploy ea7118b44c6775e338e3e1684326a2c10264b1a3; SHA256 8a674292336cf6ea581ec0fa689d3a63a54058c9fb3acb897ccf030ce5d9f5fa. Candidate 58/58 PASS, review GPT-sostitutiva PASS scoped, preflight/deploy PASS, backup Build334, ABQA HTTPS Mac 16/16 PASS con due hash completi. Sensori sintetici; nessun PASS operatore o hardware implicito. [Report](../orchestrator/evidence/2026-12-06-recorder-build335/LIVE-REPORT.md). NEXT QA operatore. Review esterna post-hoc e trasporto intermittente aperti.
 
@@ -8,16 +12,16 @@
 
 # Build331 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta GPT.
 
 Data: 05/12/2026. Attestazione esatta ricevuta dall'operatore nella chat corrente:
 
 > QA STORAGE-SESSION-GUARDS-A PASS operatore
 
-Regola H, DELICATO / STANDARD_RUNTIME_BUNDLE. Chiusura documentale da GPT tramite connettore GitHub; nessuna attribuzione a Cursor.
+Regola H, DELICATO / STANDARD_RUNTIME_BUNDLE. Chiusura documentale da GPT tramite connettore GitHub; nessuna attribuzione allo strumento dell’epoca.
 
 - Build331 STORAGE-SESSION-GUARDS-A, source 74bd8919e16787163fbcf609404dfe45bce2a801, integrazione/deploy 0ca945090eb3d8b546584473910e3ae44c6c91ac, blob 3cfa1ff1fe82ee12c415b9c8aed03b7688c760e1, SHA256 f9e7d3c150769f91cbaf98ad78de8d101d85e63bcb2a32a3fda0a3f404a0e84d, 11.375.447 byte; HTTP/HTTPS integrità PASS; Edge ABQA LIVE R3 24/24 PASS scoped; QA operatore PASS; CLOSED.
-- Riferimento deploy e ABQA: [rapporto LIVE](../2026-12-05-build331-live-release/REPORT.md). Candidato e review sostitutiva: [rapporto](../2026-12-04-storage-session-guards-331/REPORT.md). I primi due tentativi ABQA incompleti restano documentati. Review esterna post-hoc PENDING.
+- Riferimento deploy e ABQA: [rapporto LIVE](../orchestrator/evidence/2026-12-05-build331-live-release/REPORT.md). Candidato e review sostitutiva: [rapporto](../orchestrator/evidence/2026-12-04-storage-session-guards-331/REPORT.md). I primi due tentativi ABQA incompleti restano documentati. Review esterna post-hoc PENDING.
 - Verifica diretta da Windows prima della chiusura: HEAD remota documentale 9c32b587a4eee27e393cba4d6f90aae84fe1bede; HEAD del checkout VPS 0ca945090eb3d8b546584473910e3ae44c6c91ac; hash del runtime corrispondente e servizio active. Differenza tra HEAD documentale e checkout VPS prevista dalla chiusura docs-only, nessuna mutazione del runtime.
 - Il PASS umano è circoscritto al blocco; dispositivo, browser e ora della prova non comunicati. Non attesta interoperabilità universale, accuratezza DTM, provider cartografici, altri blocchi o archivi operativi.
 - Chiusura esclusivamente documentale: nessun nuovo deploy, riavvio, modifica di privilegi, proxy, storage o dati personali.
@@ -30,7 +34,7 @@ NEXT: Audit mirato HTTPS cartografie esistenti Google Satellite e Bing Satellite
 
 # Build330 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta GPT.
 
 # Build330 — QA operatore PASS / CLOSED
 
@@ -38,7 +42,7 @@ Attestazione esplicita ricevuta il 04/12/2026 (Asia/Amman); registrazione UTC 20
 
 > QA UI-SETTINGS-A11Y-A PASS operatore
 
-CLOSED / QA_OPERATORE_PASS. Regola H, ROUTINE / STANDARD_RUNTIME_BUNDLE. Chiusura documentale effettuata da GPT tramite TMAR Desktop Commander Mac; nessuna attestazione Cursor inventata.
+CLOSED / QA_OPERATORE_PASS. Regola H, ROUTINE / STANDARD_RUNTIME_BUNDLE. Chiusura documentale effettuata da GPT tramite TMAR Desktop Commander Mac; nessuna attestazione esecutore storico inventata.
 
 - Runtime Build330 UI-SETTINGS-A11Y-A, source 0a7667825d63b69c2dfa1e0114bace53586e3fe9, integrazione/deploy 7495c79ccec83cc5f63f20a253d902a393494562, blob 4984cbc3a1894f3d440f142e1597ad663bbea32b, SHA256 9f9c81581367f7e0f62fa607175f9f69e59decded80216b97e5686cf8d2c2ef0, 11.374.100 byte.
 - Deploy attestato da output operatore, byte HTTP/HTTPS 200 verificati direttamente. Backup Build329 /var/backups/goi-gis-runtime/prebuild330-MuUoMq riportato PASS dall'operatore.
@@ -54,7 +58,7 @@ NEXT: preparare il bundle DELICATO di manutenzione storage/sessione dalle patch 
 
 # Build329 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build329 — QA operatore PASS / CLOSED
 
@@ -64,7 +68,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-track-new-unified-329/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-track-new-unified-329/REPORT.md).
 - Review GPT sostitutiva 63/63 PASS; esterna post-hoc PENDING. Candidato R2 116/116, ABQA HTTPS LIVE116/116 PASS. R1 115/116 con difetto di contenimento a 320px risolto prima del deploy.
 - Fixture sintetiche e viewport emulati; motori di routing non modificati, nessun itinerario calcolato o servizio reale contattato. Device/browser/orario esatto della prova umana non specificati.
 - Runtime Build329 source 6f50e0c4a7495172b31ff35adc481fecbdf57266, blob e0e337d86e97b56d6514a5cc963173b37b9920a7, SHA256 2d5371cbd446424a0db98d0d907631b651e964c181ffa2d7ca8d02f43e7c52b2, 11.374.056 byte.
@@ -72,13 +76,13 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 NEXT: BLOCKED_PREREQUISITES: P1/P2/P3/P4 CLOSED. P0 autorizzato non applicato: sorgente archivio effettivo da identificare, backup completo verificato e inventario istanze scriventi; DTM 5/10m ground truth HOLD. Nessuna nuova Build330 candidata. Resto Oggetti GIS FROZEN / maintenance-only. Non riaprire blocchi gia chiusi.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa329-closure/evidence.json).
 
 ---
 
 # Build329 — deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build329 — DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -91,7 +95,7 @@ UTC 2026-11-24T15:47:50.051Z. TRACK-NEW-MODE-UNIFIED-A; DELICATO / STANDARD_RUNT
 - Nessun calcolo di itinerari o contatto reale con servizi esterni; provider, rete/OPSEC, storage e motori invariati. Dati sintetici, richieste secondarie bloccate; nessuna certificazione universale o di device fisici.
 - Ricevuta LIVE cca9a887b0ad740eb829f1f9a707a8e604a44dad280be4e4e568ed6432cbdbd9; driver 66cdaff19b7b7ebb66f6a3b868aedd9ec1401974a8d8810c8db719a50fa8c97c.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=2d5371cb) - [Evidenza](evidence.json) - [Review](review.json) - [Contratto](../2026-11-24-track-new-unified-contract/CONTRACT.md).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=2d5371cb) - [Evidenza](../orchestrator/evidence/2026-11-24-track-new-unified-329/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-track-new-unified-329/review.json) - [Contratto](../orchestrator/evidence/2026-11-24-track-new-unified-contract/CONTRACT.md).
 
 NEXT: QA operatore TRACK-NEW-MODE-UNIFIED-A prima della Regola H. P0 non applicato; DTM HOLD; resto Oggetti GIS FROZEN.
 
@@ -99,7 +103,7 @@ NEXT: QA operatore TRACK-NEW-MODE-UNIFIED-A prima della Regola H. P0 non applica
 
 # Build329 — review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build329 — REVIEW GPT-SOSTITUTIVA PASS
 
@@ -110,7 +114,7 @@ Blocco TRACK-NEW-MODE-UNIFIED-A, DELICATO / STANDARD_RUNTIME_BUNDLE; source 6f50
 - Unico menu quattro voci; dispatch handler preesistenti, etichette IT/EN/FR, mouse/touch/tastiera, Esc, click esterno, fit menu. Protezione bozza e brush mantenuta. I planner sono bloccati durante brush attivo e disabilitati in non-GIS.
 - Apertura planner soltanto; nessun calcolo o contatto reale con servizi. Gate rete, motori, coordinate, schema, storage, P0 e DTM invariati. Fixture sintetiche, nessuna certificazione universale o fisica.
 
-[Contratto](../2026-11-24-track-new-unified-contract/CONTRACT.md) - [Review](review.json).
+[Contratto](../orchestrator/evidence/2026-11-24-track-new-unified-contract/CONTRACT.md) - [Review](../orchestrator/evidence/2026-11-24-track-new-unified-329/review.json).
 
 NEXT: deploy GIS-only, backup e ABQA HTTPS LIVE; QA operatore.
 
@@ -118,7 +122,7 @@ NEXT: deploy GIS-only, backup e ABQA HTTPS LIVE; QA operatore.
 
 # Build328 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build328 — QA operatore PASS / CLOSED
 
@@ -128,7 +132,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-polygon-preset-328/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-polygon-preset-328/REPORT.md).
 - Review GPT sostitutiva 55/55 PASS; esterna post-hoc PENDING. Candidato168/168, ABQA HTTPS LIVE168/168 PASS.
 - Forme orientate in proiezione Web Mercator, non geodetiche. Fixture sintetiche e viewport emulati; nessuna certificazione universale. Device/browser/orario esatto della prova umana non specificati.
 - Runtime Build328 source e5149b18868ce84807ce7ae9bbffd68c7142ff5b, blob 81482a17cfd4bd5a9672a48b261b7395b08260cf, SHA256 d75946314623e7d14ad1edf6a119160b0286e2a56b0a0155cf6fa751bd5139f2, 11.374.036 byte.
@@ -136,13 +140,13 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 NEXT: DECISION_REQUIRED: P4 Menu Nuova traccia rimane SOLO FUTURO, riapertura solo con autorizzazione esplicita. P0 autorizzato non applicato: identificazione archivio sorgente, backup verificato e inventario istanze scriventi ancora necessari. DTM ground truth HOLD. Nessuna Build329 aperta; resto Oggetti GIS FROZEN / maintenance-only.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa328-closure/evidence.json).
 
 ---
 
 # Build328 — deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build328 — DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -155,7 +159,7 @@ UTC 2026-11-24T07:06:46.029Z. GIS-POLYGON-PRESET-SHAPES-A; DELICATO / STANDARD_R
 - Forme regolari nella proiezione Web Mercator, non geodetiche. Attraversamento antimeridiano e geometrie fuori proiezione non supportati. Nessuna certificazione di precisione sul terreno, device fisici o compatibilita universale. Resto Oggetti GIS FROZEN. Nessun dato operatore letto o modificato.
 - Ricevuta LIVE beb050bb638247a07404ef4a419dbf32f7021f694e3f3fa3499e31969062f2d6; driver 36ec205e92bb35457274b912624b35699ff0240d09917008cad7e5f5f5ac1bb4.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=d7594631) - [Evidenza](evidence.json) - [Review](review.json) - [Contratto](../2026-11-24-polygon-preset-contract/CONTRACT.md).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=d7594631) - [Evidenza](../orchestrator/evidence/2026-11-24-polygon-preset-328/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-polygon-preset-328/review.json) - [Contratto](../orchestrator/evidence/2026-11-24-polygon-preset-contract/CONTRACT.md).
 
 NEXT: QA operatore GIS-POLYGON-PRESET-SHAPES-A prima della Regola H. P0 non applicato; DTM HOLD; P4 FUTURO.
 
@@ -163,7 +167,7 @@ NEXT: QA operatore GIS-POLYGON-PRESET-SHAPES-A prima della Regola H. P0 non appl
 
 # Build328 — review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build328 — REVIEW GPT-SOSTITUTIVA PASS
 
@@ -175,7 +179,7 @@ Blocco GIS-POLYGON-PRESET-SHAPES-A, DELICATO / STANDARD_RUNTIME_BUNDLE; source e
 - Canonico gisFeatureAdd, sanitizer sette decimali, stato mapWaypoints, storage/export e ciclo edit preservati. Save/reload/export classificazione verificati con fixture sintetiche. No GPS, rete, OPSEC, provider o archivio operatore modificati.
 - Non qualificati attraversamento antimeridiano, forma polare, precisione sul terreno, tutti browser o device fisici. Resto Oggetti GIS FROZEN.
 
-[Contratto](../2026-11-24-polygon-preset-contract/CONTRACT.md) - [Review](review.json).
+[Contratto](../orchestrator/evidence/2026-11-24-polygon-preset-contract/CONTRACT.md) - [Review](../orchestrator/evidence/2026-11-24-polygon-preset-328/review.json).
 
 NEXT: deploy GIS-only con backup, ABQA HTTPS LIVE e QA operatore.
 
@@ -183,7 +187,7 @@ NEXT: deploy GIS-only con backup, ABQA HTTPS LIVE e QA operatore.
 
 # Build327 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build327 — QA operatore PASS / CLOSED
 
@@ -193,7 +197,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-waypoint-lifecycle-327/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-waypoint-lifecycle-327/REPORT.md).
 - Review GPT sostitutiva 40/40 PASS; esterna post-hoc PENDING. Candidato90/90, ABQA HTTPS LIVE90/90 PASS.
 - Fixture sintetiche e viewport emulati; device/browser/orario esatto del collaudo umano non specificati.
 - Runtime Build327 source c2676056cb828ba6f96aa0a3bb8c484417c6ecb9, blob 2abebd508f151436e82d3d3c4592a0f60271b117, SHA256 2b9e3c354f8179b0aabeb16b65abc8bc03604fc98ec2bf3bcd56c6b6a917ab3d, 11.363.953 byte.
@@ -209,13 +213,13 @@ Nel perimetro delle righe Map UX esaminate gli interventi eleggibili risultano c
 
 NEXT: DECISION_REQUIRED: residui MAP UX verificati chiusi; nuove forme poligoni congelate, P4 SOLO FUTURO, P0 necessita identificazione archivio/backup/inventario istanze scriventi, DTM ground truth HOLD. Nessuna nuova build autorizzata da inventare. Non riaprire WU-0021 o altri blocchi chiusi.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa327-closure/evidence.json).
 
 ---
 
 # Build327 — deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build327 — DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -223,12 +227,12 @@ UTC 2026-11-24T06:39:59.065Z. GIS-WAYPOINT-COORD-UX-A; DELICATO / STANDARD_RUNTI
 
 - Runtime c2676056cb828ba6f96aa0a3bb8c484417c6ecb9; blob 2abebd508f151436e82d3d3c4592a0f60271b117; SHA256 2b9e3c354f8179b0aabeb16b65abc8bc03604fc98ec2bf3bcd56c6b6a917ab3d; 11.363.953 byte.
 - Deploy GIS-only: VPS checkout 8e92a1798d68cafb8a97d081eb801dbcccbf296d, backup Build326 /var/backups/goi-gis-runtime/prebuild327-I63fo3cP, goi-gis-app active. Primo HTTP rifiutato durante avvio; retry HTTP200/HTTPS200 e byte/SHA esatti.
-- Review GPT sostitutiva 40/40 PASS; [review](REVIEW.md). Review AI indipendente post-hoc PENDING. Candidato R4 90/90 PASS.
+- Review GPT sostitutiva 40/40 PASS; [review](../orchestrator/evidence/2026-11-24-waypoint-lifecycle-327/REVIEW.md). Review AI indipendente post-hoc PENDING. Candidato R4 90/90 PASS.
 - ABQA HTTPS LIVE90/90 PASS su desktop1440/tablet768/phone390/phone320 emulati: map pick e pan, guard click-self GIS, X/Esc, bozza e conferma scarto, minimize/restore, modal non-GIS. Coordinate, storage e dati canonici invariati.
 - Baseline FAIL riprodotto con evento sintetico sul contenitore, non con ogni click reale segnalato. R1-R3 FAIL conservati nella review; driver R4 rispetta precedenza Esc e usa DD per fixture clean. Nessuna certificazione universale o device fisici.
 - Ricevuta LIVE 291154f1af5eee94a0fb070c3cd40eb562220bd81cf117f47eb6867ee57dc9aa; driver 2770990c6795e8dab33288eb18047ce51a6ca58cc2182e9e5019cb3f4a2122bf.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=2b9e3c35) - [Evidenza](evidence.json) - [Review](review.json).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=2b9e3c35) - [Evidenza](../orchestrator/evidence/2026-11-24-waypoint-lifecycle-327/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-waypoint-lifecycle-327/review.json).
 
 NEXT: QA operatore GIS-WAYPOINT-COORD-UX-A prima della chiusura Regola H. P0 non applicato; DTM HOLD; P4 FUTURO.
 
@@ -236,7 +240,7 @@ NEXT: QA operatore GIS-WAYPOINT-COORD-UX-A prima della chiusura Regola H. P0 non
 
 # Build327 — review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build327 — REVIEW GPT-SOSTITUTIVA PASS
 
@@ -247,7 +251,7 @@ Blocco GIS-WAYPOINT-COORD-UX-A, DELICATO / STANDARD_RUNTIME_BUNDLE; source c2676
 - Clic e pan reali su mappa, bozza preservata, X/Esc e conferma annullamento/scarto, minimize/restore. Non-GIS showModal e backdrop conservati nel fixture isolato. Funzioni canoniche coordinate, storage e waypoint, lifecycle open/close, rete e OPSEC invariati.
 - Edge viewport emulati desktop1440/tablet768/phone390/320; nessuna certificazione universale o di device fisici. Nessun dato operatore letto.
 
-[Review](review.json).
+[Review](../orchestrator/evidence/2026-11-24-waypoint-lifecycle-327/review.json).
 
 NEXT: deploy GIS-only, ABQA HTTPS LIVE, QA operatore.
 
@@ -255,7 +259,7 @@ NEXT: deploy GIS-only, ABQA HTTPS LIVE, QA operatore.
 
 # Build326 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build326 — QA operatore PASS / CLOSED
 
@@ -265,7 +269,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura solo documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-polygon-waypoint-326/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-polygon-waypoint-326/REPORT.md).
 - Review GPT sostitutiva 36/36 PASS; esterna post-hoc PENDING. Candidato88/88, ABQA HTTPS LIVE88/88 PASS.
 - Fixture sintetiche, viewport Edge emulati; nessuna qualifica universale. Device/browser/orario esatto del test umano non specificati.
 - Runtime Build326 source 4d6ad9acebca9b55c54f8d43002b9a06b9351649, blob 3ca15ede15344b191a7d42c7c059c808b2f86b1e, SHA256 d0ac176347f521938c86ef0d4de62228174f54e428988ffeee497cf1c2ce3333, 11.363.821 byte.
@@ -273,13 +277,13 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 NEXT: GIS-WAYPOINT-COORD-UX-A separato. Non rifare baseline coordinate. P0 non applicato, DTM HOLD, P4 FUTURO.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa326-closure/evidence.json).
 
 ---
 
 # Build326 — deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build326 — DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -287,12 +291,12 @@ UTC 2026-11-24T00:40:10.827Z. GIS-POLYGON-WAYPOINT-INTERACTION-A; DELICATO / STA
 
 - Runtime 4d6ad9acebca9b55c54f8d43002b9a06b9351649; blob 3ca15ede15344b191a7d42c7c059c808b2f86b1e; SHA256 d0ac176347f521938c86ef0d4de62228174f54e428988ffeee497cf1c2ce3333; 11.363.821 byte.
 - Deploy GIS-only: VPS checkout 0beccc079cd70b6732fbeb3c74c2965ed48b8433, backup Build325 /var/backups/goi-gis-runtime/prebuild326-tHhLA2xF, goi-gis-app active. HTTP primo tentativo ERR in avvio, retry HTTP200 e HTTPS200 con byte/SHA esatti.
-- Review GPT sostitutiva 36/36 PASS; [review](REVIEW.md). Review AI indipendente post-hoc PENDING. Candidato finale R4 88/88 PASS.
+- Review GPT sostitutiva 36/36 PASS; [review](../orchestrator/evidence/2026-11-24-polygon-waypoint-326/REVIEW.md). Review AI indipendente post-hoc PENDING. Candidato finale R4 88/88 PASS.
 - ABQA HTTPS LIVE 88/88 PASS, desktop1440/tablet768/phone390/phone320 emulati. Pointer priority, snap draft esatto, drag vertice desktop, finish/cancel, protezione X/Esc dirty, salva/reload ed export/classificazione. Su telefono minimizzazione manuale del pannello.
 - Sanitizer esistente a sette decimali invariato; nessun nuovo campo/schema/archivio, nessun cambio OPSEC/rete/GPS. Dati sintetici, nessuna certificazione universale o di device fisici. Reimport completo non attestato.
 - Ricevuta LIVE 348975f65ab9a9329d139e2e2a68644df91b3d92d77371ace6083fad356d5766; driver 98cda98289ba127ef1101bf99c0ea78ea4d707d08c474d58600c6bd684c422b6.
 
-[Build326 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=d0ac1763) - [Evidenza](evidence.json) - [Review](review.json).
+[Build326 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=d0ac1763) - [Evidenza](../orchestrator/evidence/2026-11-24-polygon-waypoint-326/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-polygon-waypoint-326/review.json).
 
 NEXT: QA operatore sul blocco GIS-POLYGON-WAYPOINT-INTERACTION-A; poi GIS-WAYPOINT-COORD-UX-A separato. Operatore chiede almeno cinque build; gate umani non sostituiti, nessuna altra build qualificata. P0 non applicato, DTM HOLD, P4 FUTURO.
 
@@ -300,7 +304,7 @@ NEXT: QA operatore sul blocco GIS-POLYGON-WAYPOINT-INTERACTION-A; poi GIS-WAYPOI
 
 # Build326 — review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build326 — REVIEW GPT-SOSTITUTIVA PASS
 
@@ -313,7 +317,7 @@ Blocco GIS-POLYGON-WAYPOINT-INTERACTION-A, DELICATO / STANDARD_RUNTIME_BUNDLE; m
 - Salvataggio poligono conserva il sanitizer a sette decimali; test salva/reload e export/classificazione sintetici PASS. Non attestato reimport completo. Telefono: minimizzazione manuale pannello necessaria nei viewport provati; nessuna nuova forma geometrica.
 - OPSEC/offline e dati canonici invariati, nessun archivio operatore letto. Nessun attestato di device fisici o tutti i browser.
 
-[Review strutturata](review.json).
+[Review strutturata](../orchestrator/evidence/2026-11-24-polygon-waypoint-326/review.json).
 
 NEXT: deploy GIS-only con backup, ABQA HTTPS LIVE, QA operatore.
 
@@ -321,7 +325,7 @@ NEXT: deploy GIS-only con backup, ABQA HTTPS LIVE, QA operatore.
 
 # Build325 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build325 — QA operatore PASS / CLOSED
 
@@ -331,7 +335,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura solo documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-atm09-details-325/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-atm09-details-325/REPORT.md).
 - Review GPT sostitutiva 32/32 PASS; esterna post-hoc PENDING. Statici71/71, candidato80/80, ABQA HTTPS LIVE80/80 PASS.
 - Test su DOM prodotto e fixture sintetiche, apertura esterna simulata; nessuna qualifica universale. Device/browser/orario esatto del test umano non specificati.
 - Runtime Build325: source 72ac2ef267ae7162094fe7971b6761ed5b9ec661, blob fca7705968c8cdf74624847700f48325426c2d23, SHA256 74f2a0a54c98c3b414f24c30cb587f26ffdd2580a922f74b728118a748f0e4e0, 11.361.129 byte.
@@ -339,13 +343,13 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 NEXT: audit GIS-POLYGON-WAYPOINT-INTERACTION-A limitato a manutenzione, poi residui effettivi. Operatore chiede almeno cinque build; non inventare scope o PASS umani, gate D2/H invariati. P0 non applicato, DTM HOLD, P4 FUTURO.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa325-closure/evidence.json).
 
 ---
 
 # Build325 — deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build325 — DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -353,13 +357,13 @@ Registrazione UTC: 2026-11-23T23:53:35.467Z. D-FLIGHT-ATM09-DETAILS-READABILITY-
 
 - Runtime source 72ac2ef267ae7162094fe7971b6761ed5b9ec661; blob fca7705968c8cdf74624847700f48325426c2d23; SHA256 74f2a0a54c98c3b414f24c30cb587f26ffdd2580a922f74b728118a748f0e4e0; 11.361.129 byte.
 - Deploy GIS-only: checkout VPS f359fc690466a45466592a95723a97120946a668; backup Build324 /var/backups/goi-gis-runtime/prebuild325-FaINxBZ8 verificato; goi-gis-app active. Prima richiesta HTTP rifiutata in avvio, retry HTTP200 PASS e HTTPS200 PASS, byte/SHA concordi.
-- Statici71/71 (8 URL ammessi, 53 rifiutati); candidato80/80 PASS. Review GPT sostitutiva32/32 PASS sul raw@FULL_SHA; [review](REVIEW.md). Review AI indipendente post-hoc PENDING.
+- Statici71/71 (8 URL ammessi, 53 rifiutati); candidato80/80 PASS. Review GPT sostitutiva32/32 PASS sul raw@FULL_SHA; [review](../orchestrator/evidence/2026-11-24-atm09-details-325/REVIEW.md). Review AI indipendente post-hoc PENDING.
 - ABQA HTTPS LIVE80/80 PASS: desktop1440, tablet768, phone390, phone320 emulati. Testo e raw invariati, nessun sink HTML nuovo, layout dark scoped, URL validati, click/tastiera attendibili, blocco forceOffline/OPSEC, consenso annullato e revoca durante conferma, no opener/referrer. Pannello non ATM09 invariato.
 - Le aperture sono verificate tramite test doubles di confirm/alert/window.open; nessun sito esterno delle fixture contattato. Non certificati disponibilita di destinazioni reali, policy popup, DNS/redirect/reputazione o device fisici/altri browser.
 - Nessun dato aeronautico/provider, GPS, storage, cache/tile, lifecycle dialog o archivio operatore modificato.
 - Ricevuta LIVE 5efdb5da549c9d1032cb5509569cb0348fbd51d1f4862ee0e2e1911571efed85; driver ebd8f732fbb1ac925832bf3ee5262527cccb395b2f5ff0391295701905f8ecd0. Suite candidato e LIVE distinte, non sommate.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=74f2a0a5) - [Evidenza](evidence.json) - [Review](review.json) - [Contratto](../2026-11-24-atm09-details-link-contract/CONTRACT.md).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=74f2a0a5) - [Evidenza](../orchestrator/evidence/2026-11-24-atm09-details-325/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-atm09-details-325/review.json) - [Contratto](../orchestrator/evidence/2026-11-24-atm09-details-link-contract/CONTRACT.md).
 
 NEXT: QA umana su leggibilita, Rule/Regola, conferma/annullamento e blocco offline/OPSEC. Attestazione esatta QA D-FLIGHT-ATM09-DETAILS-READABILITY-LINKS-A PASS operatore. Solo dopo PASS: Regola H. Non riaprire CLEANUP-A o WU-0013. P0 non applicato; DTM HOLD; P4 FUTURO.
 
@@ -367,7 +371,7 @@ NEXT: QA umana su leggibilita, Rule/Regola, conferma/annullamento e blocco offli
 
 # Build325 — review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build325 — REVIEW GPT-SOSTITUTIVA PASS
 
@@ -380,7 +384,7 @@ Blocco D-FLIGHT-ATM09-DETAILS-READABILITY-LINKS-A, DELICATO / STANDARD_RUNTIME_B
 - Nessun cambio storage/create-path, sanitizer archivi, overlay, provider, GPS o lifecycle dialog; normalizzatore display-only precedente intatto. CSS dark scoped ATM09; pannello D-Flight nativo preservato.
 - Nessuna qualifica universale o di device fisici.
 
-[Contratto](../2026-11-24-atm09-details-link-contract/CONTRACT.md) | [Review strutturata](review.json).
+[Contratto](../orchestrator/evidence/2026-11-24-atm09-details-link-contract/CONTRACT.md) | [Review strutturata](../orchestrator/evidence/2026-11-24-atm09-details-325/review.json).
 
 NEXT: deploy GIS-only dopo preflight/backup; ABQA HTTPS LIVE; QA operatore.
 
@@ -388,7 +392,7 @@ NEXT: deploy GIS-only dopo preflight/backup; ABQA HTTPS LIVE; QA operatore.
 
 # Build324 — CLOSED / QA operatore PASS
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build324 — QA operatore PASS / CLOSED
 
@@ -398,7 +402,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 **CLOSED / QA_OPERATORE_PASS**. Regola H, chiusura solo documentale.
 
-- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../2026-11-24-legends-coordinate-exclusion-324/REPORT.md).
+- Deploy tecnico PASS, HTTP/HTTPS200 e byte/SHA concordi; [release](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/REPORT.md).
 - Review GPT sostitutiva 19/19 PASS; esterna post-hoc ancora PENDING. Statici12/12, geometria4065/4065, candidato108/108, ABQA HTTPS LIVE108/108 PASS.
 - Test su DOM prodotto e fixture sintetiche, Edge e viewport emulati. Nessun attestato universale, device/browser/orario esatto del test umano non specificati.
 - Runtime Build324: source b08459bfa2eaf49df938d550b1800edce105096d, blob cb838af70477a2136f654f1b52397e35046d2848, SHA256 78d8acb4a549ab60e4d44fd798240b57b0617bf0964a7e93700db12dab90ebbf, 11.356.016 byte.
@@ -406,7 +410,7 @@ Attestazione registrata 24/11/2026 (Europe/Rome):
 
 NEXT: audit D-FLIGHT-ATM09-DETAILS-READABILITY-LINKS-A; non riaprire CLEANUP-A. P0 non applicato, DTM HOLD, P4 FUTURO.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa324-closure/evidence.json).
 
 Chiusura 48f990836d4b0fbb701be975353468cc25a2340f.
 
@@ -414,7 +418,7 @@ Chiusura 48f990836d4b0fbb701be975353468cc25a2340f.
 
 # Build324 - deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> FRONTIER prevale. Esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale. Esecuzione diretta GPT.
 
 # Build324 - DEPLOY e ABQA HTTPS LIVE PASS
 
@@ -422,13 +426,13 @@ Registrazione UTC: 2026-11-23T23:38:18.767Z. GIS-LEGENDS-NO-OVERLAP-COORD-BARS-A
 
 - Runtime source b08459bfa2eaf49df938d550b1800edce105096d; blob cb838af70477a2136f654f1b52397e35046d2848; SHA256 78d8acb4a549ab60e4d44fd798240b57b0617bf0964a7e93700db12dab90ebbf; 11.356.016 byte.
 - Deploy GIS-only: VPS checkout 276794c5a7099bcc5ea42c21b0d2eac6c8c2b300; backup Build323 /var/backups/goi-gis-runtime/prebuild324-FXSQb9US verificato; goi-gis-app active. Prima richiesta HTTP rifiutata in avvio, retry HTTP200 PASS e HTTPS200 PASS; byte/SHA esatti.
-- Review GPT sostitutiva 19/19 PASS; [review](REVIEW.md). Reviewer AI indipendente post-hoc PENDING.
-- Statici12/12, geometria pura4065/4065; candidato R3 108/108 PASS. [Storico e limiti](REVIEW.md).
+- Review GPT sostitutiva 19/19 PASS; [review](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/REVIEW.md). Reviewer AI indipendente post-hoc PENDING.
+- Statici12/12, geometria pura4065/4065; candidato R3 108/108 PASS. [Storico e limiti](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/REVIEW.md).
 - ABQA HTTPS LIVE 108/108 PASS, quattro viewport: desktop1440, tablet768, phone390 e phone320 emulati. Fixture sintetiche su DOM prodotto, drag reale mouse/touch, resize/orientamento e resize durante drag, contenimento delle legende, no spazio/recupero, redraw, camera invariata. Richieste secondarie bloccate; nessun GPS implicito.
 - Nessuna qualifica della disponibilita dei servizi cartografici esterni o di dispositivi fisici/altri browser. Nessun dato aeronautico, schema, cache/tile, archivio operatore o logica provider modificati.
 - Ricevuta LIVE originale conservata localmente; SHA256 56b35e3cab6eb0491c4ee1fd1a0b4c666e34798f58b8f53ea917a60e6da00a1f. Driver SHA256 4d5ac8a196a1dca91576fa0e0d2e8ee71dbb1558a4fdbe477326d318aca66662. Baseline/R1 FAIL conservati, suite non sommate.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=78d8acb4) - [Evidenza](evidence.json) - [Review](review.json).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=78d8acb4) - [Evidenza](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/evidence.json) - [Review](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/review.json).
 
 NEXT: QA umana sul solo layout. Attestazione esatta QA GIS-LEGENDS-NO-OVERLAP-COORD-BARS-A PASS operatore. Regola H dopo PASS; non riaprire WU-0018. P0 non applicato; DTM HOLD; P4 FUTURO.
 
@@ -436,7 +440,7 @@ NEXT: QA umana sul solo layout. Attestazione esatta QA GIS-LEGENDS-NO-OVERLAP-CO
 
 # Build324 - review sostitutiva PASS, deploy PENDING
 
-> FRONTIER prevale; esecuzione GPT, non attestazione Cursor.
+> FRONTIER prevale; esecuzione diretta GPT.
 
 # Build324 - GIS-LEGENDS-NO-OVERLAP-COORD-BARS-A - review sostitutiva PASS
 
@@ -449,7 +453,7 @@ Fonte b08459bfa2eaf49df938d550b1800edce105096d; blob cb838af70477a2136f654f1b523
 - OPSEC/network/cache/storage: nessun nuovo endpoint, chiave, GPS o cambiamento di tile/cache. Lifecycle dialog N/A; layout/drag/ResizeObserver verificati.
 - Test su elementi legenda reali con fixture sintetiche, profili browser isolati; non attestano servizi provider o device fisici.
 
-[Review strutturata](review.json).
+[Review strutturata](../orchestrator/evidence/2026-11-24-legends-coordinate-exclusion-324/review.json).
 
 NEXT: deploy GIS-only con backup e readback HTTP/HTTPS, ABQA HTTPS LIVE, QA operatore.
 
@@ -457,7 +461,7 @@ NEXT: deploy GIS-only con backup e readback HTTP/HTTPS, ABQA HTTPS LIVE, QA oper
 
 # Build323 T2 — QA operatore PASS, CLOSED
 
-> Autosync. FRONTIER prevale; non attestazione Cursor.
+> Autosync. FRONTIER prevale; esecuzione diretta.
 
 # Build323 T2 — QA operatore PASS / CLOSED
 
@@ -469,7 +473,7 @@ Attestazione acquisita nella chat corrente; registrazione 24/11/2026 (Europe/Rom
 
 ## Evidenze riusate (nessun nuovo test/deploy)
 
-- Deploy tecnico GIS-only PASS; HTTP/HTTPS200 byte e SHA concordi. [Release e QA](../2026-11-23-fractional-zoom-t2-323/REPORT.md).
+- Deploy tecnico GIS-only PASS; HTTP/HTTPS200 byte e SHA concordi. [Release e QA](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-323/REPORT.md).
 - Statici 44/44; review GPT sostitutiva 23/23 PASS. Review AI indipendente post-hoc ancora da acquisire quando disponibile.
 - ABQA HTTPS LIVE R2 79/79, R3 33/33, R4 29/29, R5 27/27 PASS (suite sovrapposte, non sommate). Edge158 in profili isolati; viewport emulati. Operatore non ha specificato dispositivo, browser o ora esatta del test umano.
 - Runtime Build323 source c484e7d467b8927055cb6779b9bcdd1d01ce02e3, blob 09df8b67c832ee38818ed8d1134b9ccb3647590a, SHA256 c260561d7ab9fa9cddf827b29547b8464aa2ab97a49090a161c606504e1db09a, 11.354.085 byte.
@@ -478,7 +482,7 @@ Attestazione acquisita nella chat corrente; registrazione 24/11/2026 (Europe/Rom
 
 Chiusura documentale, senza modificare monolite, VPS, archivi operatore o dati GIS. NEXT: audit mirato GIS-LEGENDS-NO-OVERLAP-COORD-BARS-A (legende e barre coordinate); WU-0018 non riaperta. P0 autorizzato non eseguito, DTM HOLD, P4 FUTURO.
 
-[Ricevuta strutturata](evidence.json).
+[Ricevuta strutturata](../orchestrator/evidence/2026-11-24-qa323-t2-closure/evidence.json).
 
 Commit chiusura 5701f22a4e425e065d0a24272617301683f9f4d8.
 
@@ -486,7 +490,7 @@ Commit chiusura 5701f22a4e425e065d0a24272617301683f9f4d8.
 
 # Build323 T2 - deploy e ABQA LIVE PASS; QA operatore PENDING
 
-> GPT orchestrazione; non attestazione Cursor. FRONTIER prevale.
+> GPT orchestrazione; esecuzione diretta. FRONTIER prevale.
 
 # Build323 T2 - DEPLOY e ABQA LIVE PASS
 
@@ -495,11 +499,11 @@ UTC: 2026-11-23T22:50:30.439Z. MAP-FRACTIONAL-ZOOM-A-T2, DELICATO / STANDARD_RUN
 - Runtime source c484e7d467b8927055cb6779b9bcdd1d01ce02e3; blob 09df8b67c832ee38818ed8d1134b9ccb3647590a; SHA256 c260561d7ab9fa9cddf827b29547b8464aa2ab97a49090a161c606504e1db09a; 11.354.085 byte.
 - VPS checkout e0a075e387716b9ea9521c22ee4f8f6dab4d5139, clean. Solo restart goi-gis-app; active. Backup Build322 /var/backups/goi-gis-runtime/prebuild323-5o4t7ooL verificato per SHA precedente.
 - HTTP prima richiesta: connection refused in avvio; retry HTTP200 PASS. HTTPS200 PASS; corpo identico per byte e SHA, TLS non alterato.
-- Review GPT sostitutiva 23/23 PASS; [rapporto](REVIEW.md). Reviewer AI indipendente non eseguito, post-hoc pending.
+- Review GPT sostitutiva 23/23 PASS; [rapporto](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-323/REVIEW.md). Reviewer AI indipendente non eseguito, post-hoc pending.
 - ABQA HTTPS LIVE sul medesimo URL: R2 79/79 PASS (desktop1440/tablet768/phone390/phone320); R3 33/33 PASS (overlay e roundtrip sintetico); R4 29/29 PASS (layer compatibili, cache, export); R5 27/27 PASS (controlli, focus, limiti e fallback). Suite sovrapposte: nessuna somma.
 - Camera reale persistente, tile source intero, wheel/pinch/pan, target 1:N, coordinate e geometrie. I test usano fixture sintetiche isolate; nessun archivio operatore modificato. Nessun attestato dispositivi fisici, altri browser o provider online.
 
-[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=c260561d) | [Evidenza completa](evidence.json) | [Review](review.json).
+[Runtime LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=c260561d) | [Evidenza completa](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-323/evidence.json) | [Review](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-323/review.json).
 
 NEXT: attestazione operatore esatta QA MAP-FRACTIONAL-ZOOM-A-T2 PASS operatore dopo verifica funzionale sul runtime LIVE. Non chiudere T2 o parent senza attestazione. P0 non applicato; DTM HOLD; P4 futuro.
 
@@ -507,7 +511,7 @@ NEXT: attestazione operatore esatta QA MAP-FRACTIONAL-ZOOM-A-T2 PASS operatore d
 
 # Build323 T2 - review sostitutiva PASS, deploy PENDING
 
-> GPT orchestrazione; non attestazione di Cursor. FRONTIER prevale.
+> GPT orchestrazione; non attestazione dell’editor. FRONTIER prevale.
 
 # Build323 T2 - REVIEW GPT-SOSTITUTIVA PASS
 
@@ -521,7 +525,7 @@ Data UTC: 2026-11-23T22:44:42.306Z. Blocco MAP-FRACTIONAL-ZOOM-A-T2, DELICATO / 
 - Rete/tile/proxy/OPSEC: nessun endpoint o consenso nuovo; fixture cache sintetiche; 5 ID compatibili (osm, osmHot, osmStandard, cyclosm, topo), altri provider/overlay su fallback intero. Modal/dialog lifecycle N/A: non toccato.
 - Limiti: Edge158 emulato, loopback HTTP; provider reali e dispositivi fisici non attestati. Nessuna calibrazione fisica. Nessun deploy o QA LIVE ancora eseguiti per Build323.
 
-[Evidenza strutturata](review.json) | [Contratto](../2026-11-23-fractional-zoom-t2-contract/CONTRACT.md).
+[Evidenza strutturata](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-323/review.json) | [Contratto](../orchestrator/evidence/2026-11-23-fractional-zoom-t2-contract/CONTRACT.md).
 
 NEXT: deploy GIS-only con backup e preflight, verifica SHA HTTP/HTTPS, QA browser LIVE, QA operatore. Parent OPEN.
 
@@ -556,7 +560,7 @@ NEXT: deploy GIS-only con backup e preflight, verifica SHA HTTP/HTTPS, QA browse
 | NEXT | Audit T2 on-demand su camera/renderer/cache/hit-test/layer; nessuna nuova build automaticamente aperta |
 | Residui | P0 autorizzato non applicato · DTM HOLD · P4 FUTURO · parent `MAP-FRACTIONAL-ZOOM-A` aperto |
 
-Regola H applicata senza secondo comando `finito`; il PASS umano è attestato ma browser, dispositivo e momento della prova non sono comunicati. Chiusura docs-only, nessun nuovo test/deploy. Cursor non utilizzato.
+Regola H applicata senza secondo comando `finito`; il PASS umano è attestato ma browser, dispositivo e momento della prova non sono comunicati. Chiusura docs-only, nessun nuovo test/deploy. esecutore storico non utilizzato.
 
 ---
 
@@ -641,7 +645,7 @@ Regola H applicata senza secondo comando `finito`; il PASS umano è attestato ma
 | NEXT | Audit mirato del backlog `MAP-FRACTIONAL-ZOOM-A` |
 | P0 | OPEN / APPLICATION_AUTHORIZED_NOT_EXECUTED |
 
-Regola H applicata alla sola documentazione. PASS umano esplicito; browser, dispositivo e ora del test umano non attestati. Nessun commit runtime, QA ripetuta o deploy in questo pass. Cursor non utilizzato.
+Regola H applicata alla sola documentazione. PASS umano esplicito; browser, dispositivo e ora del test umano non attestati. Nessun commit runtime, QA ripetuta o deploy in questo pass. esecutore storico non utilizzato.
 
 ---
 
@@ -649,7 +653,7 @@ Regola H applicata alla sola documentazione. PASS umano esplicito; browser, disp
 
 # Handoff operativo — Build321 LIVE, QA browser PASS, operatore PENDING
 
-> Aggiornamento del rilascio `MAP-TARGET-SCALE-A` (23/11/2026); `docs/FRONTIER.md` prevale come LIVE STATE. Cursor non utilizzato.
+> Aggiornamento del rilascio `MAP-TARGET-SCALE-A` (23/11/2026); `docs/FRONTIER.md` prevale come LIVE STATE. esecutore storico non utilizzato.
 
 | Campo | Stato |
 | --- | --- |
@@ -670,7 +674,7 @@ Il primo smoke immediato rifiutato e i due STOP del driver browser restano regis
 
 # Handoff operativo — Build320 CLOSED, QA operatore PASS
 
-> Report di autosync della chiusura, non nuova evidenza runtime. La fonte LIVE STATE è `docs/FRONTIER.md`. Cursor non utilizzato.
+> Report di autosync della chiusura, non nuova evidenza runtime. La fonte LIVE STATE è `docs/FRONTIER.md`. esecutore storico non utilizzato.
 
 | Campo | Stato |
 | --- | --- |
@@ -684,7 +688,7 @@ Il primo smoke immediato rifiutato e i due STOP del driver browser restano regis
 | NEXT | Audit mirato del backlog autorizzato; nessun candidato successivo già aperto |
 | P0 | OPEN / APPLICATION_AUTHORIZED_NOT_EXECUTED |
 
-Regola H: chiusura documentale già pubblicata e remota verificata. Questo autosync registra lo stato, non riesegue alcun test, non modifica il runtime, non avvia Cursor o deploy, e non attribuisce compatibilità universale né prove umane non specificate.
+Regola H: chiusura documentale già pubblicata e remota verificata. Questo autosync registra lo stato, non riesegue alcun test, non modifica il runtime, non avvia esecutore storico o deploy, e non attribuisce compatibilità universale né prove umane non specificate.
 
 ---
 
@@ -692,7 +696,7 @@ Regola H: chiusura documentale già pubblicata e remota verificata. Questo autos
 
 # Report corrente — Build320 LIVE, Automated Browser QA aggregata PASS
 
-> Pass docs-only del 22 novembre 2026. `docs/FRONTIER.md` prevale; blocco ancora aperto, QA operatore PENDING. Cursor non usato.
+> Pass docs-only del 22 novembre 2026. `docs/FRONTIER.md` prevale; blocco ancora aperto, QA operatore PENDING. esecutore storico non usato.
 
 | Campo | Esito |
 | --- | --- |
@@ -732,7 +736,7 @@ Redazione: **2026-11-22T17:17:57+01:00 · Europe/Rome**. Evidenza Git pre-contai
 | Automated QA | Candidato qualificato tramite evidenze originarie e chiusure distinte, supplemento49/49 PASS; QA browser LIVE ferma prima del prodotto, zero scenari LIVE eseguiti. |
 | Published review | REVIEW GPT-SOSTITUTIVA PASS su raw@FULL_SHA; review AI esterna post-hoc PENDING quando disponibile. |
 | Human QA | Build320 PENDING e non richiesta prima della risoluzione del gate browser; Build319 PASS già registrato. |
-| Result Cursor | N/A — pass eseguito da ChatGPT con strumenti autorizzati; Cursor non utilizzato. |
+| Result esecutore storico | N/A — pass eseguito da ChatGPT con strumenti autorizzati; esecutore storico non utilizzato. |
 | Working tree | CLEAN a `8106e6832ca6f7014ff1c6167e0bc1ff3b21de68` prima del presente container. |
 | Coda Regola H | FINITO NON INNESCATO: QA browser bloccata e QA operatore320 pendente. Autosync dello stato effettivo, senza chiusura del bundle. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED; nessun intervento sugli archivi operatore. |
@@ -761,7 +765,7 @@ Evidence: inbox `docs/orchestrator/inbox/2026-11-22-1717-build320-live-https-gat
 
 La Build320 è pubblicata e distribuita. **Deploy tecnico PASS**, candidato qualificato e **REVIEW GPT-SOSTITUTIVA PASS**. La **QA automatica browser LIVE è bloccata durante l’ammissione del documento HTTPS**, prima di eseguire il GIS o gli scenari prodotto. **QA operatore PENDING; FINITO non innescato.** Build319 resta l’ultimo blocco chiuso.
 
-[Apri Build320 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=b3fcec11) · [Commit sorgente](https://github.com/mrhz1973/cursor-coordinate-converter/commit/ca3a38d1c7703c5bf93724cd5df608af2914751d) · [Evidenze strutturate](evidence.json) · [Review del gate finale](GATE.md).
+[Apri Build320 LIVE](https://ionos-n8n-new.tailc01234.ts.net/gis?v=b3fcec11) · [Commit sorgente](https://github.com/mrhz1973/cursor-coordinate-converter/commit/ca3a38d1c7703c5bf93724cd5df608af2914751d) · [Evidenze strutturate](../orchestrator/evidence/2026-11-22-pan-tile-overscan-320/evidence.json) · [Review del gate finale](../orchestrator/evidence/2026-11-22-pan-tile-overscan-320/GATE.md).
 
 #### Identità e concordanza delle fonti
 
@@ -779,7 +783,7 @@ La Build320 è pubblicata e distribuita. **Deploy tecnico PASS**, candidato qual
 | Readback HTTP e HTTPS dal VPS | 200, corpo completo e SHA identico, alle 15:53:00 UTC |
 | Readback HTTPS binario dal client Windows | 200, Content-Length 11.334.841, stream completo e SHA identico, alle 16:01:58 UTC |
 
-Il GET binario dal client è una prova di distribuzione del file. **Non sostituisce una QA del prodotto eseguita nel browser LIVE.** I valori completi delle ricevute, gli orari e i pin degli artefatti sono in [evidence.json](evidence.json).
+Il GET binario dal client è una prova di distribuzione del file. **Non sostituisce una QA del prodotto eseguita nel browser LIVE.** I valori completi delle ricevute, gli orari e i pin degli artefatti sono in [evidence.json](../orchestrator/evidence/2026-11-22-pan-tile-overscan-320/evidence.json).
 
 #### Problema affrontato e modifica
 
@@ -806,9 +810,9 @@ La qualificazione usa evidenze sullo stesso SHA, con ricevute originali e chiusu
 
 I due endpoint desktop hanno rispettivamente 36 e 44 campioni sul bordo inferiore, con zero mismatch nei quattro still release/settle. Tutte e tre le condizioni pending sono state osservate prima della seconda azione: salvataggi 1/0/0 e nessun commit tardivo. Il passaggio touch termina realmente ID2 prima dei cinque move del soloID1; zoom 5 e centro finale coincidono con l’expected indipendente. Il pinch comprende 29 frame qualificati, 11 oltre l’area iniziale; i frame non associati restano esclusi.
 
-Dettagli, controllo negativo e limiti delle misure: [QA-CANDIDATE.md](QA-CANDIDATE.md). GO aggregato: SHA256 `4714e0403ad4a0d87c3b2d4d0ed34bd9e1a0318d01782bebac11c26c4f2c220f`.
+Dettagli, controllo negativo e limiti delle misure: [QA-CANDIDATE.md](../orchestrator/evidence/2026-11-22-pan-tile-overscan-320/QA-CANDIDATE.md). GO aggregato: SHA256 `4714e0403ad4a0d87c3b2d4d0ed34bd9e1a0318d01782bebac11c26c4f2c220f`.
 
-La [REVIEW GPT-SOSTITUTIVA](REVIEW.md) è eseguita sul diff completo del commit pubblicato e sul sorgente equivalente al raw@FULL_SHA:20 hunk, 810 aggiunte, 61 rimozioni. Rete/tile/offline e differimento della persistenza camera sono applicabili e verificati. Roundtrip archivi e lifecycle modale sono N/A motivati per assenza di delta nei rispettivi percorsi; nessun test non eseguito viene dichiarato PASS. **Review AI esterna post-hoc PENDING quando disponibile.** Il verbale non viene attribuito a un’altra AI.
+La [REVIEW GPT-SOSTITUTIVA](../orchestrator/evidence/2026-11-22-pan-tile-overscan-320/REVIEW.md) è eseguita sul diff completo del commit pubblicato e sul sorgente equivalente al raw@FULL_SHA:20 hunk, 810 aggiunte, 61 rimozioni. Rete/tile/offline e differimento della persistenza camera sono applicabili e verificati. Roundtrip archivi e lifecycle modale sono N/A motivati per assenza di delta nei rispettivi percorsi; nessun test non eseguito viene dichiarato PASS. **Review AI esterna post-hoc PENDING quando disponibile.** Il verbale non viene attribuito a un’altra AI.
 
 #### Deploy eseguito
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — MAJOR-3-b1
 
 **Data:** 2026-07-24  
@@ -29,7 +31,7 @@
 ## Working tree pre-autosync (dopo push task, prima di questo commit)
 
 ```text
- M docs/runtime/LAST_CURSOR_REPORT.md
+ M docs/runtime/EXECUTION_HISTORY.md
  (plus latest.md + questo inbox in staging autosync)
 ```
 

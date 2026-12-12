@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Workflow: pubblicazione memoria orchestratore **obbligatoria** a “blocco completato”
 
 **Data:** 2026-04-30 10:18 UTC  
@@ -12,11 +14,11 @@ ChatGPT legge lo stato operativo soprattutto da:
 3. `docs/checkpoint.md`
 4. `docs/orchestrator/inbox/` (solo se serve dettaglio)
 
-Se Cursor completa un lavoro (feature/bugfix/rules/piano) ma **non** aggiorna `latest.md` e **non** crea un riepilogo in `inbox/`, ChatGPT non può sapere in modo affidabile che il blocco è “completato” quando l’utente chiede **`aggio`** / **«aggiornati»**.
+Se esecutore storico completa un lavoro (feature/bugfix/rules/piano) ma **non** aggiorna `latest.md` e **non** crea un riepilogo in `inbox/`, ChatGPT non può sapere in modo affidabile che il blocco è “completato” quando l’utente chiede **`aggio`** / **«aggiornati»**.
 
 ## Regola aggiunta (nuovo vincolo)
 
-**Dopo ogni “blocco completato”, Cursor deve pubblicare la memoria orchestratore.**
+**Dopo ogni “blocco completato”, esecutore storico deve pubblicare la memoria orchestratore.**
 
 Per **blocco completato** si intende, ad esempio:
 
@@ -32,7 +34,7 @@ Per **blocco completato** si intende, ad esempio:
 ## Nota su `aggio` / `aggiornati` (invariata)
 
 - **`aggio`** / **«aggiornati» in ChatGPT**: legge la memoria **già pubblicata** sul remoto.
-- **`aggio`** / **«aggiornati» in Cursor**: pubblica la memoria (allinea `latest`/`inbox` + commit/push selettivo memoria).
+- **`aggio`** / **«aggiornati» nell’editor**: pubblica la memoria (allinea `latest`/`inbox` + commit/push selettivo memoria).
 - **Significato invariato**: questa modifica rende più esplicito l’obbligo di pubblicare la memoria dopo un blocco completato, non cambia cosa i comandi fanno.
 
 ## Cosa deve contenere la pubblicazione (checklist)
@@ -51,7 +53,7 @@ In `latest.md` (sintesi) + `inbox/` (dettaglio) deve risultare chiaramente:
 
 ## File toccati
 
-- `.cursor/rules/30-output-workflow.mdc`
+- `docs/method-rules/30-output-workflow.md`
 - `docs/orchestrator/README.md`
 - `docs/orchestrator/chatgpt-checkpoint.md`
 - `docs/orchestrator/latest.md`
@@ -65,5 +67,5 @@ In `latest.md` (sintesi) + `inbox/` (dettaglio) deve risultare chiaramente:
 
 ## Prossimo passo consigliato
 
-Quando Cursor completa un blocco, eseguire sempre l’autosync memoria (o `aggio`/`aggiornati` in Cursor) prima di passare al blocco successivo, così ChatGPT può allinearsi senza ambiguità.
+Quando esecutore storico completa un blocco, eseguire sempre l’autosync memoria (o `aggio`/`aggiornati` nell’editor) prima di passare al blocco successivo, così ChatGPT può allinearsi senza ambiguità.
 

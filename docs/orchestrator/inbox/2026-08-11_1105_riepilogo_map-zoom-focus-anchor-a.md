@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # MAP-ZOOM-FOCUS-ANCHOR-A — implementazione (review GPT-sostitutiva)
 
 **Data:** 2026-08-11  
@@ -71,7 +73,7 @@ Focus geografico **transiente** (`let gMapZoomFocus`) per zoom-in (wheel / pulsa
 
 - **NO DEPLOY**
 - **NO finito**
-- **NO QA operatore** (Cursor)
+- **NO QA operatore** (esecutore storico)
 - Prossimo: **REVIEW GPT-SOSTITUTIVA** obbligatoria, poi deploy solo dopo review
 
 ## Working tree pre-autosync

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — WU-0009B B5.1 OPSEC strict UX polish
 
 **Data:** 2026-06-18  
@@ -22,8 +24,8 @@
 | --- | --- |
 | `150d6ac` | runtime monolite — label OPSEC + help-line |
 | `8475ff7` | OM §7 + roadmap B5.1 |
-| `1289e54` | autosync orchestratore + LAST_CURSOR_REPORT |
-| `b3e4d6a` | LAST_CURSOR_REPORT post-push verbatim |
+| `1289e54` | autosync orchestratore + EXECUTION_HISTORY |
+| `b3e4d6a` | EXECUTION_HISTORY post-push verbatim |
 
 ## Monolite
 

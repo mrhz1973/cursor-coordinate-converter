@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo Pass 2 — persistenza, IndexedDB, cap array
 
 **Data:** 2026-04-30  
@@ -8,7 +10,7 @@
 - Audit meccanico (grep/rg) su chiavi `localStorage`, IndexedDB, funzioni save/load/sanitize/reset, costanti `cap` / `MAX_` / `slice`, array `state` rilevanti.
 - Aggiunta in **`docs/PROJECT_notes.md`** della sezione **«Persistenza, IndexedDB e cap array»** (tabelle A/B/C + incertezze).
 - Aggiornamento **`docs/orchestrator/latest.md`** (sintesi Pass 2 + prossimo passo).
-- Correzione minima **`/.cursor/rules/10-html-architecture.mdc`**: allineamento testuale su rimozione legacy `coordconv_v1` durante reset totale (prima: «not actively wiped» — impreciso vs `performAppFullLocalReset`).
+- Correzione minima **`/docs/method-rules/10-html-architecture.md`**: allineamento testuale su rimozione legacy `coordconv_v1` durante reset totale (prima: «not actively wiped» — impreciso vs `performAppFullLocalReset`).
 - **`99-known-state.mdc`:** non modificato (già coerente su cap GIS / transient stacks).
 
 ## Comandi / ricerche principali
@@ -47,21 +49,21 @@ Esito: **`sessionStorage`** e **`deleteDatabase`** senza occorrenze nel monolite
 
 ## Rules modificate
 
-- **Sì:** `.cursor/rules/10-html-architecture.mdc` (una riga, chiarezza `coordconv_v1` + reset totale).
-- **No:** `.cursor/rules/99-known-state.mdc`.
+- **Sì:** `docs/method-rules/10-html-architecture.md` (una riga, chiarezza `coordconv_v1` + reset totale).
+- **No:** `docs/method-rules/99-known-state.md`.
 
 ## File modificati (commit Pass 2)
 
 - `docs/PROJECT_notes.md`
 - `docs/orchestrator/latest.md`
 - `docs/orchestrator/inbox/2026-04-30_1815_riepilogo_pass2-persistenza-cap.md`
-- `.cursor/rules/10-html-architecture.mdc`
+- `docs/method-rules/10-html-architecture.md`
 
 ## File non toccati (estratti)
 
 - `coordinate_converter Claude.html`
 - `docs/roadmap.md`, `docs/checkpoint.md`, `docs/session-geolocalizzazione-e-mappa.md`
-- `.cursor/rules/00-project-core.mdc`, `.cursor/rules/20-domain-knowledge.mdc`
+- `docs/method-rules/00-project-core.md`, `docs/method-rules/20-domain-knowledge.md`
 
 ## Limiti / incertezze
 

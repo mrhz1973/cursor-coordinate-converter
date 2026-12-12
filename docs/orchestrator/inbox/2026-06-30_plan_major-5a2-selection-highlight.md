@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # MAJOR-5A2-PLAN — GIS Object Workbench: selezione + highlight (session-only)
 
 **Tipo:** piano tecnico read-only  
@@ -316,7 +318,7 @@ Non obbligatorio se click riga basta; se si aggiunge per accessibilità: icona s
 ```text
 Il deploy tecnico di MAJOR-5A2a è PASS: monolite build 27 su VPS; HEAD atteso post-deploy; node --check OK; scope saveStore/tile/OPSEC invariato.
 
-Ora serve solo la QA operatore minima, senza Cursor.
+Ora serve solo la QA operatore minima, in chat.
 
 Apri: http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=<SHA-runtime>
 
@@ -361,7 +363,7 @@ Confermati fuori scope MAJOR-5A2:
 **BOZZA — NON ESEGUIRE ORA**
 
 ```
-=== INIZIO PROMPT CURSOR ===
+=== INIZIO PROMPT esecutore storico ===
 
 BLOCCO: MAJOR-5A2a — Workbench selezione lista + highlight mappa (session-only)
 
@@ -383,7 +385,7 @@ Non-goals: map pick mode, gisTracks, range rings, azioni distruttive.
 
 Coda: finito pre-autorizzato dopo QA MAJOR-5A2a PASS operatore.
 
-=== FINE PROMPT CURSOR ===
+=== FINE PROMPT esecutore storico ===
 ```
 
 ---

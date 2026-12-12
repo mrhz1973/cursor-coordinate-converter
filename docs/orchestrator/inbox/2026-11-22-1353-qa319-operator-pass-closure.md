@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — Build319 QA operatore PASS, blocco CLOSED
 
 > Report del pass. `docs/FRONTIER.md` è l’unica LIVE STATE; questo documento registra la chiusura e le relative evidenze.
@@ -20,7 +22,7 @@ Redazione: **2026-11-22T13:53:03+01:00 · Europe/Rome**. Evidenza Git pre-contai
 | Deployed state | DEPLOY_TECHNICAL_PASS acquisito nel rilascio319; nessun nuovo deploy. |
 | Automated QA | Candidato196/196 e LIVE112/112, documenti HTTPS reali3/3 PASS: evidenze precedenti riusate, nessuna nuova prova. |
 | Human QA | PASS operatore acquisito22/11/2026; dispositivo, browser e ora del test non specificati. |
-| Result Cursor | N/A — pass documentale eseguito da ChatGPT con strumenti autorizzati; Cursor non utilizzato. |
+| Result esecutore storico | N/A — pass documentale eseguito da ChatGPT con strumenti autorizzati; esecutore storico non utilizzato. |
 | Working tree | CLEAN a `17fae34d76022e9964bc8215dd865ba30cc7946f` prima del presente container. |
 | Coda Regola H | Documenti operativi pubblicati; autosync separato, push e prova finale esterna a completamento della coda autorizzata. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED; nessuna applicazione del recupero. |

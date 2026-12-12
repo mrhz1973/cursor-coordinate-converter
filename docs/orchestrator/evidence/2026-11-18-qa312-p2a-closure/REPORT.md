@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Chiusura Build312 / P2-A — QA operatore PASS
 
 Data attestazione: 18 novembre 2026 (Europe/Rome).
@@ -21,7 +23,7 @@ Riguarda soltanto la tabella desktop Tracce salvate, non tutte le tabelle P2. La
 
 ## Chiusura Regola H
 
-CLOSED dopo l'attestazione esatta. Intervento documentale: FRONTIER, autosync latest/inbox/LAST_CURSOR_REPORT, commit/push selettivo, sincronizzazione documentale VPS. Nessuna modifica al monolite, nuova build o riavvio; il runtime LIVE rimane Build312.
+CLOSED dopo l'attestazione esatta. Intervento documentale: FRONTIER, autosync latest/inbox/EXECUTION_HISTORY, commit/push selettivo, sincronizzazione documentale VPS. Nessuna modifica al monolite, nuova build o riavvio; il runtime LIVE rimane Build312.
 
 ## NEXT e limiti invariati
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — 2026-06-15 18:34
 
 ## Tipo intervento
@@ -23,7 +25,7 @@ Chiusura ufficiale **`finito`** — documentazione operativa (WU-0008 8d-B pre-c
 
 - **`coordinate_converter Claude.html`:** **non modificato** in questo `finito`.
 - **HEAD runtime monolite su `main`:** `89f53ff` (8d-B1-B3 zoom-guard, finito precedente 2026-06-15).
-- **Pre-check EOX verificato read-only a:** HEAD `9f98c5d` (stato codice al momento del pre-check in sessione Cursor).
+- **Pre-check EOX verificato read-only a:** HEAD `9f98c5d` (stato codice al momento del pre-check in sessione di sviluppo).
 
 ## Cosa è stato fatto
 
@@ -37,7 +39,7 @@ Chiusura ufficiale **`finito`** — documentazione operativa (WU-0008 8d-B pre-c
 ## QA
 
 - Documentazione only; nessun `node --check` (monolite invariato).
-- Pre-check eseguito read-only in sessione Cursor.
+- Pre-check eseguito read-only in sessione di sviluppo.
 
 ## `git status --short` post step 2
 

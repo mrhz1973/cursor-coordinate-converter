@@ -1,6 +1,8 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Piano Range Rings 5C–5F (lista, label overlay, punta e crea, drag centro)
 
-**Pubblicazione memoria orchestratore** su comando «aggiornati» (2026-04-29). Origine testuale: piano Cursor locale `range_rings_5c-5f_b5ce10b2.plan.md` (stesso contenuto sotto, senza frontmatter YAML del tool Plan).
+**Pubblicazione memoria orchestratore** su comando «aggiornati» (2026-04-29). Origine testuale: piano esecutore storico locale `range_rings_5c-5f_b5ce10b2.plan.md` (stesso contenuto sotto, senza frontmatter YAML del tool Plan).
 
 ---
 

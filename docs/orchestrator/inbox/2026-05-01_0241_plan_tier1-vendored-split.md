@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Pass 4A — Piano Tier 1 vendored split (single-file HTML)
 
 **Timestamp file:** `2026-05-01_0241` (da `date '+%Y-%m-%d_%H%M'`).
@@ -6,7 +8,7 @@
 
 Questo documento è **solo piano operativo**. Nessuna implementazione, nessuna modifica a `coordinate_converter Claude.html`, nessun split eseguito in questa fase. L’implementazione richiede **conferma esplicita dell’utente** prima di qualsiasi modifica al monolite.
 
-Fonte: piano prodotto in Cursor (Plan mode) e versionato qui per memoria orchestratore / ChatGPT (`aggio`).
+Fonte: piano prodotto nell’editor (Plan mode) e versionato qui per memoria orchestratore / ChatGPT (`aggio`).
 
 ---
 

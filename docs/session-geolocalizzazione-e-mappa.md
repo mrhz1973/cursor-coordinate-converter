@@ -7,7 +7,7 @@
 
 ## 🗓 Data
 
-2026-04-21 (prima stesura) · **aggiornato 2026-04-22** (bbox selection, tools drawer, track builder, offline render, UI polish, mini-guida, overlay copertura offline, pannello offline dockable/floating, delete from map, label smart-corner, **DTG NATO Date-Time Group**, **Geocoding Nominatim + reverse + fallback offline**, header toolbar, pill Località, toggle copertura offline on-map, fix tooltip z-index, auto-open pannello offline per map size) · **checkpoint 2026-04-22 (sera)** — vedi sezione *Checkpoint* in fondo · **checkpoint 2026-04-23** — Cursor Project Rules (`.cursor/rules/`) + `docs/checkpoint.md` — vedi sezione *Checkpoint* in fondo · **checkpoint 2026-04-28 (backlog strategico)** — vedi *Checkpoint 2026-04-28 — Backlog strategico: Tactical Tools, Cartografia avanzata, Core/Field/Net* in fondo · **checkpoint 2026-04-28 (Finito)** — vedi *Checkpoint 2026-04-28 — Chiusura sessione (Finito)* · **checkpoint 2026-04-28 (reset locale)** — vedi *Checkpoint 2026-04-28 — Reset totale dati locali implementato* · **checkpoint 2026-04-29 (Finito)** — vedi *Checkpoint 2026-04-29 — Waypoint modal + CoT XML rifinitura (Finito)* · **checkpoint 2026-04-29 (finito)** — vedi *Checkpoint 2026-04-29 — Misura M1+M3 + alias aggio orchestratore (finito)* · **checkpoint 2026-05-01 (`finito`)** — vedi *Checkpoint 2026-05-01 — Pass 5 Step E.3 monolite + Pass 6 piano orchestratore (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`)** — vedi *Checkpoint 2026-05-02 — Pass 6 batch monolite fino a 6E.1d (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6E.2)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6E.2 minimizza quattro pannelli (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6F.1/6F.1a)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6F.1 e 6F.1a Converti waypoint (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6F.2/6F.2a)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6F.2 e 6F.2a Waypoint batch Preferiti + icona pin (`finito`)* in fondo
+2026-04-21 (prima stesura) · **aggiornato 2026-04-22** (bbox selection, tools drawer, track builder, offline render, UI polish, mini-guida, overlay copertura offline, pannello offline dockable/floating, delete from map, label smart-corner, **DTG NATO Date-Time Group**, **Geocoding Nominatim + reverse + fallback offline**, header toolbar, pill Località, toggle copertura offline on-map, fix tooltip z-index, auto-open pannello offline per map size) · **checkpoint 2026-04-22 (sera)** — vedi sezione *Checkpoint* in fondo · **checkpoint 2026-04-23** — esecutore storico Project Rules (`docs/method-rules/`) + `docs/checkpoint.md` — vedi sezione *Checkpoint* in fondo · **checkpoint 2026-04-28 (backlog strategico)** — vedi *Checkpoint 2026-04-28 — Backlog strategico: Tactical Tools, Cartografia avanzata, Core/Field/Net* in fondo · **checkpoint 2026-04-28 (Finito)** — vedi *Checkpoint 2026-04-28 — Chiusura sessione (Finito)* · **checkpoint 2026-04-28 (reset locale)** — vedi *Checkpoint 2026-04-28 — Reset totale dati locali implementato* · **checkpoint 2026-04-29 (Finito)** — vedi *Checkpoint 2026-04-29 — Waypoint modal + CoT XML rifinitura (Finito)* · **checkpoint 2026-04-29 (finito)** — vedi *Checkpoint 2026-04-29 — Misura M1+M3 + alias aggio orchestratore (finito)* · **checkpoint 2026-05-01 (`finito`)** — vedi *Checkpoint 2026-05-01 — Pass 5 Step E.3 monolite + Pass 6 piano orchestratore (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`)** — vedi *Checkpoint 2026-05-02 — Pass 6 batch monolite fino a 6E.1d (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6E.2)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6E.2 minimizza quattro pannelli (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6F.1/6F.1a)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6F.1 e 6F.1a Converti waypoint (`finito`)* in fondo · **checkpoint 2026-05-02 (`finito`, 6F.2/6F.2a)** — vedi *Checkpoint 2026-05-02 — Pass 6 Step 6F.2 e 6F.2a Waypoint batch Preferiti + icona pin (`finito`)* in fondo
 
 > File canonico di riferimento: **`coordinate_converter Claude.html`** (HTML standalone unico nel repo). Indice tecnico aggiornabile: **`docs/PROJECT_notes.md`**.
 
@@ -595,13 +595,13 @@ l'equivalente affidabile. Entrambe sono documentate nell'help overlay.
 ### Pulizia repo
 
 - Rimossi dal workspace: `coordinate_converter.html`, `coordinate_converter Claude copia.html`.
-- **Canonico:** solo `coordinate_converter Claude.html` + questa doc + `Cursor.code-workspace`.
+- **Canonico:** solo `coordinate_converter Claude.html` + questa doc + `TMAR-GIS.code-workspace`.
 - Intestazione doc aggiornata (niente più «archivio storico» sul vecchio `.html`).
 
-### Cursor — Review vs Commit
+### esecutore storico — Review vs Commit
 
 - La lista **«6 Files» / Review** in sidebar può restare finché non si **accetta/rifiuta** il batch agent; non implica che tutti i file esistano ancora su disco.
-- **`Commit` disattivato:** la cartella `Ai/Cursor` **non era un repository Git** (assenza `.git`). Per abilitare i commit: `git init` nella cartella del progetto, poi stage + messaggio + Commit.
+- **`Commit` disattivato:** la cartella `Ai/esecutore storico` **non era un repository Git** (assenza `.git`). Per abilitare i commit: `git init` nella cartella del progetto, poi stage + messaggio + Commit.
 
 ---
 
@@ -668,26 +668,26 @@ l'equivalente affidabile. Entrambe sono documentate nell'help overlay.
 
 ---
 
-## Checkpoint 2026-04-23 — Cursor: Project Rules + indice operativo
+## Checkpoint 2026-04-23 — esecutore storico: Project Rules + indice operativo
 
-### Regole progetto (`.cursor/rules/`)
+### Regole progetto (`docs/method-rules/`)
 
-- Sostituito il singolo `regole.mdc` con quattro file `.mdc` (efficienza token + attivazione mirata):
-  - `00-project-core.mdc` — **Always**: vincoli assoluti, stile risposta (IT), patch mirate; non modificare file fuori `.cursor/rules/` senza permesso esplicito dell’utente.
-  - `10-html-architecture.mdc` — **Auto** su `*.html`: `state`, `coordconv_v1`, IndexedDB, GPS opt-in, offline tile, `renderResults(..., { skipHistory })`, i18n `data-i18n` vs `data-i18n-html`, idempotenza/cleanup handler.
-  - `20-domain-knowledge.mdc` — **Agent Requested**: dominio (CRS/datum extra, DTG, geocoding/OPSEC, tile pack/coverage, track, export, misura on-map).
-  - `99-known-state.mdc` — **Manual** (`@99-known-state`): solo invarianti “non rompere queste cose”.
-- **Rimosso** `regole.mdc` (contenuto ripartito nei file sopra; evitava doppio `alwaysApply`).
+- Sostituito il singolo `regole.md` con quattro file `.md` (efficienza token + attivazione mirata):
+  - `00-project-core.md` — **Always**: vincoli assoluti, stile risposta (IT), patch mirate; non modificare file fuori `docs/method-rules/` senza permesso esplicito dell’utente.
+  - `10-html-architecture.md` — **Auto** su `*.html`: `state`, `coordconv_v1`, IndexedDB, GPS opt-in, offline tile, `renderResults(..., { skipHistory })`, i18n `data-i18n` vs `data-i18n-html`, idempotenza/cleanup handler.
+  - `20-domain-knowledge.md` — **Agent Requested**: dominio (CRS/datum extra, DTG, geocoding/OPSEC, tile pack/coverage, track, export, misura on-map).
+  - `99-known-state.md` — **Manual** (`@99-known-state`): solo invarianti “non rompere queste cose”.
+- **Rimosso** `regole.md` (contenuto ripartito nei file sopra; evitava doppio `alwaysApply`).
 
 ### Indice breve per le chat
 
-- Aggiunto **`docs/checkpoint.md`**: snapshot corto (tabella rules + invarianti) da `@`-menzionare in Cursor senza ricaricare tutto questo documento.
+- Aggiunto **`docs/checkpoint.md`**: snapshot corto (tabella rules + invarianti) da `@`-menzionare nell’editor senza ricaricare tutto questo documento.
 
-> La **cronaca completa** delle feature resta in questo file; `docs/checkpoint.md` serve come “biglietto da visita” per il contesto Cursor.
+> La **cronaca completa** delle feature resta in questo file; `docs/checkpoint.md` serve come “biglietto da visita” per il contesto esecutore storico.
 
 ---
 
-## Checkpoint 2026-04-23 — Roadmap rev. 2 + mirror rules + cursor-workflow
+## Checkpoint 2026-04-23 — Roadmap rev. 2 + mirror rules + roadmap-workflow
 
 ### Cosa è cambiato (documentazione, zero codice)
 
@@ -695,25 +695,25 @@ l'equivalente affidabile. Entrambe sono documentate nell'help overlay.
   - Nuovo blocco non-numerato **"Notice to AI Assistants"** prima di §1 con 5 sottosezioni (Authority / Precedence / Rejected patterns non-exhaustive / Disagreement protocol / Reading order).
   - Nuova **§3 Distribution Strategy** — tre scenari: (a) air-gapped / classified **PRIMARY**, (b) informal peer-to-peer sharing **PRIMARY**, (c) PWA futura **non-blocking**. Ogni principio di §4 è ora tracciato allo scenario che lo genera.
   - Renumbering: §3 (ex Arch. Principles) → §4, §4 → §5, …, §10 → §11 (mapping completo in Appendice A della roadmap).
-  - §10 Revision Policy include il trigger esplicito "Notice to AI Assistants updated — must be mirrored in `.cursor/rules/00-project-core.mdc`".
+  - §10 Revision Policy include il trigger esplicito "Notice to AI Assistants updated — must be mirrored in `docs/method-rules/00-project-core.md`".
 
-- **`.cursor/rules/00-project-core.mdc` esteso** con tre blocchi in append (nessuna riscrittura):
+- **`docs/method-rules/00-project-core.md` esteso** con tre blocchi in append (nessuna riscrittura):
   - `## Mirror notice` — dichiara la duplicazione bidirezionale con `docs/roadmap.md` §Notice.
   - `## Rejected patterns (mirror of roadmap §Notice)` — riferimento autoritativo alla roadmap + principio sottostante (a/b/c/d) + esempi noti (ES Modules, framework UI, TypeScript, bundler, transpiler, CSS preprocessor, centralized-store refactor, global event-delegation, rewrite, refactor > 50 righe senza approvazione, NPM).
   - `## Disagreement protocol` — versione integrale operativa: una strategic concern per turn, formato prefisso `> Strategic concern: …`, no lecture, no ripetizione cross-turn.
   - File passato da 34 a 55 righe.
 
 - **`docs/checkpoint.md` aggiornato** (indice corto):
-  - Aggiunti bullet `docs/roadmap.md` rev. 2 e `docs/cursor-workflow.md` in "Documentazione lunga".
-  - Cella "Ruolo" di `00-project-core.mdc` annota i nuovi blocchi mirror.
+  - Aggiunti bullet `docs/roadmap.md` rev. 2 e `docs/roadmap-workflow.md` in "Documentazione lunga".
+  - Cella "Ruolo" di `00-project-core.md` annota i nuovi blocchi mirror.
   - Nuova sezione `## Relazione mirror roadmap ↔ rules` come terzo vertice che registra la duplicazione per future sessioni.
 
-- **`docs/cursor-workflow.md`** (già presente sul disco) confermato come companion operativo della roadmap; citato da `checkpoint.md`.
+- **`docs/roadmap-workflow.md`** (già presente sul disco) confermato come companion operativo della roadmap; citato da `checkpoint.md`.
 
 ### Cosa NON è cambiato
 
 - Nessuna modifica al file canonico `coordinate_converter Claude.html`.
-- Nessuna modifica a `10-html-architecture.mdc`, `20-domain-knowledge.mdc`, `99-known-state.mdc` — contenuti ortogonali al Notice, nessuna duplicazione né conflitto.
+- Nessuna modifica a `10-html-architecture.md`, `20-domain-knowledge.md`, `99-known-state.md` — contenuti ortogonali al Notice, nessuna duplicazione né conflitto.
 - Nessuna decisione architetturale rivista: i principi §3/§4/§8 della roadmap sono propagati, non ridiscussi.
 
 ### Relazione mirror — tre vertici da tenere allineati
@@ -721,14 +721,14 @@ l'equivalente affidabile. Entrambe sono documentate nell'help overlay.
 Ogni modifica al Notice o alla lista Rejected patterns richiede aggiornamento coerente su:
 
 1. `docs/roadmap.md` — sorgente autoritativa (Notice to AI Assistants + tabella Rejected patterns completa).
-2. `.cursor/rules/00-project-core.mdc` — mirror con principio + esempi principali + Disagreement protocol integrale.
+2. `docs/method-rules/00-project-core.md` — mirror con principio + esempi principali + Disagreement protocol integrale.
 3. `docs/checkpoint.md` — registra che la duplicazione è intenzionale (sezione "Relazione mirror roadmap ↔ rules").
 
 Il trigger §10 della roadmap ("must be mirrored") formalizza il vincolo.
 
 ### TODO residui per sessioni future
 
-- Se un futuro assistente bypassa la Rejected patterns list con un nuovo anti-pattern, aggiungerlo alla tabella in roadmap e verificare che il principio sottostante nel mirror di `00-project-core.mdc` lo copra (altrimenti estendere anche quello).
+- Se un futuro assistente bypassa la Rejected patterns list con un nuovo anti-pattern, aggiungerlo alla tabella in roadmap e verificare che il principio sottostante nel mirror di `00-project-core.md` lo copra (altrimenti estendere anche quello).
 - Tier list refinement di §5 (working hypothesis) resta su dedicata futura sessione strategica — invariato rispetto a rev. 1.
 - Valutare se `docs/PROJECT_notes.md` necessita un bullet cross-link alla roadmap rev. 2 (non fatto ora, fuori scope del checkpoint corrente).
 
@@ -736,7 +736,7 @@ Il trigger §10 della roadmap ("must be mirrored") formalizza il vincolo.
 
 ## Checkpoint 2026-04-24 — GIS-first layout pivot (net replacement)
 
-Implementazione del piano `.cursor/plans/gis-first_layout_pivot_7c8df2ea.plan.md`: l'app passa da "conversion-first con mini-mappa" a **GIS viewer/planner con conversione on-demand**. Sostituzione netta, nessun toggle legacy/GIS.
+Implementazione del piano `plans/gis-first_layout_pivot_7c8df2ea.plan.md`: l'app passa da "conversion-first con mini-mappa" a **GIS viewer/planner con conversione on-demand**. Sostituzione netta, nessun toggle legacy/GIS.
 
 ### Nuovo scheletro DOM (coordinate_converter Claude.html)
 
@@ -804,7 +804,7 @@ Non rimosso: i link al suo interno (`navigateToToolSection`) ora controllano `bo
 
 ### Contesto
 
-Sessione UI/UX: modernizzare l'aspetto dell'app a stile Vercel/Linear (Glassmorphism, Inter, ombre morbide) **senza** toccare markup/JS, e organizzare il CSS in modo che i prossimi re-skin si facciano modificando principalmente i token in cima al `<style>`. Piano: `.cursor/plans/css_glass_ui_+_tokens_24558147.plan.md`.
+Sessione UI/UX: modernizzare l'aspetto dell'app a stile Vercel/Linear (Glassmorphism, Inter, ombre morbide) **senza** toccare markup/JS, e organizzare il CSS in modo che i prossimi re-skin si facciano modificando principalmente i token in cima al `<style>`. Piano: `plans/css_glass_ui_+_tokens_24558147.plan.md`.
 
 ### Vincoli rispettati
 
@@ -878,14 +878,14 @@ Il tab **Waypoint** in topbar puntava per alias alla stessa sezione del Track (`
 9. **i18n**: chiavi `waypointModal.*` (title, hint, new, pickOnMap, importGeoJSON, exportGeoJSON, clearAll, empty, unnamed, capWarn, capFull, importEmpty, importedN, exportedN, clearConfirm, deleteConfirm, zoomTo, editor.newTitle/editTitle/edit/name/namePh/coord/coordPh/icon/color/notes/notesPh/save/cancel/delete) + `tip.waypointModal.*` in **IT / EN / FR**.
 10. **Persistenza / sanitize**: niente di nuovo persistito (`state.waypointsModalOpen`, `state.waypointEditorDraft` transient come `convertOpen` / `toolsMenuOpen`). Sanitize load **esteso** per `state.mapWaypoints`: whitelist di `meta.from` (≤40), `meta.icon` (solo se in `TRACK_WPT_ICON_SET`), `meta.color` (via `sanitizeTrackColor`), `meta.notes` (≤500); tutto il resto viene droppato difensivamente.
 
-### Invarianti nuovi (→ `.cursor/rules/99-known-state.mdc`)
+### Invarianti nuovi (→ `docs/method-rules/99-known-state.md`)
 
 - `state.mapWaypoints` è l'**unica** fonte di verità (il modal non duplica l'array).
 - Il modal **riparenta** `sec-waypoints` — non clona — seguendo il pattern di `convertModal` / `toolsModal`.
 - `state.waypointsModalOpen` e `state.waypointEditorDraft` sono **transient**.
 - Cap **200 waypoint** rispettato anche in import (residuo calcolato + `confirm()`).
 
-### Architettura aggiornata (→ `.cursor/rules/10-html-architecture.mdc`)
+### Architettura aggiornata (→ `docs/method-rules/10-html-architecture.md`)
 
 - Section ids GIS hub ora elencano `sec-waypoints`.
 - Nuova sottosezione **"Tab-as-modal pattern (waypoints)"** documenta `GIS_TABS_AS_MODAL`, la delega activateTab → opener, la persistenza di `state.activeTab === "waypoints"` (riapre il modal al reload).
@@ -893,8 +893,8 @@ Il tab **Waypoint** in topbar puntava per alias alla stessa sezione del Track (`
 ### File toccati
 
 - `coordinate_converter Claude.html` — HTML (nuova `sec-waypoints` + `<dialog id="waypointModal">`), CSS (~30 righe per `.wp-list` / `.wp-row` / `.wp-editor` / `.wp-toolbar`, tokens esistenti, nessuna nuova variabile), JS (~320 righe aggregate), i18n (IT/EN/FR), sanitize load, hook mappa (+1 branch).
-- `.cursor/rules/10-html-architecture.mdc` — sec-waypoints in lista + nuova sottosezione tab-as-modal.
-- `.cursor/rules/99-known-state.mdc` — sottosezione *"Waypoints modal (split from sec-track)"*.
+- `docs/method-rules/10-html-architecture.md` — sec-waypoints in lista + nuova sottosezione tab-as-modal.
+- `docs/method-rules/99-known-state.md` — sottosezione *"Waypoints modal (split from sec-track)"*.
 - `docs/checkpoint.md` — voce "Ultimo cambio feature".
 - `docs/PROJECT_notes.md` — §9 "COSE FATTE (ultime)" con la voce WaypointModal.
 
@@ -948,10 +948,10 @@ Pulizia di superficie **prima** di iniziare il GIS progressive plan. Motivazioni
 ### File toccati
 
 - `coordinate_converter Claude.html` — **unico file di codice**. Rimozioni nette: ~1.000 righe (CSS + HTML + JS + i18n + self-check).
-- `.cursor/rules/00-project-core.mdc` — rename header/description.
-- `.cursor/rules/10-html-architecture.mdc` — rimosso `dtgCard` dalla lista section-ids + `sec-range` dai tool modal ids; `coordconv_v1` → `coordconv_v2` con nota bump; `watchPosition` → single-shot only.
-- `.cursor/rules/20-domain-knowledge.mdc` — **rimossa intera sezione** "DTG NATO (Date-Time Group)"; header description e titolo aggiornati.
-- `.cursor/rules/99-known-state.mdc` — invariante live tracking → single-shot; nota rimozione watchPosition; chiave v2.
+- `docs/method-rules/00-project-core.md` — rename header/description.
+- `docs/method-rules/10-html-architecture.md` — rimosso `dtgCard` dalla lista section-ids + `sec-range` dai tool modal ids; `coordconv_v1` → `coordconv_v2` con nota bump; `watchPosition` → single-shot only.
+- `docs/method-rules/20-domain-knowledge.md` — **rimossa intera sezione** "DTG NATO (Date-Time Group)"; header description e titolo aggiornati.
+- `docs/method-rules/99-known-state.md` — invariante live tracking → single-shot; nota rimozione watchPosition; chiave v2.
 - `docs/checkpoint.md` — aggiornato titolo + "Ultimo grande cambio" (cleanup pre-GIS) + righe tabella rules + invarianti geolocation.
 - `docs/PROJECT_notes.md` — titolo/brand; chiave v2; rimossa riga DTG da tabella stack; aggiornato §4 status feature (rimosso DTG/Range/Live, menzione rename in export); aggiunta voce §9 "COSE FATTE" per il cleanup.
 - `docs/session-geolocalizzazione-e-mappa.md` — **questo checkpoint**.
@@ -979,7 +979,7 @@ Prima di procedere con Fase 1 GIS plan:
 
 ### Prossimo passo
 
-Commit cleanup → ritorno in Plan mode per **Fase 1 del GIS progressive plan** (data model GeoJSON + CRUD + scaffolding undo). Vedi `.cursor/plans/gis_progressive_plan_aef64b4b.plan.md`.
+Commit cleanup → ritorno in Plan mode per **Fase 1 del GIS progressive plan** (data model GeoJSON + CRUD + scaffolding undo). Vedi `plans/gis_progressive_plan_aef64b4b.plan.md`.
 
 ---
 
@@ -1238,7 +1238,7 @@ La gestione aree offline aveva bisogno di diventare operativa senza introdurre u
 
 ---
 
-## Checkpoint 2026-04-26 — Cursor workspace memoria/editor
+## Checkpoint 2026-04-26 — esecutore storico workspace memoria/editor
 
 ### Perché
 
@@ -1246,7 +1246,7 @@ Il monolite `coordinate_converter Claude.html` (~26k righe, ~1 MB) e file genera
 
 ### Cosa è cambiato
 
-- `Cursor.code-workspace` → `settings` con:
+- `TMAR-GIS.code-workspace` → `settings` con:
   - `editor.largeFileOptimizations: true`
   - `typescript.tsserver.maxTsServerMemory: 2048`
   - `typescript.disableAutomaticTypeAcquisition: true`
@@ -1258,7 +1258,7 @@ Il monolite `coordinate_converter Claude.html` (~26k righe, ~1 MB) e file genera
 
 ### File toccati
 
-- `Cursor.code-workspace`
+- `TMAR-GIS.code-workspace`
 
 ### Invarianti
 
@@ -1266,7 +1266,7 @@ Il monolite `coordinate_converter Claude.html` (~26k righe, ~1 MB) e file genera
 
 ### QA
 
-- Riaprire workspace in Cursor e verificare che `repomix-output.xml` non compaia nel file tree se presente in root; cercare in workspace che `docs/*` resti indicizzabile.
+- Riaprire workspace nell’editor e verificare che `repomix-output.xml` non compaia nel file tree se presente in root; cercare in workspace che `docs/*` resti indicizzabile.
 - Monitorare RAM dopo qualche minuto con Process Explorer (confronto prima/dopo orientativo).
 
 ---
@@ -1309,7 +1309,7 @@ Dopo l’ottimizzazione workspace, serviva rendere il monolite più navigabile i
 ### QA
 
 - Lint su monolite: OK in sessione.
-- QA manuale consigliata: trascina/resize un pannello GIS → reload → riapri pannello e verifica posizione/dimensione clampata; `clearStore` / clear dati app → verifica sparizione `coordconv_ui_v1`; folding regioni in Cursor.
+- QA manuale consigliata: trascina/resize un pannello GIS → reload → riapri pannello e verifica posizione/dimensione clampata; `clearStore` / clear dati app → verifica sparizione `coordconv_ui_v1`; folding regioni nell’editor.
 
 ---
 
@@ -1698,7 +1698,7 @@ Inoltre, anche con `disabled`, il pulsante “Salva” poteva apparire ancora �
 
 ### Contesto
 
-Dopo il crash Cursor sul monolite, consolidamento del **Blocco 1** “modifica traccia salvata” e micro-interventi UX/bugfix limitati al **Track builder** in `coordinate_converter Claude.html` (nessun tocco a export core, import, Waypoint, Offline, IndexedDB, docs oltre questo checkpoint).
+Dopo il crash esecutore storico sul monolite, consolidamento del **Blocco 1** “modifica traccia salvata” e micro-interventi UX/bugfix limitati al **Track builder** in `coordinate_converter Claude.html` (nessun tocco a export core, import, Waypoint, Offline, IndexedDB, docs oltre questo checkpoint).
 
 ### Cosa è cambiato (sintesi tecnica)
 
@@ -1740,7 +1740,7 @@ Dopo il crash Cursor sul monolite, consolidamento del **Blocco 1** “modifica t
 
 ### Contesto
 
-Lavoro sul monolite `coordinate_converter Claude.html` (Tracce salvate: selezione, batch visibilità, ordinamento tabellare dove implementato, tooltip) e su `.cursor/rules/30-output-workflow.mdc` (formato RIEPILOGO e nome file in `/tmp`).
+Lavoro sul monolite `coordinate_converter Claude.html` (Tracce salvate: selezione, batch visibilità, ordinamento tabellare dove implementato, tooltip) e su `docs/method-rules/30-output-workflow.md` (formato RIEPILOGO e nome file in `/tmp`).
 
 ### Cosa è cambiato
 
@@ -1754,12 +1754,12 @@ Lavoro sul monolite `coordinate_converter Claude.html` (Tracce salvate: selezion
    - Mitigazione sfarfallio hover su prima colonna / Vis. / riga selezionata: CSS dedicato `#savedTracksMount` (niente animazione/backdrop pesanti sui tooltip della tabella; disattivazione pseudo-tooltip su col. 1–2 dove applicabile; colonne a larghezza minima; `tr.is-selected:hover` con sfondo uguale alla sola selezione); rimossi `data-tip` su checkbox/header critici con `aria-label` impostato dopo `renderSavedTracksList`.
 
 3. **Workflow output**
-   - Regola `30-output-workflow.mdc`: RIEPILOGO con sezioni numerate nel messaggio; file Markdown obbligatorio `/tmp/NN-goi-gis-riepilogo.md` (primo `NN` libero); percorso senza prefisso numerico non più standard.
+   - Regola `30-output-workflow.md`: RIEPILOGO con sezioni numerate nel messaggio; file Markdown obbligatorio `/tmp/NN-goi-gis-riepilogo.md` (primo `NN` libero); percorso senza prefisso numerico non più standard.
 
 ### File toccati
 
 - `coordinate_converter Claude.html`
-- `.cursor/rules/30-output-workflow.mdc`
+- `docs/method-rules/30-output-workflow.md`
 - `docs/checkpoint.md`
 - `docs/session-geolocalizzazione-e-mappa.md`
 
@@ -1804,12 +1804,12 @@ Sessione su richiesta utente: **10 blocchi** UI/UX sul solo `coordinate_converte
    - Solo audit: nessun cambio formati/builder.
 
 8. **Workflow / repo**  
-   - `.cursor/rules/30-output-workflow.mdc`: convenzione RIEPILOGO + `/tmp/NN-goi-gis-riepilogo.md` (già in lavorazione utente, incluso nel commit «Finito»).
+   - `docs/method-rules/30-output-workflow.md`: convenzione RIEPILOGO + `/tmp/NN-goi-gis-riepilogo.md` (già in lavorazione utente, incluso nel commit «Finito»).
 
 ### File toccati (commit)
 
 - `coordinate_converter Claude.html`
-- `.cursor/rules/30-output-workflow.mdc`
+- `docs/method-rules/30-output-workflow.md`
 - `docs/checkpoint.md`
 - `docs/session-geolocalizzazione-e-mappa.md`
 
@@ -1951,13 +1951,13 @@ Allineamento UI/UX della sezione **Mappe Offline** dopo il flusso **Modifica / A
 
 Questa sezione **documenta solo backlog e proposte** emerse in chat (GOI GIS Tool / APP GIS; file canonico `coordinate_converter Claude.html`). **Non** descrive implementazioni già mergeate oltre a quanto esplicitamente richiamato nello **stato UI Mappe Offline** sotto. Serve a non perdere il filo quando le conversazioni diventano lunghe.
 
-**File toccati in questo blocco docs-only:** `docs/session-geolocalizzazione-e-mappa.md`, `docs/checkpoint.md`, `docs/PROJECT_notes.md`. **Non** sono stati modificati `coordinate_converter Claude.html`, `docs/roadmap.md`, né `.cursor/rules/*.mdc`.
+**File toccati in questo blocco docs-only:** `docs/session-geolocalizzazione-e-mappa.md`, `docs/checkpoint.md`, `docs/PROJECT_notes.md`. **Non** sono stati modificati `coordinate_converter Claude.html`, `docs/roadmap.md`, né `docs/method-rules/*.md`.
 
 ### Convenzione operativa: «Mettilo nel backlog»
 
 - **«Mettilo nel backlog»** significa: **registrare l’idea** in chat e, quando richiesto, **nei documenti di progetto** del repository (sessione / checkpoint / note), così resta tracciabile.
 - **Non** significa: creare issue GitHub o ticket esterni.
-- **Non** significa: modificare **`docs/roadmap.md`** o **`.cursor/rules/*.mdc`** senza una proposta dedicata e **approvazione esplicita dell’utente**.
+- **Non** significa: modificare **`docs/roadmap.md`** o **`docs/method-rules/*.md`** senza una proposta dedicata e **approvazione esplicita dell’utente**.
 - **Non** significa: fare commit o push automatici (salvo trigger esplicito dell’utente, es. «Finito» come da rules progetto).
 
 **Roadmap e rules** si aggiornano solo dopo **proposta esplicita** e **approvazione dell’utente**.
@@ -2056,7 +2056,7 @@ Da intendere come **modello strategico da valutare**, **non** come roadmap già 
 *(Solo elenco — **nessuna** modifica applicata a roadmap o rules in questo blocco.)*
 
 - **Roadmap (`docs/roadmap.md`):** valutare se documentare ufficialmente il modello **Core / Field / Net** e i confini tra strati.
-- **Rules (`.cursor/rules/*.mdc`):** chiarire che **backlog ≠** GitHub issue / commit automatico / modifica roadmap o rules senza approvazione.
+- **Rules (`docs/method-rules/*.md`):** chiarire che **backlog ≠** GitHub issue / commit automatico / modifica roadmap o rules senza approvazione.
 - **Rules:** esplicitare che **Field/Net** non entrano nel Core senza approvazione.
 - **Rules:** ribadire che **live GPS** / `watchPosition` non si reintroducono senza decisione esplicita.
 
@@ -2085,7 +2085,7 @@ Chiusura sessione su richiesta utente **«Finito»** (workflow progetto): consol
 
 2. **`docs/`** — già registrati: **backlog strategico** (Tactical tools, cartografia, TAK/CoT, report, simbologia, sicurezza, proposta Core/Field/Net), **convenzione «mettilo nel backlog»**, sintesi in `docs/PROJECT_notes.md`.
 
-3. **Piano non committato:** il piano tecnico *Impostazioni → Cancella tutti i dati locali* (reset totale vs *Svuota cache tile*, dialog `CANCELLA`, `clearStore` + IDB + `reload`) resta **solo analisi/plan** in chat/Cursor Plan — **nessuna** implementazione in questo commit.
+3. **Piano non committato:** il piano tecnico *Impostazioni → Cancella tutti i dati locali* (reset totale vs *Svuota cache tile*, dialog `CANCELLA`, `clearStore` + IDB + `reload`) resta **solo analisi/plan** in chat/esecutore storico Plan — **nessuna** implementazione in questo commit.
 
 ### File toccati da questa append
 
@@ -2204,7 +2204,7 @@ Chiusura sessione su comando utente **`finito`** dopo implementazione incrementa
 
 ### Orchestratore — solo documentazione
 
-- **`docs/orchestrator/chatgpt-checkpoint.md`**, **`docs/orchestrator/README.md`**, **`.cursor/rules/30-output-workflow.mdc`**: **`aggio`** documentato come alias breve di **«aggiornati»** (stesso significato: ChatGPT = leggere memoria da remoto; Cursor = pubblicare `latest`/`inbox` + commit/push selettivo). **`«aggiornati»`** resta valido.
+- **`docs/orchestrator/chatgpt-checkpoint.md`**, **`docs/orchestrator/README.md`**, **`docs/method-rules/30-output-workflow.md`**: **`aggio`** documentato come alias breve di **«aggiornati»** (stesso significato: ChatGPT = leggere memoria da remoto; esecutore storico = pubblicare `latest`/`inbox` + commit/push selettivo). **`«aggiornati»`** resta valido.
 
 ### Non toccato (perimetro dichiarato)
 
@@ -2304,7 +2304,7 @@ Mappe Offline core, tile hydrate, `_mapTileGen`, AbortController tile, `syncOffl
 
 ### Contesto
 
-Chiusura sessione su comando utente **`finito`** dopo: **Pass 4B Step 1** (split Tier 1 SunCalc in `<script>` vendored dedicato prima del core); **fix runtime** Astro (`window.SunCalc` + resolver in `runAstroUI`); aggiornamento **`.cursor/rules/30-output-workflow.mdc`** (memoria orchestratore obbligatoria anche con monolite solo locale); commit memoria intermedi su `main` (**`555f6c5`**, **`fc52438`**, **`b3cb726`**). Questo checkpoint consolida **monolite** + documentazione sessione/checkpoint ufficiale.
+Chiusura sessione su comando utente **`finito`** dopo: **Pass 4B Step 1** (split Tier 1 SunCalc in `<script>` vendored dedicato prima del core); **fix runtime** Astro (`window.SunCalc` + resolver in `runAstroUI`); aggiornamento **`docs/method-rules/30-output-workflow.md`** (memoria orchestratore obbligatoria anche con monolite solo locale); commit memoria intermedi su `main` (**`555f6c5`**, **`fc52438`**, **`b3cb726`**). Questo checkpoint consolida **monolite** + documentazione sessione/checkpoint ufficiale.
 
 ### Monolite (`coordinate_converter Claude.html`)
 
@@ -2365,7 +2365,7 @@ Chiusura sessione su comando utente **`finito`**. Il working tree includeva già
 3. **`runAstroUI`**: early return se manca `#astro-result` o data input; risoluzione `lat`/`lon` da `state.astro` se numeri finiti, altrimenti da `state.lastResult` con validazione; uso stesso resolver SunCalc già in uso (`SunCalc` / `window.SunCalc`).
 4. **i18n:** chiave **`astro.col.utcLmt`** (IT/EN/FR) per intestazione tabella UTC+LMT.
 
-### Convenzione chat (non versionata in `.cursor/rules` in questo `finito`)
+### Convenzione chat (non versionata in `docs/method-rules` in questo `finito`)
 
 - Prompt operativi: bundle **implementazione + QA automatica + test browser se possibile + autosync orchestratore + RIEPILOGO** salvo eccezioni elencate dall’utente.
 
@@ -2398,7 +2398,7 @@ Chiusura sessione su comando utente **`finito`**. Il working tree conteneva anco
 
 ### Non toccato
 
-- **`docs/roadmap.md`**, `.cursor/rules` in questo `finito` (step principale).
+- **`docs/roadmap.md`**, `docs/method-rules` in questo `finito` (step principale).
 - Nessuna implementazione Pass 6 sul monolite.
 
 ### File toccati da questo `finito`
@@ -2759,12 +2759,12 @@ Chiusura sessione **`finito`** — intervento **solo docs** dopo completamento r
 ### Non toccato
 
 - `coordinate_converter Claude.html` — nessuna modifica.
-- `docs/roadmap.md`, `.cursor/rules/**`, checkpoint ufficiali pre-`finito` (aggiornati da questo trigger).
+- `docs/roadmap.md`, `docs/method-rules/**`, checkpoint ufficiali pre-`finito` (aggiornati da questo trigger).
 
 ### QA
 
 - Solo documentazione; nessun `node --check` richiesto (monolite invariato).
-- Pre-check eseguito read-only su HEAD `9f98c5d` in sessione Cursor (OFFLINE_LAYER_IDS + clampBasemapFitZoom).
+- Pre-check eseguito read-only su HEAD `9f98c5d` in sessione di sviluppo (OFFLINE_LAYER_IDS + clampBasemapFitZoom).
 
 ### Prossimo passo consigliato
 
@@ -2836,7 +2836,7 @@ Chiusura **`finito`** — **Blocco 0** workstream «Backlog metodo — Adozione 
 
 ### Non toccato
 
-- `coordinate_converter Claude.html`, `docs/OPERATING_MEMORY.md`, `.cursor/rules/**`, runtime GIS.
+- `coordinate_converter Claude.html`, `docs/OPERATING_MEMORY.md`, `docs/method-rules/**`, runtime GIS.
 
 ### Prossimo passo
 
@@ -2850,13 +2850,13 @@ Chiusura **`finito`** — **Blocco B** workstream «Backlog metodo»: guardia mi
 
 ### Cosa è stato fatto
 
-1. **`.cursor/rules/30-output-workflow.mdc`** — sezione Session / repo guard (`git rev-parse`, branch, `git status --short`; STOP se anomalie; Cursor non decide autonomamente).
+1. **`docs/method-rules/30-output-workflow.md`** — sezione Session / repo guard (`git rev-parse`, branch, `git status --short`; STOP se anomalie; esecutore storico non decide autonomamente).
 2. **`docs/OPERATING_MEMORY.md` §4** — bullet Session / repo guard.
 3. **`docs/work-units/WU-0005-0009-roadmap.md`** — Blocco B implementato (pending review → chiuso con questo `finito`).
 
 ### Non toccato
 
-- `coordinate_converter Claude.html`; remote-hash, QA evidence, legacy governance, LAST_CURSOR_REPORT; blocchi C–F.
+- `coordinate_converter Claude.html`; remote-hash, QA evidence, legacy governance, EXECUTION_HISTORY; blocchi C–F.
 
 ### Prossimo passo
 
@@ -2870,13 +2870,13 @@ Chiusura **`finito`** — **Fase C** workstream «Backlog metodo»: PASS tecnico
 
 ### Cosa è stato fatto
 
-1. **`.cursor/rules/30-output-workflow.mdc`** — sezione Remote hash / PASS tecnico remoto.
+1. **`docs/method-rules/30-output-workflow.md`** — sezione Remote hash / PASS tecnico remoto.
 2. **`docs/OPERATING_MEMORY.md` §4** — bullet Remote hash.
 3. **`docs/work-units/WU-0005-0009-roadmap.md`** — Fase C implementata.
 
 ### Non toccato
 
-- Monolite; LAST_CURSOR_REPORT; two-commit; Fase D/E/F; QA evidence operatore.
+- Monolite; EXECUTION_HISTORY; two-commit; Fase D/E/F; QA evidence operatore.
 
 ### Prossimo passo
 
@@ -2890,13 +2890,13 @@ Chiusura **`finito`** — **Fase D** workstream «Backlog metodo»: regola PASS 
 
 ### Cosa è stato fatto
 
-1. **`.cursor/rules/30-output-workflow.mdc`** — sezione **QA evidence / PASS operatore** (dopo Remote hash).
+1. **`docs/method-rules/30-output-workflow.md`** — sezione **QA evidence / PASS operatore** (dopo Remote hash).
 2. **`docs/OPERATING_MEMORY.md` §4** — bullet QA evidence / PASS operatore.
 3. **`docs/work-units/WU-0005-0009-roadmap.md`** — Stato + sottosezione Fase D.
 
 ### Non toccato
 
-- Monolite; LAST_CURSOR_REPORT; two-commit; Fase E/F; procedura **`finito`**; runtime GIS.
+- Monolite; EXECUTION_HISTORY; two-commit; Fase E/F; procedura **`finito`**; runtime GIS.
 
 ### Prossimo passo
 
@@ -2914,7 +2914,7 @@ Chiusura **`finito`** — micro-fix documentale post-Fase F3: correzione incongr
 
 ### Non toccato
 
-- `coordinate_converter Claude.html`, `README.md`, `docs/OPERATING_MEMORY.md`, orchestrator, `LAST_CURSOR_REPORT`, template, `.cursor/rules/**`, ordine operativo dettagliato (pos. 30 EOX).
+- `coordinate_converter Claude.html`, `README.md`, `docs/OPERATING_MEMORY.md`, orchestrator, `EXECUTION_HISTORY`, template, `docs/method-rules/**`, ordine operativo dettagliato (pos. 30 EOX).
 
 ### Nota OM §7
 
@@ -2932,11 +2932,11 @@ Chiusura **`finito`** — micro-patch docs-only separata: allineamento stato viv
 
 ### Cosa è stato fatto
 
-1. **`docs/OPERATING_MEMORY.md` §7** — bullet «Backlog metodo: candidato» → catena **PASS** fino a **Fase F3** (Blocco 0/B, Fasi C–E, F1/F2/F3); regole sintetiche `LAST_CURSOR_REPORT` (obbligo task reale GIS-only; esclusioni read-only/plan/review diff; evidenza rolling, non fonte primaria; cfr. §4).
+1. **`docs/OPERATING_MEMORY.md` §7** — bullet «Backlog metodo: candidato» → catena **PASS** fino a **Fase F3** (Blocco 0/B, Fasi C–E, F1/F2/F3); regole sintetiche `EXECUTION_HISTORY` (obbligo task reale GIS-only; esclusioni read-only/plan/review diff; evidenza rolling, non fonte primaria; cfr. §4).
 
 ### Non toccato
 
-- `coordinate_converter Claude.html`, `README.md`, `docs/work-units/WU-0005-0009-roadmap.md`, `LAST_CURSOR_REPORT`, orchestrator (in commit finito), `.cursor/rules/**`.
+- `coordinate_converter Claude.html`, `README.md`, `docs/work-units/WU-0005-0009-roadmap.md`, `EXECUTION_HISTORY`, orchestrator (in commit finito), `docs/method-rules/**`.
 
 ### Prossimo passo
 
@@ -3030,7 +3030,7 @@ Chiusura **`finito`** — documentazione OPSEC-aware runtime/deploy VPS dopo chi
 
 ### Non toccato
 
-- Monolite, README, `proxy.py`, rules, `LAST_CURSOR_REPORT`, orchestrator (in commit principale oltre checkpoint)
+- Monolite, README, `proxy.py`, rules, `EXECUTION_HISTORY`, orchestrator (in commit principale oltre checkpoint)
 
 ### Prossimo passo
 
@@ -3050,7 +3050,7 @@ Chiusura **`finito`** — documentazione post-censimento read-only del GIS stati
 
 ### Non toccato
 
-- Monolite, README, `proxy.py`, OM, roadmap, rules, orchestrator (commit principale), `LAST_CURSOR_REPORT`
+- Monolite, README, `proxy.py`, OM, roadmap, rules, orchestrator (commit principale), `EXECUTION_HISTORY`
 
 ### Prossimo passo
 
@@ -3060,7 +3060,7 @@ Chiusura **`finito`** — documentazione post-censimento read-only del GIS stati
 
 ### Contesto
 
-Chiusura **`finito`** — registrazione documentale del Browser QA operatore PASS del layer `gsat` Google Satellite sotto OPSEC strict. Solo docs; QA eseguito manualmente dall'operatore (non inferito da Cursor).
+Chiusura **`finito`** — registrazione documentale del Browser QA operatore PASS del layer `gsat` Google Satellite sotto OPSEC strict. Solo docs; QA eseguito manualmente dall'operatore (non inferito dallo strumento dell’epoca).
 
 ### Cosa è stato fatto
 
@@ -3071,7 +3071,7 @@ Chiusura **`finito`** — registrazione documentale del Browser QA operatore PAS
 
 ### Non toccato
 
-- Monolite, README, `proxy.py`, rules, orchestrator (commit principale), `LAST_CURSOR_REPORT`, `INFRA_VPS.md`
+- Monolite, README, `proxy.py`, rules, orchestrator (commit principale), `EXECUTION_HISTORY`, `INFRA_VPS.md`
 
 ### Prossimo passo
 
@@ -3089,7 +3089,7 @@ Chiusura **`finito`** — micro-patch docs-only: nota operativa approvata su amm
 
 ### Non toccato
 
-- Monolite, README, `proxy.py`, roadmap, rules, orchestrator (commit principale), runtime docs, `LAST_CURSOR_REPORT`
+- Monolite, README, `proxy.py`, roadmap, rules, orchestrator (commit principale), runtime docs, `EXECUTION_HISTORY`
 
 ### Prossimo passo
 
@@ -3105,7 +3105,7 @@ Chiusura **`finito`** dopo blocco **WU-0009B B5.1** — polish discoverability O
 
 1. **Runtime `150d6ac`:** label i18n `set.opsec.strict` ampliata IT/EN/FR; nuova help-line `set.opsec.strictHelp` + CSS `.geo-opsec-help` sotto toggle in Guida → Geocoding → Impostazioni geocoding.
 2. **Docs `8475ff7`:** OM §7 + roadmap B5.1 PASS tecnico; B6 QA pending.
-3. **Autosync `1289e54` + report `b3e4d6a`:** orchestratore + `LAST_CURSOR_REPORT` LATEST `150d6ac`.
+3. **Autosync `1289e54` + report `b3e4d6a`:** orchestratore + `EXECUTION_HISTORY` LATEST `150d6ac`.
 4. **Step 3 hint Layers Satellitare:** differito (menu basemap rebuild dinamico).
 
 ### Non toccato

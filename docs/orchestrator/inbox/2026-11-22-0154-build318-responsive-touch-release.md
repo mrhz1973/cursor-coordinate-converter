@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Handoff — Build318 LIVE, QA automatizzata PASS
 
 > Report del pass. `docs/FRONTIER.md` è l’unica LIVE STATE; questo documento registra evidenze e limiti acquisiti, senza sostituirla.
@@ -20,7 +22,7 @@ Redazione: **2026-11-22T01:54:42+01:00** (Europe/Rome). Evidenza Git pre-contain
 | Deployed state | PASS; servizio goi-gis-app attivo, backup317 verificato, HTTP/HTTPS 200. |
 | Automated QA | Candidato 6/6 PASS; browser HTTPS reale 3/3 PASS. |
 | Human QA | PENDING; nessun PASS operatore318 o FINITO attribuito. |
-| Result Cursor | N/A — esecuzione ChatGPT con TMAR Desktop Commander; Cursor non lanciato. |
+| Result esecutore storico | N/A — esecuzione ChatGPT con TMAR Desktop Commander; esecutore storico non lanciato. |
 | Browser della prova | Edge157 Windows in profili isolati; viewport/touch emulati. Nessun vincolo di prodotto a Edge. |
 | Working tree | CLEAN a `7ac7f27f411dd510b33310ff5759fff50972d54c` prima di questo container documentale. |
 | P0 | APERTO / APPLICATION_AUTHORIZED_NOT_EXECUTED, separato dal rilascio; nessuna scrittura nell’archivio originale. |

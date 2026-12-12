@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # D-FLIGHT-TEMPORAL-FILTER-UI-A-FIX3 — deploy PASS + Automated Browser QA PASS
 
 **Data:** 2026-08-14 09:57 (locale)  
@@ -42,4 +44,4 @@
 
 `QA FINALE CHATGPT — PENDING`
 
-NEXT: QA umana ChatGPT. Non `finito` da Cursor. WU-0014 resta OPEN.
+NEXT: QA umana ChatGPT. Non `finito` dallo strumento dell’epoca. WU-0014 resta OPEN.

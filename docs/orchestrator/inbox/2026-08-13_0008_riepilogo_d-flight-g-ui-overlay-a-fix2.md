@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — D-FLIGHT-G-UI-OVERLAY-A-FIX2
 
 ## Trigger
@@ -21,7 +23,7 @@ Helper Python, CORS, VPS net/auth, OPSEC. Nessuna scrittura false ED su `restric
 ## File
 
 - `coordinate_converter Claude.html` (task commit `42edb6f`)
-- questo inbox + `docs/orchestrator/latest.md` + `docs/runtime/LAST_CURSOR_REPORT.md` (autosync; monolite **escluso**)
+- questo inbox + `docs/orchestrator/latest.md` + `docs/runtime/EXECUTION_HISTORY.md` (autosync; monolite **escluso**)
 
 ## Funzioni / regioni
 
@@ -38,7 +40,7 @@ Helper Python, CORS, VPS net/auth, OPSEC. Nessuna scrittura false ED su `restric
   - pannello D-Flight aperto: wheel su pannello e fall-through mappa → `mapZoom` invariato
   - menu Layer: `menuTop` ≥ `headerBottom`; prima voce visibile; wheel / fall-through → zoom invariato
 - **QA operatore:** non attestata (gate ChatGPT)
-- **No** passaggi QA umani da Cursor
+- **No** passaggi QA umani dallo strumento dell’epoca
 
 ## Storico FAIL da conservare
 

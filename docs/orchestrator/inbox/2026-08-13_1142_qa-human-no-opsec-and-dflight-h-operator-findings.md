@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # QA HUMAN NO-OPSEC + D-FLIGHT-H operator findings
 
 **Data:** 2026-08-13 11:42 +02:00  
@@ -8,7 +10,7 @@
 
 Decisione esplicita operatore: **OPSEC non deve più essere incluso nella QA umana**.
 
-Nuova rule always-apply: `.cursor/rules/32-qa-human-no-opsec.mdc`.
+Nuova rule always-apply: `docs/method-rules/32-qa-human-no-opsec.md`.
 
 Le verifiche OPSEC/rete restano tecniche e devono essere coperte prima della QA operatore tramite review, selftest, Automated Browser QA, Network/Console instrumentation o smoke appropriati. Se non verificabili tecnicamente, il gate resta BLOCKED/FAIL/INCOMPLETE: non si delegano alla QA umana.
 

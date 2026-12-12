@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — POLY-PARITY-P1-FIX
 
 **Data:** 2026-06-23  
@@ -49,7 +51,7 @@ Implementati i cinque fix UI/i18n emersi dalla QA operatore P1 sul monolite `coo
 
 ## QA operatore
 
-**Pending** — non attestato da Cursor.
+**Pending** — non attestato dallo strumento dell’epoca.
 
 ## Deploy
 

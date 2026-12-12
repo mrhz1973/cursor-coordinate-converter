@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — OUTDOOR-ROUTING-GH-B1a
 
 **Data:** 2026-07-24  
@@ -31,7 +33,7 @@
 
 ```text
  M docs/work-units/WU-0010-outdoor-routing-graphhopper.md  (nota footer runtime)
- M docs/runtime/LAST_CURSOR_REPORT.md
+ M docs/runtime/EXECUTION_HISTORY.md
  (plus latest.md + questo inbox in staging autosync)
 ```
 

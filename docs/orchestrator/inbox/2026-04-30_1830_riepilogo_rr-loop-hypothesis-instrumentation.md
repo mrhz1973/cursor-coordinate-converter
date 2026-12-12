@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo intervento — Range Rings loop / ingest (bf0d51)
 
 **Data:** 2026-04-30  
@@ -22,7 +24,7 @@ All’ingresso di `openRangeRingsFloatingPanelGis` azzerati i contatori `__bf0d5
 
 ## QA
 
-- Non eseguiti test automatici; serve riproduzione manuale + lettura `.cursor/debug-bf0d51.log`.
+- Non eseguiti test automatici; serve riproduzione manuale + lettura `debug-bf0d51.log`.
 
 ## Prossimo passo
 

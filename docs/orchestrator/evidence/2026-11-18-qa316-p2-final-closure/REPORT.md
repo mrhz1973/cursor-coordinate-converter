@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Build316 — P2 tabelle desktop: QA finale PASS / CLOSED
 
 Data attestazione: 18 novembre 2026 (Europe/Rome).
@@ -24,7 +26,7 @@ La QA umana unica finale richiesta per l'intero P2 è stata espressamente fornit
 
 P2 CLOSED nel perimetro delle tabelle operative individuate e qualificate: Tracce salvate, Waypoint, Poligoni, Aree offline, Range rings, Preferiti, picker Astro Waypoint e Preferiti, Batch. Tabelle meramente informative non trasformate artificialmente in liste a selezione multipla; non attestare elenchi non-table non qualificati.
 
-Regola H applicata con sola documentazione: FRONTIER, matrice, latest, inbox, LAST_CURSOR_REPORT, commit/push selettivo e sincronizzazione documentale sul VPS. Nessuna modifica HTML, nuova Build317, deploy o restart. Runtime LIVE ancora Build316.
+Regola H applicata con sola documentazione: FRONTIER, matrice, latest, inbox, EXECUTION_HISTORY, commit/push selettivo e sincronizzazione documentale sul VPS. Nessuna modifica HTML, nuova Build317, deploy o restart. Runtime LIVE ancora Build316.
 
 ## NEXT fuori P2
 

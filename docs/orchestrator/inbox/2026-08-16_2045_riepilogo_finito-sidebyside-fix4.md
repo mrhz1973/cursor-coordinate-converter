@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — finito FIX4 + WU-0019 CLOSED/PASS
 
 **Data:** 2026-08-16  
@@ -29,7 +31,7 @@ Drag manuale: pannello trascinato resta; sibling **non** auto-riposiziona; overl
 - `docs/work-units/WU-0019-dflight-panel-side-by-side.md`
 - `docs/work-units/WU-0005-0009-roadmap.md` (candidato E CLOSED)
 - `docs/orchestrator/latest.md`
-- `docs/runtime/LAST_CURSOR_REPORT.md` (F3)
+- `docs/runtime/EXECUTION_HISTORY.md` (F3)
 
 ## Non toccato
 

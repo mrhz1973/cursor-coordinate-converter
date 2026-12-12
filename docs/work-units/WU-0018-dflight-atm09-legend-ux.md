@@ -370,7 +370,7 @@ URL: https://www.d-flight.it/new_portal/servizi-d-flight/
 
 Tentativo `http://127.0.0.1:8010/atm09/legend.png` e `localhost:8010`: connessione rifiutata / timeout.
 
-Classificazione: **helper non raggiungibile dalla sessione Cursor** (non prova che il servizio prod sia globalmente down). **HELPER LEGEND EVIDENCE UNAVAILABLE**. Nessun WMS diretto; nessun secret. Smoke dimensionale resta quello WU-0017 (181×189 / 3378 B).
+Classificazione: **helper non raggiungibile dalla sessione di sviluppo** (non prova che il servizio prod sia globalmente down). **HELPER LEGEND EVIDENCE UNAVAILABLE**. Nessun WMS diretto; nessun secret. Smoke dimensionale resta quello WU-0017 (181×189 / 3378 B).
 
 ### Esito mapping
 
@@ -618,7 +618,7 @@ Asset TEMP (non in repo): `d-flight-download-GeoUAS.png` · **960×422** · mode
 
 | Voce | Valore |
 | --- | --- |
-| Sessione Cursor iniziale | Windows (AsusDesktop) — **normale** prima del SSH |
+| Sessione esecutore storico iniziale | Windows (AsusDesktop) — **normale** prima del SSH |
 | Connessione VPS canonica | Host SSH **`ionos-n8n`** (già configurato; nessun IP/porta hardcodati nel probe) |
 | VPS context | Linux · helper `/opt/goi-dflight-helper/current/goi_dflight_helper.py` · `/etc/goi-dflight/config.toml` · `goi-dflight-helper.service` **active** |
 | Unit contract live | `User`/`Group=goi-dflight` · `WorkingDirectory=/opt/goi-dflight-helper/current` · `GOI_DFLIGHT_CONFIG=/etc/goi-dflight/config.toml` · `LoadCredential` username+password paths attesi — **coerente** |
@@ -727,7 +727,7 @@ One-shot TEMP riusando primitive helper (`load_config` / `AuthClient` / `http_ge
 
 | Check | Risultato |
 | --- | --- |
-| Config locale (`GOI_DFLIGHT_CONFIG` / `/etc/goi-dflight/config.toml`) | **assente** in sessione Cursor Windows |
+| Config locale (`GOI_DFLIGHT_CONFIG` / `/etc/goi-dflight/config.toml`) | **assente** in sessione di sviluppo Windows |
 | `CREDENTIALS_DIRECTORY` / credential files | **assente** |
 | Helper Tailnet `http://100.114.7.53:8010/status` | HTTP **200** (servizio vivo) |
 | Route helper JSON | **inesistente** (PNG chiuso; query non forwarded — DESIGN-A) |
@@ -739,7 +739,7 @@ One-shot TEMP riusando primitive helper (`load_config` / `AuthClient` / `http_ge
 
 Requisito operativo mancante (senza chiedere secret):
 
-> Contesto di esecuzione sul **VPS Tailnet** dove il servizio helper ha già `config.toml` + systemd `LoadCredential` (`CREDENTIALS_DIRECTORY`), tale da poter costruire la request chiusa GetLegendGraphic `format=application/json` con le stesse primitive auth del helper, scrivere solo output TEMP sanitizzato, e riportare l’evidenza in docs — **senza** copiare username/password/token verso Cursor.
+> Contesto di esecuzione sul **VPS Tailnet** dove il servizio helper ha già `config.toml` + systemd `LoadCredential` (`CREDENTIALS_DIRECTORY`), tale da poter costruire la request chiusa GetLegendGraphic `format=application/json` con le stesse primitive auth del helper, scrivere solo output TEMP sanitizzato, e riportare l’evidenza in docs — **senza** copiare username/password/token verso esecutore storico.
 
 ### Capability / mapping
 

@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — Bugfix reset totale dati locali (modal bloccato “Cancellazione in corso…”)
 
 Data: 2026-04-30 16:37
@@ -38,7 +40,7 @@ Data: 2026-04-30 16:37
 - Nessun refactor globale di IndexedDB/offline tiles/cache; solo wrapping con timeout nel flusso reset già esistente.
 - Nessuna chiamata automatica a geolocalizzazione / rete; OPSEC/offline invariati.
 
-## QA eseguito (Cursor)
+## QA eseguito (esecutore storico)
 
 - `git diff --stat`
 - `git diff --check -- "coordinate_converter Claude.html"`

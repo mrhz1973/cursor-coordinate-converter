@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — WU-0008 8c-A tileScheme
 
 **Data:** 2026-06-15  
@@ -25,7 +27,7 @@
 - `node --check` su 2 blocchi script inline — OK
 - Regressione URL `sat` (10, 512, 384) — PASS
 - Regressione XYZ via `url` function — PASS
-- Browser QA operatore — non eseguito in questa sessione Cursor
+- Browser QA operatore — non eseguito in questa sessione di sviluppo
 
 ## Conferme scope
 

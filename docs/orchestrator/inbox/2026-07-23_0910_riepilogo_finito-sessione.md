@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo `finito` sessione — TRACK-BRUSH-A
 
 **Data/ora locale:** 2026-07-23 ~09:10 (W. Europe)
@@ -34,16 +36,16 @@ Dopo commit/push task e **prima** di questo autosync: albero pulito (solo memori
 1. `docs/OPERATING_MEMORY.md` §7 — CLOSED / PASS; prossimo da scegliere
 2. `docs/work-units/WU-0005-0009-roadmap.md` — stesso stato
 3. `docs/HANDOFF.md` — stato fresco runtime `d4f877a` / build 42
-4. `docs/runtime/LAST_CURSOR_REPORT.md` — LATEST TRACK-BRUSH-A; HISTORY include TRACK-STYLE; `current_report_container: PENDING_SELF_REFERENCE`; HEAD finale `EXTERNAL_ONLY`
+4. `docs/runtime/EXECUTION_HISTORY.md` — LATEST TRACK-BRUSH-A; HISTORY include TRACK-STYLE; `current_report_container: PENDING_SELF_REFERENCE`; HEAD finale `EXTERNAL_ONLY`
 
 **Non toccati:** `coordinate_converter Claude.html`, README (read-set invariato), checkpoint/session legacy, `docs/roadmap.md`.
 
 ## QA / deploy
 
-- **Deploy VPS GIS-only:** PASS tecnico (Cursor SSH `ionos-n8n`, pull FF, smoke HTTP 200, byte/SHA/cmp PASS) — **non ripetuto** in chiusura `finito`
+- **Deploy VPS GIS-only:** PASS tecnico (esecutore storico SSH `ionos-n8n`, pull FF, smoke HTTP 200, byte/SHA/cmp PASS) — **non ripetuto** in chiusura `finito`
 - **URL QA:** `http://100.114.7.53:8000/coordinate_converter%20Claude.html?v=d4f877a`
 - **QA operatore:** PASS — fonte: riga esatta «QA TRACK-BRUSH-A PASS operatore»
-- Cursor **non** attesta QA visiva oltre l’attestazione operatore
+- esecutore storico **non** attesta QA visiva oltre l’attestazione operatore
 
 ## Prossimo passo
 

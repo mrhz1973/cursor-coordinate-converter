@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Astro Build 281 — prova nativa dal PC del lavoro
 
 ## Stato ed evidenza corrente
@@ -55,7 +57,7 @@ Entrambi i tentativi sono conservati. L'integrità del file eseguito è stata co
 - Nessun PASS generale delle 38 finestre; nessun nuovo esito per Preferiti/D-Flight o priorità Escape.
 - I tre casi routing già confermati non vengono ripetuti né convertiti in un PASS della 281.
 - Nessun commit runtime, deploy o modifica al VPS in questo pass. Accesso SSH diretto e autonomia dal PC non attestati.
-- Codex e Cursor non invocati: esecuzione e registrazione effettuate da GPT. Le denominazioni storiche dei file di handoff restano convenzioni del repository.
+- agenti esterni non invocati: esecuzione e registrazione effettuate da GPT. Le denominazioni storiche dei file di handoff restano convenzioni del repository.
 
 ## File di prova
 

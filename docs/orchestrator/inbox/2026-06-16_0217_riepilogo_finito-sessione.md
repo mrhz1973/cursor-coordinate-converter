@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo finito sessione — roadmap freschezza WU-0008 — 2026-06-16 02:17
 
 ## Commit finito (step 2)
@@ -15,10 +17,10 @@
 - **`coordinate_converter Claude.html`:** non incluso nel commit finito
 - Ultimo commit monolite runtime: **`2ca47b6`** (EOX 8d-B, sessione precedente)
 
-## OM / orchestrator / LAST_CURSOR_REPORT
+## OM / orchestrator / EXECUTION_HISTORY
 
 - **`docs/OPERATING_MEMORY.md` §7:** non modificato — bullet «Backlog metodo: candidato» indietro vs §4; sanare in passaggio successivo
-- **`LAST_CURSOR_REPORT.md`:** invariato (micro-fix docs-only)
+- **`EXECUTION_HISTORY.md`:** invariato (micro-fix docs-only)
 - **`README.md`:** invariato
 
 ## QA

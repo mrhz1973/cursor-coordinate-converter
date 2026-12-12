@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # Riepilogo — docs-only ROUTING-SUMMARY-DEDUP-A
 
 Timestamp: 2026-07-31 ~01:07 (locale)
@@ -35,7 +37,7 @@ Emerso in QA TRACK-SAVE-AS-NAME-A — **non** FAIL del blocco.
 
 ```
  M docs/orchestrator/latest.md
- M docs/runtime/LAST_CURSOR_REPORT.md
+ M docs/runtime/EXECUTION_HISTORY.md
 ?? docs/orchestrator/inbox/2026-07-31_0107_riepilogo_routing-summary-dedup-backlog.md
 ```
 

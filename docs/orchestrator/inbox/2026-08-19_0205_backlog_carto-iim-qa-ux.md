@@ -1,3 +1,5 @@
+> Archivio · Nomi e percorsi normalizzati. Per citazioni e dati originali consultare la revisione `da4ce7741774581cc49607d3eb913a6bc10d9112`.
+
 # DOCS-BACKLOG-CARTO-IIM-QA-UX-A — registrazione docs-only
 
 **Data:** 2026-08-19  
@@ -35,7 +37,7 @@ Nessun WU-ID inventato. Nessun blocco aperto.
 - `docs/work-units/WU-0005-0009-roadmap.md` — pointer CARTO; tabella D-Flight; `GLOBAL-MODAL-EDGE-RESIZE-A`
 - `docs/OPERATING_MEMORY.md` — pointer OM §7.3 (FRONTIER / §7.1 / §7.2 **non** toccati)
 - `docs/orchestrator/latest.md` — sintesi + puntatore inbox
-- `docs/runtime/LAST_CURSOR_REPORT.md`
+- `docs/runtime/EXECUTION_HISTORY.md`
 
 Monolite **non** modificato. `proxy.py` **non** toccato. Helper **non** toccato.
 
