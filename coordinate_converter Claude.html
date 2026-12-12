@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="application-name" content="TMAR GIS Tool">
 <title>TMAR GIS Tool · B6.1RSD-A</title>
+<link rel="icon" href="data:,">
 <style>
 /* #region CSS — DESIGN TOKENS THEMES */
 /* =============================================================================
    DESIGN SYSTEM (Vercel/Linear, glass) — Inter · edit :root here to re-skin UI
    Legacy aliases --bg, --panel, --panel2, --shadow* keep the rest of the sheet working.
    ============================================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root[data-theme="light"]{
   --surface-page:#f4f5f7;
   --surface-raised:rgba(255,255,255,0.94);
@@ -13907,7 +13907,7 @@ body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;m
 <div class="hdr-settings-row"><code id="appBuildSettings"></code></div>
 <div class="hdr-settings-row"><button id="netStatus" class="net-status" type="button" data-i18n-tip="tip.netStatus" aria-live="polite">
         <span class="net-dot" aria-hidden="true"></span>
-        <span class="net-label" data-i18n="net.online">Online</span>
+        <span class="net-label">Offline</span>
       </button></div>
               <div class="hdr-settings-row hdr-settings-row-lang">
                 <span class="hdr-settings-lbl" id="languageSettingsLbl" data-i18n="settings.lang">Lingua</span>
@@ -19953,7 +19953,9 @@ const I18N = {
     "net.online":"Online",
     "net.offline":"Offline",
     "net.forced":"Offline forzato",
-    "tip.netStatus":"Stato connessione — click per forzare modalità offline",
+    "tip.netStatus":"Cambia modalità di rete. L’avvio è sempre offline.",
+    "net.allowTitle":"Attivare la rete fino alla chiusura o alla ricarica?",
+    "net.allowBody":"I servizi online possono ricevere coordinate e area visualizzata, anche durante il caricamento automatico di mappe e quote. OPSEC e i consensi dei singoli servizi restano validi. Puoi tornare offline da Impostazioni.",
     "sec.batch":"Batch — lista di coordinate",
     "sec.measure":"Misura — distanza e azimuth",
     "sec.history":"Cronologia sessione",
@@ -25648,7 +25650,9 @@ const state = {
   primary: "MGRS",
   persist: true,
   batchClosed: false,
-  forceOffline: false,
+  // A stored false may be a legacy default. It is a preference, never consent.
+  forceOffline: true,
+  _savedForceOffline: true,
   mapZoom: 11,
   mapLayer: "osm",
   mapSize: "small",
@@ -27175,10 +27179,10 @@ const UI_STORAGE_KEY = "coordconv_ui_v1";
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GPS-REC-HUD-A";
-const APP_BUILD_DETAIL = "REC mobile: apertura senza sensori; continuità zoom out da cache.";
+const APP_BUILD_ID = "GIS-V2-NET-CONSENT-A";
+const APP_BUILD_DETAIL = "Avvio offline e consenso alla rete per la sessione.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 339;
+const APP_BUILD_NUM = 341;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -29616,7 +29620,7 @@ function saveStore(){
         lang: state.lang,
         primary: state.primary,
         batchClosed: !!state.batchClosed,
-        forceOffline: !!state.forceOffline,
+        forceOffline: state._savedForceOffline,
         mapZoom: state.mapZoom || 11,
         mapLayer: state.mapLayer || "osm",
         mapSize: state.mapSize || "small",
@@ -79992,7 +79996,7 @@ function getSessionExportObject(){
     exportedAt: new Date().toISOString(),
     settings: {
       persist: state.persist !== false, theme: state.theme, lang: state.lang, primary: state.primary,
-      batchClosed: !!state.batchClosed, forceOffline: !!state.forceOffline, mapZoom: state.mapZoom || 11,
+      batchClosed: !!state.batchClosed, forceOffline: state._savedForceOffline, mapZoom: state.mapZoom || 11,
       mapLayer: state.mapLayer || "osm", mapSize: "small", showGrid: !!state.showGrid,
       compositeTab: state.compositeTab || { LATLON: "DD", GRID: "MGRS" }, tilePackHints: state.tilePackHints !== false,
       favNamePattern: !!state.favNamePattern, favExTag: String(state.favExTag || "").slice(0, 12),
@@ -83402,6 +83406,24 @@ function syncForceOfflineCheckbox(){
   chk.checked = !!state.forceOffline;
 }
 
+// One path for both controls. Do not persist a grant or change OPSEC.
+async function setSessionOffline(offline, event){
+  syncForceOfflineCheckbox();
+  if (!event.isTrusted || offline === state.forceOffline) return;
+  if (!offline){
+    const ok = await showOpsecStrictConfirmDialog(
+      tIt("net.allowTitle"), tIt("net.allowBody"), true);
+    if (!ok) return;
+  }
+  state.forceOffline = offline;
+  state._savedForceOffline = offline;
+  saveStore();
+  updateNetStatus();
+  if (!state.lastPoint && state.viewCenter){
+    renderTileMap(state.viewCenter.lat, state.viewCenter.lon, state.mapZoom || 11);
+  }
+}
+
 function updateNetStatus(){
   const el = document.getElementById("netStatus");
   if (!el) return;
@@ -83855,11 +83877,7 @@ function bindUI(){
   // automatically on real connection changes.
   const netBtn = document.getElementById("netStatus");
   if (netBtn){
-    netBtn.addEventListener("click", () => {
-      state.forceOffline = !state.forceOffline;
-      saveStore();
-      updateNetStatus();
-    });
+    netBtn.addEventListener("click", ev => setSessionOffline(!state.forceOffline, ev));
   }
   window.addEventListener("online",  updateNetStatus);
   window.addEventListener("offline", updateNetStatus);
@@ -83884,13 +83902,7 @@ function bindUI(){
   const chkOff = document.getElementById("chkForceOffline");
   if (chkOff){
     syncForceOfflineCheckbox();
-    chkOff.addEventListener("change", (ev) => {
-      state.forceOffline = !!ev.target.checked;
-      saveStore();
-      updateNetStatus();
-      if (state.lastPoint) renderMiniMap(state.lastPoint.lat, state.lastPoint.lon, false);
-      else if (state.viewCenter) renderTileMap(state.viewCenter.lat, state.viewCenter.lon, state.mapZoom || 11);
-    });
+    chkOff.addEventListener("change", ev => setSessionOffline(!!ev.target.checked, ev));
   }
   // Offline coverage overlay (tiles tint + saved areas rectangles)
   const pcCov = document.getElementById("pcCoverage");
@@ -106134,6 +106146,7 @@ function ensureOpsecStrictConfirmDialogWired(){
   });
   document.getElementById("opsecStrictConfirmOk")?.addEventListener("click", (ev) => {
     ev.preventDefault();
+    if (d._networkOptIn && !ev.isTrusted) return;
     done(true);
   });
   document.getElementById("opsecStrictConfirmCancel")?.addEventListener("click", (ev) => {
@@ -106143,9 +106156,11 @@ function ensureOpsecStrictConfirmDialogWired(){
 }
 
 /** Promise → true if user confirmed an OPSEC strict action (nav proxy, offline download, …). */
-function showOpsecStrictConfirmDialog(title, body){
+function showOpsecStrictConfirmDialog(title, body, networkOptIn = false){
   ensureOpsecStrictConfirmDialogWired();
   const d = document.getElementById("opsecStrictConfirmDialog");
+  // A second request must never replace the question or its resolver.
+  if (_opsecStrictConfirmResolve || d?.open) return Promise.resolve(false);
   const titleEl = document.getElementById("opsecStrictConfirmTitle");
   const bodyEl = document.getElementById("opsecStrictConfirmBody");
   if (titleEl) titleEl.textContent = String(title || "");
@@ -106155,11 +106170,13 @@ function showOpsecStrictConfirmDialog(title, body){
       resolve(false);
       return;
     }
+    d._networkOptIn = networkOptIn;
     _opsecStrictConfirmResolve = resolve;
     try {
       d.showModal();
       try { if (typeof syncI18nInRoot === "function") syncI18nInRoot(d, state.lang || "it"); } catch(_){}
-      try { document.getElementById("opsecStrictConfirmOk")?.focus(); } catch(_){}
+      const focusId = networkOptIn ? "opsecStrictConfirmCancel" : "opsecStrictConfirmOk";
+      try { document.getElementById(focusId)?.focus(); } catch(_){}
     } catch(_){
       _opsecStrictConfirmResolve = null;
       resolve(false);
@@ -108970,7 +108987,7 @@ function init(){
       if (["dark","light","auto"].includes(stored.settings.theme)) initTheme = stored.settings.theme;
       if (["DD","DDM","DMS","UTM","MGRS"].includes(stored.settings.primary)) initPrimary = stored.settings.primary;
       if (typeof stored.settings.batchClosed === "boolean") state.batchClosed = stored.settings.batchClosed;
-      if (typeof stored.settings.forceOffline === "boolean") state.forceOffline = stored.settings.forceOffline;
+      if (typeof stored.settings.forceOffline === "boolean") state._savedForceOffline = stored.settings.forceOffline;
       // T2: defer zoom normalization until the layer and overlay preferences are restored.
       if (resolveCatalogLayerId(stored.settings.mapLayer, MAP_BASE_LAYER_IDS)){
         state.mapLayer = sanitizeMapLayer(stored.settings.mapLayer);
