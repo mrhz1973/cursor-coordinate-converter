@@ -2,7 +2,9 @@
 
 12 dicembre 2026 · GIS-V2-NET-CONSENT-A · DELICATO · [Stato vivo](../../../FRONTIER.md) · [Rapporto](../../../orchestrator/evidence/2026-12-12-gis-v2-consent/REPORT.md)
 
-## TASK DELTA
+> **Aggiornamento del 12 dicembre.** [341 integrata e qualificata in locale](../../../orchestrator/evidence/2026-12-12-gis-v2-main-341/REPORT.md). Un solo indirizzo per l’esercizio. Le istruzioni sotto si riferiscono alla fase precedente, in cui la 341 era separata da main. Il controllo di rifiuto del ramo isolato in test341_lab.py richiede quella base storica. Per il pacchetto attuale vedere [SINGLE.md](SINGLE.md).
+
+## TASK DELTA storico
 
 **Obiettivo.** Correggere l’avvio con rete implicita e qualificare la sola candidata 341 derivata dalla 339. L’operatore ha scelto TEST come prima destinazione. L’autorizzazione riguarda preparazione, progettazione e controlli. Attivazione, gestione dei certificati, passaggio su main, firme e rilascio restano separati.
 

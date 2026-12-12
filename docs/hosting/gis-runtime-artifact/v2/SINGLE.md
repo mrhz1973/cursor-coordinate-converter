@@ -25,6 +25,10 @@ node docs/hosting/gis-runtime-artifact/v2/browser_qa341.cjs --single
 
 [Il driver](browser_qa341.cjs) usa un profilo Edge temporaneo, risposte intercettate e DNS esterno disabilitato per la prova. [La sequenza](rehearse341.cjs) verifica la 337, prepara la 341, mantiene i cinque file secondari identici, rifiuta un HTML corrotto, sostituisce l’unico file cambiato e forza il ramo di recupero in locale. [Dati e sensori sintetici](field341.cjs). Le versioni e i digest sono fissati, nessuna approvazione viene creata. Non usare il driver come publisher. Non attesta TLS, atomicità o riavvio del servizio Linux, perdita di alimentazione, rollback sul VPS o un controllo reale di disponibilità.
 
+## Pacchetto 341 da main
+
+[Integrazione e prova del publisher sul Mac](../../../orchestrator/evidence/2026-12-12-gis-v2-main-341/REPORT.md). La sorgente rimane il commit esatto della 341, ora antenato di main. Il [preparatore](../prepare_artifact.py) genera il solo HTML e candidate.json. Il campo observed_local_main deve corrispondere a GitHub anche dopo aggiornamenti documentali. [Verifica unificata](qualify_main341.py) sul sito locale con backup e recupero effettivi in directory temporanea. Le prove precedenti sul ramo isolato sono storiche.
+
 ## Confine di rilascio attuale
 
-La [fase 1](../phase1-static/PHASE1-STATIC-CUTOVER.md) conserva la 337 immutabile. La [fase 2](../production-candidate/PHASE2-TRANSITION.md) e il [piano amministrativo](../MIGRATION-PLAN.md) restano soggetti ai gate esistenti. Il ramo 341 non è integrato in main, il riferimento di pubblicazione resta 339. Nessuna delle due candidate è autorizzata al rilascio. L’identità di firma già verificata non equivale a una firma. LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED resta in STOP, senza tentativi diretti, indiretti o demandati all’operatore.
+La [fase 1](../phase1-static/PHASE1-STATIC-CUTOVER.md) conserva la 337 immutabile. La [fase 2](../production-candidate/PHASE2-TRANSITION.md) e il [piano amministrativo](../MIGRATION-PLAN.md) restano soggetti ai gate esistenti. La 341 è integrata in main. Il riferimento di prima pubblicazione resta 339. Nessun rilascio autorizzato. L’identità di firma già verificata non equivale a una firma. LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED resta in STOP, senza tentativi diretti, indiretti o demandati all’operatore.
