@@ -1,0 +1,73 @@
+{
+  "scope": "local socket pair, uncompressed body, no live gateway",
+  "status": "PASS_SCOPED",
+  "negative_routes": 7,
+  "read_rate": 1310720,
+  "cases": [
+    {
+      "build": 337,
+      "policy": "single",
+      "idle": 5,
+      "total": 5,
+      "stall": false,
+      "seconds": 5.001,
+      "outcome": "write_timeout",
+      "bytes": 6619136,
+      "sha256": "702f240df42ec0293cb4de7f8541b72c73962459675ef4d18be39439952840fe",
+      "restored": true,
+      "exact": false
+    },
+    {
+      "build": 337,
+      "policy": "progress",
+      "idle": 5,
+      "total": 60,
+      "stall": false,
+      "seconds": 8.755,
+      "outcome": "full",
+      "bytes": 11557899,
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "restored": true,
+      "exact": true
+    },
+    {
+      "build": 342,
+      "policy": "progress",
+      "idle": 5,
+      "total": 60,
+      "stall": false,
+      "seconds": 8.776,
+      "outcome": "full",
+      "bytes": 11570852,
+      "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+      "restored": true,
+      "exact": true
+    },
+    {
+      "build": 337,
+      "policy": "progress",
+      "idle": 5,
+      "total": 60,
+      "stall": true,
+      "seconds": 5.002,
+      "outcome": "idle",
+      "bytes": 65536,
+      "sha256": "376b7881a9f845c550454eaaef32315e70db98d8b71d2e2320718b4ce12a134e",
+      "restored": true,
+      "exact": false
+    },
+    {
+      "build": 337,
+      "policy": "progress",
+      "idle": 5,
+      "total": 0.7,
+      "stall": false,
+      "seconds": 0.702,
+      "outcome": "elapsed",
+      "bytes": 983040,
+      "sha256": "b6ec98942e5c767f9109b8f92a1695c3d19212f1875ab9236662f8ca53382313",
+      "restored": true,
+      "exact": false
+    }
+  ]
+}
