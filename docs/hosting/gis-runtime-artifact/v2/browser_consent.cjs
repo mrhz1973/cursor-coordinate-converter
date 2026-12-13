@@ -17,9 +17,12 @@ const git = (...args)=>cp.execFileSync('git',args,{maxBuffer:32*1024*1024,window
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex');
 const runtime = 'coordinate_converter Claude.html';
 const html = git('show',source+':'+runtime);
-const writer=source==='fdf93c76bbeaf5985129b2d7b700e3cc34a910e4';
-const build=writer?342:341;
-const digest = writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
+const gps=require('./gps_start343.cjs');
+const lastGps=source===gps.source;
+if(lastGps)gps.pin(git);
+const writer=lastGps||source==='fdf93c76bbeaf5985129b2d7b700e3cc34a910e4';
+const build=lastGps?343:writer?342:341;
+const digest = lastGps?gps.sha:writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 assert.equal(sha(html),digest);
 const assets = require('./LAYOUT.json').isolated_test_proposal.asset_sha256;
 const files = new Map([['/gis',[html,'text/html; charset=utf-8']]]);
@@ -65,7 +68,7 @@ function send(method,params={},sessionId=session){
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{pending.delete(id);reject(Error('timeout '+method))},15000);
     pending.set(id,{resolve,reject,timer,method});
-    socket.send(JSON.stringify({id,method,params,sessionId}));
+    socket.send(JSON.stringify({id,method,params,sessionId:sessionId??undefined}));
   });
 }
 function provider(u){
@@ -202,7 +205,7 @@ async function boot(idx,width,stored,strict=false){
     'internetApiFetchAllowed(),tileFetchAllowed("osm"),isEffectivelyOnline(),'+
     'document.querySelector("#netStatus .net-label").textContent===t("net.forced"),'+
     'getSessionExportObject().settings.forceOffline,APP_BUILD_ID]'),
-    [true,stored,strict,true,false,false,false,true,stored,writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
+    [true,stored,strict,true,false,false,false,true,stored,lastGps?'GIS-LAST-GPS-A':writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
   await js('window.dispatchEvent(new Event("online")); document.getElementById("netStatus").click(); true');
   assert.equal(await js('state.forceOffline&&!document.getElementById("opsecStrictConfirmDialog").open'),true);
   await check();
@@ -356,16 +359,24 @@ async function run(){
   result.status='PASS_SCOPED';
 }
 async function cleanup(){
+  // A failed browser shutdown must not leave loopback listeners alive.
+  for(const server of servers){server.closeAllConnections();server.close()}
+  if(socket?.readyState===1){
+    const closed=once(socket,'close');
+    await send('Browser.close',{},null).catch(()=>{});
+    await Promise.race([closed,sleep(3000)]);
+    assert.equal(socket.readyState,3);
+    if(child?.exitCode!==null)await sleep(750);
+  }
   if(child&&child.exitCode===null){
     const done=once(child,'exit');
-    if(socket?.readyState===1)await send('Browser.close',{},null).catch(()=>{});
+    // Only this fixture's child is eligible for cleanup.
     await Promise.race([done,sleep(1800)]);
     if(child.exitCode===null)child.kill();
     await Promise.race([done,sleep(2000)]);
     assert.ok(child.exitCode!==null||child.signalCode);
   }
   socket?.close();
-  for(const server of servers){server.closeAllConnections();server.close()}
   assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));
   assert.match(path.basename(profile),/^tmar-341-[a-zA-Z0-9]+$/);
   fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
@@ -375,7 +386,11 @@ async function cleanup(){
   try{await run()}catch(e){
     result.failedAt=step;result.reason=e.message.slice(0,190);process.exitCode=1;
   }finally{
-    try{await cleanup()}catch{result.status='INCOMPLETE';result.profileRemoved=false;process.exitCode=1}
+    try{await cleanup()}catch(e){
+      socket?.close();
+      result.status='INCOMPLETE';result.profileRemoved=false;
+      result.cleanupError=e.code||e.name;process.exitCode=1;
+    }
     result.finished=new Date();
     console.log(JSON.stringify(result,null,2));
   }

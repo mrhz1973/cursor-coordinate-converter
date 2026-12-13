@@ -152,7 +152,11 @@ def handler_for(files, max_inflight=4):
                 self.send_header("X-Content-Type-Options","nosniff")
                 self.end_headers()
                 if not head:
-                    self.wfile.write(data)
+                    # SocketWriter uses sendall: its timeout covers a whole write.
+                    # Keep the per-write limit and the server's absolute deadline.
+                    with memoryview(data) as body:
+                        for offset in range(0, len(body), 32768):
+                            self.wfile.write(body[offset:offset + 32768])
             finally:
                 slots.release()
 

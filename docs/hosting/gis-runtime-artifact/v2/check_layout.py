@@ -22,12 +22,18 @@ def binding(file):
 
 def check(layout):
     REQUIRE(layout["scope"] == "GIS_ONLY_V2_DESIGN_LOCAL_EVIDENCE", "scope")
+    REQUIRE(layout.get("test_disposition") == "HISTORICAL_PROPOSAL_RETIRED_LOCAL_QA_ONLY"
+            and "ROLLBACK_337_GPS_ERASURE_AND_NETWORK_HOLD" in layout["blocked"],
+            "single-address or rollback hold lost")
     REQUIRE(all(layout[k] is False for k in ("install_authorized", "release_authorized",
                                              "production_ready")), "proposal cannot authorize")
     old = json.loads((ROOT / "production-candidate/MANIFEST.json").read_bytes())
     live, test = layout["preserve_live"], layout["isolated_test_proposal"]
     REQUIRE(live["baseline"] == old["baseline"] and live["future_candidate"] == old["first_release"]
-            and live["future_candidate"]["authorization"] is False, "LIVE identity")
+            and live["baseline"]["build"] == 337 and live["future_candidate"]["build"] == 343
+            and live["future_candidate"]["authorization"] is False
+            and old["production_authorized"] is False and old["phase2_transition"]["release_hold"] is True,
+            "LIVE identity or release hold")
     REQUIRE(live["backend"] == old["runtime_bind"] and live["service"] == old["legacy"]["service"]
             and live["dropin"] == old["phase2_transition"]["phase1_dropin"]
             and live["phase1"] == old["phase2_transition"]["phase1_root"]
@@ -72,6 +78,8 @@ if __name__ == "__main__":
         ("isolated_test_proposal", "service", layout["preserve_live"]["service"]),
         ("isolated_test_proposal", "candidate", layout["preserve_live"]["baseline"]),
         ("preserve_live", "https_path", "/test"),
+        ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 342}),
+        ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "authorization": True}),
         ("preserve_live", "unchanged_public_origins", False),
         ("depends_on_files", "v2/origin.py", "0" * 64),
     ]
@@ -81,4 +89,12 @@ if __name__ == "__main__":
         except model.Stop:
             continue
         raise SystemExit("unexpected acceptance: " + key)
-    print("structural checks PASS, rejected", len(negative), "variants; installation HOLD")
+    holds = [("blocked", [v for v in layout["blocked"] if not v.startswith("ROLLBACK_337_")]),
+             ("test_disposition", "ACTIVE"), ("release_authorized", True)]
+    for key, value in holds:
+        try:
+            check({**layout, key: value})
+        except model.Stop:
+            continue
+        raise SystemExit("unexpected acceptance: " + key)
+    print("structural checks PASS, rejected", len(negative) + len(holds), "variants, installation HOLD")

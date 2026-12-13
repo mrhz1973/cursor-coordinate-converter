@@ -12,7 +12,8 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const trial342=scenario==='--gps-start-343'?require('./gps_start343.cjs'):
+const trial342=['--restore-343','--erasure-lab-343'].includes(scenario)?require('./restore343.cjs'):
+  scenario==='--gps-start-343'?require('./gps_start343.cjs'):
   scenario==='--startup-342'?require('./startup342.cjs'):
   ['--profile-342','--race-342','--legacy-342','--history-342'].includes(scenario)?require('./profile342.cjs'):null;
 const handover=!!trial342||['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);

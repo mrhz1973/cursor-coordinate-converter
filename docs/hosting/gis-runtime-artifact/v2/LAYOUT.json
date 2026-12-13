@@ -3,7 +3,7 @@
   "install_authorized": false,
   "release_authorized": false,
   "production_ready": false,
-  "input_commit": "4960d691546597ae56d60b088d2f704872d7d143",
+  "input_commit": "ad1dc261133e14af970ce57710a69efd4c178dcc",
   "preserve_live": {
     "backend": {
       "host": "100.99.54.93",
@@ -24,13 +24,14 @@
     "https_path": "/gis",
     "unchanged_public_origins": true,
     "future_candidate": {
-      "build": 339,
-      "source_commit": "c6294bad03619dbd0a669bbea17b5aae48a583ab",
-      "git_blob_oid": "1fb4fb96af8e3dc706c98a273129e1773e2a22b5",
-      "sha256": "305d1e9939aec320413a36f03baefdacff308d0793db15f89adf20a426ba0608",
-      "size_bytes": 11562742,
-      "evidence_commit": "21884f2ea410f2577b28e2ae6c3d6b5c3d61b208",
-      "supersedes_build": 338,
+      "build": 343,
+      "block_id": "GIS-LAST-GPS-A",
+      "source_commit": "42002ad5b2779d4d4b58e612a2033bd4336141d8",
+      "git_blob_oid": "f607854efd37748f09f7d8ff4c3150ae08d6342b",
+      "sha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2",
+      "size_bytes": 11575068,
+      "evidence_commit": "d797fa2370ae21ecb2af98b53bac7dcbc77b86b8",
+      "supersedes_build": 342,
       "authorization": false
     }
   },
@@ -80,9 +81,9 @@
     "P0/DTM"
   ],
   "depends_on_files": {
-    "production-candidate/MANIFEST.json": "b62303f0b122aef8c206aa4cf1b6e039b4913922d17d5d51a3eef76cd1df2c06",
-    "production-candidate/SHA256.json": "18a0a172b412ed1fea3050e8d482260a30129174dbf32e37980a4c6518bc1cac",
-    "static_runtime.py": "c0d409e8e30663acb892e24a09b8a2ac975da922b70eb28be8cb6f9b9126679d",
+    "production-candidate/MANIFEST.json": "f19c8a6bec2c8e0df756939f886ef170e754a751150c6d2d3505fe871a6c9544",
+    "production-candidate/SHA256.json": "112d7b2df4692aa60cb2a8fdfaa16b7fc87d8b838475ea6090742d808eccbab0",
+    "static_runtime.py": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
     "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
@@ -94,6 +95,8 @@
     "LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED",
     "TEST_ORIGIN_AND_TLS_NOT_QUALIFIED",
     "BOOT_NETWORK_FINDING",
-    "LINUX_INSTALL_NOT_QUALIFIED"
-  ]
+    "LINUX_INSTALL_NOT_QUALIFIED",
+    "ROLLBACK_337_GPS_ERASURE_AND_NETWORK_HOLD"
+  ],
+  "test_disposition": "HISTORICAL_PROPOSAL_RETIRED_LOCAL_QA_ONLY"
 }

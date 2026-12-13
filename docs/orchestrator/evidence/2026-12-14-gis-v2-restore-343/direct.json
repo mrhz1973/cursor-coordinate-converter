@@ -1,0 +1,72 @@
+{
+  "scope": "local direct HTTP only, synthetic throttling",
+  "bytes_per_second": 524288,
+  "absolute_seconds": 45,
+  "before": "c0d409e8e30663acb892e24a09b8a2ac975da922b70eb28be8cb6f9b9126679d",
+  "after": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
+  "checks": {
+    "control337": {
+      "received": 8202300,
+      "seconds": 15.647,
+      "declared": 11557899,
+      "status": 200,
+      "complete": false,
+      "sha256": "38e9f67035c4cd8e592af5205423517c9b2e3a11e59329139196d4bf6a09e4c2"
+    },
+    "new337": {
+      "received": 11557899,
+      "seconds": 22.047,
+      "declared": 11557899,
+      "status": 200,
+      "complete": true,
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960"
+    },
+    "new343": {
+      "received": 11575068,
+      "seconds": 22.08,
+      "declared": 11575068,
+      "status": 200,
+      "complete": true,
+      "sha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2"
+    },
+    "fast343": {
+      "received": 11575068,
+      "seconds": 0.026,
+      "declared": 11575068,
+      "status": 200,
+      "complete": true,
+      "sha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2"
+    },
+    "cutoff343": {
+      "received": 1392588,
+      "seconds": 2.661,
+      "declared": 11575068,
+      "status": 200,
+      "complete": false,
+      "sha256": "8b0c5c09a58607de07f1d1a3598ed03d609557f01793164a7e9988a3139f2a02"
+    }
+  },
+  "status": "PASS_SCOPED",
+  "layout_negative_variants": 13,
+  "tests_mac": [
+    "test_admission_before_thread_and_total_header_deadline (test_production_candidate.StaticServiceTests.test_admission_before_thread_and_total_header_deadline) ... ok",
+    "test_fixed_bind_and_limits (test_production_candidate.StaticServiceTests.test_fixed_bind_and_limits) ... ok",
+    "test_get_head_asset_and_private_denial (test_production_candidate.StaticServiceTests.test_get_head_asset_and_private_denial) ... ok",
+    "test_wrong_static_uid_before_binding (test_production_candidate.StaticServiceTests.test_wrong_static_uid_before_binding) ... ok",
+    "test_exact_live_baseline_layout_switch_restore (test_phase2_transition.Phase2Transition.test_exact_live_baseline_layout_switch_restore) ... ok"
+  ],
+  "transition": {
+    "status": "PASS_SCOPED",
+    "baseline": 337,
+    "candidate": 343,
+    "manifest_files": 24,
+    "public_paths": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "atomic_switch_restore": true,
+    "notice_persistent": true,
+    "notice_symlink_denied": true,
+    "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+  }
+}

@@ -7,6 +7,8 @@
 
 > **14 dicembre 2026.** L’operatore ha scelto la 343 come unico prossimo aggiornamento e ha autorizzato l’adeguamento della [regola di prima pubblicazione](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-343/REPORT.md). La 337 statica resta in esercizio. [Flusso con un solo indirizzo](../v2/SINGLE.md). Il servizio candidato usa esclusivamente release_authority.py. Le prove delle versioni precedenti rimangono nella catena storica.
 
+**Sospensione del passaggio alla 343 per il ripristino dei dati.** [Prove su Windows e Mac](../../../orchestrator/evidence/2026-12-14-gis-v2-restore-343/REPORT.md). Il controllo dei file serve a stabilire l’identità della candidata. Per dichiarare il ripristino verificato occorre anche dimostrare che dopo il ritorno alla 337 un punto cancellato non ricompaia alla riapertura e risolvere la rete implicita della 337. Esito attuale HOLD. Non firmare un esito positivo del ripristino con queste prove. La prova sperimentale è esclusa dai pacchetti.
+
 ## 1. Confini e scelte candidate
 
 - Conservare esattamente Build337, i quattro asset verificati e la nota IGM, origin/browser/storage, bind 100.99.54.93:8000, URI esistenti e gateway HTTPS invariato. Il servizio statico pubblica esclusivamente i sei percorsi del manifest. Git, documenti interni, backup e dati privati restano esclusi. Limite quattro connessioni ammesse prima della creazione del thread, backlog otto, deadline di rete 45 s; non è garanzia di interruzione di I/O kernel bloccato. Limiti di memoria/processi e sandbox delle unit da provare realmente.

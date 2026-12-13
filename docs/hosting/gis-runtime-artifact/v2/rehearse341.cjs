@@ -11,7 +11,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
 let newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
-let current,authorized,version,guarded=false,experiment=null;
+let current,authorized,version,guarded=false,experiment=null,erasure=null;
 // Candidate response header for a local recovery experiment only. Same CSP as
 // the offline lab in origin.py. No real proxy, production policy or HTML changes.
 const recoveryPolicy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
@@ -66,7 +66,10 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
     const pin=doc?(version===337?oldSha:newSha):authorized.get(u.pathname);
     assert.equal(hash(bytes),pin);
     if(doc)result.documents++;else result.assets++;
-    if(doc&&experiment){
+    if(doc&&version===343&&erasure){
+      assert.equal(result.scope,'LAB_ONLY_ERASURE_VARIABLE_343');
+      body=erasure(bytes,result).toString('base64');
+    }else if(doc&&experiment){
       assert.equal(version,341);
       assert.equal(hash(bytes),newSha);
       body=experiment(bytes,result).toString('base64');
@@ -180,17 +183,21 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     assert.equal(live,'https://tmar-handover.invalid');
     const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
+    if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
       switchTo(build){
-        assert.ok(build===337||build===(scenario==='--gps-start-343'?343:trial342?342:341));
+        assert.ok(build===337||build===(['--gps-start-343','--restore-343','--erasure-lab-343'].includes(scenario)?343:trial342?342:341));
         if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);
           replace(current,get(backup,'/gis'),oldSha);
         }else{
           check(current,oldSha);
-          for(const route of authorized.keys())put(backup,route,get(current,route));
+          // Reapply only after restoring and checking the original snapshot.
+          if(!['--restore-343','--erasure-lab-343'].includes(scenario)||!fs.existsSync(backup)){
+            for(const route of authorized.keys())put(backup,route,get(current,route));
+          }
           check(backup,oldSha);
           replace(current,get(pack,'/gis'),newSha);
         }

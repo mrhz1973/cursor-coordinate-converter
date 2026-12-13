@@ -1,0 +1,32 @@
+{
+  "base_main": "ad1dc261133e14af970ce57710a69efd4c178dcc",
+  "source": "42002ad5b2779d4d4b58e612a2033bd4336141d8",
+  "merge": "6a441bb860cbe7ab13ea4360b4eaeaca444eb3c7",
+  "release_unchanged": true,
+  "release_authorized": false,
+  "workflows_used": false,
+  "driver_sha256": {
+    "static_runtime.py": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
+    "production-candidate/SHA256.json": "112d7b2df4692aa60cb2a8fdfaa16b7fc87d8b838475ea6090742d808eccbab0",
+    "v2/LAYOUT.json": "25977a294a7c033c6030ad2ae52fda08d99549287087a3bd1bef6a6f5326c07c",
+    "v2/check_layout.py": "6d782acb200f761b44f9aa011d3552e320a297803467df58ca456a0678a6c967",
+    "v2/browser_qa341.cjs": "5de630a3ee88c03dbd4964e276d74f2f8c3638749db38d3dbe6a4eb673480899",
+    "v2/restore343.cjs": "999fca50081ed728274bf052e01528f159abef4ecdc8aea993ec74dc79ddb2dd",
+    "v2/rehearse341.cjs": "834deb7d518d201d1dbceb323ae6c9898e782c773d1174acc04f33507b0f39fe",
+    "v2/erasure_lab343.cjs": "f3605e592a57eec40de8a80896f8a35224df54fd4a6141ddea07bcbd9ff4eaf6",
+    "v2/browser_consent.cjs": "47c0d290b8b1e5263cbad138ec4ccf355571ebc77e63f1e54301a15578fb5e50",
+    "v2/slow_response343.py": "e73b98ae35ed44f6e393737463e06fd3841264940a5c163505c111f8710b86b4",
+    "v2/field341.cjs": "211c89a78c9deea0a1a82d26f6ebb89d6ccbd693ace4ebcc291f02b687477c50",
+    "v2/gps_start343.cjs": "0028f8a811256d132930acbeb9ed4a9156c3a34cafd2bfa2600ef2dd1f6cab51",
+    "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
+    "production-candidate/MANIFEST.json": "f19c8a6bec2c8e0df756939f886ef170e754a751150c6d2d3505fe871a6c9544",
+    "test_phase2_transition.py": "f982eefec2e00fb8918d481ac7ed428c302bc3dd1359cc3be269eae3031e4bf3",
+    "test_production_candidate.py": "3cfa8e1334a80c7654b1abbb5b9255e0228aeb76341cc37ac1b406959614b080"
+  },
+  "attempts": [
+    "First Windows recorder runs timed out in default narrow browser after restart. Restoring the desktop viewport explicitly fixed the fixture.",
+    "Initial consent profiles reached final document but failed teardown. The driver now closes the isolated browser with the session ID omitted at browser level and closes the local listeners first. Fresh Windows and Mac receipts include profileRemoved. Automatic review refused the separate Windows cleanup. The original temporary test directory was left in place after stopping the job.",
+    "An initial macOS scratch check rejected the temporary path alias. Resolving its absolute path before checking containment fixed the test harness.",
+    "The direct HTTP control deliberately expects truncation, never counts a partial HTTP 200 as a successful transfer."
+  ]
+}

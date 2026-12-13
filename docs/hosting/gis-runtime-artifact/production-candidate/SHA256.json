@@ -11,7 +11,7 @@
     "git_authority.py": "8e09eb0692cbcb2f99ef24004dba6852c90078b4d7976dec39deafad6cc95fbf",
     "prepare_artifact.py": "6445b5c28d28eab493a9d3f02f6a116094bf048aff12feafa75a02e97d75a5d1",
     "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
-    "static_runtime.py": "c0d409e8e30663acb892e24a09b8a2ac975da922b70eb28be8cb6f9b9126679d",
+    "static_runtime.py": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
     "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
     "approval_issuer.py": "4a8ed35c02ae2c4c08c0e4de2ed5a5c9dbf74e58f424d464182456aeb60b2466",
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
@@ -29,7 +29,7 @@
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8",
     "verify_build343_evidence.py": "14db334a42cf8fff64c76fdcac50b15d3067bd280e51162d378319b1bd156df0"
   },
-  "snapshot_scope": "Historical Linux base only. This inventory includes the phase 2 and three authority deltas below.",
+  "snapshot_scope": "Historical Linux base only. Later local deltas are listed separately.",
   "phase2_delta": {
     "baseline_main": "913ebd23356a961b74c462893a22f8d2684a210a",
     "files": [
@@ -64,5 +64,12 @@
       "verify_build343_evidence.py"
     ],
     "qualification": "Build343 first-release rule. Local macOS verification only. No production authority."
+  },
+  "transfer_delta": {
+    "baseline_main": "ad1dc261133e14af970ce57710a69efd4c178dcc",
+    "files": [
+      "static_runtime.py"
+    ],
+    "qualification": "Bounded response writes. Loopback only, no authority or change to the installed phase 1."
   }
 }

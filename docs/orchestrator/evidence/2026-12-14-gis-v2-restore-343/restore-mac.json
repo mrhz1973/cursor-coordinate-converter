@@ -1,0 +1,47 @@
+{
+  "scope": "337 -> 343 -> 337 -> 343, exact files, same virtual HTTPS URL, one temporary profile",
+  "platform": "darwin",
+  "source": "42002ad5b2779d4d4b58e612a2033bd4336141d8",
+  "start": "2026-12-13T22:54:21.815Z",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "337 creates spatial objects and two offline tiles",
+    "343 cold start reads 337 data offline while preserving saved preference",
+    "343 adds a waypoint and pauses a two-sample recording",
+    "Restored 337 reads both waypoints, track, polygon, paused journal, preferences and map bytes",
+    "Measure how a 337 save and history clear treat the unknown GPS key",
+    "Reapplied 343 reads the same data without restarting GPS or network",
+    "343 history clear removes the point, GIS data remain after another cold start",
+    "Planned rollback with GPS memory disabled in 343 keeps the point absent and vectors intact",
+    "Measure a full 337 reset after an unplanned rollback, in this disposable profile only"
+  ],
+  "documents": 10,
+  "assets": 10,
+  "refused": 0,
+  "errors": 0,
+  "status": "FINDING",
+  "browser": "Edg/159.0.4402.55",
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "font": 5,
+    "meteo": 10,
+    "carto": 48,
+    "favicon": 2
+  },
+  "releaseAuthorized": false,
+  "sha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2",
+  "physicalDevice": false,
+  "holds": [
+    "337 implicit requests intercepted by local fixtures",
+    "Clearing history in 337 leaves the 343 local GPS point available on reapply",
+    "Full reset in 337 leaves the last GPS point visible when 343 returns"
+  ],
+  "anchorAt337Boot": true,
+  "anchorAfter337HistoryClear": true,
+  "anchorAfter337FullReset": true,
+  "dataRoundTrip": "PASS_SCOPED",
+  "finalBuild": 343,
+  "finding": "337 implicit requests intercepted by local fixtures / Clearing history in 337 leaves the 343 local GPS point available on reapply / Full reset in 337 leaves the last GPS point visible when 343 returns",
+  "profileRemoved": true,
+  "end": "2026-12-13T22:54:38.189Z"
+}
