@@ -1,0 +1,8 @@
+# Revisione del recupero e del consenso
+
+14 dicembre 2026, Amman · REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED · EXTERNAL_REVIEW_POST_HOC_PENDING · [Riscontri](REPORT.md)
+
+1. La [prima serie](CONTROL.md) registra fedelmente il difetto anche in presenza del filtro. Una preferenza già offline non basta a proteggere i nuovi profili o quelli rimasti online. La verifica dell’indicatore considera stato interno, etichetta, classe e casella. Il numero di richieste è un’osservazione locale dipendente dalla vista.
+2. La prova sperimentale usa il backup verificato come input e un documento residente in memoria contrassegnato LAB. Le intestazioni sperimentali della prima serie sono escluse. Nessun servizio risponde per simulare un successo in assenza di consenso. La verifica separata delle chiamate volontarie impiega risposte sintetiche. Telemetria e tracce riguardano profili usa e getta. I controlli sulle due piattaforme concordano.
+3. Controllati gli archivi campione e il giornale in pausa in entrambe le direzioni. I risultati riguardano profili sintetici, caricamenti completi e scritture riuscite. La prova non abilita il GPS in background. Il [riscontro WebKit](recovery-lab-webkit.json) copre la vista fuori schermo su Mac. Restano i dispositivi reali, gli accessi simultanei e il comportamento con errori di scrittura.
+4. La 337 rimane l’originale immutabile. La prova in memoria non ha una firma o un’identità ammissibile. La 344 è ancora la sola candidata. Non sostituire il documento di recupero in modo trasparente, non modificare i riferimenti di provenienza o dichiarare il ripristino riuscito sulla base del laboratorio. Nessuna azione amministrativa, nessuna Actions e nessun intervento su R2.

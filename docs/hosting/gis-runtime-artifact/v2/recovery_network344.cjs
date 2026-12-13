@@ -1,8 +1,8 @@
 'use strict';
-// --recovery-net-344 MODE. One disposable Edge profile per run. The 337 response
-// alone has offline headers. Only seed synthetic data in 344, never edit 337.
+// Disposable profiles. --recovery-net-344 tests unaltered 337 under offline headers.
+// --lab-recovery-data tests an in-memory LAB document without these headers.
 const assert=require('node:assert/strict');
-const {fixtures:{saveArea,area}}=require('./field341.cjs');
+const {fixtures:{saveArea,area,draft}}=require('./field341.cjs');
 const candidate=require('./release344.cjs');
 const mode=process.argv[3];
 assert.ok(process.argv.length===4&&['new-337','new-344','offline','online','strict'].includes(mode));
@@ -30,14 +30,19 @@ async function click(selector,read,call){
     await call('Input.dispatchMouseEvent',{...pos,type,button:'left',clickCount:1});
 }
 
-exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,stage,pass,read,spatial,
+exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabRecovery,stage,pass,read,spatial,wait,
                    evaluate,until,call,result})=>{
-  assert.equal(scenario,'--recovery-net-344');
+  const lab=scenario==='--lab-recovery-data';
+  assert.ok(lab||scenario==='--recovery-net-344');
   assert.equal(result.source,candidate.source);
-  result.scope='Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS';
+  result.scope=lab?'LAB_ONLY data recovery, exact 344 and experimental in-memory document, virtual HTTPS':
+    'Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS';
   result.mode=mode;result.sha256=candidate.sha;result.physicalDevice=false;
   const settle=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  const stop=async()=>{await leave();await tabs.restart()};
+  const stop=async()=>{
+    await leave();await tabs.restart();
+    if(lab)await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
+  };
   const load344=async()=>{
     tabs.mark(344);
     await go(344);
@@ -57,7 +62,7 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,stage,pass,re
     v.coherent=!v.online&&v.checked&&!v.badgeOnline&&v.badgeForced;
     return v;
   };
-  let before,map;
+  let before,map,rec;
   stage('exact candidate and backup');switchTo(344);
   if(mode!=='new-337'){
     stage('seed disposable '+mode+' profile');
@@ -84,8 +89,64 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,stage,pass,re
     assert.deepEqual(changed.prefs,before.prefs);before=changed;
     assert.deepEqual(before.counts,[1,1]);assert.equal(before.stored.length,2);
     result.prior=before.prefs.slice(0,2);
+    if(lab){
+      stage('synthetic GPS session on exact 344');
+      await evaluate('document.getElementById("btnGpsRecorder").click()');
+      await until('document.getElementById("gpsRecorderDialog").open&&!document.getElementById("gpsStart").disabled');
+      stage('recorder start');
+      await evaluate('document.getElementById("gpsStart").click()');
+      await until('fieldSignals.live');
+      for(const [i,t] of [1700000000000,1700000090000].entries()){
+        stage('synthetic GPS sample '+i);
+        await evaluate('fieldSignals.fix(0,'+(-1.25-i/100)+','+t+',2,true)');
+        await wait(async()=>(await read(draft))?.points.length===i+1);
+      }
+      stage('GPS pause');
+      await until('!document.getElementById("gpsPause").disabled');
+      await evaluate('document.getElementById("gpsPause").click()');
+      await wait(async()=>(await read(draft))?.status==='paused');
+      rec=await read(draft);
+      assert.deepEqual(rec.points,[1700000000000,1700000090000]);
+      assert.equal(await evaluate('!fieldSignals.live&&loadStore().gpsReopen?.lon===-1.26'),true);
+      pass('paused two-sample journal and reopening point present on 344');
+    }
     clean();pass('344 offline at cold start and preference preserved on ordinary save');
     await stop();
+  }
+  if(lab){
+    stage('LAB response, no offline header or external stub');
+    switchTo(337);tabs.mark(337);enableLabRecovery();
+    await go(337);
+    await settle(1100);
+    const state=result.atBoot=await read(snapshot);
+    assert.equal(await evaluate('APP_BUILD_NUM==="LAB"&&APP_BUILD_ID==="GIS-LAB-RECOVERY-ONLY"&&'+
+      'state.forceOffline&&!internetApiFetchAllowed()&&!tileFetchAllowed("osm")'),true);
+    assert.ok(state.browserOnline&&state.checked&&state.badgeForced&&!state.online&&!state.badgeOnline);
+    assert.equal(state.sensorCalls+state.violations+result.escaped,0);
+    clean();
+    pass('LAB cold start offline, indicator aligned, no provider calls, automatic GPS or CSP denials');
+    if(before){
+      const intact=async()=>{
+        assert.deepEqual(await read(spatial),before);assert.deepEqual(await read(area),map);
+        assert.deepEqual(await read(draft),rec);
+        assert.equal(await evaluate('!loadStore()?.gpsReopen&&!localStorage.getItem("coordconv_gps_start_v1")'),true);
+        assert.equal(await evaluate('!fieldSignals.started&&!fieldSignals.once&&!violations&&!isEffectivelyOnline()'),true);
+        clean();
+      };
+      stage('LAB data and GPS erasure');
+      assert.equal(state.stored,before.prefs[0]);assert.equal(state.strict,before.prefs[1]);
+      await intact();
+      pass('LAB retains vectors, settings, two offline PNGs and paused journal, forgets only the launch point');
+      stage('return from LAB to exact 344');
+      await stop();switchTo(344);await load344();
+      await intact();
+      pass('exact 344 after LAB, no point resurrection, no data change, no implicit provider or sensor call');
+    }
+    assert.equal(result.documents,before?4:1);
+    assert.equal(result.escaped,0);clean();
+    result.finalDocument=before?344:'LAB';
+    result.recoveryAuthorized=false;
+    return;
   }
   stage('337 exact backup, protected document');
   switchTo(337);tabs.mark(337);

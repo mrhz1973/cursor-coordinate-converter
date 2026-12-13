@@ -12,7 +12,7 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const recovery344=scenario==='--recovery-net-344';
+const recovery344=scenario==='--recovery-net-344'||scenario==='--lab-recovery-data';
 const trial342=recovery344?require('./recovery_network344.cjs'):
   ['--gps-start-344','--restore-344'].includes(scenario)?require('./release344.cjs'):
   ['--restore-343','--erasure-lab-343','--gps-rollback-343'].includes(scenario)?require('./restore343.cjs'):

@@ -25,7 +25,7 @@ WRITER = "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
 PIN = "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
 
 
-def trial(writer, gps_start=False, rollback=False, exact=False):
+def trial(writer, gps_start=False, rollback=False, exact=False, lab=False):
     sequence = []
     if rollback:
         m.require(writer and gps_start, "preview requires 343")
@@ -33,6 +33,18 @@ def trial(writer, gps_start=False, rollback=False, exact=False):
                             "02b5a7b80305057300b66047eaa940a59127281e:" + m.RUNTIME)
         m.require(m.sha(baseline) == "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
                   "337 drift")
+
+    if lab:
+        m.require(exact and rollback, "recovery LAB requires 344")
+        code = """const fs=require('node:fs'),cp=require('node:child_process');
+        const git=(...a)=>cp.execFileSync('git',['--no-lazy-fetch',...a],{maxBuffer:20*1024*1024});
+        process.stdout.write(require(process.argv[1]).preview(git,fs.readFileSync(0)));"""
+        recovery = subprocess.run(["node", "-e", code, str(HERE / "recovery_consent_lab.cjs"),
+                                   "--lab-recovery-data"], cwd=REPO, input=baseline,
+                                  stdout=subprocess.PIPE, timeout=30, check=True).stdout
+        m.require(m.sha(recovery) == "8095d00abb73624610028bf5206b4862b73f17434d3770c5e81582b9dd4407ce",
+                  "LAB response drift")
+    recovered = "LAB" if lab else "337"
 
     def cached(ref, filename):
         return prep.git(REPO, "--no-lazy-fetch", "show", ref + ":" + filename)
@@ -88,9 +100,9 @@ def trial(writer, gps_start=False, rollback=False, exact=False):
             if route not in routes:
                 raise FileNotFoundError("outside trial")
             if rollback and route == static.RUNTIME_PATH:
-                sequence.append("337" if len(sequence) == 2 else ("344" if exact else "preview"))
-                if sequence[-1] == "337":
-                    return baseline, "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
+                sequence.append(recovered if len(sequence) == 2 else ("344" if exact else "preview"))
+                if sequence[-1] == recovered:
+                    return (recovery if lab else baseline), "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
             return (*routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
 
     with running(TestOnlyServer(Memory(), None)) as srv:
@@ -104,10 +116,12 @@ def trial(writer, gps_start=False, rollback=False, exact=False):
     receipt.update(experimental=not writer, source=source, releaseAuthorized=False,
                    inputMain=prep.line(REPO, "rev-parse", "HEAD"))
     if exact:
-        receipt.update(experimental=False, physicalDevice=False, sha256=m.sha(html),
+        receipt.update(experimental=lab, physicalDevice=False, sha256=m.sha(html),
                        sequence=sequence, baselineSha256=m.sha(baseline))
+        if lab:
+            receipt.update(labResponse=m.sha(recovery), recoveryAuthorized=False)
         if result.returncode == 0:
-            m.require(sequence == ["344", "344", "337", "344", "344"], "wrong 344 order")
+            m.require(sequence == ["344", "344", recovered, "344", "344"], "wrong 344 order")
     elif rollback:
         receipt.update(experimental=True, physicalDevice=False, inputSha256=m.sha(original),
                        patchSha256=m.sha(delta), previewSha256=m.sha(html),
@@ -123,7 +137,8 @@ def trial(writer, gps_start=False, rollback=False, exact=False):
 if __name__ == "__main__":
     m.require(sys.platform == "darwin" and os.geteuid() != 0, "ordinary Mac account")
     mode = sys.argv[1:]
-    exact = mode == ["--restore-344"]
+    lab = mode == ["--lab-recovery-data"]
+    exact = lab or mode == ["--restore-344"]
     rollback = exact or mode == ["--gps-rollback-343"]
     m.require(rollback or mode in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
-    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback, exact))
+    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback, exact, lab))

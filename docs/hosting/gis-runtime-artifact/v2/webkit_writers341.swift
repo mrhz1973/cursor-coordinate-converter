@@ -4,7 +4,8 @@ import AppKit
 import WebKit
 
 let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
-let exact = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-344"
+let lab = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--lab-recovery-data"
+let exact = lab || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-344")
 let rollback = exact || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-rollback-343")
 let gpsStart = rollback || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343")
 let writer = visible || gpsStart || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
@@ -154,19 +155,35 @@ if gpsStart {
     if rollback {
         check(view,"localStorage.getItem(GPS_START_KEY)===null&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2",
               "coordinates absent from standalone key")
+        if lab {
+            check(view,"(()=>{state._savedForceOffline=false;return saveStore()&&loadStore().settings.forceOffline===false&&!!loadStore().gpsReopen})()",
+                  "prepare synthetic prior online preference on 344")
+        }
         _ = probe(view,"window.oldGPSDocument=true;true")
         view.reload()
         // The old build can trigger CSP refusals. Keep GPS and data checks
         // independent, and do not treat 337 as passing a network safety test.
         waitFor(view,"""
             !window.oldGPSDocument&&document.readyState==='complete'&&
-            typeof APP_BUILD_NUM!=='undefined'&&APP_BUILD_NUM===337&&
+            typeof APP_BUILD_NUM!=='undefined'&&APP_BUILD_NUM===\(lab ? "'LAB'" : "337")&&
             document.getElementById('gpsArchiveImport')?.disabled===false
-            ""","original 337 ready")
+            """,lab ? "laboratory document ready" : "original 337 ready")
         let intact="state.mapWaypoints.length===1&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2"
         check(view, intact+"&&trialQA.gps===0&&loadStore()?.gpsReopen===undefined&&localStorage.getItem('coordconv_gps_start_v1')===null",
-              "337 restart forgets the launch point without clearing history")
-        reopen("return from 337")
+              lab ? "LAB forgets only the launch point" : "337 restart forgets the launch point without clearing history")
+        if lab {
+            for _ in 0..<22 { pump() }
+            check(view,quiet+"&&APP_BUILD_ID==='GIS-LAB-RECOVERY-ONLY'&&state.forceOffline&&!isEffectivelyOnline()&&" +
+                  "loadStore().settings.forceOffline===false&&document.getElementById('chkForceOffline').checked&&" +
+                  "document.getElementById('netStatus').classList.contains('forced')&&" +
+                  "document.querySelector('#netStatus .net-label').textContent===t('net.forced')",
+                  "offline LAB despite stored online preference, coherent badge and no CSP violation or GPS")
+        }
+        reopen(lab ? "return from LAB" : "return from 337")
+        if lab {
+            check(view,"loadStore().settings.forceOffline===false&&state.forceOffline&&"+quiet,
+                  "344 stays offline without overwriting the saved choice")
+        }
         check(view, initial+"&&"+idle+"&&"+intact+"&&gisGpsStart.center()===null",
               "no point resurrection or GPS restart after rollback")
         check(view,"""

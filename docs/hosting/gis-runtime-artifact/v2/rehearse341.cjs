@@ -11,7 +11,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
 let newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
-let current,authorized,version,guarded=false,experiment=null,erasure=null;
+let current,authorized,version,guarded=false,experiment=null,erasure=null,labRecovery=null;
 // Candidate response header for a local recovery experiment only. Same CSP as
 // the offline lab in origin.py. No real proxy, production policy or HTML changes.
 const recoveryPolicy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
@@ -66,7 +66,10 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
     const pin=doc?(version===337?oldSha:newSha):authorized.get(u.pathname);
     assert.equal(hash(bytes),pin);
     if(doc)result.documents++;else result.assets++;
-    if(doc&&version===343&&erasure){
+    if(doc&&version===337&&labRecovery){
+      assert.ok(!guarded&&!experiment&&!erasure&&result.experimental===true);
+      body=labRecovery(bytes).toString('base64');
+    }else if(doc&&version===343&&erasure){
       assert.ok(['LAB_ONLY_ERASURE_VARIABLE_343','PREP_ONLY_GPS_ROLLBACK_343'].includes(result.scope));
       body=erasure(bytes,result).toString('base64');
     }else if(doc&&experiment){
@@ -76,7 +79,7 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
     }else body=bytes.toString('base64');
     type=doc?'text/html; charset=utf-8':u.pathname.endsWith('.svg')?'image/svg+xml':
       u.pathname.endsWith('.png')?'image/png':'text/plain';
-  }else if(guarded&&!local){
+  }else if((guarded||labRecovery)&&!local){
     result.escaped++;
     result.refused++;
     return call('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
@@ -164,10 +167,11 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
   const go=async build=>{
     version=build;
     const url=live+'/gis';
+    const expected=labRecovery&&build===337?'LAB':build;
     const nav=await call('Page.navigate',{url});
     assert.ok(!nav.errorText);
     await until('location.href==='+JSON.stringify(url)+'&&document.readyState==="complete"&&'+
-      'typeof APP_BUILD_NUM!=="undefined"&&APP_BUILD_NUM==='+build+'&&'+
+      'typeof APP_BUILD_NUM!=="undefined"&&APP_BUILD_NUM==='+JSON.stringify(expected)+'&&'+
       '!document.body.classList.contains("gis-boot")&&document.getElementById("gpsArchiveImport")?.disabled===false');
     await delay(550);
     assert.equal(await evaluate(guarded?'isSecureContext && !fieldSignals.started':
@@ -184,13 +188,23 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
     const prepared=scenario==='--gps-rollback-343';
-    const restoreTrial=scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
+    const restoreTrial=scenario==='--lab-recovery-data'||scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
     const allowed=trial342?.build||((restoreTrial||scenario==='--gps-start-343')?343:trial342?342:341);
-    if(allowed===344)assert.ok(['--gps-start-344','--restore-344','--recovery-net-344'].includes(scenario)&&!erasure&&!experiment);
+    if(allowed===344)assert.ok(['--gps-start-344','--restore-344','--recovery-net-344','--lab-recovery-data'].includes(scenario)&&!erasure&&!experiment);
     if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
     if(prepared)erasure=require('./check_reopen343.cjs').fixture(local);
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
+      enableLabRecovery(){
+        assert.ok(scenario==='--lab-recovery-data'&&allowed===344&&version===337&&!guarded);
+        assert.ok(!erasure&&!experiment&&!labRecovery);
+        const lab=require('./recovery_consent_lab.cjs');
+        result.experimental=true;
+        result.escaped=0;
+        result.labInput=oldSha;
+        result.labResponse=lab.labSha;
+        labRecovery=bytes=>lab.preview(git,bytes);
+      },
       async protectRecovery(){
         assert.ok(scenario==='--recovery-net-344'&&allowed===344&&version===337&&!guarded);
         assert.ok(!erasure&&!experiment);
