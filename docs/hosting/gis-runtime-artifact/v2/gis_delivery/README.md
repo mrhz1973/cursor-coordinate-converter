@@ -1,0 +1,27 @@
+# Consegna della pagina GIS · pacchetto isolato
+
+[Diagnosi dell’avvio blu](../../../../orchestrator/evidence/2026-12-13-gis-v2-boot-337/REPORT.md) · [Prove e ripristino](../../../../orchestrator/evidence/2026-12-13-gis-v2-delivery/REPORT.md) · [Review](../../../../orchestrator/evidence/2026-12-13-gis-v2-delivery/REVIEW.md)
+
+## Oggetto
+
+[Modifica](delivery.patch) limitata al proxy Python già in uso. L’ingresso Nginx esatto `/gis` viene inoltrato con il percorso interno `/coordinate_converter%20Claude.html`. La decisione usa il percorso canonico a monte, con eventuale query già validata. Si applica a GET con risposta 200 HTML dal servizio GIS. Nessun nuovo indirizzo o endpoint. L’applicazione, gli asset, i percorsi di calcolo itinerari e Nginx restano invariati.
+
+La singola scrittura con scadenza di cinque secondi diventa un invio progressivo. Fino a 64 KiB offerti per operazione, avanzamento dei soli byte accettati, limite di inattività esistente e tetto complessivo di 60 secondi per il corpo. Ripristino del timeout della connessione in uscita anche su errore. Per il documento statico, un corpo vuoto, una codifica di trasferimento a monte o una lunghezza mancante o discordante producono 502 prima di iniziare la risposta. La compressione a valle resta compatibile. Dopo l’inizio della risposta, un errore di scrittura chiude la connessione senza aggiungere un secondo messaggio HTTP.
+
+## Riproduzione locale
+
+Dal checkout del progetto con Python 3.12 o 3.13, Git e OpenSSL disponibili. Oggetti Git indicati in [prepare.py](prepare.py) già presenti nel clone. La lettura locale disattiva il recupero automatico di oggetti assenti. Non servono password, chiavi reali o modifiche ai certificati dei dispositivi. Nessun comando di installazione, pubblicazione o gestione di servizi.
+
+```sh
+cd docs/hosting/gis-runtime-artifact/v2/gis_delivery
+python3 -ESB prepare.py
+python3 -ESB verify.py
+python3 -ESB rehearse.py
+```
+
+- La preparazione crea una nuova cartella privata temporanea e ne stampa il percorso. I quattro file sono `original.py`, `candidate.py`, `delivery.patch` e `manifest.json`. Il manifest esclude il rilascio. La trasformazione in entrambe le direzioni controlla l’hash in ingresso, quello della modifica e quello risultante.
+- [verify.py](verify.py) verifica percorsi, limiti e integrità. L’opzione `--compatibility` aggiunge due trasferimenti lenti, arresto, disconnessione e ripristino. È il controllo aggiuntivo usato su Windows, dove la coda del sistema ha accettato in un solo invio anche il documento originale.
+- [rehearse.py](rehearse.py) richiede la riproduzione del difetto iniziale e dopo il ripristino. Una piattaforma che accoda tutto il file può fallire questa precondizione. Il confronto completo è riuscito sul Mac. Ogni passaggio avvia un nuovo processo del proxy su loopback, con destinazioni locali. Il gestore statico è quello del repository. Il livello di ingresso simula riscrittura e trasferimento senza accumulo, con gzip, HTTP a blocchi e TLS reale con certificato temporaneo, verificato e circoscritto al test.
+- Il ripristino opera esclusivamente nella directory temporanea di collaudo. Un controllo finale fallisce di proposito per verificare la restituzione del file originale tramite sostituzione atomica, il confronto col backup e l’avvio del proxy ripristinato. Il ritorno al comportamento precedente include il difetto sulle connessioni lente.
+
+Le prove non autorizzano interventi sul VPS. Il piano di servizio dovrà conservare lo stato valido prima della modifica, controllare nuovamente le impronte, qualificare l’avvio e il ripristino del solo proxy GIS e verificare via HTTPS privato la risposta completa e i percorsi invariati. Se il servizio effettivo è cambiato, rivalutare la modifica sulla nuova base.

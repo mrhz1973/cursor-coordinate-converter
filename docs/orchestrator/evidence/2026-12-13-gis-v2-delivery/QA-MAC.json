@@ -1,0 +1,157 @@
+{
+  "platform": "darwin",
+  "python": "3.13.0",
+  "scope": "local TLS bridge",
+  "hashes": {
+    "scope": "isolated-preparation-only",
+    "release_authorized": false,
+    "source": "c2fa665f71a8b91f60046e8e09a345e011d625e1",
+    "baseline_sha256": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+    "candidate_sha256": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "patch_sha256": "1f764167854381198d6a6c1fb186a71b86473b8667b5cd5f670a3208e9cd1061",
+    "unchanged_config_sha256": {
+      "common": "35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5",
+      "locations": "f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6"
+    },
+    "route": "GET /gis",
+    "static_path": "/coordinate_converter%20Claude.html"
+  },
+  "slow_bytes_per_second": 1310720,
+  "transitions": [
+    "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+    "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d"
+  ],
+  "corrupt_images_refused": 2,
+  "before": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": true,
+    "seconds": 5.531,
+    "decoded": 7202664,
+    "sha256": "d9f3cf5a6e468aaa64693b6fe0bf33d54b09a62be3f37e9e50ee06d76c9508e6",
+    "gzip_finished": false,
+    "complete": false,
+    "exact": false,
+    "appended_504": true
+  },
+  "concurrent": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": false,
+    "seconds": 0.09,
+    "decoded": 11557899,
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "gzip_finished": true,
+    "complete": true,
+    "exact": true,
+    "appended_504": false
+  },
+  "overlap": true,
+  "fixed337": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": true,
+    "seconds": 8.861,
+    "decoded": 11557899,
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "gzip_finished": true,
+    "complete": true,
+    "exact": true,
+    "appended_504": false
+  },
+  "interruption": {
+    "stall_seconds": 5.144,
+    "prefix": 670028,
+    "no_appended_error": true,
+    "disconnect_released": true
+  },
+  "recovery": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": false,
+    "seconds": 0.118,
+    "decoded": 11557899,
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "gzip_finished": true,
+    "complete": true,
+    "exact": true,
+    "appended_504": false
+  },
+  "fixed342": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": true,
+    "seconds": 8.876,
+    "decoded": 11570852,
+    "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+    "gzip_finished": true,
+    "complete": true,
+    "exact": true,
+    "appended_504": false
+  },
+  "induced_failure": true,
+  "restored": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": false,
+    "seconds": 0.089,
+    "decoded": 11557899,
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "gzip_finished": true,
+    "complete": true,
+    "exact": true,
+    "appended_504": false
+  },
+  "restored_slow": {
+    "verified_tls": "TLSv1.3",
+    "http": 200,
+    "slow": true,
+    "seconds": 5.529,
+    "decoded": 7202664,
+    "sha256": "c3d3140d80a045f9f423f7c29f4a8828e2c903e650ba153ad0a6ff27f2b9b62a",
+    "gzip_finished": false,
+    "complete": false,
+    "exact": false,
+    "appended_504": true
+  },
+  "status": "PASS_SCOPED",
+  "temporary_files_removed": true,
+  "checks": {
+    "platform": "darwin",
+    "candidate": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "unchanged_targets": true,
+    "routes": [
+      "exact",
+      "query",
+      "head",
+      "other_path",
+      "asset",
+      "suffix",
+      "json",
+      "partial_status",
+      "error",
+      "post",
+      "routing",
+      "short",
+      "missing_length",
+      "empty",
+      "chunked_upstream"
+    ],
+    "limits": [
+      "partial_sends",
+      "zero",
+      "closed",
+      "timeout",
+      "drip"
+    ],
+    "refusals": [
+      "baseline",
+      "patch",
+      "reverse",
+      "active_drift",
+      "backup"
+    ],
+    "status": "PASS_SCOPED"
+  }
+}

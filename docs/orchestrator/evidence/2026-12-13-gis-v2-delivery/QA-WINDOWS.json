@@ -1,0 +1,124 @@
+{
+  "platform": "win32",
+  "candidate": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+  "unchanged_targets": true,
+  "routes": [
+    "exact",
+    "query",
+    "head",
+    "other_path",
+    "asset",
+    "suffix",
+    "json",
+    "partial_status",
+    "error",
+    "post",
+    "routing",
+    "short",
+    "missing_length",
+    "empty",
+    "chunked_upstream"
+  ],
+  "limits": [
+    "partial_sends",
+    "zero",
+    "closed",
+    "timeout",
+    "drip"
+  ],
+  "refusals": [
+    "baseline",
+    "patch",
+    "reverse",
+    "active_drift",
+    "backup"
+  ],
+  "compatibility": {
+    "337": {
+      "verified_tls": "TLSv1.3",
+      "http": 200,
+      "slow": true,
+      "seconds": 8.922,
+      "decoded": 11557899,
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "gzip_finished": true,
+      "complete": true,
+      "exact": true,
+      "appended_504": false
+    },
+    "342": {
+      "verified_tls": "TLSv1.3",
+      "http": 200,
+      "slow": true,
+      "seconds": 8.937,
+      "decoded": 11570852,
+      "sha256": "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9",
+      "gzip_finished": true,
+      "complete": true,
+      "exact": true,
+      "appended_504": false
+    },
+    "scope": "compatibility, no baseline fault assertion",
+    "interruption": {
+      "stall_seconds": 5.015,
+      "prefix": 262144,
+      "no_appended_error": true,
+      "disconnect_released": true
+    },
+    "rollback": {
+      "verified_tls": "TLSv1.3",
+      "http": 200,
+      "slow": false,
+      "seconds": 0.188,
+      "decoded": 11557899,
+      "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+      "gzip_finished": true,
+      "complete": true,
+      "exact": true,
+      "appended_504": false
+    },
+    "restored_hash": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d"
+  },
+  "status": "PASS_SCOPED",
+  "original_loopback": {
+    "outcome": "NOT_REPRODUCED_IN_WINDOWS_LOOPBACK",
+    "decoded": 11557899,
+    "complete": true,
+    "seconds": 8.891
+  },
+  "regression": {
+    "suite_sha256": "68d98fcef1d38f7a14795750a993c47aa9a6454cd84d9e721c5705d4fcad9311",
+    "candidate": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "run": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "excluded": [
+      "test_known_upstreams_are_fixed_and_old_http_candidate_is_unchanged"
+    ],
+    "skipped_tests": [],
+    "passed": [
+      "test_body_type_and_size_limits_are_enforced",
+      "test_cross_origin_or_missing_post_origin_is_denied_before_upstream",
+      "test_get_without_origin_is_accepted_for_server_to_server_and_same_origin_use",
+      "test_graphhopper_builder_profiles_and_modes_are_forwarded_verbatim",
+      "test_graphhopper_route_payload_allowlist_rejects_without_upstream_call",
+      "test_graphhopper_route_rejects_wrong_methods_and_invalid_limits",
+      "test_host_path_traversal_unknown_routes_and_wrong_methods_are_rejected",
+      "test_nearest_query_is_validated_and_not_reflected",
+      "test_only_allowlisted_posts_reach_fixed_backends_without_credentials",
+      "test_ors_active_content_and_unexpected_geojson_fields_are_not_forwarded",
+      "test_ors_non_2xx_body_and_headers_are_suppressed_for_every_route",
+      "test_ors_status_is_sanitized_and_has_no_cors_header",
+      "test_production_configuration_rejects_plain_http_ors",
+      "test_same_origin_get_needs_no_acao_and_does_not_forward_origin_or_credentials",
+      "test_slow_body_has_total_deadline_and_releases_worker_slot",
+      "test_slow_drip_ors_close_response_deadline_and_recovery",
+      "test_slow_drip_ors_tls_response_deadline_with_test_ca",
+      "test_slow_headers_are_timed_out_before_bounded_worker_creation",
+      "test_slow_headers_have_total_deadline_and_valid_headers_recover",
+      "test_static_frontend_is_forwarded_to_existing_gis_http_upstream",
+      "test_timeout_redirect_and_oversized_response_fail_closed"
+    ]
+  }
+}
