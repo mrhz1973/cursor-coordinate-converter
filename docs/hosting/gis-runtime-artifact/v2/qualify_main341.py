@@ -1,6 +1,6 @@
 """Qualify an exact merged build on one disposable, unprivileged local site.
 
-Use --gps-start-343 for Build343. Earlier cases require their original checkout.
+Use --restore-344 for Build344. Earlier cases require their original checkout.
 
 Run with python3 -E -s -S -B qualify_main341.py in v2 on a clean canonical
 main checkout. Only GitHub and loopback. No server credentials, installation,
@@ -23,6 +23,7 @@ from test_origin import contexts, running
 from test_transaction import reader
 from test341_lab import CANDIDATE, WRITER
 from test_gps_start343 import CASE as GPS_START
+from test_gps_start344 import CASE as GPS_ROLLBACK
 from test_v2_local import site
 from prepare_v2_local import REPO, snapshot, verify, write_new
 import prepare_artifact as prep
@@ -42,6 +43,8 @@ WRITER_BEFORE = "43f5b907d161b7e73f5e0a97bb1b991ce452c619"
 
 GPS_MERGE = "6a441bb860cbe7ab13ea4360b4eaeaca444eb3c7"
 GPS_BEFORE = "90f724849965930e24c9991606904358c568dce7"
+ROLLBACK_MERGE = "ced45ee71b58bb18e53f60d1453e392821214bab"
+ROLLBACK_BEFORE = "cb139fd92deb8f3c5c72c0ca457e250b27d44c15"
 
 
 def qualify_source(authority, head, candidate, merge, before):
@@ -53,8 +56,8 @@ def qualify_source(authority, head, candidate, merge, before):
               "runtime-only merge expected")
     m.require(all(prep.line(REPO, "rev-parse", ref + ":" + m.RUNTIME) == candidate.git_blob_oid
                   for ref in (candidate.source_commit, merge, head)), "merged payload drift")
-    if candidate in (WRITER.identity, GPS_START.identity):
-        case = GPS_START if candidate == GPS_START.identity else WRITER
+    if candidate in (WRITER.identity, GPS_START.identity, GPS_ROLLBACK.identity):
+        case = next(c for c in (WRITER, GPS_START, GPS_ROLLBACK) if c.identity == candidate)
         m.require(prep.line(REPO, "merge-base", "--all", before, candidate.source_commit)
                   == case.base and
                   prep.line(REPO, "show", "-s", "--format=%P", candidate.source_commit)
@@ -77,9 +80,10 @@ def qualify_source(authority, head, candidate, merge, before):
     first.require_identity(first.FIRST, old.identity, evidence_pins)
     # Never use the local transaction to relax the current release rule.
     m.require(candidate == first.FIRST or
-              (candidate == GPS_START.identity and first.FIRST == WRITER.identity),
+              (candidate == GPS_START.identity and first.FIRST == WRITER.identity) or
+              (candidate == GPS_ROLLBACK.identity and first.FIRST == GPS_START.identity),
               "unexpected combination of trial and release rule")
-    for other in (CANDIDATE, WRITER.identity, GPS_START.identity):
+    for other in (CANDIDATE, WRITER.identity, GPS_START.identity, GPS_ROLLBACK.identity):
         if other == first.FIRST:
             continue
         try:
@@ -189,7 +193,8 @@ def main():
     m.require(os.geteuid() != 0, "ordinary local account only")
     cases = {(): (CANDIDATE, MERGE, BEFORE),
              ("--profile-342",): (WRITER.identity, WRITER_MERGE, WRITER_BEFORE),
-             ("--gps-start-343",): (GPS_START.identity, GPS_MERGE, GPS_BEFORE)}
+             ("--gps-start-343",): (GPS_START.identity, GPS_MERGE, GPS_BEFORE),
+             ("--restore-344",): (GPS_ROLLBACK.identity, ROLLBACK_MERGE, ROLLBACK_BEFORE)}
     mode = tuple(sys.argv[1:])
     m.require(mode in cases, "unknown trial")
     candidate, merge, before = cases[mode]
@@ -218,7 +223,9 @@ def main():
                       "end": datetime.now(timezone.utc).isoformat(), "merge": merge,
                       "prior_341_excluded": True,
                       "candidate_excluded_by_342_pin": candidate == GPS_START.identity and first.FIRST == WRITER.identity,
-                      "prior_342_excluded": first.FIRST == GPS_START.identity,
+                      "prior_342_excluded": first.FIRST in (GPS_START.identity, GPS_ROLLBACK.identity),
+                      "prior_343_excluded": first.FIRST == GPS_ROLLBACK.identity,
+                      "candidate_excluded_by_343_pin": candidate == GPS_ROLLBACK.identity and first.FIRST == GPS_START.identity,
                       "packet": packet, "production_first_release_pin": first.FIRST.build,
                       "missing_evidence_refused": True, "install_authorized": False,
                       "release_authorized": False, "tls_negative_with_positive_control": True,
