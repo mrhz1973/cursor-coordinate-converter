@@ -1,6 +1,7 @@
 """Check profile ownership in two nonpersistent macOS WKWebViews.
 
-No modified HTML file, user data, service installation or external requests.
+No user data, service installation or external requests. --gps-rollback-343
+patches a temporary copy only, reverses it, and retains the preview in memory.
 Default is the 341 experiment. Use --profile-342 or --visible-342 to test the writer.
 The --gps-start-343 case reloads a single WebKit view with a synthetic location.
 """
@@ -8,6 +9,7 @@ from pathlib import Path
 import json
 import os
 import subprocess
+import tempfile
 import sys
 
 from test341_lab import CANDIDATE, TestOnlyServer, running
@@ -23,7 +25,15 @@ WRITER = "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
 PIN = "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
 
 
-def trial(writer, gps_start=False):
+def trial(writer, gps_start=False, rollback=False):
+    sequence = []
+    if rollback:
+        m.require(writer and gps_start, "preview requires 343")
+        baseline = prep.git(REPO, "--no-lazy-fetch", "show",
+                            "02b5a7b80305057300b66047eaa940a59127281e:" + m.RUNTIME)
+        m.require(m.sha(baseline) == "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+                  "337 drift")
+
     def cached(ref, filename):
         return prep.git(REPO, "--no-lazy-fetch", "show", ref + ":" + filename)
 
@@ -32,6 +42,21 @@ def trial(writer, gps_start=False):
         html = cached(source, m.RUNTIME)
         m.require(m.sha(html) == "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2"
                   and len(html) == 11575068, "343 bytes drift")
+        if rollback:
+            original = html
+            delta = (HERE / "reopen_after_rollback.patch").read_bytes()
+            m.require(m.sha(delta) == "2ad88ee0ec35cc910c602fc1ab66e412b1488b420ca8a3de7449aacbb8f5003d",
+                      "patch drift")
+            with tempfile.TemporaryDirectory(prefix="gis-reopen-") as temp:
+                path = Path(temp) / m.RUNTIME
+                path.write_bytes(original)
+                apply = ["git", "apply", "--no-index", "--whitespace=error-all"]
+                subprocess.run(apply + ["-"], input=delta, cwd=temp, check=True, timeout=10)
+                html = path.read_bytes()
+                m.require(m.sha(html) == "9587fcfdc6175a51d3e7fb1bfe305fca59a7add7c212ba493830b5d14ddadb48",
+                          "preview drift")
+                subprocess.run(apply + ["--reverse", "-"], input=delta, cwd=temp, check=True, timeout=10)
+                m.require(path.read_bytes() == original, "reverse drift")
     elif writer:
         source = WRITER
         html = cached(source, m.RUNTIME)
@@ -56,6 +81,10 @@ def trial(writer, gps_start=False):
         def read(self, route):
             if route not in routes:
                 raise FileNotFoundError("outside trial")
+            if rollback and route == static.RUNTIME_PATH:
+                sequence.append("337" if len(sequence) == 2 else "preview")
+                if sequence[-1] == "337":
+                    return baseline, "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
             return (*routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
 
     with running(TestOnlyServer(Memory(), None)) as srv:
@@ -68,12 +97,21 @@ def trial(writer, gps_start=False):
     receipt = json.loads(result.stdout)
     receipt.update(experimental=not writer, source=source, releaseAuthorized=False,
                    inputMain=prep.line(REPO, "rev-parse", "HEAD"))
-    receipt["sha256" if writer else "experimentSha256"] = m.sha(html)
+    if rollback:
+        receipt.update(experimental=True, physicalDevice=False, inputSha256=m.sha(original),
+                       patchSha256=m.sha(delta), previewSha256=m.sha(html),
+                       reverseExact=True, sequence=sequence, removed=not path.exists())
+        if result.returncode == 0:
+            m.require(sequence == ["preview", "preview", "337", "preview", "preview"], "wrong order")
+    else:
+        receipt["sha256" if writer else "experimentSha256"] = m.sha(html)
     print(json.dumps(receipt, indent=2))
     return result.returncode
 
 
 if __name__ == "__main__":
     m.require(sys.platform == "darwin" and os.geteuid() != 0, "ordinary Mac account")
-    m.require(sys.argv[1:] in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
-    sys.exit(trial(bool(sys.argv[1:]), sys.argv[1:] == ["--gps-start-343"]))
+    mode = sys.argv[1:]
+    rollback = mode == ["--gps-rollback-343"]
+    m.require(rollback or mode in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
+    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback))

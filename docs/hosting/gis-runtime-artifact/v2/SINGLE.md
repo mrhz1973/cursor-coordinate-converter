@@ -21,6 +21,8 @@ La scelta aggiorna il requisito di separazione e il criterio 4 del mandato inizi
 
 In una prova programmata, disattivare la memoria della posizione nella 343 ha eliminato il punto senza cancellare i dati GIS. Questo passaggio dipende dall’accessibilità della 343 su ciascun dispositivo. Non assicura un ritorno automatico sicuro. Evitare di azzerare gli archivi reali per verificare il comportamento. La prova di cancellazione usa solo un profilo isolato e dati simulati.
 
+[Correzione GPS preparata](../../../orchestrator/evidence/2026-12-14-gis-gps-rollback-prep/REPORT.md) dopo conferma dell’operatore. In una copia temporanea il primo salvataggio riuscito nella 337 elimina il riferimento per la riapertura. Gli altri dati GIS verificati restano disponibili. La correzione è separata dalla 343 integrata. Il blocco sul rilascio resta attivo.
+
 ## Schede già aperte e salvataggi
 
 **Rischio di perdita confermato sulla 337 e sulla 341.** [Prova con due schede e recupero](../../../orchestrator/evidence/2026-12-12-gis-v2-handover/REPORT.md). Anche un cambio di tema in una scheda vecchia può sovrascrivere i punti salvati nell’altra scheda dello stesso profilo. Se il punto è ancora visibile, potrebbe essere rimasto solo in memoria.

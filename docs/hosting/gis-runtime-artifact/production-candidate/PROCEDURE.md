@@ -7,7 +7,7 @@
 
 > **14 dicembre 2026.** L’operatore ha scelto la 343 come unico prossimo aggiornamento e ha autorizzato l’adeguamento della [regola di prima pubblicazione](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-343/REPORT.md). La 337 statica resta in esercizio. [Flusso con un solo indirizzo](../v2/SINGLE.md). Il servizio candidato usa esclusivamente release_authority.py. Le prove delle versioni precedenti rimangono nella catena storica.
 
-**Sospensione del passaggio alla 343 per il ripristino dei dati.** [Prove su Windows e Mac](../../../orchestrator/evidence/2026-12-14-gis-v2-restore-343/REPORT.md). Il controllo dei file serve a stabilire l’identità della candidata. Per dichiarare il ripristino verificato occorre anche dimostrare che dopo il ritorno alla 337 un punto cancellato non ricompaia alla riapertura e risolvere la rete implicita della 337. Esito attuale HOLD. Non firmare un esito positivo del ripristino con queste prove. La prova sperimentale è esclusa dai pacchetti.
+**Sospensione del passaggio alla 343 per il ripristino dei dati.** [Prove su Windows e Mac](../../../orchestrator/evidence/2026-12-14-gis-v2-restore-343/REPORT.md). Il controllo dei file serve a stabilire l’identità della candidata. Per dichiarare il ripristino verificato occorre anche dimostrare che dopo il ritorno alla 337 un punto cancellato non ricompaia alla riapertura e risolvere la rete implicita della 337. Esito attuale HOLD. Non firmare un esito positivo del ripristino con queste prove. [Correzione GPS preparata](../../../orchestrator/evidence/2026-12-14-gis-gps-rollback-prep/REPORT.md) e provata separatamente. Le copie sperimentali restano escluse dai pacchetti. La 343 vincolata non contiene questa modifica.
 
 ## 1. Confini e scelte candidate
 

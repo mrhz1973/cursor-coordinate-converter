@@ -6,16 +6,18 @@ const {source,sha,pin,sensors}=require('./gps_start343.cjs');
 Object.assign(exports,{source,sha,pin,sensors});
 
 exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pass,stage,switchTo,scenario})=>{
-  const lab=scenario==='--erasure-lab-343';
+  const prepared=scenario==='--gps-rollback-343';
+  const lab=prepared||scenario==='--erasure-lab-343';
   result.scope='337 -> 343 -> 337 -> 343, exact files, same virtual HTTPS URL, one temporary profile';
   if(lab){
-    result.scope='LAB_ONLY_ERASURE_VARIABLE_343';
+    result.scope=prepared?'PREP_ONLY_GPS_ROLLBACK_343':'LAB_ONLY_ERASURE_VARIABLE_343';
     result.inputSha256=sha;
   }else result.sha256=sha;
   result.physicalDevice=false;
   const findings=result.holds=[];
   const standalone='localStorage.getItem("coordconv_gps_start_v1")';
-  const anchor=lab?'(JSON.stringify(loadStore()?.gpsReopenLab)??'+standalone+')':standalone;
+  const key=prepared?'gpsReopen':'gpsReopenLab';
+  const anchor=lab?'(JSON.stringify(loadStore()?.'+key+')??'+standalone+')':standalone;
   const check=async expr=>assert.equal(await evaluate(expr),true,expr);
   const step=async(label,body)=>{
     stage(label);await body();assert.equal(result.errors,0);assert.equal(result.refused,0);pass(label);
@@ -30,7 +32,8 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
       await until('gisProfile.writable()&&!!document.querySelector("#miniMap .tile-marker")');
       await check('state.forceOffline&&!internetApiFetchAllowed()&&!tileFetchAllowed("osm")&&!isEffectivelyOnline()');
       assert.deepEqual(result.baselineStubs,stubs);
-      assert.equal(await evaluate('document.documentElement.dataset.gisLab==="erasure"'),lab);
+      assert.equal(await evaluate('document.documentElement.dataset.gisLab==="erasure"'),lab&&!prepared);
+      if(prepared)await check('typeof gisGpsStart.forStore==="function"');
     }
     await quiet();
   };
@@ -93,7 +96,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     assert.deepEqual(JSON.parse(point),{lat:0,lon:-1.26,ts:1700000090000});
     if(lab){
       assert.equal(await evaluate(standalone),null);
-      await check('saveStore()&&!JSON.stringify(getSessionExportObject()).includes("gpsReopenLab")');
+      await check('saveStore()&&!JSON.stringify(getSessionExportObject()).includes("gpsReopen")');
       await leave();await tabs.restart();await launch(343);await verify(updated);
       assert.equal(await evaluate(anchor),point);
       await check('state.viewCenter.lat===0&&state.viewCenter.lon===-1.26');
@@ -105,6 +108,11 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await verify(updated);
     result.anchorAt337Boot=(await evaluate(anchor))===point;
     if(!lab)assert.ok(result.anchorAt337Boot);
+    if(prepared){
+      assert.equal(await evaluate(anchor),null);
+      assert.equal(await evaluate(standalone),null);
+      assert.equal(result.anchorAt337Boot,false);
+    }
     await check('typeof GPS_START_KEY==="undefined"');
     if(result.baselineStubs.font||result.baselineStubs.carto||result.baselineStubs.meteo)
       findings.push('337 implicit requests intercepted by local fixtures');
@@ -133,6 +141,10 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await check('state.viewCenter.lat===44.1027&&state.viewCenter.lon===9.8236');
     await verify(updated);
   });
+  if(prepared){
+    await require('./check_reopen343.cjs').extra({result,evaluate,step,check,anchor,standalone,
+      change,launch,leave,tabs,verify:()=>verify(updated)});
+  }
   await step('Planned rollback with GPS memory disabled in 343 keeps the point absent and vectors intact',async()=>{
     await evaluate('document.getElementById("btnGisMapMyLocation").click();fieldSignals.fix(3.5,0,1700000100000)');
     assert.equal(JSON.parse(await evaluate(anchor)).lat,3.5);
@@ -173,7 +185,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     assert.equal(result.anchorAfter337HistoryClear,false);
     result.erasureLab='PASS_SCOPED';
   }
-  assert.equal(result.documents,lab?11:10);
+  assert.equal(result.documents,prepared?11+result.extraDocuments:lab?11:10);
   result.dataRoundTrip='PASS_SCOPED';
   result.finalBuild=343;
   if(findings.length)result.finding=findings.join(' / ');

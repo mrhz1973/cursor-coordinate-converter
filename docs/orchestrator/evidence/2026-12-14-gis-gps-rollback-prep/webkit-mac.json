@@ -1,0 +1,33 @@
+{
+  "reason": "",
+  "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+  "status": "PASS_SCOPED",
+  "tests": [
+    "offline first boot at default without sensors",
+    "one explicit fix, pan and waypoint save",
+    "reload restores point, no GPS or live quality",
+    "coordinates absent from standalone key",
+    "337 restart forgets the launch point without clearing history",
+    "no point resurrection or GPS restart after rollback",
+    "explicit subsequent GPS works",
+    "settings switch forgets anchor",
+    "default restored without loss of waypoint"
+  ],
+  "experimental": true,
+  "source": "42002ad5b2779d4d4b58e612a2033bd4336141d8",
+  "releaseAuthorized": false,
+  "inputMain": "c1e42273899de062d3e3aabf4ebe600721b75236",
+  "physicalDevice": false,
+  "inputSha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2",
+  "patchSha256": "2ad88ee0ec35cc910c602fc1ab66e412b1488b420ca8a3de7449aacbb8f5003d",
+  "previewSha256": "9587fcfdc6175a51d3e7fb1bfe305fca59a7add7c212ba493830b5d14ddadb48",
+  "reverseExact": true,
+  "sequence": [
+    "preview",
+    "preview",
+    "337",
+    "preview",
+    "preview"
+  ],
+  "removed": true
+}

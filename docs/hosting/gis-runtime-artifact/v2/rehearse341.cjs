@@ -67,7 +67,7 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
     assert.equal(hash(bytes),pin);
     if(doc)result.documents++;else result.assets++;
     if(doc&&version===343&&erasure){
-      assert.equal(result.scope,'LAB_ONLY_ERASURE_VARIABLE_343');
+      assert.ok(['LAB_ONLY_ERASURE_VARIABLE_343','PREP_ONLY_GPS_ROLLBACK_343'].includes(result.scope));
       body=erasure(bytes,result).toString('base64');
     }else if(doc&&experiment){
       assert.equal(version,341);
@@ -183,11 +183,14 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     assert.equal(live,'https://tmar-handover.invalid');
     const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
+    const prepared=scenario==='--gps-rollback-343';
+    const restoreTrial=prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
     if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
+    if(prepared)erasure=require('./check_reopen343.cjs').fixture(local);
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
       switchTo(build){
-        assert.ok(build===337||build===(['--gps-start-343','--restore-343','--erasure-lab-343'].includes(scenario)?343:trial342?342:341));
+        assert.ok(build===337||build===(restoreTrial||scenario==='--gps-start-343'?343:trial342?342:341));
         if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);
@@ -195,7 +198,7 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
         }else{
           check(current,oldSha);
           // Reapply only after restoring and checking the original snapshot.
-          if(!['--restore-343','--erasure-lab-343'].includes(scenario)||!fs.existsSync(backup)){
+          if(!restoreTrial||!fs.existsSync(backup)){
             for(const route of authorized.keys())put(backup,route,get(current,route));
           }
           check(backup,oldSha);

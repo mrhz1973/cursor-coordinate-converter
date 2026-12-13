@@ -1,0 +1,125 @@
+--- a/coordinate_converter Claude.html
++++ b/coordinate_converter Claude.html
+@@ -30052,6 +30052,8 @@
+       batchInputText: String(state.batchInputText || ""),
+       rangeRingSets: (Array.isArray(state.rangeRingSets) ? state.rangeRingSets : []).slice(0, RANGE_RING_SETS_CAP)
+     };
++    const anchor = gisGpsStart.forStore();
++    if (anchor) payload.gpsReopen = anchor;
+     gisProfile.forWrite().setItem(STORAGE_KEY, JSON.stringify(payload));
+     return true;
+   } catch(_){
+@@ -55223,7 +55225,8 @@
+   let enabled = false, point = null;
+   const toggle = () => document.getElementById("gpsStartToggle");
+   function valid(p){
+-    if (!p || !Number.isSafeInteger(p.ts) || p.ts <= 0 || p.ts > Date.now()) return false;
++    if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon) ||
++        !Number.isSafeInteger(p.ts) || p.ts <= 0 || p.ts > Date.now()) return false;
+     try { validateLatLon(p.lat, p.lon); return true; }
+     catch(_){ return false; }
+   }
+@@ -55236,41 +55239,66 @@
+     const message = tIt("settings.gpsStart." + key);
+     if (note.textContent !== message) note.textContent = message;
+   }
++  // Keep only the opt-out flag in its own key. Coordinates must live inside
++  // the saved GIS document, so a 337 save/reset forgets them automatically.
++  function forStore(){
++    if (!enabled || !state.persist || !valid(point)) return undefined;
++    return {lat:point.lat, lon:point.lon, ts:point.ts};
++  }
++  function saveAnchor(storage, next){
++    // Update the stored snapshot only. Never serialize unsaved UI edits here.
++    const raw = storage.getItem(STORAGE_KEY);
++    if (raw === null && !next) return;
++    const record = raw === null ? {} : JSON.parse(raw);
++    if (!record || typeof record !== "object" || Array.isArray(record)) throw Error("gps_store");
++    if (next) record.gpsReopen = next;
++    else {
++      if (!Object.prototype.hasOwnProperty.call(record, "gpsReopen")) return;
++      delete record.gpsReopen;
++    }
++    storage.setItem(STORAGE_KEY, JSON.stringify(record));
++  }
+   function write(next, on){
+     try {
+       const storage = gisProfile.forWrite();
++      saveAnchor(storage, next);
++      point = next;
+       if (!on) storage.setItem(GPS_START_KEY, "off");
+-      else if (next) storage.setItem(GPS_START_KEY, JSON.stringify(next));
+-      else storage.removeItem(GPS_START_KEY);
+-      point = next;
++      else if (!next) storage.removeItem(GPS_START_KEY);
+       enabled = on;
+       sync();
+-    } catch(_){ sync(true); }
++    } catch(_){
++      // A failed new fix keeps the previous one. A requested clear must
++      // never be undone by the next successful whole-document save.
++      if (!next) point = null;
++      sync(true);
++    }
+   }
+   function forget(){
+     if (enabled) write(null, true);
+     else sync();
+   }
+-  function bind(){
++  function restore(stored){
++    try {
++      const storage = gisProfile.forWrite();
++      const flag = storage.getItem(GPS_START_KEY);
++      enabled = flag !== "off";
++      // A separate legacy value could have survived an older full reset.
++      // Treat it as invalid instead of reviving it.
++      if (flag !== null && enabled) storage.removeItem(GPS_START_KEY);
++      const p = stored?.gpsReopen;
++      if (enabled && state.persist && valid(p)) point = {lat:p.lat, lon:p.lon, ts:p.ts};
++      else if (p !== undefined) saveAnchor(storage, null);
++    } catch(_){ enabled = false; point = null; return false; }
++    return true;
++  }
++  function bind(restored){
+     document.getElementById("gpsStartLabel").textContent = tIt("settings.gpsStart");
+     toggle().addEventListener("change", event => {
+       if (state.persist && gisProfile.writable()) write(null, event.target.checked);
+       else sync(true);
+     });
+-    let raw;
+-    try { raw = localStorage.getItem(GPS_START_KEY); }
+-    catch(_){ sync(true); return; }
+-    enabled = raw !== "off";
+-    if (enabled && raw !== null){
+-      if (!state.persist){ write(null, true); return; }
+-      if (raw.length <= 160){
+-        try {
+-          const p = JSON.parse(raw);
+-          if (valid(p)) point = {lat:p.lat, lon:p.lon, ts:p.ts};
+-        } catch(_){}
+-      }
+-    }
+-    sync();
++    sync(!restored);
+   }
+   function remember(pos){
+     if (!enabled || !state.persist || !gisProfile.writable()) return;
+@@ -55283,7 +55311,7 @@
+   function center(){
+     return enabled && state.persist && valid(point) ? {lat:point.lat, lon:point.lon} : null;
+   }
+-  return Object.freeze({bind, remember, center, forget, sync});
++  return Object.freeze({bind, remember, center, forget, sync, restore, forStore});
+ })();
+
+ /** Live quality and sensor metadata stay transient, never restored from the map anchor. */
+@@ -109615,7 +109643,7 @@
+   document.getElementById("primarySelect").value  = initPrimary;
+   syncHdrChipValue(document.getElementById("primarySelect"));
+   document.getElementById("persistToggle").checked = state.persist !== false;
+-  gisGpsStart.bind();
++  gisGpsStart.bind(gisGpsStart.restore(stored));
+   state.primary = initPrimary;
+
+   bindUI();

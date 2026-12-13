@@ -4,7 +4,8 @@ import AppKit
 import WebKit
 
 let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
-let gpsStart = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343"
+let rollback = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-rollback-343"
+let gpsStart = rollback || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343")
 let writer = visible || gpsStart || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
 guard CommandLine.arguments.count == 2 || writer, let url=URL(string:CommandLine.arguments[1]),
       url.scheme=="http", url.host=="127.0.0.1", url.port != nil, url.path=="/gis",
@@ -140,7 +141,7 @@ if gpsStart {
         document.getElementById('btnGisMapMyLocation').click();
         if(trialQA.gps!==1||!trialQA.fix)return false;
         trialQA.fix({timestamp:1700000000000,coords:{latitude:0,longitude:-7.5,accuracy:3,altitude:87}});
-        const a=JSON.parse(localStorage.getItem(GPS_START_KEY));
+        const a=\(rollback ? "loadStore()?.gpsReopen" : "JSON.parse(localStorage.getItem(GPS_START_KEY))");
         state.viewCenter={lat:12,lon:23};
         return a.lat===0&&a.lon===-7.5&&a.ts===1700000000000&&Object.keys(a).length===3&&
           !state.history.length&&waypointAdd(1,2,'synthetic',null)&&trialQA.errors===0;
@@ -149,11 +150,39 @@ if gpsStart {
     reopen("reload after pan")
     check(view,"state.viewCenter.lat===0&&state.viewCenter.lon===-7.5&&state.mapWaypoints.length===1&&"+idle,
           "reload restores point, no GPS or live quality")
+    if rollback {
+        check(view,"localStorage.getItem(GPS_START_KEY)===null&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2",
+              "coordinates absent from standalone key")
+        _ = probe(view,"window.oldGPSDocument=true;true")
+        view.reload()
+        // The old build can trigger CSP refusals. Keep GPS and data checks
+        // independent, and do not treat 337 as passing a network safety test.
+        waitFor(view,"""
+            !window.oldGPSDocument&&document.readyState==='complete'&&
+            typeof APP_BUILD_NUM!=='undefined'&&APP_BUILD_NUM===337&&
+            document.getElementById('gpsArchiveImport')?.disabled===false
+            ""","original 337 ready")
+        let intact="state.mapWaypoints.length===1&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2"
+        check(view, intact+"&&trialQA.gps===0&&loadStore()?.gpsReopen===undefined&&localStorage.getItem('coordconv_gps_start_v1')===null",
+              "337 restart forgets the launch point without clearing history")
+        reopen("return from 337")
+        check(view, initial+"&&"+idle+"&&"+intact+"&&gisGpsStart.center()===null",
+              "no point resurrection or GPS restart after rollback")
+        check(view,"""
+          (()=>{
+            document.getElementById('btnGisMapMyLocation').click();
+            if(trialQA.gps!==1||!trialQA.fix)return false;
+            trialQA.fix({timestamp:1700000000010,coords:{latitude:0,longitude:-4.5,accuracy:3}});
+            return loadStore()?.gpsReopen?.lon===-4.5;
+          })()
+        ""","explicit subsequent GPS works")
+    }
     check(view,"""
       (()=>{const box=document.getElementById('gpsStartToggle');
         if(!box.checked||box.disabled)return false;
         box.click();
-        return localStorage.getItem(GPS_START_KEY)==='off'&&!box.checked;
+        return localStorage.getItem(GPS_START_KEY)==='off'&&!box.checked&&
+          \(rollback ? "loadStore()?.gpsReopen===undefined" : "true");
       })()
     ""","settings switch forgets anchor")
     reopen("reload after opt out")
