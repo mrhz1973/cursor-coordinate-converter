@@ -4,7 +4,8 @@ import AppKit
 import WebKit
 
 let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
-let writer = visible || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
+let gpsStart = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343"
+let writer = visible || gpsStart || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
 guard CommandLine.arguments.count == 2 || writer, let url=URL(string:CommandLine.arguments[1]),
       url.scheme=="http", url.host=="127.0.0.1", url.port != nil, url.path=="/gis",
       url.user==nil, url.password==nil, url.query==nil, url.fragment==nil else { exit(2) }
@@ -19,7 +20,7 @@ let checks="""
   for(const name of ['error','unhandledrejection','securitypolicyviolation'])
     window.addEventListener(name,()=>qa.errors++);
   Object.defineProperty(navigator,'geolocation',{value:{
-    getCurrentPosition(){qa.gps++},watchPosition(){qa.gps++;return 1},clearWatch(){}
+    getCurrentPosition(ok){qa.gps++;qa.fix=ok},watchPosition(){qa.gps++;return 1},clearWatch(){}
   }});
   Object.defineProperty(window,'DeviceOrientationEvent',{value:undefined});
   Object.defineProperty(window,'DeviceMotionEvent',{value:undefined});
@@ -114,7 +115,7 @@ func check(_ view:WKWebView,_ expression:String,_ step:String){
 }
 // An offscreen WKWebView may defer the visual reveal until the first frame.
 // Require initialization and exclusive ownership. Do not claim a visible UI.
-let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===342&&gisProfile.writable())"
+let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===\(gpsStart ? 343 : 342)&&gisProfile.writable())"
                  : "(typeof profileTrialOwner==='boolean'&&profileTrialOwner)"
 let gate = writer ? "gisProfileGate" : "profileGateTrial"
 let ready="""
@@ -123,6 +124,43 @@ document.readyState==='complete'&&\(own)&&!document.body.inert&&
 document.getElementById('gpsArchiveImport')?.disabled===false
 """
 let quiet="trialQA.errors===0&&trialQA.gps===0"
+if gpsStart {
+    let view=openTrial(390)
+    let idle=quiet+"&&state.forceOffline&&!state.lastResult&&!_gisMapGpsFixTransient"
+    let initial="state.viewCenter.lat===44.1027&&state.viewCenter.lon===9.8236"
+    func reopen(_ stage:String) {
+        _ = probe(view,"window.oldGPSDocument=true;true")
+        view.reload()
+        waitFor(view,"!window.oldGPSDocument&&"+ready,stage)
+    }
+    waitFor(view,ready,"first boot")
+    check(view,"isSecureContext&&"+initial+"&&"+idle,"offline first boot at default without sensors")
+    check(view,"""
+      (()=>{
+        document.getElementById('btnGisMapMyLocation').click();
+        if(trialQA.gps!==1||!trialQA.fix)return false;
+        trialQA.fix({timestamp:1700000000000,coords:{latitude:0,longitude:-7.5,accuracy:3,altitude:87}});
+        const a=JSON.parse(localStorage.getItem(GPS_START_KEY));
+        state.viewCenter={lat:12,lon:23};
+        return a.lat===0&&a.lon===-7.5&&a.ts===1700000000000&&Object.keys(a).length===3&&
+          !state.history.length&&waypointAdd(1,2,'synthetic',null)&&trialQA.errors===0;
+      })()
+    ""","one explicit fix, pan and waypoint save")
+    reopen("reload after pan")
+    check(view,"state.viewCenter.lat===0&&state.viewCenter.lon===-7.5&&state.mapWaypoints.length===1&&"+idle,
+          "reload restores point, no GPS or live quality")
+    check(view,"""
+      (()=>{const box=document.getElementById('gpsStartToggle');
+        if(!box.checked||box.disabled)return false;
+        box.click();
+        return localStorage.getItem(GPS_START_KEY)==='off'&&!box.checked;
+      })()
+    ""","settings switch forgets anchor")
+    reopen("reload after opt out")
+    check(view,initial+"&&!document.getElementById('gpsStartToggle').checked&&state.mapWaypoints.length===1&&"+idle,
+          "default restored without loss of waypoint")
+    finish("PASS_SCOPED")
+}
 // AppKit can retain the first view until the autorelease pool drains.
 // Verify disposal, then independently wait for the browser lock to disappear.
 weak var previous:WKWebView?

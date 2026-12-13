@@ -183,7 +183,7 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
       switchTo(build){
-        assert.ok(build===337||build===(trial342?342:341));
+        assert.ok(build===337||build===(scenario==='--gps-start-343'?343:trial342?342:341));
         if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);

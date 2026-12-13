@@ -12,7 +12,8 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const trial342=scenario==='--startup-342'?require('./startup342.cjs'):
+const trial342=scenario==='--gps-start-343'?require('./gps_start343.cjs'):
+  scenario==='--startup-342'?require('./startup342.cjs'):
   ['--profile-342','--race-342','--legacy-342','--history-342'].includes(scenario)?require('./profile342.cjs'):null;
 const handover=!!trial342||['--handover','--writers-337','--writers-341','--lock-lab'].includes(scenario);
 const tabs=new Map();
@@ -136,7 +137,7 @@ async function attach(browserContextId){
   await call('Fetch.enable',{patterns:[{urlPattern:'*',requestStage:'Request'}]});
   await call('Page.addScriptToEvaluateOnNewDocument',{source:
     "window.violations=0;addEventListener('securitypolicyviolation',()=>violations++);"+
-    (field||single ? '('+(field||single).sensors.toString()+')()' : "Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){violations++},"+
+    (field||single ? '('+(trial342?.sensors||(field||single).sensors).toString()+')()' : "Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){violations++},"+
     "watchPosition(){violations++;return 0},clearWatch(){}}})")});
 }
 async function cookies(){
@@ -236,9 +237,17 @@ async function page(origin,write){
   result.tests.push(step);
 }
 async function stopProcess(){
+  // A Windows launcher may exit before the isolated Edge session it started.
+  // Close that browser through its own connection before reusing its profile.
+  if(ws?.readyState===1){
+    const closed=once(ws,'close');
+    await call('Browser.close',{},null).catch(()=>{});
+    await Promise.race([closed,delay(3000)]);
+    assert.equal(ws.readyState,3);
+    if(child?.exitCode!==null)await delay(750);
+  }
   if(child && child.exitCode===null){
     const done=once(child,'exit');
-    if(ws?.readyState===1)await call('Browser.close',{},null).catch(()=>{});
     await Promise.race([done,delay(2000)]);
     if(child.exitCode===null)child.kill();
     await Promise.race([done,delay(1800)]);

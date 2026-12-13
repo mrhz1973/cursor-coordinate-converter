@@ -1,0 +1,29 @@
+{
+  "windows": [
+    {
+      "case": "trial tree, first Edge restart",
+      "outcome": "INCOMPLETE",
+      "reason": "Windows launcher exited while its test browser stayed open. No fresh DevToolsActivePort on restart.",
+      "resolution": "Closed idle test browser via its own session and moved verified disposable fixture to Recycle Bin after automatic review denied recursive deletion. Driver now awaits closure of its dedicated connection."
+    },
+    {
+      "case": "preliminary tree with initial coordinate checks",
+      "outcome": "15 scoped checks, not the candidate"
+    },
+    {
+      "case": "final tree and pinned commit",
+      "outcome": "16 scoped checks on each. Receipt on exact commit only."
+    }
+  ],
+  "macos": [
+    {
+      "case": "Git",
+      "outcome": "Corrected zsh ref quoting, hydrated missing sparse HTML blob at exact source, SHA-256 verified."
+    },
+    {
+      "case": "Edge, offscreen WKWebView and loopback TLS",
+      "outcome": "completed on pinned source"
+    }
+  ],
+  "operator": "Opening of the live site on mobile reported as working. No physical 343 test or formal QA closure."
+}

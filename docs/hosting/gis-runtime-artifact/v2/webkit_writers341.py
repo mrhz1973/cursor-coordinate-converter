@@ -1,7 +1,8 @@
 """Check profile ownership in two nonpersistent macOS WKWebViews.
 
 No modified HTML file, user data, service installation or external requests.
-Default is the 341 experiment. Use --profile-342 or --visible-342 for the unmodified candidate.
+Default is the 341 experiment. Use --profile-342 or --visible-342 to test the writer.
+The --gps-start-343 case reloads a single WebKit view with a synthetic location.
 """
 from pathlib import Path
 import json
@@ -22,11 +23,16 @@ WRITER = "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
 PIN = "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
 
 
-def trial(writer):
+def trial(writer, gps_start=False):
     def cached(ref, filename):
         return prep.git(REPO, "--no-lazy-fetch", "show", ref + ":" + filename)
 
-    if writer:
+    if gps_start:
+        source = "42002ad5b2779d4d4b58e612a2033bd4336141d8"
+        html = cached(source, m.RUNTIME)
+        m.require(m.sha(html) == "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2"
+                  and len(html) == 11575068, "343 bytes drift")
+    elif writer:
         source = WRITER
         html = cached(source, m.RUNTIME)
         m.require(m.sha(html) == PIN and len(html) == 11570852, "342 bytes drift")
@@ -62,12 +68,12 @@ def trial(writer):
     receipt = json.loads(result.stdout)
     receipt.update(experimental=not writer, source=source, releaseAuthorized=False,
                    inputMain=prep.line(REPO, "rev-parse", "HEAD"))
-    receipt["sha256" if writer else "experimentSha256"] = PIN if writer else EXPERIMENT
+    receipt["sha256" if writer else "experimentSha256"] = m.sha(html)
     print(json.dumps(receipt, indent=2))
     return result.returncode
 
 
 if __name__ == "__main__":
     m.require(sys.platform == "darwin" and os.geteuid() != 0, "ordinary Mac account")
-    m.require(sys.argv[1:] in ([], ["--profile-342"], ["--visible-342"]), "unknown mode")
-    sys.exit(trial(bool(sys.argv[1:])))
+    m.require(sys.argv[1:] in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
+    sys.exit(trial(bool(sys.argv[1:]), sys.argv[1:] == ["--gps-start-343"]))

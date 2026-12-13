@@ -1,0 +1,21 @@
+# GIS-LAST-GPS-A · Review Build343
+
+14 dicembre 2026 · REVIEW GPT-SOSTITUTIVA · PASS_SCOPED · EXTERNAL_REVIEW_POST_HOC_PENDING
+
+Revisione interna dell’intero delta DELICATO. Il revisore esterno indipendente non era disponibile. [Sorgente al commit completo](https://github.com/mrhz1973/cursor-coordinate-converter/blob/42002ad5b2779d4d4b58e612a2033bd4336141d8/coordinate_converter%20Claude.html) · [Confronto](https://github.com/mrhz1973/cursor-coordinate-converter/compare/a9e0319e664c1283b2a6cf94ef46d75d070f19ce...42002ad5b2779d4d4b58e612a2033bd4336141d8) · [Identità e prove](REPORT.md).
+
+## Perimetro verificato
+
+Lettura del blob Git al commit remoto `42002ad5b2779d4d4b58e612a2033bd4336141d8` con SHA-256 `320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2`. Unico file modificato rispetto al genitore. Verifiche di ricostruzione in entrambe le direzioni sulla base 342. Marcatori 343, due programmi inline verificati con il parser JS, due sezioni JSON leggibili. Quattro chiavi italiane con fallback tramite `tIt`. Dizionari EN e FR invariati. Nessun caricatore di codice, framework o risorsa aggiunta.
+
+## Controlli per categoria
+
+1. **Validazione e perimetro di scrittura**. `gisGpsStart` mantiene un riferimento locale indipendente. Chiave `coordconv_gps_start_v1` assente, valore di rinuncia `off` o un solo oggetto con latitudine, longitudine e data numerica. Il lettore limita il JSON a 160 caratteri, richiede un tempo intero positivo entro l’ora corrente e invoca `validateLatLon` senza conversione di stringhe. Ricostruisce i tre soli campi. L’acquisizione verifica anche la precisione numerica non negativa, l’ordine temporale e il limite REC configurato. Le coordinate zero sono valide. Un valore corrotto lascia il centro predefinito, un errore di scrittura è segnalato nelle impostazioni e il precedente riferimento confermato resta intatto.
+2. **Persistenza e cancellazione**. Le scritture passano da `gisProfile.forWrite()` con controllo di proprietà, senza riscrivere tutto il profilo a ogni posizione. Aggiornamenti all’altra scheda e riprese sospese usano la protezione 342. Disattivazione, pulizia della cronologia, memoria disabilitata e cancellazione completa provate. Stato e metadati GPS correnti non vengono ripristinati. Il riferimento di avvio non entra nell’esportazione sessione. Cronologia, itinerari e diario REC mantengono le regole proprie.
+3. **Regressione dati**. Su entrambi i computer il percorso di prova importa geometrie sintetiche, salva, riavvia il browser, esporta traccia e poligono in GeoJSON, reimporta con il classificatore GIS ordinario, salva di nuovo, riapre e confronta le coordinate originali e quelle reimportate. Verificati anche waypoint canonici, profilo, due immagini offline riaperte da IndexedDB e bozza REC in pausa. La seconda scheda bloccata e lo scrittore sospeso non possono sostituire il punto.
+4. **Sensori, rete, cache, OPSEC**. Tre ingressi puntuali e un osservatore REC come nella 342. Nessuna nuova richiesta di posizione, fetch, apertura di database o comunicazione. Il punto riappare al solo avvio, con priorità al link diretto e zoom già salvato. Nessuna trasmissione verso fornitori nella prova, anche con preferenza storica online. GPS, precisione live, registrazione e rete inattivi dopo la riapertura. In uso volontariamente online restano applicabili le consuete regole sulle tessere geografiche.
+5. **Interfaccia e ciclo di vita**. Nuova casella con etichetta, descrizione associata e stato testuale, menu scorrevole. Prova del comando tramite eventi puntatore a 390 pixel e verifica del menu desktop. Nessuna modifica all’apertura, alla chiusura o ai pulsanti dei dialoghi. Flusso di conferma del reset preesistente mantenuto. Nessuna modifica a file di pubblicazione o permessi.
+
+## Residui
+
+Qualifica tecnica limitata ai dati sintetici. WebKit macOS fuori schermo non attesta Safari su telefono. La scheda già aperta conserva la vista al ritorno. Il punto non attraversa browser o profili diversi. La 337 e la 342 ignorano la chiave aggiuntiva. La verifica esterna successiva, la prova dell’operatore sulla versione effettivamente rilasciata e i gate di esercizio rimangono aperti. Nessun rilascio o chiusura.
