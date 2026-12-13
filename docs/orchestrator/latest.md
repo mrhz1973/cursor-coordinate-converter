@@ -1,5 +1,5 @@
 # TMAR GIS Tool · ultimo passaggio
 
-14 dicembre 2026, Amman · [Punto GPS al ripristino](inbox/2026-12-14_0208_gis-gps-rollback-prep.md) · [Evidenze](evidence/2026-12-14-gis-gps-rollback-prep/REPORT.md) · [Stato vivo](../FRONTIER.md)
+14 dicembre 2026, Amman · [Unica prossima 344](inbox/2026-12-14_0233_gis-v2-pin-344.md) · [Evidenze](evidence/2026-12-14-gis-v2-pin-344/REPORT.md) · [Stato vivo](../FRONTIER.md)
 
-La 337 resta attiva. La 343 registrata è l’unico aggiornamento previsto. Preparata separatamente la correzione richiesta per dimenticare il solo punto di riapertura quando la 337 torna a salvare. Verifiche locali Edge e WebKit, nessuna pubblicazione. Restano da decidere l’identità del file corretto e da qualificare il ripristino, la rete e il passaggio amministrativo. Fase 2 sospesa. R2 in STOP.
+La 337 statica resta in esercizio. La 344 è integrata in main al posto della 343 dopo le prove di riapertura GPS e di recupero. Il primo passaggio dopo la migrazione qualificata della 337 richiede la sola 344 e 58 prove. Le prove di laboratorio hanno confermato la perdita del solo punto di riapertura al primo salvataggio riuscito della 337. Restano le connessioni automatiche della 337 al ritorno, la qualifica sul VPS e le verifiche sui dispositivi. Nessuna autorizzazione di pubblicazione o amministrazione. Fase 2 HOLD. R2 STOP.
