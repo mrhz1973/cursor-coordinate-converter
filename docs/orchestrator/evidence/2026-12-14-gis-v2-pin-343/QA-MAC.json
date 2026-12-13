@@ -1,0 +1,85 @@
+{
+  "scope": "PRIVATE_LOCAL_TESTS_MAC_ONLY",
+  "input_main": "d797fa2370ae21ecb2af98b53bac7dcbc77b86b8",
+  "release_authorized": false,
+  "install_authorized": false,
+  "first_release": {
+    "baseline": 337,
+    "decision_bytes": 7020,
+    "drift_and_expiry_refused": true,
+    "evidence_commit": "d797fa2370ae21ecb2af98b53bac7dcbc77b86b8",
+    "fallback_337_policy_mismatch": "FINDING",
+    "first": {
+      "block_id": "GIS-LAST-GPS-A",
+      "build": 343,
+      "git_blob_oid": "f607854efd37748f09f7d8ff4c3150ae08d6342b",
+      "sha256": "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2",
+      "size_bytes": 11575068,
+      "source_commit": "42002ad5b2779d4d4b58e612a2033bd4336141d8"
+    },
+    "hidden_web_gps": "paused",
+    "invalid_trust_and_no_migration_refused": true,
+    "legacy_tab_overwrite": "FINDING",
+    "main": "d797fa2370ae21ecb2af98b53bac7dcbc77b86b8",
+    "missing_or_changed_pin_denials": 86,
+    "new_receipt_tamper_denials": 11,
+    "positive_path": "in memory, signature and migration mocked, synthetic readiness",
+    "refused_targets_and_baselines": [
+      338,
+      339,
+      340,
+      341,
+      342
+    ],
+    "release_authorized": false,
+    "required_signed_files": 43,
+    "reversed": [
+      343,
+      342,
+      341,
+      339,
+      338,
+      337
+    ],
+    "status": "PASS_SCOPED",
+    "tampered_runtime_refused": true
+  },
+  "manifest": [
+    "test_candidate_not_authorization",
+    "test_fixed_code_set_excludes_test_and_fixture",
+    "test_fixed_units_and_dropin",
+    "test_only_six_public_paths",
+    "test_scope_no_shared_objects"
+  ],
+  "transition": {
+    "status": "PASS_SCOPED",
+    "baseline": 337,
+    "candidate": 343,
+    "manifest_files": 24,
+    "public_paths": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "atomic_switch_restore": true,
+    "notice_persistent": true,
+    "notice_symlink_denied": true,
+    "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+  },
+  "subsequent_release_fixture": "PASS_SCOPED real_fixture_signature_source_sync_bound_approval_transaction_revocation",
+  "reporting_fix": "The first transition run verified 24 hashes but printed a fixed 23. The field now uses the measured length. Re-run passed with 24.",
+  "tests_passed": 8,
+  "fixtures_removed": true,
+  "driver_hashes": {
+    "verify_build343_evidence.py": "14db334a42cf8fff64c76fdcac50b15d3067bd280e51162d378319b1bd156df0",
+    "verify_build342_evidence.py": "d4ce144496172f1c7b068a653e9de37c67515c148cbe83d061b77d591f1a37c8",
+    "release_authority.py": "b13bae8ecb28285bafefcea94af99df050eafdf27f61c60f9dda03988a723830",
+    "test_build343_first_release.py": "51db35051be261eeae564a9bdd17927b555ae132c5706c7afc05a6c07b7badcc",
+    "test_phase2_transition.py": "f982eefec2e00fb8918d481ac7ed428c302bc3dd1359cc3be269eae3031e4bf3",
+    "test_production_candidate.py": "3cfa8e1334a80c7654b1abbb5b9255e0228aeb76341cc37ac1b406959614b080",
+    "test_release_authority.py": "1d8b3af967e8fb053ceb7edcdb17f4b70962faddebc8a380371e7ccbcabee4b3",
+    "production-candidate/MANIFEST.json": "f19c8a6bec2c8e0df756939f886ef170e754a751150c6d2d3505fe871a6c9544",
+    "production-candidate/SHA256.json": "9057de3dda8e53e10f54be4b560ca17d01a516de32aea146c43bf9bd861f12db",
+    "v2/qualify_main341.py": "ef50e2cb55d7d82a17e7b3b7ae14aa5432cc7b2a003ce1eeb7bffa4698a4159e",
+    "v2/gis_delivery/test_download343.py": "852475e07a2c265a80aeb306e61609dc5f66fefebec48f197003564d2624f751"
+  }
+}

@@ -48,12 +48,12 @@ class DurableAuthorityIntegration(unittest.TestCase):
                 "infrastructure_review":"GPT_SUBSTITUTE_PASS_SCOPED",
                 "configuration_sha256":qualified})
             migration_commit=commit(records.GATE_PATH,migration)
-            # Exercise the generic subsequent-release path, outside the 337 -> 342 gate.
-            old=m.Snapshot(runtime_identity(342,b"synthetic runtime 342"),b"synthetic runtime 342")
+            # Exercise the generic subsequent-release path, outside the 337 -> 343 gate.
+            old=m.Snapshot(runtime_identity(343,b"synthetic runtime 343"),b"synthetic runtime 343")
             cache=root/"source"
             git(root,"clone","--no-checkout",str(upstream),str(cache))
             git(cache,"remote","set-url","origin",a.CANONICAL_URL)
-            new=m.Snapshot(runtime_identity(343,b"synthetic runtime 343"),b"synthetic runtime 343")
+            new=m.Snapshot(runtime_identity(344,b"synthetic runtime 344"),b"synthetic runtime 344")
             evidence_path="docs/orchestrator/evidence/fixture/QA.json"
             evidence=b'{"fixture_only":true}\n'
             evidence_commit=commit(evidence_path,evidence)

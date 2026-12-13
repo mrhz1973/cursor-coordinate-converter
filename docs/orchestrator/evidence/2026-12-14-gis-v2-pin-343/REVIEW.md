@@ -1,0 +1,13 @@
+# Review della regola di prima pubblicazione 343
+
+14 dicembre 2026 · DELICATO · REVIEW GPT-SOSTITUTIVA · PASS_SCOPED · EXTERNAL_REVIEW_POST_HOC_PENDING
+
+[Ambito ed esiti](REPORT.md) · [Dati delle prove](QA-MAC.json) · [Review funzionale al commit completo](../2026-12-14-gis-last-gps-343/REVIEW.md) · [Integrazione](../2026-12-14-gis-v2-main-343/integration.json)
+
+1. **Identità e autorizzazione**. La 343 è l’unica scelta sulla 337 migrata. Manifesto, sorgente, blob, SHA-256, dimensione, numero, identificativo e commit delle prove devono corrispondere. La regola rifiuta l’identità del merge usata al posto di quella sorgente. Il controllo della firma precede quello del contenuto. Il permesso operativo resta distinto dai riscontri interni.
+2. **Prove e dati persistiti**. Il verificatore 342 espone separatamente la validazione della storia. L’ingresso ordinario continua a richiedere il programma corrente. L’ingresso 343 controlla i byte della versione precedente prima di proseguire. Controllo cumulativo dei file sia al commit fissato sia su main. Il limite adattato per il primo passaggio segue il confronto esatto delle 43 coppie percorso e impronta. Rimangono i limiti in byte e quelli per gli aggiornamenti successivi. Nessuna scrittura di credenziali, autorizzazioni o dati di produzione.
+3. **Interfaccia, dati geografici e sensori**. Unico HTML uguale al programma verificato sul ramo GPS. La verifica della 343 include le due ricevute Edge con il percorso di salvataggio, esportazione, importazione e riapertura delle geometrie, più la ricevuta WebKit fuori schermo. Nessuna modifica ulteriore a interfaccia, traduzioni, ciclo di vita dei dialoghi, registrazione o dati locali. La verifica visibile della 342 rimane storica. Nessuna attribuzione alla 343 di una prova fisica.
+4. **Rete e isolamento**. Nessuna modifica al proxy installato o ai percorsi pubblici. Test di laboratorio su loopback, dati sintetici e account ordinario sul Mac. Il controllo lento ha recuperato il file integrato esatto. Nessuna richiesta all’app attiva, modifica DNS o attivazione di servizi. Nessuna esecuzione di GitHub Actions.
+5. **Ripristino e limiti**. Verificati fallimento HTTPS indotto con controllo positivo, backup e ripristino automatico locale, poi cambio riuscito. Rimangono le cautele sulle schede vecchie, sull’indicatore di rete nel ritorno alla 337 e sulla pausa della registrazione web a pagina nascosta. La 337 ignora il nuovo riferimento GPS locale. In caso di necessità disattivare la memoria del punto nella 343 prima di un ritorno di versione.
+
+La review è interna. Restano aperti il controllo indipendente, la qualifica effettiva Linux e VPS, la firma e il collaudo LIVE. Nessun permesso di pubblicazione deriva da questo documento.

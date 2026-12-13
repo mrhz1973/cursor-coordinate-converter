@@ -17,18 +17,19 @@
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
-    "release_authority.py": "cb1ab5c8a987c6c539e9864e0acd42970696f0a01fd9be554ed811fc4535c1fa",
+    "release_authority.py": "b13bae8ecb28285bafefcea94af99df050eafdf27f61c60f9dda03988a723830",
     "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
     "verify_build341_evidence.py": "54b93d7d4aa8e041a120d3f779a089b79f762a1ca3700a28cd874293436f5b8e",
-    "verify_build342_evidence.py": "a0e010ce9b51a5164b41bf34fdd40d8836a0ff5d17284ffe1cf6c34441ecf340",
+    "verify_build342_evidence.py": "d4ce144496172f1c7b068a653e9de37c67515c148cbe83d061b77d591f1a37c8",
     "production-candidate/units/goi-gis-app.service.d/90-tmar-artifact.conf": "8f5b7b6484b07ad636fa2d8b0b0d4046b66a5458ab87f60e828ba71b284746a0",
     "production-candidate/units/tmar-gis-artifact-publisher.socket": "71d28007a617ea27bb673fa21960e694ca3382ba0ffdfc36cfcbac647a011a29",
     "production-candidate/units/tmar-gis-artifact-publisher.service": "d7d2c9f137246e2d6c30afbda2118d74a42da80017f3aae105c202ad9dcfbe7a",
     "production-candidate/units/tmar-gis-artifact-issuer.service": "42e3e98d93a01f3ec653d0f7b04197a8fc9deb783327c5ffa51b714276a593ca",
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
-    "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8"
+    "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8",
+    "verify_build343_evidence.py": "14db334a42cf8fff64c76fdcac50b15d3067bd280e51162d378319b1bd156df0"
   },
-  "snapshot_scope": "Historical Linux base only. This inventory includes the phase 2 and two authority deltas below.",
+  "snapshot_scope": "Historical Linux base only. This inventory includes the phase 2 and three authority deltas below.",
   "phase2_delta": {
     "baseline_main": "913ebd23356a961b74c462893a22f8d2684a210a",
     "files": [
@@ -54,5 +55,14 @@
       "verify_build342_evidence.py"
     ],
     "qualification": "Build342 first-release rule, local Mac fixture only. No production authority."
+  },
+  "gps_authority_delta": {
+    "baseline_main": "d797fa2370ae21ecb2af98b53bac7dcbc77b86b8",
+    "files": [
+      "release_authority.py",
+      "verify_build342_evidence.py",
+      "verify_build343_evidence.py"
+    ],
+    "qualification": "Build343 first-release rule. Local macOS verification only. No production authority."
   }
 }

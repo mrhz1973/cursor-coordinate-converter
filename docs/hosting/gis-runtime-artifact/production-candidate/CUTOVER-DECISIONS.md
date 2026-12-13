@@ -44,4 +44,4 @@ Il rollback ordinario della fase 2 deve ritornare al servizio statico già verif
 
 ## 13 dicembre 2026 · Prima pubblicazione dopo la migrazione
 
-La [regola aggiornata e la prova locale](../../../orchestrator/evidence/2026-12-13-gis-v2-pin-342/REPORT.md) sostituiscono il riferimento alla 341. Dopo la migrazione qualificata della 337 è ammessa soltanto la 342 esatta con le 32 prove richieste. I controlli della firma indipendente e della configurazione restano obbligatori. La 337 statica rimane in esercizio. Nessuna decisione firmata, migrazione o pubblicazione di produzione. Fase 2 in attesa, R2 ferma.
+La [regola aggiornata e la prova locale](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-343/REPORT.md) sostituiscono il riferimento alla 342. Dopo la migrazione qualificata della 337 è ammessa soltanto la 343 esatta con le 43 prove richieste. Restano obbligatori la firma indipendente e i controlli di configurazione. La 337 statica rimane in esercizio. Nessuna decisione firmata, migrazione o pubblicazione di produzione. Fase 2 in attesa, R2 ferma.
