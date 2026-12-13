@@ -254,7 +254,7 @@ class ManifestTests(unittest.TestCase):
                   "approval_issuer.py","release_entrypoint.py","static_service.py",
                   "source_lifecycle.py","release_authority.py","verify_build339_evidence.py",
                   "verify_build341_evidence.py","verify_build342_evidence.py",
-                  "verify_build343_evidence.py"}
+                  "verify_build343_evidence.py","verify_build344_evidence.py"}
         files=self.manifest["code_files"]
         self.assertEqual(len(files),len(expected))
         self.assertEqual(set(files),expected)

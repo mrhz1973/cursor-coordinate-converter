@@ -42,7 +42,7 @@ fase di preparazione.
 - Cutover sulla Build337 esatta con publisher/timer non autorizzati
   finché non sono verificati tutti i gate di produzione. Ricevuta della
   migrazione completa e digest della configurazione solo dopo il pass
-  reale, mai ricavati dal fixture. La [prima release 343](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-343/REPORT.md)
+  reale, mai ricavati dal fixture. La [prima release 344](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-344/REPORT.md)
   richiede identità esatta, prove vincolate e decisione firmata indipendente.
 
 Il delta static_runtime/unit è qualificato in ambiente Mac locale

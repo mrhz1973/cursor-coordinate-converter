@@ -17,7 +17,7 @@
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
-    "release_authority.py": "b13bae8ecb28285bafefcea94af99df050eafdf27f61c60f9dda03988a723830",
+    "release_authority.py": "df60ed5dfe2dcc3810116fc87e4a518b6c10ba55a1d5b39f8a59820a4fbd7d33",
     "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
     "verify_build341_evidence.py": "54b93d7d4aa8e041a120d3f779a089b79f762a1ca3700a28cd874293436f5b8e",
     "verify_build342_evidence.py": "d4ce144496172f1c7b068a653e9de37c67515c148cbe83d061b77d591f1a37c8",
@@ -27,7 +27,8 @@
     "production-candidate/units/tmar-gis-artifact-issuer.service": "42e3e98d93a01f3ec653d0f7b04197a8fc9deb783327c5ffa51b714276a593ca",
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8",
-    "verify_build343_evidence.py": "14db334a42cf8fff64c76fdcac50b15d3067bd280e51162d378319b1bd156df0"
+    "verify_build343_evidence.py": "eccfd878f116fdf20ee1b8b01fa5b6cb14c901a80fe286bd50c58d9d953d028a",
+    "verify_build344_evidence.py": "f8029ea70f2c8d1ccd97f30805171e3984225083ba61d216d5b26633ccddea80"
   },
   "snapshot_scope": "Historical Linux base only. Later local deltas are listed separately.",
   "phase2_delta": {
@@ -71,5 +72,14 @@
       "static_runtime.py"
     ],
     "qualification": "Bounded response writes. Loopback only, no authority or change to the installed phase 1."
+  },
+  "gps_rollback_authority_delta": {
+    "baseline_main": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
+    "files": [
+      "release_authority.py",
+      "verify_build343_evidence.py",
+      "verify_build344_evidence.py"
+    ],
+    "qualification": "Build344 GPS rollback first-release rule. Local macOS verification only. No production authority."
   }
 }

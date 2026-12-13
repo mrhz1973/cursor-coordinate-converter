@@ -1,0 +1,8 @@
+# Revisione dei controlli della 344
+
+14 dicembre 2026 · REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED · EXTERNAL_REVIEW_POST_HOC_PENDING · [Esiti e perimetro](REPORT.md)
+
+1. [Revisione dell’HTML](../2026-12-14-gis-gps-rollback-344/REVIEW.md) prima dell’integrazione. Il nuovo selettore richiede la sorgente, il blob, il digest, la dimensione, il numero e l’identificativo della 344. Verifica l’ascendenza, la base 337 e le impronte alla revisione dichiarata e su main. Il limite generico di 32 prove per passaggi successivi rimane invariato.
+2. Le [transazioni simulate](../2026-12-14-gis-v2-main-344/publisher-mac.json) sono state eseguite su un unico sito temporaneo. La ricevuta precedente al cambio documenta il rifiuto della 344 da parte del selettore 343. La clausola di compatibilità storica rimane nel solo laboratorio, escluso dall’inventario di produzione. I controlli di firma, migrazione, configurazione e scadenza restano separati.
+3. [Test mirati](../../../hosting/gis-runtime-artifact/test_build344_first_release.py) e [riscontro Mac](QA-MAC.json). La verifica dei dati e quella dei file hanno esiti distinti. Per la 337 restano tentativi impliciti di rete. La qualifica reale del ripristino richiede il consenso prima delle richieste, stato di rete coerente e tutela degli archivi per ciascun profilo. Il solo filtro delle connessioni già sperimentato non basta. Non modificare il file 337 o le preferenze del dispositivo per ottenere un esito positivo.
+4. L’attestazione di identità e la prova di laboratorio non sciolgono il blocco operativo. Nessuna decisione firmata, procedura di amministrazione o operazione di pubblicazione. LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED rimane in STOP. La revisione esterna e la verifica sui dispositivi restano in sospeso.

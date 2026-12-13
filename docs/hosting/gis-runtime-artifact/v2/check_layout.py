@@ -23,14 +23,15 @@ def binding(file):
 def check(layout):
     REQUIRE(layout["scope"] == "GIS_ONLY_V2_DESIGN_LOCAL_EVIDENCE", "scope")
     REQUIRE(layout.get("test_disposition") == "HISTORICAL_PROPOSAL_RETIRED_LOCAL_QA_ONLY"
-            and "ROLLBACK_337_GPS_ERASURE_AND_NETWORK_HOLD" in layout["blocked"],
+            and "ROLLBACK_337_NETWORK_AND_DEVICE_HOLD" in layout["blocked"],
             "single-address or rollback hold lost")
     REQUIRE(all(layout[k] is False for k in ("install_authorized", "release_authorized",
                                              "production_ready")), "proposal cannot authorize")
     old = json.loads((ROOT / "production-candidate/MANIFEST.json").read_bytes())
     live, test = layout["preserve_live"], layout["isolated_test_proposal"]
     REQUIRE(live["baseline"] == old["baseline"] and live["future_candidate"] == old["first_release"]
-            and live["baseline"]["build"] == 337 and live["future_candidate"]["build"] == 343
+            and live["baseline"]["build"] == 337 and live["future_candidate"]["build"] == 344
+            and live["future_candidate"]["supersedes_build"] == 343
             and live["future_candidate"]["authorization"] is False
             and old["production_authorized"] is False and old["phase2_transition"]["release_hold"] is True,
             "LIVE identity or release hold")
@@ -79,6 +80,8 @@ if __name__ == "__main__":
         ("isolated_test_proposal", "candidate", layout["preserve_live"]["baseline"]),
         ("preserve_live", "https_path", "/test"),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 342}),
+        ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 343}),
+        ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "supersedes_build": 342}),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "authorization": True}),
         ("preserve_live", "unchanged_public_origins", False),
         ("depends_on_files", "v2/origin.py", "0" * 64),

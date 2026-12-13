@@ -1,0 +1,90 @@
+{
+  "scope": "PRIVATE_LOCAL_TESTS_MAC_ONLY",
+  "input_main": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
+  "release_authorized": false,
+  "install_authorized": false,
+  "first_release": {
+    "baseline": 337,
+    "decision_bytes": 9149,
+    "drift_and_expiry_refused": true,
+    "evidence_commit": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
+    "fallback_337_policy_mismatch": "FINDING",
+    "first": {
+      "block_id": "GIS-GPS-ROLLBACK-A",
+      "build": 344,
+      "git_blob_oid": "a61e0d019d15b1db91a0f50e4e5981937e691a8d",
+      "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+      "size_bytes": 11576573,
+      "source_commit": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1"
+    },
+    "hidden_web_gps": "paused",
+    "invalid_trust_and_no_migration_refused": true,
+    "legacy_tab_overwrite": "FINDING",
+    "main": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
+    "missing_or_changed_pin_denials": 116,
+    "new_receipt_tamper_denials": 15,
+    "positive_path": "in memory, signature and migration mocked, synthetic readiness",
+    "refused_targets_and_baselines": [
+      338,
+      339,
+      340,
+      341,
+      342,
+      343
+    ],
+    "release_authorized": false,
+    "required_signed_files": 58,
+    "reversed": [
+      344,
+      343,
+      342,
+      341,
+      339,
+      338,
+      337
+    ],
+    "rollback_semantic_denials": 8,
+    "status": "PASS_SCOPED",
+    "tampered_runtime_refused": true
+  },
+  "manifest": [
+    "test_candidate_not_authorization",
+    "test_fixed_code_set_excludes_test_and_fixture",
+    "test_fixed_units_and_dropin",
+    "test_only_six_public_paths",
+    "test_scope_no_shared_objects"
+  ],
+  "transition": {
+    "status": "PASS_SCOPED",
+    "baseline": 337,
+    "candidate": 344,
+    "manifest_files": 25,
+    "public_paths": 6,
+    "get_head": 12,
+    "denied_paths": 9,
+    "post_denied": true,
+    "atomic_switch_restore": true,
+    "notice_persistent": true,
+    "notice_symlink_denied": true,
+    "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+  },
+  "subsequent_release_fixture": "PASS_SCOPED real_fixture_signature_source_sync_bound_approval_transaction_revocation",
+  "tests_passed": 8,
+  "layout": "structural checks PASS, rejected 15 variants, installation HOLD",
+  "fixtures_removed": true,
+  "driver_hashes": {
+    "production-candidate/MANIFEST.json": "886f832e7726120cb3ea9e528f6f0986283816b616416c542f10eb7e5608cea3",
+    "production-candidate/SHA256.json": "ad616b0de5b260f7eb24042c8be644c077e31c3520f74a73029595dabf6119f1",
+    "release_authority.py": "df60ed5dfe2dcc3810116fc87e4a518b6c10ba55a1d5b39f8a59820a4fbd7d33",
+    "test_build344_first_release.py": "6e86cbf86c1cbd253fa0c344c326f6a9f41d7abf1d59bd2d9d70568918bd4c9e",
+    "test_phase2_transition.py": "0131e6769bd072949e00f2630e61a2ae161c78ecdf2ac8da73d95859b4ec2a8e",
+    "test_production_candidate.py": "ba3fb3dc4606afcb312c9eddfc06282c05de9cd5dc8dc0dcfaeeedddeea467ab",
+    "test_release_authority.py": "5b957f35cdc8ff20897f21d71da17aa5cc6742b4f2d6496f7b01fcbf6d73fcb7",
+    "v2/LAYOUT.json": "c5a1906b580219b92cb4c04cad13f06ef8c77e18721dd2f8fa6dfcf10d5d8eb6",
+    "v2/check_layout.py": "fb75db951ee9d7b25db8776e81e076750de021f47cfdc638ef908727a59d5f27",
+    "verify_build343_evidence.py": "eccfd878f116fdf20ee1b8b01fa5b6cb14c901a80fe286bd50c58d9d953d028a",
+    "verify_build344_evidence.py": "f8029ea70f2c8d1ccd97f30805171e3984225083ba61d216d5b26633ccddea80",
+    "v2/qualify_main341.py": "dfb2809dba3ff80b9ab944864e84db5396c0b8e75a53cf2b4fd36baf07b7f397",
+    "v2/gis_delivery/test_download344.py": "d22df93b0cbbae08a5c095ac5c234eed1c53d76b9fe663d2c7e5fa3ef167187e"
+  }
+}

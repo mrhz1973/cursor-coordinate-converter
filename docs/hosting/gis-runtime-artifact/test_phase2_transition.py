@@ -1,4 +1,4 @@
-"""Local integrated delta: actual 337/343 bytes, phase1 legal parity, new unit contract.
+"""Local integrated delta: actual 337/344 bytes, phase1 legal parity, new unit contract.
 No privileged operations, production endpoint calls, real approval, or systemd activation.
 """
 import hashlib
@@ -12,7 +12,7 @@ import threading
 import unittest
 
 import publication_model as m
-import verify_build343_evidence as first
+import verify_build344_evidence as first
 import static_runtime as static
 from static_service import BoundedStaticServer
 
@@ -40,10 +40,10 @@ class Phase2Transition(unittest.TestCase):
         pin = manifest["first_release"]
         self.assertEqual(m.Identity(**manifest["baseline"]), first.BASELINE)
         self.assertEqual(pin, dict(vars(first.FIRST), evidence_commit=first.EVIDENCE_COMMIT,
-                                   supersedes_build=342, authorization=False))
+                                   supersedes_build=343, authorization=False))
         expected_files = set(manifest["code_files"]) | {
             "production-candidate/units/" + name for name in manifest["unit_files"]}
-        self.assertEqual(len(inventory["files"]), 24)
+        self.assertEqual(len(inventory["files"]), 25)
         self.assertEqual(set(inventory["files"]), expected_files)
         for name, digest in inventory["files"].items():
             self.assertEqual(sha((HERE / name).read_bytes()), digest, name)
