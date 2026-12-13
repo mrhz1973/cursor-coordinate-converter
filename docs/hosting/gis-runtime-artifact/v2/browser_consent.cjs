@@ -11,19 +11,22 @@ const {createHash} = require('node:crypto');
 const assert = require('node:assert/strict');
 const {setTimeout:sleep} = require('node:timers/promises');
 
-const source = process.argv[2];
+const lab=process.argv[2]==='--lab-recovery-consent'?require('./recovery_consent_lab.cjs'):null;
+if(lab)assert.equal(process.argv.length,3);
+const source = lab?lab.baseline:process.argv[2];
 assert.match(source, /^[0-9a-f]{40}$/);
 const git = (...args)=>cp.execFileSync('git',args,{maxBuffer:32*1024*1024,windowsHide:true});
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex');
 const runtime = 'coordinate_converter Claude.html';
-const html = git('show',source+':'+runtime);
+const input = git('show',source+':'+runtime);
+const html = lab?lab.preview(git,input):input;
 const updated=require('./release344.cjs');
 const gps=source===updated.source?updated:require('./gps_start343.cjs');
 const lastGps=source===gps.source;
 if(lastGps)gps.pin(git);
 const writer=lastGps||source==='fdf93c76bbeaf5985129b2d7b700e3cc34a910e4';
-const build=lastGps?(gps.build||343):writer?342:341;
-const digest = lastGps?gps.sha:writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
+const build=lab?"LAB":lastGps?(gps.build||343):writer?342:341;
+const digest = lab?lab.labSha:lastGps?gps.sha:writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 assert.equal(sha(html),digest);
 const assets = require('./LAYOUT.json').isolated_test_proposal.asset_sha256;
 const files = new Map([['/gis',[html,'text/html; charset=utf-8']]]);
@@ -39,6 +42,8 @@ const result={source,sha256:digest,bytes:html.length,started:new Date(),os:proce
   scope:'Edge / two HTTP loopback origins / synthetic data and intercepted providers only',
   status:'INCOMPLETE',cases:[],documents:0,assets:0,errors:[],blocked:0,
   mocks:{carto:0,meteo:0},realProviderTransfers:0};
+if(lab)Object.assign(result,{scope:'LAB_ONLY_CONSENT_RECOVERY / Edge loopback, synthetic data, intercepted providers',
+  source:null,inputCommit:lab.baseline,inputSha256:lab.inputSha,experimental:true,releaseAuthorized:false});
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'tmar-341-'));
 const servers=[], sites=[], pending=new Map(), mocked=new Set();
 let child, socket, session, seq=0, active='', permit=false, step='';
@@ -199,14 +204,14 @@ async function boot(idx,width,stored,strict=false){
   active=sites[idx]+'/gis?v='+build+'-'+result.documents;
   const nav=await send('Page.navigate',{url:active});assert.ok(!nav.errorText);
   await wait('location.href==='+JSON.stringify(active)+' && document.readyState==="complete" && '+
-    'typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+build+' && !document.body.classList.contains("gis-boot") '+
+    'typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+JSON.stringify(build)+' && !document.body.classList.contains("gis-boot") '+
     '&& document.getElementById("gpsArchiveImport")?.disabled===false','GIS ready');
   assert.deepEqual(await js('['+
     'state.forceOffline,state._savedForceOffline,state.opsecStrict,!!document.getElementById("chkForceOffline").checked,'+
     'internetApiFetchAllowed(),tileFetchAllowed("osm"),isEffectivelyOnline(),'+
     'document.querySelector("#netStatus .net-label").textContent===t("net.forced"),'+
     'getSessionExportObject().settings.forceOffline,APP_BUILD_ID]'),
-    [true,stored,strict,true,false,false,false,true,stored,build===344?'GIS-GPS-ROLLBACK-A':lastGps?'GIS-LAST-GPS-A':writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
+    [true,stored,strict,true,false,false,false,true,stored,lab?'GIS-LAB-RECOVERY-ONLY':build===344?'GIS-GPS-ROLLBACK-A':lastGps?'GIS-LAST-GPS-A':writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
   await js('window.dispatchEvent(new Event("online")); document.getElementById("netStatus").click(); true');
   assert.equal(await js('state.forceOffline&&!document.getElementById("opsecStrictConfirmDialog").open'),true);
   await check();
@@ -302,7 +307,7 @@ async function question(){
 }
 async function run(){
   await start();
-  if(!writer)await cookies(); // Cookie scoping is independent of the new document boot.
+  if(!writer&&!lab)await cookies(); // Cookie scoping is independent of the new document boot.
   test('fresh desktop, synthetic waypoint, track, polygon and IndexedDB');
   await boot(0,1440,true);await data('alpha','seed');await check();pass();
   test('fresh mobile, independent origin and cache');

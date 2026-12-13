@@ -186,11 +186,23 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     const prepared=scenario==='--gps-rollback-343';
     const restoreTrial=scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
     const allowed=trial342?.build||((restoreTrial||scenario==='--gps-start-343')?343:trial342?342:341);
-    if(allowed===344)assert.ok(['--gps-start-344','--restore-344'].includes(scenario)&&!erasure&&!experiment);
+    if(allowed===344)assert.ok(['--gps-start-344','--restore-344','--recovery-net-344'].includes(scenario)&&!erasure&&!experiment);
     if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
     if(prepared)erasure=require('./check_reopen343.cjs').fixture(local);
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
+      async protectRecovery(){
+        assert.ok(scenario==='--recovery-net-344'&&allowed===344&&version===337&&!guarded);
+        assert.ok(!erasure&&!experiment);
+        guarded=true;
+        result.escaped=0;result.policyLogs=0;result.fetchDenials=0;
+        result.policySha256=hash(recoveryPolicy);
+        await call('Page.addScriptToEvaluateOnNewDocument',{source:
+          "window.blockSummary={font:0,meteo:0,carto:0,other:0};"+
+          "document.addEventListener('securitypolicyviolation',e=>{"+
+          "const k=("+kind.toString()+")(e.blockedURI);"+
+          "window.blockSummary[e.disposition==='enforce'?k:'other']++})"});
+      },
       switchTo(build){
         assert.ok(build===337||build===allowed);
         if(trial342)version=build;

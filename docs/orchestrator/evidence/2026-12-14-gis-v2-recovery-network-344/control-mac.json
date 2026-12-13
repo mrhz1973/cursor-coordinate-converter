@@ -1,0 +1,346 @@
+[
+  {
+    "scope": "Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS",
+    "platform": "darwin",
+    "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+    "start": "2026-12-13T23:38:46.967Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "no sensor calls or provider requests reaching the second guard",
+      "first arrival on restored 337, empty disposable profile"
+    ],
+    "documents": 1,
+    "assets": 1,
+    "refused": 0,
+    "errors": 0,
+    "status": "FINDING",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 0,
+      "meteo": 0,
+      "carto": 0,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "mode": "new-337",
+    "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+    "physicalDevice": false,
+    "escaped": 0,
+    "policyLogs": 53,
+    "fetchDenials": 52,
+    "policySha256": "6c3f1a359196b99c80ba0657566c0908e3f32102b9a055161fe5e62106480ef9",
+    "atBoot": {
+      "browserOnline": true,
+      "stored": false,
+      "strict": false,
+      "online": true,
+      "checked": false,
+      "badgeOnline": true,
+      "badgeForced": false,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 4,
+        "carto": 48,
+        "other": 0
+      },
+      "violations": 53,
+      "coherent": false
+    },
+    "finalBuild": 337,
+    "recoveryAuthorized": false,
+    "mismatch": [
+      "atBoot"
+    ],
+    "finding": "337 policy mismatch at atBoot",
+    "profileRemoved": true,
+    "end": "2026-12-13T23:38:51.558Z"
+  },
+  {
+    "scope": "Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS",
+    "platform": "darwin",
+    "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+    "start": "2026-12-13T23:38:54.386Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "344 offline at cold start and preference preserved on ordinary save",
+      "no sensor calls or provider requests reaching the second guard",
+      "two waypoints, line, polygon, preferences and two offline PNGs preserved",
+      "trusted 337 badge toggled and reverted on the disposable profile"
+    ],
+    "documents": 3,
+    "assets": 5,
+    "refused": 0,
+    "errors": 0,
+    "status": "FINDING",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 0,
+      "meteo": 0,
+      "carto": 0,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "mode": "new-344",
+    "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+    "physicalDevice": false,
+    "prior": [
+      true,
+      false
+    ],
+    "escaped": 0,
+    "policyLogs": 13,
+    "fetchDenials": 12,
+    "policySha256": "6c3f1a359196b99c80ba0657566c0908e3f32102b9a055161fe5e62106480ef9",
+    "atBoot": {
+      "browserOnline": true,
+      "stored": true,
+      "strict": false,
+      "online": false,
+      "checked": true,
+      "badgeOnline": false,
+      "badgeForced": true,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 0,
+        "carto": 0,
+        "other": 0
+      },
+      "violations": 1,
+      "coherent": true
+    },
+    "afterToggle": {
+      "browserOnline": true,
+      "stored": false,
+      "strict": false,
+      "online": true,
+      "checked": false,
+      "badgeOnline": true,
+      "badgeForced": false,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 4,
+        "carto": 8,
+        "other": 0
+      },
+      "violations": 13,
+      "coherent": false
+    },
+    "afterRevocation": {
+      "browserOnline": true,
+      "stored": true,
+      "strict": false,
+      "online": false,
+      "checked": true,
+      "badgeOnline": false,
+      "badgeForced": true,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 4,
+        "carto": 8,
+        "other": 0
+      },
+      "violations": 13,
+      "coherent": true
+    },
+    "finalBuild": 337,
+    "recoveryAuthorized": false,
+    "mismatch": [
+      "afterToggle"
+    ],
+    "finding": "337 policy mismatch at afterToggle",
+    "profileRemoved": true,
+    "end": "2026-12-13T23:39:03.740Z"
+  },
+  {
+    "scope": "Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS",
+    "platform": "darwin",
+    "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+    "start": "2026-12-13T23:39:06.678Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "344 offline at cold start and preference preserved on ordinary save",
+      "no sensor calls or provider requests reaching the second guard",
+      "two waypoints, line, polygon, preferences and two offline PNGs preserved"
+    ],
+    "documents": 3,
+    "assets": 5,
+    "refused": 0,
+    "errors": 0,
+    "status": "PASS_SCOPED",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 0,
+      "meteo": 0,
+      "carto": 0,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "mode": "offline",
+    "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+    "physicalDevice": false,
+    "prior": [
+      true,
+      false
+    ],
+    "escaped": 0,
+    "policyLogs": 1,
+    "fetchDenials": 0,
+    "policySha256": "6c3f1a359196b99c80ba0657566c0908e3f32102b9a055161fe5e62106480ef9",
+    "atBoot": {
+      "browserOnline": true,
+      "stored": true,
+      "strict": false,
+      "online": false,
+      "checked": true,
+      "badgeOnline": false,
+      "badgeForced": true,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 0,
+        "carto": 0,
+        "other": 0
+      },
+      "violations": 1,
+      "coherent": true
+    },
+    "finalBuild": 337,
+    "recoveryAuthorized": false,
+    "mismatch": [],
+    "profileRemoved": true,
+    "end": "2026-12-13T23:39:13.464Z"
+  },
+  {
+    "scope": "Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS",
+    "platform": "darwin",
+    "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+    "start": "2026-12-13T23:39:16.361Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "344 offline at cold start and preference preserved on ordinary save",
+      "no sensor calls or provider requests reaching the second guard",
+      "two waypoints, line, polygon, preferences and two offline PNGs preserved"
+    ],
+    "documents": 3,
+    "assets": 5,
+    "refused": 0,
+    "errors": 0,
+    "status": "FINDING",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 0,
+      "meteo": 0,
+      "carto": 0,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "mode": "online",
+    "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+    "physicalDevice": false,
+    "prior": [
+      false,
+      false
+    ],
+    "escaped": 0,
+    "policyLogs": 21,
+    "fetchDenials": 20,
+    "policySha256": "6c3f1a359196b99c80ba0657566c0908e3f32102b9a055161fe5e62106480ef9",
+    "atBoot": {
+      "browserOnline": true,
+      "stored": false,
+      "strict": false,
+      "online": true,
+      "checked": false,
+      "badgeOnline": true,
+      "badgeForced": false,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 4,
+        "carto": 16,
+        "other": 0
+      },
+      "violations": 21,
+      "coherent": false
+    },
+    "finalBuild": 337,
+    "recoveryAuthorized": false,
+    "mismatch": [
+      "atBoot"
+    ],
+    "finding": "337 policy mismatch at atBoot",
+    "profileRemoved": true,
+    "end": "2026-12-13T23:39:23.023Z"
+  },
+  {
+    "scope": "Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS",
+    "platform": "darwin",
+    "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+    "start": "2026-12-13T23:39:25.962Z",
+    "tests": [
+      "both exact HTML files, five byte-identical static resources",
+      "344 offline at cold start and preference preserved on ordinary save",
+      "no sensor calls or provider requests reaching the second guard",
+      "two waypoints, line, polygon, preferences and two offline PNGs preserved"
+    ],
+    "documents": 3,
+    "assets": 5,
+    "refused": 0,
+    "errors": 0,
+    "status": "FINDING",
+    "browser": "Edg/159.0.4402.55",
+    "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+    "baselineStubs": {
+      "font": 0,
+      "meteo": 0,
+      "carto": 0,
+      "favicon": 1
+    },
+    "releaseAuthorized": false,
+    "mode": "strict",
+    "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+    "physicalDevice": false,
+    "prior": [
+      false,
+      true
+    ],
+    "escaped": 0,
+    "policyLogs": 1,
+    "fetchDenials": 0,
+    "policySha256": "6c3f1a359196b99c80ba0657566c0908e3f32102b9a055161fe5e62106480ef9",
+    "atBoot": {
+      "browserOnline": true,
+      "stored": false,
+      "strict": true,
+      "online": true,
+      "checked": false,
+      "badgeOnline": true,
+      "badgeForced": false,
+      "sensorCalls": 0,
+      "blocked": {
+        "font": 1,
+        "meteo": 0,
+        "carto": 0,
+        "other": 0
+      },
+      "violations": 1,
+      "coherent": false
+    },
+    "finalBuild": 337,
+    "recoveryAuthorized": false,
+    "mismatch": [
+      "atBoot"
+    ],
+    "finding": "337 policy mismatch at atBoot",
+    "profileRemoved": true,
+    "end": "2026-12-13T23:39:32.603Z"
+  }
+]

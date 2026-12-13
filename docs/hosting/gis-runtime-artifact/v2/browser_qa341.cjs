@@ -12,7 +12,9 @@ const {setTimeout: delay} = require('node:timers/promises');
 const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
-const trial342=['--gps-start-344','--restore-344'].includes(scenario)?require('./release344.cjs'):
+const recovery344=scenario==='--recovery-net-344';
+const trial342=recovery344?require('./recovery_network344.cjs'):
+  ['--gps-start-344','--restore-344'].includes(scenario)?require('./release344.cjs'):
   ['--restore-343','--erasure-lab-343','--gps-rollback-343'].includes(scenario)?require('./restore343.cjs'):
   scenario==='--gps-start-343'?require('./gps_start343.cjs'):
   scenario==='--startup-342'?require('./startup342.cjs'):
@@ -103,7 +105,7 @@ function handle(event){
   if(m.method==='Fetch.requestPaused')route(p,m.sessionId).catch(()=>result.errors++);
   if(m.method==='Network.responseReceived' && /^https?:/.test(p.response.url) &&
       (!fulfilled.has(p.requestId)||p.response.status!==200))result.errors++;
-  if(fallback&&m.method==='Log.entryAdded'&&single.denial(p.entry,result))return;
+  if((fallback||recovery344)&&m.method==='Log.entryAdded'&&single.denial(p.entry,result))return;
   if(m.method==='Runtime.exceptionThrown'||(m.method==='Runtime.consoleAPICalled'&&p.type==='error')
       ||(m.method==='Log.entryAdded'&&p.entry.level==='error'))result.errors++;
 }
