@@ -5,19 +5,23 @@ const {fixtures:{draft,saveArea,area}}=require('./field341.cjs');
 const {source,sha,pin,sensors}=require('./gps_start343.cjs');
 Object.assign(exports,{source,sha,pin,sensors});
 
-exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pass,stage,switchTo,scenario})=>{
-  const prepared=scenario==='--gps-rollback-343';
-  const lab=prepared||scenario==='--erasure-lab-343';
-  result.scope='337 -> 343 -> 337 -> 343, exact files, same virtual HTTPS URL, one temporary profile';
+exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pass,stage,switchTo,scenario,candidate})=>{
+  const version=candidate?.build||343;
+  const exact344=version===344;
+  if(exact344)assert.equal(scenario,'--restore-344');
+  const prepared=exact344||scenario==='--gps-rollback-343';
+  const lab=scenario==='--gps-rollback-343'||scenario==='--erasure-lab-343';
+  const embedded=lab||exact344;
+  result.scope='337 -> '+version+' -> 337 -> '+version+', exact files, same virtual HTTPS URL, one temporary profile';
   if(lab){
     result.scope=prepared?'PREP_ONLY_GPS_ROLLBACK_343':'LAB_ONLY_ERASURE_VARIABLE_343';
     result.inputSha256=sha;
-  }else result.sha256=sha;
+  }else result.sha256=candidate?.sha||sha;
   result.physicalDevice=false;
   const findings=result.holds=[];
   const standalone='localStorage.getItem("coordconv_gps_start_v1")';
   const key=prepared?'gpsReopen':'gpsReopenLab';
-  const anchor=lab?'(JSON.stringify(loadStore()?.'+key+')??'+standalone+')':standalone;
+  const anchor=embedded?'(JSON.stringify(loadStore()?.'+key+')??'+standalone+')':standalone;
   const check=async expr=>assert.equal(await evaluate(expr),true,expr);
   const step=async(label,body)=>{
     stage(label);await body();assert.equal(result.errors,0);assert.equal(result.refused,0);pass(label);
@@ -28,7 +32,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
     const stubs={...result.baselineStubs};
     await go(build);
-    if(build===343){
+    if(build===version){
       await until('gisProfile.writable()&&!!document.querySelector("#miniMap .tile-marker")');
       await check('state.forceOffline&&!internetApiFetchAllowed()&&!tileFetchAllowed("osm")&&!isEffectivelyOnline()');
       assert.deepEqual(result.baselineStubs,stubs);
@@ -63,13 +67,13 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     rec=await read(draft);assert.equal(rec,null);
     assert.equal(await evaluate(anchor),null);
   });
-  await step('343 cold start reads 337 data offline while preserving saved preference',async()=>{
-    await change(343);
+  await step(version+' cold start reads 337 data offline while preserving saved preference',async()=>{
+    await change(version);
     await verify(before);
     await check('!state._savedForceOffline');
     assert.equal(await evaluate(anchor),null);
   });
-  await step('343 adds a waypoint and pauses a two-sample recording',async()=>{
+  await step(version+' adds a waypoint and pauses a two-sample recording',async()=>{
     updated=await read(spatial,'add');
     assert.deepEqual(updated.active,[['baseline',1,2],['after',3,4]]);
     assert.deepEqual(updated.stored,updated.active);
@@ -94,20 +98,20 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await check('!fieldSignals.live&&!violations');
     point=await evaluate(anchor);
     assert.deepEqual(JSON.parse(point),{lat:0,lon:-1.26,ts:1700000090000});
-    if(lab){
+    if(embedded){
       assert.equal(await evaluate(standalone),null);
       await check('saveStore()&&!JSON.stringify(getSessionExportObject()).includes("gpsReopen")');
-      await leave();await tabs.restart();await launch(343);await verify(updated);
+      await leave();await tabs.restart();await launch(version);await verify(updated);
       assert.equal(await evaluate(anchor),point);
       await check('state.viewCenter.lat===0&&state.viewCenter.lon===-1.26');
-      pass('Lab anchor works across a normal save and restart, separate key has no coordinates');
+      pass('Stored point works across a normal save and restart, separate key has no coordinates');
     }
   });
   await step('Restored 337 reads both waypoints, track, polygon, paused journal, preferences and map bytes',async()=>{
     await change(337);
     await verify(updated);
     result.anchorAt337Boot=(await evaluate(anchor))===point;
-    if(!lab)assert.ok(result.anchorAt337Boot);
+    if(!embedded)assert.ok(result.anchorAt337Boot);
     if(prepared){
       assert.equal(await evaluate(anchor),null);
       assert.equal(await evaluate(standalone),null);
@@ -118,41 +122,41 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
       findings.push('337 implicit requests intercepted by local fixtures');
   });
   await step('Measure how a 337 save and history clear treat the unknown GPS key',async()=>{
-    if(!lab)await check('saveStore()');
-    if(!lab)assert.equal(await evaluate(anchor),point);
+    if(!embedded)await check('saveStore()');
+    if(!embedded)assert.equal(await evaluate(anchor),point);
     await evaluate('clearHistory()');
     await verify(updated);
     result.anchorAfter337HistoryClear=(await evaluate(anchor))===point;
   });
-  await step('Reapplied 343 reads the same data without restarting GPS or network',async()=>{
-    await change(343);
+  await step('Reapplied '+version+' reads the same data without restarting GPS or network',async()=>{
+    await change(version);
     await verify(updated);
     if(result.anchorAfter337HistoryClear){
       assert.equal(await evaluate(anchor),point);
       await check('state.viewCenter.lat===0&&state.viewCenter.lon===-1.26');
-      findings.push('Clearing history in 337 leaves the 343 local GPS point available on reapply');
+      findings.push('Clearing history in 337 leaves the newer local GPS point available on reapply');
     }else assert.equal(await evaluate(anchor),null);
   });
-  await step('343 history clear removes the point, GIS data remain after another cold start',async()=>{
+  await step(version+' history clear removes the point, GIS data remain after another cold start',async()=>{
     await evaluate('clearHistory()');
     assert.equal(await evaluate(anchor),null);
-    await leave();await tabs.restart();await launch(343);
+    await leave();await tabs.restart();await launch(version);
     assert.equal(await evaluate(anchor),null);
     await check('state.viewCenter.lat===44.1027&&state.viewCenter.lon===9.8236');
     await verify(updated);
   });
   if(prepared){
-    await require('./check_reopen343.cjs').extra({result,evaluate,step,check,anchor,standalone,
+    await require('./check_reopen343.cjs').extra({result,version,evaluate,step,check,anchor,standalone,
       change,launch,leave,tabs,verify:()=>verify(updated)});
   }
-  await step('Planned rollback with GPS memory disabled in 343 keeps the point absent and vectors intact',async()=>{
+  await step('Planned rollback with GPS memory disabled in '+version+' keeps the point absent and vectors intact',async()=>{
     await evaluate('document.getElementById("btnGisMapMyLocation").click();fieldSignals.fix(3.5,0,1700000100000)');
     assert.equal(JSON.parse(await evaluate(anchor)).lat,3.5);
     await evaluate('document.getElementById("gpsStartToggle").click()');
     assert.equal(await evaluate(anchor),'off');
     await change(337);await verify(updated);
     assert.equal(await evaluate(anchor),'off');
-    await change(343);await verify(updated);
+    await change(version);await verify(updated);
     assert.equal(await evaluate(anchor),'off');
     await check('!document.getElementById("gpsStartToggle").checked&&state.viewCenter.lat===44.1027');
   });
@@ -172,21 +176,21 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await check('!state.mapWaypoints.length&&!state.savedTracks.length&&!state.gisPolygons.length');
     assert.equal(await read(draft),null);
     result.anchorAfter337FullReset=(await evaluate(anchor))===last;
-    await change(343);
+    await change(version);
     await check('!state.mapWaypoints.length&&!state.savedTracks.length&&!state.gisPolygons.length');
     if(result.anchorAfter337FullReset){
       assert.equal(await evaluate(anchor),last);
       await check('state.viewCenter.lat===-2.5&&state.viewCenter.lon===0');
-      findings.push('Full reset in 337 leaves the last GPS point visible when 343 returns');
+      findings.push('Full reset in 337 leaves the last GPS point visible when the newer build returns');
     }else assert.equal(await evaluate(anchor),null);
   });
-  if(lab){
+  if(embedded){
     assert.equal(result.anchorAfter337FullReset,false);
     assert.equal(result.anchorAfter337HistoryClear,false);
-    result.erasureLab='PASS_SCOPED';
+    if(exact344)result.erasure='PASS_SCOPED';else result.erasureLab='PASS_SCOPED';
   }
   assert.equal(result.documents,prepared?11+result.extraDocuments:lab?11:10);
   result.dataRoundTrip='PASS_SCOPED';
-  result.finalBuild=343;
+  result.finalBuild=version;
   if(findings.length)result.finding=findings.join(' / ');
 };

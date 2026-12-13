@@ -4,7 +4,8 @@ import AppKit
 import WebKit
 
 let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
-let rollback = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-rollback-343"
+let exact = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-344"
+let rollback = exact || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-rollback-343")
 let gpsStart = rollback || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343")
 let writer = visible || gpsStart || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
 guard CommandLine.arguments.count == 2 || writer, let url=URL(string:CommandLine.arguments[1]),
@@ -116,7 +117,7 @@ func check(_ view:WKWebView,_ expression:String,_ step:String){
 }
 // An offscreen WKWebView may defer the visual reveal until the first frame.
 // Require initialization and exclusive ownership. Do not claim a visible UI.
-let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===\(gpsStart ? 343 : 342)&&gisProfile.writable())"
+let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===\(exact ? 344 : (gpsStart ? 343 : 342))&&gisProfile.writable())"
                  : "(typeof profileTrialOwner==='boolean'&&profileTrialOwner)"
 let gate = writer ? "gisProfileGate" : "profileGateTrial"
 let ready="""

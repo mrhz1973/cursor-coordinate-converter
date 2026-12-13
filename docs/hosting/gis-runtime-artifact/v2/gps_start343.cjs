@@ -27,9 +27,11 @@ exports.sensors=function sensors(){
   Object.defineProperty(window,'DeviceMotionEvent',{value:undefined});
 };
 
-exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pass,stage,switchTo})=>{
-  result.scope='343 synthetic launch, GPS and local retention, virtual HTTPS';
-  result.sha256=exports.sha;
+exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pass,stage,switchTo,candidate})=>{
+  const build=candidate?.build||343;
+  const embedded=build===344;
+  result.scope=build+' synthetic launch, GPS and local retention, virtual HTTPS';
+  result.sha256=candidate?.sha||exports.sha;
   result.physicalDevice=false;
   const check=async expr=>assert.equal(await evaluate(expr),true,expr);
   const act=async (name,fn)=>{stage(name);await fn();assert.equal(result.errors,0);
@@ -45,7 +47,8 @@ exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pa
   const phone=()=>call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   const ready='document.readyState==="complete"&&typeof gisProfile!=="undefined"&&gisProfile.writable()&&'+
     '!document.body.classList.contains("gis-boot")&&!document.getElementById("gpsArchiveImport")?.disabled';
-  const key='localStorage.getItem(GPS_START_KEY)';
+  const key=embedded?'(JSON.stringify(loadStore()?.gpsReopen)??localStorage.getItem(GPS_START_KEY))':
+    'localStorage.getItem(GPS_START_KEY)';
   const pref='document.getElementById("gpsStartToggle")';
   const start='https://tmar-handover.invalid/gis';
   const mapButton='document.getElementById("btnGisMapMyLocation").click()';
@@ -61,7 +64,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pa
     if(hash){
       await call('Page.navigate',{url:start+hash});
       await until('location.hash==='+JSON.stringify(hash)+'&&'+ready);
-    }else await go(343);
+    }else await go(build);
     await until(ready);
     await center(lat,lon);
     await check('!fieldSignals.once&&!fieldSignals.started&&!violations&&state.forceOffline&&'+
@@ -70,7 +73,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pa
     if(!hash)await check('!state.lastResult');
   };
   let saved,map;
-  switchTo(343);
+  switchTo(build);
   await phone();
   await act('First mobile start without a fix, GPS, recording or network',async()=>{
     await boot(44.1027,9.8236);
@@ -147,14 +150,19 @@ exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pa
   await act('Damaged, mistyped, future and out-of-range stored values fall back safely',async()=>{
     for(const val of ['{','x'.repeat(165),'{"lat":"1","lon":2,"ts":5}',
       '{"lat":1,"lon":181,"ts":3}','{"lat":1,"lon":2,"ts":9000000000000000}']){
-      await evaluate('localStorage.setItem(GPS_START_KEY,'+JSON.stringify(val)+')');
+      if(embedded){
+        let parsed;
+        try{parsed=JSON.parse(val)}catch{parsed=val}
+        await evaluate('(()=>{const data=loadStore();data.gpsReopen='+JSON.stringify(parsed)+';'+
+          'localStorage.setItem(STORAGE_KEY,JSON.stringify(data))})()');
+      }else await evaluate('localStorage.setItem(GPS_START_KEY,'+JSON.stringify(val)+')');
       await boot(44.1027,9.8236);
     }
   });
   await act('Write error is visible, map stays usable, old point survives',async()=>{
     await evaluate(mapButton+';fieldSignals.fix(2,-3,1700000000600)');
     await evaluate('(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){'+
-      'if(k===GPS_START_KEY)throw Error("quota");return set.call(this,k,v)}})();'+mapButton+';fieldSignals.fix(4,5,1700000000700)');
+      'if(k==='+ (embedded?'STORAGE_KEY':'GPS_START_KEY') +')throw Error("quota");return set.call(this,k,v)}})();'+mapButton+';fieldSignals.fix(4,5,1700000000700)');
     await center(4,5);await expect(2,-3,1700000000600);
     await check('document.getElementById("gpsStartNote").textContent===tIt("settings.gpsStart.error")');
     await boot(2,-3);

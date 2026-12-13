@@ -1,0 +1,38 @@
+{
+  "source": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
+  "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
+  "bytes": 11576573,
+  "started": "2026-12-13T23:17:39.659Z",
+  "os": "darwin",
+  "scope": "Edge / two HTTP loopback origins / synthetic data and intercepted providers only",
+  "status": "PASS_SCOPED",
+  "cases": [
+    "fresh desktop, synthetic waypoint, track, polygon and IndexedDB",
+    "fresh mobile, independent origin and cache",
+    "restored offline, export / validated GeoJSON import of tracks and polygons",
+    "refuse, repeated prompt, synthetic click and Escape",
+    "trusted opt-in, intercepted map and elevation, saved false",
+    "reload revokes consent, ordinary saves keep prior false, passive REC",
+    "legacy false + OPSEC strict, mobile confirmation does not unlock providers",
+    "revoke from badge, persisted true",
+    "legacy false without strict, incidental save and checkbox cancel",
+    "checkbox opt-in and immediate offline revocation",
+    "malformed preference ignored, OPSEC preserved, narrow viewport"
+  ],
+  "documents": 7,
+  "assets": 11,
+  "errors": [],
+  "blocked": 0,
+  "mocks": {
+    "carto": 48,
+    "meteo": 10
+  },
+  "realProviderTransfers": 0,
+  "sites": [
+    "http://127.0.0.1:56848",
+    "http://127.0.0.1:56849"
+  ],
+  "browser": "Edg/159.0.4402.55",
+  "profileRemoved": true,
+  "finished": "2026-12-13T23:17:56.147Z"
+}

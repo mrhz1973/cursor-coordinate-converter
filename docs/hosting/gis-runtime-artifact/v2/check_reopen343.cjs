@@ -40,10 +40,10 @@ exports.fixture=local=>{
   };
 };
 
-exports.extra=async({result,evaluate,step,check,anchor,standalone,change,launch,leave,tabs,verify})=>{
+exports.extra=async({result,evaluate,step,check,anchor,standalone,change,launch,leave,tabs,verify,version=343})=>{
   const first=result.documents;
   const fresh=async()=>{
-    await leave();await tabs.restart();await launch(343);await verify();
+    await leave();await tabs.restart();await launch(version);await verify();
   };
   const fix=(lat,lon,ts)=>evaluate('document.getElementById("btnGisMapMyLocation").click();'+
     'fieldSignals.fix('+[lat,lon,ts].join(',')+')');
@@ -59,7 +59,7 @@ exports.extra=async({result,evaluate,step,check,anchor,standalone,change,launch,
     assert.equal(await evaluate(standalone),null);
     await change(337);await verify();
     assert.equal(await evaluate(anchor),null);
-    await change(343);await verify();await none();
+    await change(version);await verify();await none();
     await check('state.persist&&document.getElementById("gpsStartToggle").checked');
     result.forgotOnRollbackWithoutReset=true;
   });

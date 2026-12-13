@@ -17,11 +17,12 @@ const git = (...args)=>cp.execFileSync('git',args,{maxBuffer:32*1024*1024,window
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex');
 const runtime = 'coordinate_converter Claude.html';
 const html = git('show',source+':'+runtime);
-const gps=require('./gps_start343.cjs');
+const updated=require('./release344.cjs');
+const gps=source===updated.source?updated:require('./gps_start343.cjs');
 const lastGps=source===gps.source;
 if(lastGps)gps.pin(git);
 const writer=lastGps||source==='fdf93c76bbeaf5985129b2d7b700e3cc34a910e4';
-const build=lastGps?343:writer?342:341;
+const build=lastGps?(gps.build||343):writer?342:341;
 const digest = lastGps?gps.sha:writer?'1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9':'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 assert.equal(sha(html),digest);
 const assets = require('./LAYOUT.json').isolated_test_proposal.asset_sha256;
@@ -205,7 +206,7 @@ async function boot(idx,width,stored,strict=false){
     'internetApiFetchAllowed(),tileFetchAllowed("osm"),isEffectivelyOnline(),'+
     'document.querySelector("#netStatus .net-label").textContent===t("net.forced"),'+
     'getSessionExportObject().settings.forceOffline,APP_BUILD_ID]'),
-    [true,stored,strict,true,false,false,false,true,stored,lastGps?'GIS-LAST-GPS-A':writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
+    [true,stored,strict,true,false,false,false,true,stored,build===344?'GIS-GPS-ROLLBACK-A':lastGps?'GIS-LAST-GPS-A':writer?'GIS-V2-PROFILE-WRITER-A':'GIS-V2-NET-CONSENT-A']);
   await js('window.dispatchEvent(new Event("online")); document.getElementById("netStatus").click(); true');
   assert.equal(await js('state.forceOffline&&!document.getElementById("opsecStrictConfirmDialog").open'),true);
   await check();

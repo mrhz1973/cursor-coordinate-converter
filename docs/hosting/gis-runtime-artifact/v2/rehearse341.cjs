@@ -184,13 +184,15 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
     const prepared=scenario==='--gps-rollback-343';
-    const restoreTrial=prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
+    const restoreTrial=scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
+    const allowed=trial342?.build||((restoreTrial||scenario==='--gps-start-343')?343:trial342?342:341);
+    if(allowed===344)assert.ok(['--gps-start-344','--restore-344'].includes(scenario)&&!erasure&&!experiment);
     if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
     if(prepared)erasure=require('./check_reopen343.cjs').fixture(local);
     return trial.run({tabs,result,read,spatial,go,leave,until,scenario,
       call,evaluate,wait,pass,stage,local,source,git,
       switchTo(build){
-        assert.ok(build===337||build===(restoreTrial||scenario==='--gps-start-343'?343:trial342?342:341));
+        assert.ok(build===337||build===allowed);
         if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);

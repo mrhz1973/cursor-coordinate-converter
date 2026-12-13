@@ -25,7 +25,7 @@ WRITER = "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
 PIN = "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
 
 
-def trial(writer, gps_start=False, rollback=False):
+def trial(writer, gps_start=False, rollback=False, exact=False):
     sequence = []
     if rollback:
         m.require(writer and gps_start, "preview requires 343")
@@ -37,7 +37,13 @@ def trial(writer, gps_start=False, rollback=False):
     def cached(ref, filename):
         return prep.git(REPO, "--no-lazy-fetch", "show", ref + ":" + filename)
 
-    if gps_start:
+    if exact:
+        from test_gps_start344 import CASE
+        m.require(writer and gps_start and rollback, "344 mode")
+        source = CASE.identity.source_commit
+        html = cached(source, m.RUNTIME)
+        m.Snapshot(CASE.identity, html).validate()
+    elif gps_start:
         source = "42002ad5b2779d4d4b58e612a2033bd4336141d8"
         html = cached(source, m.RUNTIME)
         m.require(m.sha(html) == "320215580a64b9d91b768331a9243ee83b2e7785c9bbcce5b403e8c36f2867a2"
@@ -82,7 +88,7 @@ def trial(writer, gps_start=False, rollback=False):
             if route not in routes:
                 raise FileNotFoundError("outside trial")
             if rollback and route == static.RUNTIME_PATH:
-                sequence.append("337" if len(sequence) == 2 else "preview")
+                sequence.append("337" if len(sequence) == 2 else ("344" if exact else "preview"))
                 if sequence[-1] == "337":
                     return baseline, "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
             return (*routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
@@ -97,7 +103,12 @@ def trial(writer, gps_start=False, rollback=False):
     receipt = json.loads(result.stdout)
     receipt.update(experimental=not writer, source=source, releaseAuthorized=False,
                    inputMain=prep.line(REPO, "rev-parse", "HEAD"))
-    if rollback:
+    if exact:
+        receipt.update(experimental=False, physicalDevice=False, sha256=m.sha(html),
+                       sequence=sequence, baselineSha256=m.sha(baseline))
+        if result.returncode == 0:
+            m.require(sequence == ["344", "344", "337", "344", "344"], "wrong 344 order")
+    elif rollback:
         receipt.update(experimental=True, physicalDevice=False, inputSha256=m.sha(original),
                        patchSha256=m.sha(delta), previewSha256=m.sha(html),
                        reverseExact=True, sequence=sequence, removed=not path.exists())
@@ -112,6 +123,7 @@ def trial(writer, gps_start=False, rollback=False):
 if __name__ == "__main__":
     m.require(sys.platform == "darwin" and os.geteuid() != 0, "ordinary Mac account")
     mode = sys.argv[1:]
-    rollback = mode == ["--gps-rollback-343"]
+    exact = mode == ["--restore-344"]
+    rollback = exact or mode == ["--gps-rollback-343"]
     m.require(rollback or mode in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
-    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback))
+    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback, exact))
