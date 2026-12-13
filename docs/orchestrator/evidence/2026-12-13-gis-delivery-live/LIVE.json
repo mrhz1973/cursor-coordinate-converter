@@ -1,0 +1,69 @@
+{
+  "scope": "Only goi-gis-https443-proxy.service. No runtime or Nginx replacement.",
+  "ingress": "cf5cba21548bbb6d0c597838a82eb54b576b21e7",
+  "service_file_sha256": "f36dc86ed43e44ae6a5f31bf036c33b1650c26a01f2e1a57d91d246c1f4d1bc2",
+  "clean_preflight": {
+    "status": "PREFLIGHT_OK",
+    "baseline": "ae32a22ac5b66fc4771e3d19d5fe7f89b34ce6ccfec0e1c02dc792a4165dc06d",
+    "candidate": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "page": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960"
+  },
+  "local_transaction_tests": {
+    "success": "APPLIED",
+    "restart": "ROLLED_BACK",
+    "https": "ROLLED_BACK",
+    "interrupted": "ROLLED_BACK",
+    "drift": "CHECK_REQUIRED",
+    "backup_corruption": "CHECK_REQUIRED",
+    "recovery_failure": "CHECK_REQUIRED"
+  },
+  "result": {
+    "status": "APPLIED",
+    "reason": null,
+    "proxy": "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+    "page": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "slow_seconds": 11.02,
+    "backup": "/var/backups/tmar-gis-page-fdbkrt5j/gis_same_origin_proxy.py",
+    "unchanged_services": true
+  },
+  "production_before": {
+    "utc": "2026-12-13T13:31:53Z",
+    "pid": {
+      "gis": 87178,
+      "proxy": 971044,
+      "nginx": 2193150
+    },
+    "https_page_bytes": 11557899,
+    "https_page_status": 200,
+    "gh_info": 200
+  },
+  "production_after": {
+    "utc": "2026-12-13T13:40:23Z",
+    "pid": {
+      "gis": 87178,
+      "proxy": 3999277,
+      "nginx": 2193150
+    },
+    "https_page_bytes": 11557899,
+    "https_page_status": 200,
+    "gh_info": 200,
+    "https_server_s": 0.206,
+    "nginx_config_sha256_unchanged": true
+  },
+  "windows_slow": {
+    "utc": "2026-12-13T13:41:04.153617+00:00",
+    "tls": "TLSv1.3",
+    "http": 200,
+    "rate": 196608,
+    "rcvbuf_requested": 32768,
+    "elapsed": 15.422,
+    "ttfb": 1.016,
+    "end": "complete",
+    "encoded": 2831550,
+    "decoded": 11557899,
+    "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+    "gzip_end": true,
+    "exact": true
+  },
+  "iphone": "not independently observed"
+}
