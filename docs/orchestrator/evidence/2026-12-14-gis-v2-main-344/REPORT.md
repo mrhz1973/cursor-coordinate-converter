@@ -6,7 +6,7 @@ Dopo la QA, [l’integrazione](https://github.com/mrhz1973/cursor-coordinate-con
 
 ## Prove locali sul Mac
 
-- [Preparazione e ripristino](publisher-mac.json) con il selettore di produzione ancora sulla 343. La 344 è esclusa dal selettore storico. Il laboratorio usa una decisione simulata, due siti temporanei e sei file per transazione. Con TLS non attendibile sulla candidata torna la 337. Con certificato locale attendibile si verifica la 344. Backup esatto della 337 con permessi 0600, nessuna operazione pendente.
+- [Preparazione e ripristino](publisher-mac.json) con il selettore di produzione ancora sulla 343. La 344 è esclusa dal selettore storico. Il laboratorio usa una decisione simulata, un solo sito temporaneo per due transazioni e sei file per transazione. Con TLS non attendibile sulla candidata torna la 337. Con certificato locale attendibile si verifica la 344. Backup esatto della 337 con permessi 0600, nessuna operazione pendente.
 - [Lettura lenta](slow-344-mac.json) su loopback, TLS 1.3, HTTP 200. La pagina compressa è arrivata intera in 8,859 secondi, senza una risposta 504 in coda. Durata imposta dal lettore nel laboratorio. Nessuna misura di velocità del VPS.
 - Riproduzione sul commit che aggiunge queste prove con `python3 -E -s -S -B v2/qualify_main341.py --restore-344` e `python3 -E -s -S -B v2/gis_delivery/test_download344.py` dalla directory del pacchetto, usando il checkout canonico sincronizzato all’integrazione per le prove storiche. La regola effettiva è verificata separatamente dopo il cambio di selettore.
 
