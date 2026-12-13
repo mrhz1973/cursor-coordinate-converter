@@ -1,6 +1,6 @@
 """Qualify an exact merged build on one disposable, unprivileged local site.
 
-Use --profile-342 for Build342. The 341 case is historical and requires its original checkout.
+Use --gps-start-343 for Build343. Earlier cases require their original checkout.
 
 Run with python3 -E -s -S -B qualify_main341.py in v2 on a clean canonical
 main checkout. Only GitHub and loopback. No server credentials, installation,
@@ -22,11 +22,12 @@ from origin import LabServer, PINS, model as m, static
 from test_origin import contexts, running
 from test_transaction import reader
 from test341_lab import CANDIDATE, WRITER
+from test_gps_start343 import CASE as GPS_START
 from test_v2_local import site
 from prepare_v2_local import REPO, snapshot, verify, write_new
 import prepare_artifact as prep
 import artifact_publisher as pub
-import verify_build342_evidence as first
+from release_authority import first
 from fixture_approval import FixtureApprovalReader
 from git_authority import GitAuthority
 from release_intake import encode_request, submit
@@ -39,6 +40,10 @@ WRITER_MERGE = "fda5c765e6bd262914053a903eb5afb276404697"
 WRITER_BEFORE = "43f5b907d161b7e73f5e0a97bb1b991ce452c619"
 
 
+GPS_MERGE = "6a441bb860cbe7ab13ea4360b4eaeaca444eb3c7"
+GPS_BEFORE = "90f724849965930e24c9991606904358c568dce7"
+
+
 def qualify_source(authority, head, candidate, merge, before):
     m.require(prep.line(REPO, "status", "--porcelain") == "", "dirty checkout")
     m.require(prep.line(REPO, "show", "-s", "--format=%P", merge)
@@ -48,15 +53,16 @@ def qualify_source(authority, head, candidate, merge, before):
               "runtime-only merge expected")
     m.require(all(prep.line(REPO, "rev-parse", ref + ":" + m.RUNTIME) == candidate.git_blob_oid
                   for ref in (candidate.source_commit, merge, head)), "merged payload drift")
-    if candidate == WRITER.identity:
+    if candidate in (WRITER.identity, GPS_START.identity):
+        case = GPS_START if candidate == GPS_START.identity else WRITER
         m.require(prep.line(REPO, "merge-base", "--all", before, candidate.source_commit)
-                  == WRITER.base and
+                  == case.base and
                   prep.line(REPO, "show", "-s", "--format=%P", candidate.source_commit)
-                  == WRITER.base and
-                  prep.line(REPO, "diff", "--name-only", WRITER.base, candidate.source_commit)
+                  == case.base and
+                  prep.line(REPO, "diff", "--name-only", case.base, candidate.source_commit)
                   == m.RUNTIME and
                   prep.line(REPO, "rev-parse", before + ":" + m.RUNTIME)
-                  == WRITER.base_blob, "writer candidate ancestry")
+                  == case.base_blob, "candidate ancestry")
     spec = json.loads((REPO / "docs/hosting/gis-runtime-artifact/production-candidate/MANIFEST.json")
                       .read_bytes())
     pin = spec["first_release"]
@@ -64,23 +70,29 @@ def qualify_source(authority, head, candidate, merge, before):
     m.require(spec["production_authorized"] is pin["authorization"] is False
               and spec["phase2_transition"]["release_hold"] is True
               and old.identity == first.BASELINE and old.identity.build == 337
-              and candidate == first.FIRST
-              and all(pin[k] == v for k, v in asdict(candidate).items())
+              and all(pin[k] == v for k, v in asdict(first.FIRST).items())
               and pin["evidence_commit"] == first.EVIDENCE_COMMIT, "release policy drift")
     evidence_pins = {"evidence_commit": pin["evidence_commit"],
                      "evidence_files": dict(first.REQUIRED_SIGNED_FILES)}
-    first.require_identity(candidate, old.identity, evidence_pins)
+    first.require_identity(first.FIRST, old.identity, evidence_pins)
+    # Never use the local transaction to relax the current release rule.
+    m.require(candidate == first.FIRST or
+              (candidate == GPS_START.identity and first.FIRST == WRITER.identity),
+              "unexpected combination of trial and release rule")
+    for other in (CANDIDATE, WRITER.identity, GPS_START.identity):
+        if other == first.FIRST:
+            continue
+        try:
+            first.require_identity(other, old.identity, evidence_pins)
+        except m.Stop as error:
+            m.require(str(error) == f"first release must be exact Build{first.FIRST.build} over migrated Build337",
+                      "unrelated identity failure")
+        else:
+            raise m.Stop("unselected build passed the first release rule")
     try:
-        first.require_identity(CANDIDATE, old.identity, evidence_pins)
+        first.require_identity(first.FIRST, old.identity, {})
     except m.Stop as error:
-        m.require(str(error) == "first release must be exact Build342 over migrated Build337",
-                  "unrelated prior identity failure")
-    else:
-        raise m.Stop("342 gate accepted 341")
-    try:
-        first.require_identity(candidate, old.identity, {})
-    except m.Stop as error:
-        m.require(str(error) == "signed Build342 evidence pins missing or changed",
+        m.require(str(error) == f"signed Build{first.FIRST.build} evidence pins missing or changed",
                   "unrelated gate failure")
     else:
         raise m.Stop("missing signed evidence accepted")
@@ -175,10 +187,12 @@ def local_run(old, assets, authority, packet, payload, candidate):
 
 def main():
     m.require(os.geteuid() != 0, "ordinary local account only")
-    m.require(sys.argv[1:] in ([], ["--profile-342"]), "unknown trial")
-    writer = bool(sys.argv[1:])
-    candidate, merge, before = ((WRITER.identity, WRITER_MERGE, WRITER_BEFORE)
-                                if writer else (CANDIDATE, MERGE, BEFORE))
+    cases = {(): (CANDIDATE, MERGE, BEFORE),
+             ("--profile-342",): (WRITER.identity, WRITER_MERGE, WRITER_BEFORE),
+             ("--gps-start-343",): (GPS_START.identity, GPS_MERGE, GPS_BEFORE)}
+    mode = tuple(sys.argv[1:])
+    m.require(mode in cases, "unknown trial")
+    candidate, merge, before = cases[mode]
     start = datetime.now(timezone.utc).isoformat()
     authority = GitAuthority(REPO)
     head = authority.fresh_main()
@@ -203,6 +217,8 @@ def main():
                       "status": "PASS_SCOPED", "start": start,
                       "end": datetime.now(timezone.utc).isoformat(), "merge": merge,
                       "prior_341_excluded": True,
+                      "candidate_excluded_by_342_pin": candidate == GPS_START.identity and first.FIRST == WRITER.identity,
+                      "prior_342_excluded": first.FIRST == GPS_START.identity,
                       "packet": packet, "production_first_release_pin": first.FIRST.build,
                       "missing_evidence_refused": True, "install_authorized": False,
                       "release_authorized": False, "tls_negative_with_positive_control": True,
