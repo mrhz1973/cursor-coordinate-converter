@@ -353,6 +353,10 @@ header::before{
   -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%);
 }
 .header-ctrls .hdr-settings-menu[hidden]{ display:none !important; }
+.header-ctrls .hdr-settings-menu{max-height:calc(100dvh - 100px);overflow-y:auto}
+.hdr-gps-start label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.hdr-gps-start input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.hdr-gps-start small{display:block;line-height:1.4;color:var(--muted)}
 .header-ctrls .hdr-settings-menu-body{ display:flex; flex-direction:column; gap:10px; }
 .header-ctrls .hdr-settings-row{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -13975,6 +13979,12 @@ body.gis-profile-wait > :not(#gisProfileGate){ display:none !important; }
                   <span class="hdr-chip-chev" aria-hidden="true">▾</span>
                 </label>
               </div>
+              <div class="hdr-gps-start">
+                <label><input type="checkbox" id="gpsStartToggle" aria-describedby="gpsStartNote">
+                  <span id="gpsStartLabel"></span>
+                </label>
+                <small id="gpsStartNote" role="status"></small>
+              </div>
               <div class="hdr-settings-row hdr-settings-row-resetlayout">
                 <button type="button" id="btnResetGisUiLayout" class="hdr-settings-help-btn"
                         data-i18n-tip="settings.resetLayoutTip" data-i18n-aria="settings.resetLayout">
@@ -18649,6 +18659,10 @@ const I18N = {
     "settings.title":"Impostazioni",
     "settings.lang":"Lingua",
     "settings.theme":"Tema",
+    "settings.gpsStart":"Riapri sull’ultimo punto GPS",
+    "settings.gpsStart.hint":"Questo browser ricorda un solo punto. Disattiva per cancellarlo.",
+    "settings.gpsStart.history":"Per usarlo, attiva la memoria della cronologia.",
+    "settings.gpsStart.error":"Impossibile aggiornare il punto salvato in questo browser.",
     "settings.resetLayout":"Ripristina layout pannelli",
     "settings.resetLayoutConfirm":"Ripristinare posizioni e dimensioni dei pannelli GIS e le larghezze colonne della sessione? Tracce, waypoint, preferiti, aree offline, tile e cronologia non vengono cancellati.",
     "settings.resetLayoutTip":"Ripristina dimensioni/posizioni finestre (persistite) e larghezze colonne Nome (solo sessione)",
@@ -27224,6 +27238,7 @@ function fmtMils(deg){ return Math.round(degToMils(deg)).toString(); }
 // reflects the current feature surface.
 const STORAGE_KEY = "coordconv_v2";
 const UI_STORAGE_KEY = "coordconv_ui_v1";
+const GPS_START_KEY = "coordconv_gps_start_v1";
 /* GIS-V2-PROFILE-WRITER-A — reserve the shared profile before init reads or
  * rewrites user data. The GPS journal has its own, independent lock. */
 const gisProfile = (function(){
@@ -27253,6 +27268,7 @@ const gisProfile = (function(){
   function suspend(reason){
     if (!owns || suspended) return;
     suspended = true;
+    gisGpsStart.sync();
     const warning = document.getElementById("gisProfileWarning");
     warning.hidden = false;
     warning.open = true;
@@ -27269,7 +27285,7 @@ const gisProfile = (function(){
         if (!lock) return refuse("busy");
         owns = true;
         window.addEventListener("storage", event => {
-          if ((event.key === STORAGE_KEY || event.key === null) && event.storageArea === localStorage)
+          if ((event.key === STORAGE_KEY || event.key === GPS_START_KEY || event.key === null) && event.storageArea === localStorage)
             suspend("changed");
         });
         window.addEventListener("pageshow", event => {
@@ -27304,10 +27320,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-V2-PROFILE-WRITER-A";
-const APP_BUILD_DETAIL = "Protezione dei salvataggi tra schede dello stesso browser.";
+const APP_BUILD_ID = "GIS-LAST-GPS-A";
+const APP_BUILD_DETAIL = "Riapertura della mappa sull’ultimo punto GPS salvato nel browser.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 342;
+const APP_BUILD_NUM = 343;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -30183,6 +30199,7 @@ function clearStore(){
   if (!gisProfile.writable()) return;
   try { gisProfile.forWrite().removeItem(STORAGE_KEY); } catch(_){}
   try { gisProfile.forWrite().removeItem(UI_STORAGE_KEY); } catch(_){}
+  try { gisProfile.forWrite().removeItem(GPS_START_KEY); } catch(_){}
 }
 
 const UI_PANEL_KEYS = Object.freeze(["track","waypoint","convert","search","favorites","layers","history","gpsRecorder"]);
@@ -53230,7 +53247,8 @@ async function performAppFullLocalReset(){
       await tmarGpsIntegration.clearForFullReset();
       if (typeof clearStore === "function") clearStore();
       try { gisProfile.forWrite().removeItem("coordconv_v1"); } catch (e){ throw e; }
-      if (localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(UI_STORAGE_KEY) !== null){
+      if (localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(UI_STORAGE_KEY) !== null ||
+          localStorage.getItem(GPS_START_KEY) !== null){
         throw new Error("localStorage_clear_incomplete");
       }
     } catch (lsErr){
@@ -55006,7 +55024,77 @@ const DEFAULT_MAP_LAT = 44.1027, DEFAULT_MAP_LON = 9.8236;
 
 /** Opzioni Geolocation: alta precisione, niente cache (come da specifica UI). */
 const GEO_OPTIONS = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
-/** Ultimo fix GPS da pulsante mappa GIS (solo runtime; non in persistenza). */
+/* A single local map anchor, separate from exports, history and the GPS journal.
+ * Keep frequent position updates out of saveStore() and its full profile rewrite.
+ * Only the active profile writer can update it. The 'off' sentinel holds no fix. */
+const gisGpsStart = (function(){
+  let enabled = false, point = null;
+  const toggle = () => document.getElementById("gpsStartToggle");
+  function valid(p){
+    if (!p || !Number.isSafeInteger(p.ts) || p.ts <= 0 || p.ts > Date.now()) return false;
+    try { validateLatLon(p.lat, p.lon); return true; }
+    catch(_){ return false; }
+  }
+  function sync(error = false){
+    const input = toggle();
+    input.checked = enabled && state.persist;
+    input.disabled = !state.persist || !gisProfile.writable();
+    const key = error ? "error" : !state.persist ? "history" : "hint";
+    const note = document.getElementById("gpsStartNote");
+    const message = tIt("settings.gpsStart." + key);
+    if (note.textContent !== message) note.textContent = message;
+  }
+  function write(next, on){
+    try {
+      const storage = gisProfile.forWrite();
+      if (!on) storage.setItem(GPS_START_KEY, "off");
+      else if (next) storage.setItem(GPS_START_KEY, JSON.stringify(next));
+      else storage.removeItem(GPS_START_KEY);
+      point = next;
+      enabled = on;
+      sync();
+    } catch(_){ sync(true); }
+  }
+  function forget(){
+    if (enabled) write(null, true);
+    else sync();
+  }
+  function bind(){
+    document.getElementById("gpsStartLabel").textContent = tIt("settings.gpsStart");
+    toggle().addEventListener("change", event => {
+      if (state.persist && gisProfile.writable()) write(null, event.target.checked);
+      else sync(true);
+    });
+    let raw;
+    try { raw = localStorage.getItem(GPS_START_KEY); }
+    catch(_){ sync(true); return; }
+    enabled = raw !== "off";
+    if (enabled && raw !== null){
+      if (!state.persist){ write(null, true); return; }
+      if (raw.length <= 160){
+        try {
+          const p = JSON.parse(raw);
+          if (valid(p)) point = {lat:p.lat, lon:p.lon, ts:p.ts};
+        } catch(_){}
+      }
+    }
+    sync();
+  }
+  function remember(pos){
+    if (!enabled || !state.persist || !gisProfile.writable()) return;
+    const c = pos?.coords;
+    if (!c || !Number.isFinite(c.accuracy) || c.accuracy < 0 || !Number.isFinite(pos.timestamp)) return;
+    const p = {lat:c.latitude, lon:c.longitude, ts:Math.floor(pos.timestamp)};
+    if (!valid(p) || (point && point.ts >= p.ts)) return;
+    write(p, true);
+  }
+  function center(){
+    return enabled && state.persist && valid(point) ? {lat:point.lat, lon:point.lon} : null;
+  }
+  return Object.freeze({bind, remember, center, forget, sync});
+})();
+
+/** Live quality and sensor metadata stay transient, never restored from the map anchor. */
 var _gisMapGpsFixTransient = null; /* { lat, lon, accM, tsMs, altitude?, altitudeAccuracy?, heading?, speed? } */
 
 function removeGisMapGpsOverlayFromTileMap(tileMap){
@@ -55329,6 +55417,7 @@ function requestCurrentLocation(){
         refreshGeolocationBarriers();
         return;
       }
+      gisGpsStart.remember(pos);
       const meta = {
         type: "LatLon",
         raw: formatGpsRawLine(pos),
@@ -55385,6 +55474,7 @@ function requestGisMapCurrentLocation(){
         refreshGeolocationBarriers();
         return;
       }
+      gisGpsStart.remember(pos);
       const accRaw = c.accuracy;
       const accM = (Number.isFinite(accRaw) && accRaw > 0 && accRaw < 5e6) ? accRaw : null;
       const tsMs = (pos.timestamp != null && Number.isFinite(Number(pos.timestamp))) ? Number(pos.timestamp) : Date.now();
@@ -55423,14 +55513,12 @@ function requestGisMapCurrentLocation(){
   );
 }
 
-/**
- * Carica subito la mini-mappa (tile o SVG) anche senza coordinata convertita:
- * centro di default (La Spezia). La posizione GPS esplicita è dal pulsante «La mia posizione».
- */
-function initMiniMapOnStartup(){
+/** Only a fresh launch may restore an anchor. Clearing the converter still resets the map. */
+function initMiniMapOnStartup(anchor = null){
   if (state.lastResult) return;
-  renderMiniMap(DEFAULT_MAP_LAT, DEFAULT_MAP_LON, true);
-  renderMapLinks(DEFAULT_MAP_LAT, DEFAULT_MAP_LON);
+  const {lat, lon} = anchor || {lat:DEFAULT_MAP_LAT, lon:DEFAULT_MAP_LON};
+  renderMiniMap(lat, lon, true);
+  renderMapLinks(lat, lon);
 }
 
 /* MGRS latitude bands → starting latitude and height (in degrees).
@@ -77517,7 +77605,7 @@ function renderHistory(){
     });
   });
 }
-function clearHistory(){ state.history = []; renderHistory(); saveStore(); }
+function clearHistory(){ state.history = []; gisGpsStart.forget(); renderHistory(); saveStore(); }
 
 /* ========================= FAVORITES (persistent) ========================= */
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -83691,12 +83779,9 @@ function bindUI(){
   // Persist toggle
   document.getElementById("persistToggle").addEventListener("change", (e) => {
     state.persist = !!e.target.checked;
-    if (!state.persist){
-      // When disabling persistence, wipe history from storage immediately
-      saveStore();
-    } else {
-      saveStore();
-    }
+    if (!state.persist) gisGpsStart.forget();
+    else gisGpsStart.sync();
+    saveStore();
   });
 
   // Export datum extras toggle (single/batch/route exports)
@@ -93374,8 +93459,10 @@ function routingRequestGpsForPoint(id){
       const lo = pos && pos.coords ? pos.coords.longitude : NaN;
       if (!routingSetPointCoordinates(id, la, lo, "gps"))
         routingSetStatus(routingT("routing.invalidCoords", "Invalid coordinates."), true);
-      else
+      else {
+        gisGpsStart.remember(pos);
         routingSetStatus(routingT("routing.gpsSuccess", "Location set from GPS."), false);
+      }
     },
     (err) => {
       if (!state._routing || state._routing.gpsRequestGeneration !== gen) return;
@@ -109336,6 +109423,7 @@ function init(){
   document.getElementById("primarySelect").value  = initPrimary;
   syncHdrChipValue(document.getElementById("primarySelect"));
   document.getElementById("persistToggle").checked = state.persist !== false;
+  gisGpsStart.bind();
   state.primary = initPrimary;
 
   bindUI();
@@ -109389,8 +109477,8 @@ function init(){
   try { if (typeof initCartoUiResultsA === "function") initCartoUiResultsA(); } catch(_){}
   applyUiState();
 
-  // Mini-mappa subito (La Spezia) se nessun punto da permalink/converti
-  initMiniMapOnStartup();
+  // A permalink takes precedence. Restoring the view never requests a fresh fix.
+  initMiniMapOnStartup(fromHash ? null : gisGpsStart.center());
   refreshGeolocationBarriers();
 
   // Self-check (silent). Only runs if URL has ?debug
@@ -111699,6 +111787,9 @@ const tmarGpsIntegration=(()=>{
    if(ticket!==generation||!lockHeld||!current?.ownedByCaller||current.status!=="recording"||document.hidden)return;
    const p=normalize(pos);if(!p)return;lastObserved=p.ts;lastFix=p;sensors.ingestPosition(pos);
    followFix(p);
+   // Keep the latest accurate fix, even between journal sampling intervals.
+   const maxAccuracy=current.config.sampling.accuracy;
+   if(maxAccuracy===null||p.accuracy<=maxAccuracy)gisGpsStart.remember(pos);
    if(!allowed(p)){drawSoon();update();return}
    if(current.pointCount+pending.length>=j.limits.points){interrupt("cap");return}
    pending.push(p);lastWritten=p;msg("recording");void pump();
