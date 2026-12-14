@@ -6,6 +6,7 @@ from pathlib import Path
 
 from origin import PINS, TEST_BYTES, TEST_SHA, model
 import prepare_v2_local as prep
+import emergency_337 as emergency
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -30,11 +31,20 @@ def check(layout):
     old = json.loads((ROOT / "production-candidate/MANIFEST.json").read_bytes())
     live, test = layout["preserve_live"], layout["isolated_test_proposal"]
     REQUIRE(live["baseline"] == old["baseline"] and live["future_candidate"] == old["first_release"]
-            and live["baseline"]["build"] == 337 and live["future_candidate"]["build"] == 344
-            and live["future_candidate"]["supersedes_build"] == 343
+            and live["baseline"]["build"] == 337 and live["future_candidate"]["build"] == 345
+            and live["future_candidate"]["supersedes_build"] == 344
             and live["future_candidate"]["authorization"] is False
             and old["production_authorized"] is False and old["phase2_transition"]["release_hold"] is True,
             "LIVE identity or release hold")
+    recovery = live["emergency_recovery"]
+    REQUIRE(recovery == old["emergency_recovery"] and recovery["original"] == live["baseline"]
+            and recovery["identity"] == vars(emergency.RESCUE)
+            and recovery["applies_to"] == vars(emergency.TARGET)
+            and all(live["future_candidate"][key] == val for key, val in recovery["applies_to"].items())
+            and recovery["ordinary_target"] is recovery["automatic_retry"] is recovery["authorization"] is False
+            and recovery["independent_new_approval_required"] is True
+            and recovery["private_mode"] == "0600" and recovery["recipe"] == "emergency_337.py",
+            "private recovery only")
     REQUIRE(live["backend"] == old["runtime_bind"] and live["service"] == old["legacy"]["service"]
             and live["dropin"] == old["phase2_transition"]["phase1_dropin"]
             and live["phase1"] == old["phase2_transition"]["phase1_root"]
@@ -64,6 +74,7 @@ def check(layout):
     REQUIRE(set(pins) == {"production-candidate/MANIFEST.json", "production-candidate/SHA256.json",
                            "static_runtime.py", "static_service.py", "publication_model.py",
                            "release_config.py", "artifact_publisher.py", "endpoint_readiness.py",
+                           "emergency_337.py", "release_authority.py", "verify_build345_evidence.py",
                            "v2/origin.py"}, "source inventory")
     for name, pin in pins.items():
         REQUIRE(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == pin, name)
@@ -81,6 +92,9 @@ if __name__ == "__main__":
         ("preserve_live", "https_path", "/test"),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 342}),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 343}),
+        ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "build": 344}),
+        ("preserve_live", "emergency_recovery", {**layout["preserve_live"]["emergency_recovery"], "ordinary_target": True}),
+        ("preserve_live", "emergency_recovery", {**layout["preserve_live"]["emergency_recovery"], "automatic_retry": True}),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "supersedes_build": 342}),
         ("preserve_live", "future_candidate", {**layout["preserve_live"]["future_candidate"], "authorization": True}),
         ("preserve_live", "unchanged_public_origins", False),

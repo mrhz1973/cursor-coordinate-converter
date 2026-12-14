@@ -3,7 +3,7 @@
   "install_authorized": false,
   "release_authorized": false,
   "production_ready": false,
-  "input_commit": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
+  "input_commit": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
   "preserve_live": {
     "backend": {
       "host": "100.99.54.93",
@@ -24,14 +24,46 @@
     "https_path": "/gis",
     "unchanged_public_origins": true,
     "future_candidate": {
-      "build": 344,
-      "block_id": "GIS-GPS-ROLLBACK-A",
-      "source_commit": "ba8d6ae2d8647e31d8f8a391e054ba630921cce1",
-      "git_blob_oid": "a61e0d019d15b1db91a0f50e4e5981937e691a8d",
-      "sha256": "83322445e21d1862f2363458da85683c080705cc7bd5890d8026fa1b8144ab5a",
-      "size_bytes": 11576573,
-      "evidence_commit": "9955ce8b30618d13b24e8b33992219cb54cc0e40",
-      "supersedes_build": 343,
+      "build": 345,
+      "block_id": "GIS-GPS-RECOVERY-A",
+      "source_commit": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+      "git_blob_oid": "e46960b9cbf67061494da8f61af2447f26ad560d",
+      "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+      "size_bytes": 11576980,
+      "evidence_commit": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+      "supersedes_build": 344,
+      "authorization": false
+    },
+    "emergency_recovery": {
+      "identity": {
+        "source_commit": "3a2e866072057d498ca21e8138790c40ab681f44",
+        "git_blob_oid": "9ba1ebdebe7acbee0062547c72b2ad00ee711e2b",
+        "sha256": "67a7f733c83b4641afba0f6d7b39e321df82b52e4c249ce209474f52d8ae9a6b",
+        "size_bytes": 11558891,
+        "build": 337,
+        "block_id": "GIS-EMERGENCY-337E"
+      },
+      "original": {
+        "source_commit": "02b5a7b80305057300b66047eaa940a59127281e",
+        "git_blob_oid": "073ec70d00d6131ba80739715e296c3b1057c2eb",
+        "sha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+        "size_bytes": 11557899,
+        "build": 337,
+        "block_id": "GPS-REC-HUD-A"
+      },
+      "applies_to": {
+        "source_commit": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+        "git_blob_oid": "e46960b9cbf67061494da8f61af2447f26ad560d",
+        "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+        "size_bytes": 11576980,
+        "build": 345,
+        "block_id": "GIS-GPS-RECOVERY-A"
+      },
+      "recipe": "emergency_337.py",
+      "private_mode": "0600",
+      "ordinary_target": false,
+      "automatic_retry": false,
+      "independent_new_approval_required": true,
       "authorization": false
     }
   },
@@ -81,15 +113,18 @@
     "P0/DTM"
   ],
   "depends_on_files": {
-    "production-candidate/MANIFEST.json": "886f832e7726120cb3ea9e528f6f0986283816b616416c542f10eb7e5608cea3",
-    "production-candidate/SHA256.json": "ad616b0de5b260f7eb24042c8be644c077e31c3520f74a73029595dabf6119f1",
+    "production-candidate/MANIFEST.json": "cdf2e44cf3d70b3a5f6e6e4f13e538afa930260c5b1015714ded1e86d1e83b58",
+    "production-candidate/SHA256.json": "044318e50fae7f0395ab3b394da0dc440ba6588065efbeb54a7a81fe6ef5f890",
     "static_runtime.py": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
     "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
-    "artifact_publisher.py": "2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f",
+    "artifact_publisher.py": "01903cf8bca84cc551f88d4a92b0cd12fdfa2bc58450aebd019bf85152a8e5f6",
     "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
-    "v2/origin.py": "c57ccb5f427aed4bd0fe67afe37ade760b154ac736c429b4f5f473e980fa6446"
+    "v2/origin.py": "c57ccb5f427aed4bd0fe67afe37ade760b154ac736c429b4f5f473e980fa6446",
+    "emergency_337.py": "6f7c23a38f73846b3cd35cdff89966619917eaa029f1a7ec4042945323d2ff82",
+    "verify_build345_evidence.py": "d3ed62deec673cb90f4e7c4f5593dc4cc34199077ba1bb20bc8de6a687a6a7cb",
+    "release_authority.py": "c84fe75eb10261a881d2c03c3f7498421f0c463981d8ecaa09268bbcc529d48e"
   },
   "blocked": [
     "LEGACY_RETIREMENT_EXECUTION_POLICY_BLOCKED",

@@ -42,8 +42,14 @@ fase di preparazione.
 - Cutover sulla Build337 esatta con publisher/timer non autorizzati
   finché non sono verificati tutti i gate di produzione. Ricevuta della
   migrazione completa e digest della configurazione solo dopo il pass
-  reale, mai ricavati dal fixture. La [prima release 344](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-344/REPORT.md)
+  reale, mai ricavati dal fixture. La [prima release 345](../../../orchestrator/evidence/2026-12-14-gis-v2-pin-345/REPORT.md)
   richiede identità esatta, prove vincolate e decisione firmata indipendente.
+- Il recupero della pagina dopo una pubblicazione 345 fallita usa la
+  [337E offline](../../../orchestrator/evidence/2026-12-14-gis-v2-main-345/REPORT.md) verificata prima del cambio.
+  È separato dal ritorno amministrativo alla fase 1 con la 337 originale.
+  Le due copie restano private. La 337E non costituisce una seconda pubblicazione.
+  Dopo il recupero la ripartenza richiede una verifica indipendente e una
+  nuova decisione firmata per la versione effettivamente attiva.
 
 Il delta static_runtime/unit è qualificato in ambiente Mac locale
 mediante test_phase2_transition.py. Le prove precedenti dei moduli

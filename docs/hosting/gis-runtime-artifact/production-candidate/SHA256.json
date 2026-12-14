@@ -4,7 +4,7 @@
   "source": "GitHub-hosted Linux run 48858428018 job 150242445660, 2026-12-11T19:28:09Z",
   "production_authorized": false,
   "files": {
-    "artifact_publisher.py": "2687e970acf338b52ec725db69dd5990c290dbe1f44df3577f0688844a9de34f",
+    "artifact_publisher.py": "01903cf8bca84cc551f88d4a92b0cd12fdfa2bc58450aebd019bf85152a8e5f6",
     "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
     "release_intake.py": "f2656b16db247ff4e1a3e2fd16ef67d6f9d704ed4215f2dbc4412bd7416f1d42",
     "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
@@ -17,7 +17,7 @@
     "release_entrypoint.py": "2cc08c48e86d894a71e73ef8d43967485610ebdff848baca55c698f906d778c6",
     "static_service.py": "d685c80da821aaba921785db3e6b5cf17d316ae6eee109d7979d39fc16ba542d",
     "source_lifecycle.py": "7381ec4f0c60530509cb114efc65d781c494d0241cb4d84146d1cd526ef059a1",
-    "release_authority.py": "df60ed5dfe2dcc3810116fc87e4a518b6c10ba55a1d5b39f8a59820a4fbd7d33",
+    "release_authority.py": "c84fe75eb10261a881d2c03c3f7498421f0c463981d8ecaa09268bbcc529d48e",
     "verify_build339_evidence.py": "9dbb19ece2bc6d7b88ac848778f8902d747fa8b2b6ef2c4cc3e3921cdb2b73e3",
     "verify_build341_evidence.py": "54b93d7d4aa8e041a120d3f779a089b79f762a1ca3700a28cd874293436f5b8e",
     "verify_build342_evidence.py": "d4ce144496172f1c7b068a653e9de37c67515c148cbe83d061b77d591f1a37c8",
@@ -28,7 +28,9 @@
     "production-candidate/units/tmar-gis-artifact-recovery.service": "70e1568b61f035d942b6efe9d4a8d6b1728ccc4967c11c71ba54ed81ff7346b9",
     "production-candidate/units/tmar-gis-artifact-issuer.timer": "4452fd21a0bc51a437c6870b3167109ae87290497679b24d0d7c8e14b8c3fee8",
     "verify_build343_evidence.py": "eccfd878f116fdf20ee1b8b01fa5b6cb14c901a80fe286bd50c58d9d953d028a",
-    "verify_build344_evidence.py": "f8029ea70f2c8d1ccd97f30805171e3984225083ba61d216d5b26633ccddea80"
+    "verify_build344_evidence.py": "0c9648a6a546b7c2cdedc8fd52265c98d1a1534ab1c3a22cf35bacc17b96d622",
+    "emergency_337.py": "6f7c23a38f73846b3cd35cdff89966619917eaa029f1a7ec4042945323d2ff82",
+    "verify_build345_evidence.py": "d3ed62deec673cb90f4e7c4f5593dc4cc34199077ba1bb20bc8de6a687a6a7cb"
   },
   "snapshot_scope": "Historical Linux base only. Later local deltas are listed separately.",
   "phase2_delta": {
@@ -81,5 +83,16 @@
       "verify_build344_evidence.py"
     ],
     "qualification": "Build344 GPS rollback first-release rule. Local macOS verification only. No production authority."
+  },
+  "compact_recovery_authority_delta": {
+    "baseline_main": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+    "files": [
+      "artifact_publisher.py",
+      "emergency_337.py",
+      "verify_build344_evidence.py",
+      "verify_build345_evidence.py",
+      "release_authority.py"
+    ],
+    "qualification": "Build345 first release and 337E private emergency copy. Local checks only. No installation, release or rearm authority."
   }
 }

@@ -14,6 +14,7 @@ import os
 import stat
 import uuid
 
+import emergency_337 as emergency
 import publication_model as m
 
 RUNTIME = m.RUNTIME
@@ -303,18 +304,40 @@ class Publisher:
         os.unlink(JOURNAL, dir_fd=private)
         os.fsync(private)
 
+    def _offline_copy(self, private, baseline, prepare=False):
+        # The original is a separate, permanent backup, even after a rescue.
+        original = baseline
+        if baseline.identity == emergency.RESCUE:
+            name = "backup-" + emergency.ORIGINAL.sha256 + ".html"
+            original = m.Snapshot(emergency.ORIGINAL, self._read(private, name, m.MAX_BYTES))
+        rescue = emergency.reconstruct(original)
+        if prepare:
+            self._backup(private, rescue)
+        name = "backup-" + rescue.identity.sha256 + ".html"
+        check(self._read(private, name, m.MAX_BYTES) == rescue.content,
+              "offline recovery copy changed")
+        return rescue
+
     def _journal_record(self, private):
         value = self._json(private, JOURNAL)
-        check(type(value) is dict and set(value) ==
-              {"schema","baseline","target","main","backup"}, "journal fields")
-        check(value["schema"] == "TMAR_GIS_TRANSACTION_V1", "journal schema")
+        fields = {"schema","baseline","target","main","backup"}
+        check(type(value) is dict and fields <= set(value), "journal fields")
         old, new = identity(value["baseline"]), identity(value["target"])
+        offline = emergency.emergency_needed(old, new)
+        if offline:
+            check(set(value) == fields | {"recovery"} and
+                  value["schema"] == "TMAR_GIS_TRANSACTION_V2" and
+                  identity(value["recovery"]) == emergency.RESCUE, "offline journal binding")
+        else:
+            check(set(value) == fields and value["schema"] == "TMAR_GIS_TRANSACTION_V1",
+                  "journal schema")
         check(m.hexid(value["main"],40) and new.build > old.build and
               old.sha256 != new.sha256 and
               value["backup"] == "backup-"+old.sha256+".html", "journal identity")
         backup = m.Snapshot(old, self._read(private, value["backup"], m.MAX_BYTES))
         backup.validate()
-        return backup, new
+        recovery = self._offline_copy(private, backup) if offline else backup
+        return backup, new, recovery
 
     def publish(self, manifest, content):
         """Publish one approved candidate to the fixed HTML destination.
@@ -333,20 +356,30 @@ class Publisher:
             target = m.authorize(manifest, content, observation, approval, old.identity)
             check(target.identity.build > old.identity.build and
                   target.identity.sha256 != old.identity.sha256, "build progression")
+            offline = emergency.emergency_needed(old.identity, target.identity)
             backup = self._backup(private, old)
             record = {"schema":"TMAR_GIS_TRANSACTION_V1",
                       "baseline":asdict(old.identity),"target":asdict(target.identity),
                       "main":observation.main_sha,"backup":backup}
+            if offline:
+                rescue = self._offline_copy(private, old, prepare=True)
+                record.update(schema="TMAR_GIS_TRANSACTION_V2", recovery=asdict(rescue.identity))
             self._atomic(private, private, JOURNAL, encoded(record), 0o600)
             # Recheck trusted authority and approval immediately before switch.
             check(self.authority.fresh_main() == observation.main_sha, "HEAD drift")
             check(self._approval() == approval, "approval changed")
+            if offline:
+                check(self._journal_record(private) == (old, target.identity, rescue),
+                      "recovery binding changed before switch")
             self._atomic(private, public, RUNTIME, target.content, 0o644, old.content)
             if not self._ready(target):
                 return self._recover_locked(private, public)
             check(self._active(public) == target.content, "active candidate changed")
             check(self._read(private, backup, m.MAX_BYTES) == old.content,
                   "backup changed before commit")
+            if offline:
+                check(self._journal_record(private) == (old, target.identity, rescue),
+                      "recovery binding changed before commit")
             self._set_current(private, old.identity, target.identity)
             self._clear_journal(private)
             return "TECHNICAL_RELEASE_VERIFIED"
@@ -358,25 +391,30 @@ class Publisher:
             return self._recover_locked(private, public)
 
     def _recover_locked(self, private, public):
-        baseline, target = self._journal_record(private)
+        baseline, target, fallback = self._journal_record(private)
         current = self._current(private)
-        check(current in (baseline.identity,target), "unexpected current record")
+        check(current in (baseline.identity,target,fallback.identity), "unexpected current record")
         active = self._active(public)
         old_match = active == baseline.content
         new_match = len(active) == target.size_bytes and m.sha(active) == target.sha256
-        check(old_match or new_match, "unexpected active bytes; manual review")
+        check(old_match or new_match or active == fallback.content,
+              "unexpected active bytes; manual review")
+        if fallback != baseline and old_match:
+            check(current == baseline.identity, "unexpected original after switch")
+            # Nothing was switched. Never write the online-capable original.
+            fallback = baseline
         # A committed candidate can finish cleanup only with fresh readiness.
         if new_match and current == target:
             snap = m.Snapshot(target,active)
             if self._ready(snap):
                 self._clear_journal(private)
                 return "RECOVERED_COMMIT_VERIFIED"
-        restored = new_match
-        if restored:
-            self._atomic(private,public,RUNTIME,baseline.content,0o644,active)
-        check(self._active(public) == baseline.content and self._ready(baseline),
-              "rollback readiness not verified")
-        if current != baseline.identity:
-            self._set_current(private,current,baseline.identity)
+        if new_match:
+            self._atomic(private,public,RUNTIME,fallback.content,0o644,active)
+        check(self._active(public) == fallback.content and self._ready(fallback)
+              and self._active(public) == fallback.content, "rollback readiness not verified")
+        if current != fallback.identity:
+            self._set_current(private,current,fallback.identity)
         self._clear_journal(private)
+        restored = new_match or fallback != baseline
         return "ROLLED_BACK_VERIFIED" if restored else "BASELINE_RETAINED_VERIFIED"

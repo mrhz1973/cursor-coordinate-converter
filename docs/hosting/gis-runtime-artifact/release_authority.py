@@ -23,7 +23,8 @@ import publication_model as m
 import release_config as c
 import source_lifecycle as source
 import verify_build338_evidence as v
-import verify_build344_evidence as first
+import emergency_337 as emergency
+import verify_build345_evidence as first
 
 DECISION="docs/hosting/gis-runtime-artifact/production/RELEASE-DECISION.json"
 SIGNATURE=DECISION+".sig"
@@ -166,27 +167,35 @@ def authorize_decision(repo,head,raw,signature,trust,qualified_digest,prove,now=
         data=pinned_blob(repo,decision["evidence_commit"],head,path,digest,
                          MAX_EVIDENCE_BYTES-total)
         total+=len(data)
-    # Only the reviewed 344 can follow the migrated 337. Earlier build
+    # Only the reviewed 345 can follow the migrated 337. Earlier build
     # receipts remain part of the proof chain, never independent grants.
     if baseline.build==337:
         first_receipt=first.verify(repo,head)
         m.require(first_receipt["observed_main"]==head and
                   first_receipt["candidate"]==asdict(target) and
-                  first_receipt["baseline"]==asdict(baseline) and
+                  first_receipt["baseline"]==asdict(first.BASELINE) and
+                  first_receipt["emergency"]==asdict(first.EMERGENCY) and
+                  baseline in (first.BASELINE,first.EMERGENCY) and
                   first_receipt["evidence_commit"]==decision["evidence_commit"] and
                   first_receipt["release_authorized"] is False,
-                  "Build344 evidence identity or HEAD drift")
+                  "Build345 evidence identity or HEAD drift")
     data,manifest=prep.candidate(repo,target.source_commit,head,target.git_blob_oid,
                                   target.sha256,target.size_bytes,target.build,target.block_id)
     m.require(m.candidate_identity(manifest,data).identity==target,"candidate identity")
-    v.git("merge-base","--is-ancestor",baseline.source_commit,head,checkout=repo)
-    entry=("100644 blob "+baseline.git_blob_oid+"\t"+m.RUNTIME+"\x00").encode()
-    m.require(v.git("ls-tree","-z",baseline.source_commit,"--",m.RUNTIME,checkout=repo)==entry,
+    # The rescue branch is never a main ancestor. Bind its exact bytes
+    # to the original ancestor and the independently checked offline recipe.
+    source_baseline = first.BASELINE if baseline == first.EMERGENCY else baseline
+    v.git("merge-base","--is-ancestor",source_baseline.source_commit,head,checkout=repo)
+    entry=("100644 blob "+source_baseline.git_blob_oid+"\t"+m.RUNTIME+"\x00").encode()
+    m.require(v.git("ls-tree","-z",source_baseline.source_commit,"--",m.RUNTIME,checkout=repo)==entry,
               "baseline Git identity")
-    m.require(int(v.git("cat-file","-s",baseline.git_blob_oid,checkout=repo))==
-              baseline.size_bytes,"baseline Git size")
-    snap=m.Snapshot(baseline,v.git("cat-file","blob",baseline.git_blob_oid,checkout=repo))
+    m.require(int(v.git("cat-file","-s",source_baseline.git_blob_oid,checkout=repo))==
+              source_baseline.size_bytes,"baseline Git size")
+    snap=m.Snapshot(source_baseline,v.git("cat-file","blob",source_baseline.git_blob_oid,checkout=repo))
     snap.validate()
+    if baseline == first.EMERGENCY:
+        snap = emergency.reconstruct(snap)
+    m.require(snap.identity == baseline, "signed baseline identity mismatch")
     proof=prove(snap)
     m.require(type(proof) is m.EndpointProof and proof.matches(snap),"baseline readiness")
     evidence_record={

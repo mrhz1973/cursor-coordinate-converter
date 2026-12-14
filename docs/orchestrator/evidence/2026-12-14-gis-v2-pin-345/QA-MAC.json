@@ -1,0 +1,195 @@
+{
+  "scope": "macOS ordinary user, temporary local files and loopback, uninstalled control changes",
+  "status": "PASS_SCOPED",
+  "input_main": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+  "authority": {
+    "baseline": 337,
+    "decision_bytes": 13260,
+    "drift_and_expiry_refused": true,
+    "emergency_semantic_denials": 3,
+    "evidence_commit": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+    "fallback_337_policy_mismatch": "FINDING",
+    "first": {
+      "block_id": "GIS-GPS-RECOVERY-A",
+      "build": 345,
+      "git_blob_oid": "e46960b9cbf67061494da8f61af2447f26ad560d",
+      "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+      "size_bytes": 11576980,
+      "source_commit": "1ed89672d82b1e6c1fa552da537775c89cc4349f"
+    },
+    "hidden_web_gps": "paused",
+    "invalid_trust_and_no_migration_refused": true,
+    "legacy_tab_overwrite": "FINDING",
+    "main": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+    "missing_or_changed_pin_denials": 172,
+    "new_receipt_tamper_denials": 28,
+    "positive_path": "in memory, signature and migration mocked, synthetic readiness",
+    "refused_targets_and_baselines": [
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344
+    ],
+    "release_authorized": false,
+    "required_signed_files": 86,
+    "rescue_as_release_refused": true,
+    "rescue_baseline_checked": true,
+    "reversed": [
+      345,
+      344,
+      343,
+      342,
+      341,
+      339,
+      338,
+      337
+    ],
+    "rollback_semantic_denials": 8,
+    "status": "PASS_SCOPED",
+    "tampered_runtime_refused": true,
+    "unreachable_recovery_refused": true
+  },
+  "configuration": {
+    "layout": {
+      "result": "structural checks PASS, rejected 18 variants, installation HOLD",
+      "modules": 21,
+      "units": 6
+    },
+    "test_phase2_transition": {
+      "tests": 1,
+      "status": "PASS_SCOPED",
+      "detail": {
+        "status": "PASS_SCOPED",
+        "baseline": 337,
+        "candidate": 345,
+        "manifest_files": 27,
+        "public_paths": 6,
+        "get_head": 12,
+        "denied_paths": 9,
+        "post_denied": true,
+        "atomic_switch_restore": true,
+        "rescue_sha256": "67a7f733c83b4641afba0f6d7b39e321df82b52e4c249ce209474f52d8ae9a6b",
+        "original_retained": true,
+        "notice_persistent": true,
+        "notice_symlink_denied": true,
+        "scope": "Mac non-root loopback; actual Git bytes; no production authority or systemd activation"
+      }
+    },
+    "test_production_candidate": {
+      "tests": 26,
+      "status": "PASS_SCOPED",
+      "detail": ""
+    },
+    "test_release_authority": {
+      "tests": 1,
+      "status": "PASS_SCOPED",
+      "detail": "PASS_SCOPED real_fixture_signature_source_sync_bound_approval_transaction_revocation"
+    }
+  },
+  "normal_update": {
+    "observed_main": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+    "packet": {
+      "schema": "TMAR_GIS_RUNTIME_CANDIDATE_V1",
+      "filename": "coordinate_converter Claude.html",
+      "source_commit": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+      "observed_local_main": "749b14d3c4578e4ace9ef9c5da1c204ffbfad4c7",
+      "git_blob_oid": "e46960b9cbf67061494da8f61af2447f26ad560d",
+      "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+      "size_bytes": 11576980,
+      "build": 345,
+      "block_id": "GIS-GPS-RECOVERY-A",
+      "release_authorized": false,
+      "scope": "CANDIDATE_PREPARATION_ONLY"
+    },
+    "temporary_site_removed": true,
+    "approvals": "fixture only",
+    "release_authorized": false,
+    "result": {
+      "local_result": "TECHNICAL_RELEASE_VERIFIED",
+      "build_http_https": [
+        [
+          337,
+          200,
+          200
+        ],
+        [
+          345,
+          200,
+          200
+        ]
+      ],
+      "verified_files": 6,
+      "backup_337_exact_mode_0600": true,
+      "active_build": 345,
+      "journal_pending": false,
+      "active": {
+        "source_commit": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+        "git_blob_oid": "e46960b9cbf67061494da8f61af2447f26ad560d",
+        "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+        "size_bytes": 11576980,
+        "build": 345,
+        "block_id": "GIS-GPS-RECOVERY-A"
+      },
+      "private_rescue_verified": true
+    }
+  },
+  "modules": {
+    "production-candidate/MANIFEST.json": "cdf2e44cf3d70b3a5f6e6e4f13e538afa930260c5b1015714ded1e86d1e83b58",
+    "production-candidate/SHA256.json": "044318e50fae7f0395ab3b394da0dc440ba6588065efbeb54a7a81fe6ef5f890",
+    "v2/LAYOUT.json": "2cf7e49242a8b221e9c7adb1683cdda885165026eb1b07d04acdfb2e8f0efe4d",
+    "artifact_publisher.py": "01903cf8bca84cc551f88d4a92b0cd12fdfa2bc58450aebd019bf85152a8e5f6",
+    "emergency_337.py": "6f7c23a38f73846b3cd35cdff89966619917eaa029f1a7ec4042945323d2ff82",
+    "verify_build344_evidence.py": "0c9648a6a546b7c2cdedc8fd52265c98d1a1534ab1c3a22cf35bacc17b96d622",
+    "verify_build345_evidence.py": "d3ed62deec673cb90f4e7c4f5593dc4cc34199077ba1bb20bc8de6a687a6a7cb",
+    "release_authority.py": "c84fe75eb10261a881d2c03c3f7498421f0c463981d8ecaa09268bbcc529d48e"
+  },
+  "test_inputs": {
+    "configuration": {
+      "digest": "f5c71eba2c697be5c53fefc6db6af5845ba9dc163bf4abc575f743b90ac48b86",
+      "paths": [
+        "production-candidate/MANIFEST.json",
+        "production-candidate/SHA256.json",
+        "v2/LAYOUT.json",
+        "artifact_publisher.py",
+        "emergency_337.py",
+        "verify_build344_evidence.py",
+        "verify_build345_evidence.py",
+        "release_authority.py",
+        "test_phase2_transition.py",
+        "test_production_candidate.py",
+        "test_release_authority.py",
+        "v2/check_layout.py"
+      ]
+    },
+    "authority": {
+      "digest": "6643cbbf5e6f63add7abdc312b8641662262fbf66018f2c04d689d9452826276",
+      "paths": [
+        "artifact_publisher.py",
+        "emergency_337.py",
+        "verify_build344_evidence.py",
+        "verify_build345_evidence.py",
+        "release_authority.py",
+        "test_build345_first_release.py"
+      ]
+    },
+    "direct": {
+      "digest": "b9b16f065c58b03e048ff646892376fd557e2276541db76904c2217a1f1f0b2e",
+      "paths": [
+        "artifact_publisher.py",
+        "emergency_337.py",
+        "verify_build344_evidence.py",
+        "verify_build345_evidence.py",
+        "release_authority.py",
+        "v2/qualify_main341.py",
+        "production-candidate/MANIFEST.json"
+      ]
+    }
+  },
+  "installation_authorized": false,
+  "release_authorized": false,
+  "live_changed": false,
+  "actions_used": false
+}

@@ -1,4 +1,4 @@
-"""Local integrated delta: actual 337/344 bytes, phase1 legal parity, new unit contract.
+"""Local integrated delta: actual 337/345 bytes, phase1 legal parity, new unit contract.
 No privileged operations, production endpoint calls, real approval, or systemd activation.
 """
 import hashlib
@@ -12,7 +12,7 @@ import threading
 import unittest
 
 import publication_model as m
-import verify_build344_evidence as first
+import verify_build345_evidence as first
 import static_runtime as static
 from static_service import BoundedStaticServer
 
@@ -40,10 +40,15 @@ class Phase2Transition(unittest.TestCase):
         pin = manifest["first_release"]
         self.assertEqual(m.Identity(**manifest["baseline"]), first.BASELINE)
         self.assertEqual(pin, dict(vars(first.FIRST), evidence_commit=first.EVIDENCE_COMMIT,
-                                   supersedes_build=343, authorization=False))
+                                   supersedes_build=344, authorization=False))
+        recovery = manifest["emergency_recovery"]
+        self.assertEqual(recovery, dict(identity=vars(first.EMERGENCY), original=vars(first.BASELINE),
+                                        applies_to=vars(first.FIRST), recipe="emergency_337.py",
+                                        private_mode="0600", ordinary_target=False, automatic_retry=False,
+                                        independent_new_approval_required=True, authorization=False))
         expected_files = set(manifest["code_files"]) | {
             "production-candidate/units/" + name for name in manifest["unit_files"]}
-        self.assertEqual(len(inventory["files"]), 25)
+        self.assertEqual(len(inventory["files"]), 27)
         self.assertEqual(set(inventory["files"]), expected_files)
         for name, digest in inventory["files"].items():
             self.assertEqual(sha((HERE / name).read_bytes()), digest, name)
@@ -125,6 +130,13 @@ class Phase2Transition(unittest.TestCase):
                         replace(candidate)
                         self.assertEqual(sha(get(static.RUNTIME_PATH)[1]), pin["sha256"])
                         self.assertEqual(get(notice_path)[1], expected_routes[notice_path])
+                        # Use the offline recovery image for artifact failure.
+                        # A separate return to the administrative phase 1
+                        # baseline must still reproduce its exact bytes.
+                        rescue = first.emergency.reconstruct(m.Snapshot(first.BASELINE, baseline))
+                        replace(rescue.content)
+                        self.assertEqual(sha(get(static.RUNTIME_PATH)[1]), first.EMERGENCY.sha256)
+                        self.assertEqual(get(notice_path)[1], expected_routes[notice_path])
                         replace(baseline)
                         self.assertEqual(sha(get(static.RUNTIME_PATH)[1]), manifest["baseline"]["sha256"])
                         self.assertEqual(get(notice_path)[1], expected_routes[notice_path])
@@ -142,6 +154,7 @@ class Phase2Transition(unittest.TestCase):
         print(json.dumps({"status":"PASS_SCOPED","baseline":first.BASELINE.build,"candidate":pin["build"],
               "manifest_files":len(inventory["files"]),"public_paths":len(expected),"get_head":12,
               "denied_paths":9,"post_denied":True,"atomic_switch_restore":True,
+              "rescue_sha256":first.EMERGENCY.sha256,"original_retained":True,
               "notice_persistent":True,"notice_symlink_denied":True,
               "scope":"Mac non-root loopback; actual Git bytes; no production authority or systemd activation"}))
 
