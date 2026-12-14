@@ -1,0 +1,36 @@
+{
+  "reason": "",
+  "scope": "macOS WebKit offscreen, shared nonpersistent profile, loopback, offline CSP",
+  "status": "PASS_SCOPED",
+  "tests": [
+    "offline first boot at default without sensors",
+    "one explicit fix, pan and waypoint save",
+    "reload restores point, no GPS or live quality",
+    "coordinates absent from standalone key",
+    "prepare synthetic prior online preference on candidate",
+    "recovery forgets only the launch point",
+    "offline recovery despite stored online preference, coherent badge and no CSP violation or GPS",
+    "candidate stays offline without overwriting the saved choice",
+    "no point resurrection or GPS restart after rollback",
+    "explicit subsequent GPS works",
+    "settings switch forgets anchor",
+    "default restored without loss of waypoint"
+  ],
+  "experimental": false,
+  "source": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+  "releaseAuthorized": false,
+  "inputMain": "eb6fc36a006e45c64e35339ae5fb5fdb046f4534",
+  "physicalDevice": false,
+  "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+  "sequence": [
+    "345",
+    "345",
+    "337E",
+    "345",
+    "345"
+  ],
+  "baselineSha256": "40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960",
+  "emergencySha256": "67a7f733c83b4641afba0f6d7b39e321df82b52e4c249ce209474f52d8ae9a6b",
+  "emergencySource": "3a2e866072057d498ca21e8138790c40ab681f44",
+  "recoveryAuthorized": false
+}

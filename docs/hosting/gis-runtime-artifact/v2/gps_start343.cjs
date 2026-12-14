@@ -29,7 +29,7 @@ exports.sensors=function sensors(){
 
 exports.run=async({tabs,result,read,spatial,go,leave,until,call,evaluate,wait,pass,stage,switchTo,candidate})=>{
   const build=candidate?.build||343;
-  const embedded=build===344;
+  const embedded=build===344||build===345;
   result.scope=build+' synthetic launch, GPS and local retention, virtual HTTPS';
   result.sha256=candidate?.sha||exports.sha;
   result.physicalDevice=false;

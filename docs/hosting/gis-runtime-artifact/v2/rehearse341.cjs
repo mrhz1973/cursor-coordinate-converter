@@ -11,7 +11,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const oldSha='40e2c85f9f287a2780a22fd2064c103173b9f005d903ed12c2b6c055f64a3960';
 let newSha='d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b';
 const name=route=>route==='/gis'?'coordinate_converter Claude.html':route.slice(1);
-let current,authorized,version,guarded=false,experiment=null,erasure=null,labRecovery=null;
+let current,authorized,version,guarded=false,experiment=null,erasure=null,labRecovery=null,reserveSha=null;
 // Candidate response header for a local recovery experiment only. Same CSP as
 // the offline lab in origin.py. No real proxy, production policy or HTML changes.
 const recoveryPolicy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
@@ -63,7 +63,7 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
   let body,type;
   if(request.method==='GET'&&local&&authorized.has(u.pathname)&&(doc||u.pathname!=='/gis')){
     const bytes=get(current,u.pathname);
-    const pin=doc?(version===337?oldSha:newSha):authorized.get(u.pathname);
+    const pin=doc?(version===337?(reserveSha||oldSha):newSha):authorized.get(u.pathname);
     assert.equal(hash(bytes),pin);
     if(doc)result.documents++;else result.assets++;
     if(doc&&version===337&&labRecovery){
@@ -79,7 +79,7 @@ exports.respond=async({p,call,fulfilled,result,live,baselineTab=false})=>{
     }else body=bytes.toString('base64');
     type=doc?'text/html; charset=utf-8':u.pathname.endsWith('.svg')?'image/svg+xml':
       u.pathname.endsWith('.png')?'image/png':'text/plain';
-  }else if((guarded||labRecovery)&&!local){
+  }else if((guarded||labRecovery||reserveSha)&&!local){
     result.escaped++;
     result.refused++;
     return call('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});
@@ -136,6 +136,14 @@ function spatial(mode){
     prefs:[stored.settings.forceOffline,stored.settings.opsecStrict,stored.settings.lang]};
 }
 exports.run=async({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,stage,tabs,scenario,trial342})=>{
+  const reserve=scenario==='--emergency-345'?require('./emergency337.cjs'):null;
+  if(reserve){
+    assert.equal(trial342.build,345);
+    result.emergencySource=reserve.source;
+    result.emergencySha256=reserve.sha;
+    result.experimental=false;
+    result.escaped=0;
+  }
   if(trial342)newSha=trial342.sha;
   const baseline=layout.preserve_live.baseline;
   assert.equal(baseline.build,337);assert.equal(baseline.sha256,oldSha);
@@ -188,8 +196,9 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
     const trial=trial342||(scenario==='--handover'?require('./handover341.cjs'):require('./writers341.cjs'));
     if(scenario==='--lock-lab')experiment=trial.patch;
     const prepared=scenario==='--gps-rollback-343';
-    const restoreTrial=scenario==='--lab-recovery-data'||scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
+    const restoreTrial=!!reserve||scenario==='--restore-345'||scenario==='--lab-recovery-data'||scenario==='--restore-344'||prepared||scenario==='--restore-343'||scenario==='--erasure-lab-343';
     const allowed=trial342?.build||((restoreTrial||scenario==='--gps-start-343')?343:trial342?342:341);
+    if(allowed===345)assert.ok(['--gps-start-345','--restore-345','--emergency-345'].includes(scenario)&&!erasure&&!experiment);
     if(allowed===344)assert.ok(['--gps-start-344','--restore-344','--recovery-net-344','--lab-recovery-data'].includes(scenario)&&!erasure&&!experiment);
     if(scenario==='--erasure-lab-343')erasure=require('./erasure_lab343.cjs');
     if(prepared)erasure=require('./check_reopen343.cjs').fixture(local);
@@ -222,9 +231,15 @@ exports.run=async({fallback,result,live,profile,files,layout,git,source,call,eva
         if(trial342)version=build;
         if(build===337){
           check(backup,oldSha);
-          replace(current,get(backup,'/gis'),oldSha);
+          if(reserve){
+            assert.ok(!labRecovery&&!guarded&&!erasure&&!experiment);
+            reserveSha=reserve.sha;
+            replace(current,reserve.bytes(git),reserveSha);
+            check(current,reserveSha);check(backup,oldSha);
+          }else replace(current,get(backup,'/gis'),oldSha);
         }else{
-          check(current,oldSha);
+          check(current,reserveSha||oldSha);
+          reserveSha=null;
           // Reapply only after restoring and checking the original snapshot.
           if(!restoreTrial||!fs.existsSync(backup)){
             for(const route of authorized.keys())put(backup,route,get(current,route));

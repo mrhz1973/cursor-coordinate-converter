@@ -7,11 +7,11 @@ Object.assign(exports,{source,sha,pin,sensors});
 
 exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pass,stage,switchTo,scenario,candidate})=>{
   const version=candidate?.build||343;
-  const exact344=version===344;
-  if(exact344)assert.equal(scenario,'--restore-344');
-  const prepared=exact344||scenario==='--gps-rollback-343';
+  const exactEmbedded=version===344||version===345;
+  if(exactEmbedded)assert.equal(scenario,'--restore-'+version);
+  const prepared=exactEmbedded||scenario==='--gps-rollback-343';
   const lab=scenario==='--gps-rollback-343'||scenario==='--erasure-lab-343';
-  const embedded=lab||exact344;
+  const embedded=lab||exactEmbedded;
   result.scope='337 -> '+version+' -> 337 -> '+version+', exact files, same virtual HTTPS URL, one temporary profile';
   if(lab){
     result.scope=prepared?'PREP_ONLY_GPS_ROLLBACK_343':'LAB_ONLY_ERASURE_VARIABLE_343';
@@ -32,6 +32,11 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
     await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
     const stubs={...result.baselineStubs};
     await go(build);
+    if(build===337&&version===345){
+      // Let the original network-enabled page finish its synthetic startup work.
+      await evaluate('document.fonts.ready.then(()=>true)');
+      await new Promise(resolve=>setTimeout(resolve,1250));
+    }
     if(build===version){
       await until('gisProfile.writable()&&!!document.querySelector("#miniMap .tile-marker")');
       await check('state.forceOffline&&!internetApiFetchAllowed()&&!tileFetchAllowed("osm")&&!isEffectivelyOnline()');
@@ -187,7 +192,7 @@ exports.run=async({tabs,result,read,spatial,go,leave,call,until,evaluate,wait,pa
   if(embedded){
     assert.equal(result.anchorAfter337FullReset,false);
     assert.equal(result.anchorAfter337HistoryClear,false);
-    if(exact344)result.erasure='PASS_SCOPED';else result.erasureLab='PASS_SCOPED';
+    if(exactEmbedded)result.erasure='PASS_SCOPED';else result.erasureLab='PASS_SCOPED';
   }
   assert.equal(result.documents,prepared?11+result.extraDocuments:lab?11:10);
   result.dataRoundTrip='PASS_SCOPED';

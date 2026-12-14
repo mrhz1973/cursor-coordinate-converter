@@ -9,12 +9,14 @@ const cp = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {once} = require('node:events');
 const {setTimeout: delay} = require('node:timers/promises');
-const field344=process.argv[2]==='--field-344'?require('./release344.cjs'):null;
-const field=field344||process.argv[2]==='--field' ? require('./field341.cjs') : null;
+const fieldBuild=['--field-345','--compact-345'].includes(process.argv[2])?require('./release345.cjs'):
+  process.argv[2]==='--field-344'?require('./release344.cjs'):null;
+const field=fieldBuild||process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
 const recovery344=scenario==='--recovery-net-344'||scenario==='--lab-recovery-data';
-const trial342=recovery344?require('./recovery_network344.cjs'):
+const trial342=(recovery344||scenario==='--emergency-345')?require('./recovery_network344.cjs'):
+  ['--gps-start-345','--restore-345'].includes(scenario)?require('./release345.cjs'):
   ['--gps-start-344','--restore-344'].includes(scenario)?require('./release344.cjs'):
   ['--restore-343','--erasure-lab-343','--gps-rollback-343'].includes(scenario)?require('./restore343.cjs'):
   scenario==='--gps-start-343'?require('./gps_start343.cjs'):
@@ -25,12 +27,12 @@ const tabs=new Map();
 const single=(handover||fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
 const tailnet=process.argv[2]==='--tailnet';
 const zone = 'tailc01234.ts.net';
-const host = field344?'gis-field.invalid':single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
-if(!tailnet&&!single&&!field344)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
-const test = 'https://'+host+(field344?'':':9443');
+const host = fieldBuild?'gis-field.invalid':single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
+if(!tailnet&&!single&&!fieldBuild)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
+const test = 'https://'+host+(fieldBuild?'':':9443');
 const live = handover?'https://tmar-handover.invalid':'https://ionos-n8n-new.'+zone;
 const sibling = 'https://qa-synthetic.'+zone;
-const selected=field344||trial342;
+const selected=fieldBuild||trial342;
 const source = selected?selected.source:'834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
 const result = {scope:'virtual HTTPS, all responses intercepted, no DNS or TLS proof',
   platform:process.platform,source,start:new Date(),tests:[],documents:0,assets:0,
@@ -104,12 +106,22 @@ function handle(event){
   }
   if(!session||(m.sessionId!==session&&!(handover&&tabs.has(m.sessionId))))return;
   const p=m.params;
-  if(m.method==='Fetch.requestPaused')route(p,m.sessionId).catch(()=>result.errors++);
+  const failure=reason=>{
+    result.errors++;
+    const counts=result.errorKinds??={};
+    counts[reason]=(counts[reason]||0)+1;
+  };
+  if(scenario==='--restore-345'&&m.method==='Network.loadingFailed'&&p.canceled)
+    result.cancelledLoads=(result.cancelledLoads||0)+1;
+  if(m.method==='Fetch.requestPaused')route(p,m.sessionId).catch(err=>{
+    const code=String(err.message).match(/^Fetch\.\w+ -?\d+$/);
+    failure((code?code[0]:'route')+' '+p.resourceType);
+  });
   if(m.method==='Network.responseReceived' && /^https?:/.test(p.response.url) &&
-      (!fulfilled.has(p.requestId)||p.response.status!==200))result.errors++;
+      (!fulfilled.has(p.requestId)||p.response.status!==200))failure(!fulfilled.has(p.requestId)?'untracked-response':'status');
   if((fallback||recovery344)&&m.method==='Log.entryAdded'&&single.denial(p.entry,result))return;
   if(m.method==='Runtime.exceptionThrown'||(m.method==='Runtime.consoleAPICalled'&&p.type==='error')
-      ||(m.method==='Log.entryAdded'&&p.entry.level==='error'))result.errors++;
+      ||(m.method==='Log.entryAdded'&&p.entry.level==='error'))failure(m.method);
 }
 async function evaluate(expression){
   const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -221,11 +233,11 @@ async function page(origin,write){
   const isTest=origin===test;
   const name=isTest?'TEST':'control';
   step=name+(write?' first open':' restore')+' / LocalStorage, IndexedDB, Cache Storage';
-  active=origin+'/gis?v='+(field344?'344-field-':'341-name-')+result.documents;
+  active=origin+'/gis?v='+(fieldBuild?fieldBuild.build+'-field-':'341-name-')+result.documents;
   const nav=await call('Page.navigate',{url:active});
   if(nav.errorText)throw Error('fixture navigation');
   const ready='location.href==='+JSON.stringify(active)+' && document.readyState==="complete"'+
-    (isTest?' && typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+(field344?344:341)+' && !document.body.classList.contains("gis-boot")':'');
+    (isTest?' && typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+(fieldBuild?.build||341)+' && !document.body.classList.contains("gis-boot")':'');
   for(let i=0;i<100 && !(await evaluate(ready));i++)await delay(130);
   assert.ok(await evaluate(ready),'page not ready');
   assert.ok(await evaluate('location.origin==='+JSON.stringify(origin)+' && isSecureContext && !violations'));
@@ -235,8 +247,9 @@ async function page(origin,write){
       ' && !isPrivateEoxHostAllowed() && getNavProxyHost()===location.hostname'+
       ' && dflightHelperBaseUrl()==="https://"+location.hostname+":8010"'));
   }
-  if(field344){
-    assert.ok(await evaluate('APP_BUILD_ID==="GIS-GPS-ROLLBACK-A"&&gisProfile.writable()&&!!navigator.locks'));
+  if(fieldBuild){
+    const expected=fieldBuild.build===345?'GIS-GPS-RECOVERY-A':'GIS-GPS-ROLLBACK-A';
+    assert.ok(await evaluate('APP_BUILD_ID==='+JSON.stringify(expected)+'&&gisProfile.writable()&&!!navigator.locks'));
     if(result.documents===1){
       assert.ok(await evaluate('!loadStore()?.gpsReopen'));
     }else{
@@ -322,9 +335,14 @@ async function finish(){
     if(single){
       await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,
         scenario,trial342,tabs:handover?tabControl():null,stage:s=>{step=s}});
+    }else if(scenario==='--compact-345'){
+      Object.assign(result,{sha256:fieldBuild.sha,releaseAuthorized:false,physicalDevice:false,
+        scope:'Compact controls on 345, synthetic Edge viewports, isolated local GPS fixture'});
+      await require('./compact345.cjs').run({open:()=>page(test,true),call,evaluate,delay,result,stage:s=>{step=s}});
+      assert.equal(result.documents,1);
     }else if(field){
-      result.scope='Build'+(field344?344:341)+' synthetic recorder, tab visibility and offline area, virtual HTTPS';
-      if(field344)Object.assign(result,{sha256:field344.sha,releaseAuthorized:false,webLocks:true});
+      result.scope='Build'+(fieldBuild?.build||341)+' synthetic recorder, tab visibility and offline area, virtual HTTPS';
+      if(fieldBuild)Object.assign(result,{sha256:fieldBuild.sha,releaseAuthorized:false,webLocks:true});
       await field.run({open:()=>page(test,true),call,appTab,evaluate,delay,
         result,stage:s=>{step=s}});
       assert.equal(result.documents,3);

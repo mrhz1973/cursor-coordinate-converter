@@ -1,0 +1,42 @@
+{
+  "assets": 33,
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "carto": 0,
+    "favicon": 0,
+    "font": 0,
+    "meteo": 0
+  },
+  "browser": "Edg/159.0.4402.55",
+  "documents": 19,
+  "end": "2026-12-14T00:35:45.538Z",
+  "errors": 0,
+  "physicalDevice": false,
+  "platform": "darwin",
+  "profileRemoved": true,
+  "refused": 0,
+  "releaseAuthorized": false,
+  "scope": "345 synthetic launch, GPS and local retention, virtual HTTPS",
+  "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+  "source": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+  "start": "2026-12-14T00:35:16.653Z",
+  "status": "PASS_SCOPED",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "First mobile start without a fix, GPS, recording or network",
+    "Mobile GPS button stores only one anchor, no history or session export",
+    "Cold browser restart ignores pan, restores saved zoom, preserves vectors and offline PNGs",
+    "Denied, malformed, older and future positions cannot replace a valid anchor",
+    "Permalink wins for this launch only, conversion and clear do not change anchor",
+    "Conversion GPS and accepted routing GPS update the same anchor",
+    "Settings opt-out removes the fix and survives a mobile restart",
+    "History clearing and retention off forget the point without deleting spatial data",
+    "Damaged, mistyped, future and out-of-range stored values fall back safely",
+    "Write error is visible, map stays usable, old point survives",
+    "Second tab blocked, returning to first tab preserves pan and never requests GPS",
+    "Recorder keeps latest accurate fix between samples, ignores paused callbacks",
+    "Desktop reopen, re-import exported track and polygon, save and reopen again",
+    "Suspended writer cannot change the anchor",
+    "Full local wipe in disposable profile removes anchor and resets default center"
+  ]
+}

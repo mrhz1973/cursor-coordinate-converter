@@ -1,6 +1,6 @@
 'use strict';
 // Injected by the disposable iOS WebKit host only. No embedded or modified HTML.
-function scenario({sensors,draft,area,saveArea}){
+function scenario({sensors,draft,area,saveArea},build=344,block='GIS-GPS-ROLLBACK-A'){
   window.violations=0;
   for(const event of ['securitypolicyviolation','error','unhandledrejection'])
     window.addEventListener(event,()=>window.violations++);
@@ -57,7 +57,7 @@ function scenario({sensors,draft,area,saveArea}){
       await until(()=>!document.hidden&&document.readyState==='complete'&&typeof APP_BUILD_NUM!=='undefined'&&
         !document.body.classList.contains('gis-boot')&&typeof gisProfile!=='undefined'&&gisProfile.writable()&&
         node('gpsArchiveImport')?.disabled===false,'interactive owner');
-      check(isSecureContext&&APP_BUILD_NUM===344&&APP_BUILD_ID==='GIS-GPS-ROLLBACK-A','context or identity');
+      check(isSecureContext&&APP_BUILD_NUM===build&&APP_BUILD_ID===block,'context or identity');
       offline();
       const info={width:innerWidth,height:innerHeight,locks:!!navigator.locks};
       if(step!=='return')check(!q.started&&!q.live,'no automatic GPS');
@@ -135,6 +135,7 @@ function scenario({sensors,draft,area,saveArea}){
   };
 }
 
+module.exports=scenario;
 if(require.main===module){
   const field=require('./field341.cjs');
   const f={sensors:field.sensors,...field.fixtures};

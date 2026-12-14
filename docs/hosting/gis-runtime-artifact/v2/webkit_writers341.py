@@ -25,7 +25,7 @@ WRITER = "fdf93c76bbeaf5985129b2d7b700e3cc34a910e4"
 PIN = "1b32bba39dad5ab5a1b25bda4076c0a14c845d417edaca6dbc71128f065f2be9"
 
 
-def trial(writer, gps_start=False, rollback=False, exact=False, lab=False):
+def trial(writer, gps_start=False, rollback=False, exact=False, lab=False, compact=False, emergency=False):
     sequence = []
     if rollback:
         m.require(writer and gps_start, "preview requires 343")
@@ -44,14 +44,27 @@ def trial(writer, gps_start=False, rollback=False, exact=False, lab=False):
                                   stdout=subprocess.PIPE, timeout=30, check=True).stdout
         m.require(m.sha(recovery) == "8095d00abb73624610028bf5206b4862b73f17434d3770c5e81582b9dd4407ce",
                   "LAB response drift")
-    recovered = "LAB" if lab else "337"
+    recovered = "337E" if emergency else ("LAB" if lab else "337")
+    current = "345" if compact else "344"
 
     def cached(ref, filename):
         return prep.git(REPO, "--no-lazy-fetch", "show", ref + ":" + filename)
 
+    if emergency:
+        m.require(compact and not lab, "emergency mode")
+        emergency_identity = m.Identity("3a2e866072057d498ca21e8138790c40ab681f44", "9ba1ebdebe7acbee0062547c72b2ad00ee711e2b",
+                                        "67a7f733c83b4641afba0f6d7b39e321df82b52e4c249ce209474f52d8ae9a6b",
+                                        11558891, 337, "GIS-EMERGENCY-337E")
+        recovery = cached(emergency_identity.source_commit, m.RUNTIME)
+        m.Snapshot(emergency_identity, recovery).validate()
+        m.require(prep.line(REPO,"rev-parse",emergency_identity.source_commit + ":" + m.RUNTIME)
+                  == emergency_identity.git_blob_oid, "emergency blob")
     if exact:
-        from test_gps_start344 import CASE
-        m.require(writer and gps_start and rollback, "344 mode")
+        if compact:
+            from test_recovery345 import CASE
+        else:
+            from test_gps_start344 import CASE
+        m.require(writer and gps_start and rollback, "exact mode")
         source = CASE.identity.source_commit
         html = cached(source, m.RUNTIME)
         m.Snapshot(CASE.identity, html).validate()
@@ -100,9 +113,9 @@ def trial(writer, gps_start=False, rollback=False, exact=False, lab=False):
             if route not in routes:
                 raise FileNotFoundError("outside trial")
             if rollback and route == static.RUNTIME_PATH:
-                sequence.append(recovered if len(sequence) == 2 else ("344" if exact else "preview"))
+                sequence.append(recovered if len(sequence) == 2 else (current if exact else "preview"))
                 if sequence[-1] == recovered:
-                    return (recovery if lab else baseline), "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
+                    return (recovery if lab or emergency else baseline), "text/html; charset=utf-8", "Thu, 01 Jan 1970 00:00:00 GMT"
             return (*routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
 
     with running(TestOnlyServer(Memory(), None)) as srv:
@@ -120,8 +133,11 @@ def trial(writer, gps_start=False, rollback=False, exact=False, lab=False):
                        sequence=sequence, baselineSha256=m.sha(baseline))
         if lab:
             receipt.update(labResponse=m.sha(recovery), recoveryAuthorized=False)
+        if emergency:
+            receipt.update(emergencySha256=m.sha(recovery), emergencySource=emergency_identity.source_commit,
+                           recoveryAuthorized=False)
         if result.returncode == 0:
-            m.require(sequence == ["344", "344", recovered, "344", "344"], "wrong 344 order")
+            m.require(sequence == [current, current, recovered, current, current], "wrong order")
     elif rollback:
         receipt.update(experimental=True, physicalDevice=False, inputSha256=m.sha(original),
                        patchSha256=m.sha(delta), previewSha256=m.sha(html),
@@ -138,7 +154,9 @@ if __name__ == "__main__":
     m.require(sys.platform == "darwin" and os.geteuid() != 0, "ordinary Mac account")
     mode = sys.argv[1:]
     lab = mode == ["--lab-recovery-data"]
-    exact = lab or mode == ["--restore-344"]
+    emergency = mode == ["--emergency-345"]
+    compact = emergency or mode == ["--restore-345"]
+    exact = compact or lab or mode == ["--restore-344"]
     rollback = exact or mode == ["--gps-rollback-343"]
     m.require(rollback or mode in ([], ["--profile-342"], ["--visible-342"], ["--gps-start-343"]), "unknown mode")
-    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback, exact, lab))
+    sys.exit(trial(bool(mode), rollback or mode == ["--gps-start-343"], rollback, exact, lab, compact, emergency))

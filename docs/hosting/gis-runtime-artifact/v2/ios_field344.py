@@ -1,4 +1,4 @@
-"""Disposable simulator-only QA for the exact 344. No access to paired devices.
+"""Disposable simulator-only QA for exact 344 / 345 sources. No access to paired devices.
 
 Run via python3 -E -s -S -B ios_field344.py phone (or tablet) on an ordinary
 Mac with the selected iOS runtime already installed. Only the newly created
@@ -18,6 +18,7 @@ import tempfile
 import time
 
 from test_gps_start344 import CASE
+from test_recovery345 import CASE as RECOVERY
 from test341_lab import TestOnlyServer, running
 from origin import PINS, model as m, static
 from prepare_v2_local import REPO
@@ -43,13 +44,21 @@ def devices():
 
 
 class Memory:
-    def __init__(self):
-        i = CASE.identity
+    def __init__(self, case):
+        i = case.identity
         def load(name):
             return prep.git(REPO, "--no-lazy-fetch", "show", i.source_commit + ":" + name)
         html = load(m.RUNTIME)
         m.Snapshot(i, html).validate()
-        m.require(prep.line(REPO, "rev-parse", "HEAD:" + m.RUNTIME) == i.git_blob_oid, "344 HEAD drift")
+        actual = prep.line(REPO, "rev-parse", "HEAD:" + m.RUNTIME)
+        if case is RECOVERY and actual == case.base_blob:
+            m.require(prep.line(REPO, "rev-parse", "HEAD") == case.base and
+                      prep.line(REPO, "rev-parse", "origin/" + case.branch.removeprefix("refs/heads/")) == i.source_commit
+                      and prep.line(REPO, "rev-parse", i.source_commit + "^") == case.base,
+                      "candidate ancestry drift")
+        else:
+            m.require(actual == i.git_blob_oid, "field source drift")
+        m.require(prep.line(REPO, "rev-parse", i.source_commit + ":" + m.RUNTIME) == i.git_blob_oid, "blob drift")
         self.routes = {static.RUNTIME_PATH: (html, "text/html; charset=utf-8")}
         for route, digest in PINS.items():
             data = load(route[1:])
@@ -65,7 +74,7 @@ class Memory:
         return (*self.routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
 
 
-def make_app(root, authority, mode):
+def make_app(root, authority, mode, device):
     app = root / "Field.app"
     app.mkdir()
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path")
@@ -79,9 +88,13 @@ def make_app(root, authority, mode):
                 UIApplicationSceneManifest={"UIApplicationSupportsMultipleScenes": False},
                 GISLoopback="http://" + authority + "/gis")
     (app / "Info.plist").write_bytes(plistlib.dumps(spec))
-    driver = {"field": "ios_field344.cjs", "interrupted-pause": "ios_pause344.cjs",
-              "lab-hud": "ios_hud_lab344.cjs"}[mode]
-    js = run("node", str(HERE / driver))
+    if mode in ("field-345", "recovery-345"):
+        js = run("node", str(HERE / "ios_recovery345.cjs"), "field" if mode == "field-345" else device)
+        m.require("345,'GIS-GPS-RECOVERY-A'" in js and "MutationObserver" not in js, "345 test scope")
+    else:
+        driver = {"field": "ios_field344.cjs", "interrupted-pause": "ios_pause344.cjs",
+                  "lab-hud": "ios_hud_lab344.cjs"}[mode]
+        js = run("node", str(HERE / driver))
     m.require("window.iosFieldCheck" in js, "missing test instrumentation")
     (app / "checks.js").write_text(js, encoding="utf8")
     return app
@@ -147,7 +160,7 @@ def exercise(uid, app, receipt):
         m.require(current["rec"]["id"] == back["rec"]["id"] and current["info"]["locks"], "journal or Web Locks")
     obs = receipt["observations"]
     phases = ("return", "partial", "complete")
-    if receipt.get("scenario") in ("interrupted-pause", "lab-hud"):
+    if receipt.get("scenario") in ("interrupted-pause", "lab-hud", "recovery-345"):
         # First return is intentionally uncommitted. Only accept a real, observed abort.
         m.require(obs["return"]["interruption"]["aborted"] == 1 and obs["return"]["recorder"] == "recording",
                   "missing interrupted write")
@@ -155,10 +168,11 @@ def exercise(uid, app, receipt):
             m.require(obs[key]["access"]["command"] == command, "missing control measurement")
         receipt["unreachable"] = [obs[k]["access"]["command"] for k in ("return", "partial")
                                   if not obs[k]["access"]["reachable"]]
-        if receipt["scenario"] == "lab-hud":
+        if receipt["scenario"] == "lab-hud" or (receipt["scenario"] == "recovery-345"
+                                                  and receipt["device"] == DEVICES["phone"]):
             m.require(obs["complete"].get("retryCheck") == {"aborted": 1, "retried": True, "stopped": True}
                       and obs["partial"].get("confirmation") == {"cancelKeptDraft": True,
-                           "approvedPaused": True, "prompts": 2}, "missing lab retry or confirmation")
+                           "approvedPaused": True, "prompts": 2}, "missing retry or confirmation")
         phases = ("partial", "complete")
     mismatch = [k for k in phases if obs[k]["recorder"] != "paused"]
     receipt.update(background="watch stopped", journalPauseMismatch=mismatch, launches=len(processes),
@@ -172,20 +186,21 @@ def main(key, mode="field"):
                    if r["identifier"] == RUNTIME and r["isAvailable"])
     device = "com.apple.CoreSimulator.SimDeviceType." + DEVICES[key]
     m.require(device in [d["identifier"] for d in runtime["supportedDeviceTypes"]], "unsupported type")
+    case = RECOVERY if mode in ("field-345", "recovery-345") else CASE
     receipt = dict(scope="iOS Simulator, temporary WKWebView, no physical phone or tablet",
                    platform=runtime["version"], osBuild=runtime["buildversion"], device=DEVICES[key],
-                   inputMain=prep.line(REPO, "rev-parse", "HEAD"), source=CASE.identity.source_commit,
-                   sha256=CASE.identity.sha256, build=344, installAuthorized=False, releaseAuthorized=False,
+                   inputMain=prep.line(REPO, "rev-parse", "HEAD"), source=case.identity.source_commit,
+                   sha256=case.identity.sha256, build=case.identity.build, installAuthorized=False, releaseAuthorized=False,
                    physicalDevice=False, status="INCOMPLETE", observations={}, stage="prepare")
-    memory = Memory()
-    name = "GIS-344-temporary-" + secrets.token_hex(9)
+    memory = Memory(case)
+    name = f"GIS-{case.identity.build}-temporary-" + secrets.token_hex(9)
     with tempfile.TemporaryDirectory(prefix="field344-") as temp, running(TestOnlyServer(memory, None)) as server:
         if mode != "field":
             receipt["scenario"] = mode
         if mode == "lab-hud":
             receipt["scope"] = "LAB only, temporary DOM change on the simulator, not a 344 result"
             receipt["labOnly"] = True
-        app = make_app(Path(temp), server.authority, mode)
+        app = make_app(Path(temp), server.authority, mode, key)
         before = devices()
         uid = sim("create", name, device, RUNTIME, timeout=80)
         m.require(re.fullmatch("[0-9A-Fa-f-]{36}", uid) and uid not in before, "new simulator required")
@@ -214,9 +229,10 @@ def main(key, mode="field"):
 
 
 if __name__ == "__main__":
-    modes = {"--interrupt-pause": "interrupted-pause", "--lab-hud": "lab-hud"}
+    modes = {"--interrupt-pause": "interrupted-pause", "--lab-hud": "lab-hud",
+             "--field-345": "field-345", "--recovery-345": "recovery-345"}
     m.require(len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] in modes),
-              "phone or tablet and optional --interrupt-pause or --lab-hud required")
+              "phone or tablet with a supported scenario required")
     mode = modes[sys.argv[2]] if len(sys.argv) == 3 else "field"
     m.require(mode != "lab-hud" or sys.argv[1] == "phone", "phone-only layout experiment")
     sys.exit(main(sys.argv[1], mode))

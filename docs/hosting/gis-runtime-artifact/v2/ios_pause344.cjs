@@ -1,7 +1,7 @@
 'use strict';
 // Supplement to the temporary iOS field host. Only the synthetic profile is used.
 // Interrupt the first journal pause, then inspect the real, rendered controls.
-function interruption({draft,area}){
+function interruption({draft,area},build=344,block='GIS-GPS-ROLLBACK-A'){
   const baseline=window.iosFieldCheck;
   const q=window.fieldSignals;
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -86,7 +86,7 @@ function interruption({draft,area}){
       await until(()=>!document.hidden&&document.readyState==='complete'&&typeof APP_BUILD_NUM!=='undefined'&&
         !document.body.classList.contains('gis-boot')&&typeof gisProfile!=='undefined'&&gisProfile.writable()&&
         el('gpsArchiveImport')?.disabled===false,'ready');
-      check(isSecureContext&&APP_BUILD_NUM===344&&APP_BUILD_ID==='GIS-GPS-ROLLBACK-A','context');
+      check(isSecureContext&&APP_BUILD_NUM===build&&APP_BUILD_ID===block,'context');
       const info={width:innerWidth,height:innerHeight,locks:!!navigator.locks};
       const callCount=step==='return'?1:0;
       const verify=async(status)=>{
@@ -161,6 +161,7 @@ function interruption({draft,area}){
     }
   };
 }
+module.exports=interruption;
 if(require.main===module){
   const {execFileSync}=require('node:child_process');
   const input=execFileSync(process.execPath,[require.resolve('./ios_field344.cjs')],{encoding:'utf8'});

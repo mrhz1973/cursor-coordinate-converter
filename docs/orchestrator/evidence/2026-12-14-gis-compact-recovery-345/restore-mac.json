@@ -1,0 +1,62 @@
+{
+  "anchorAfter337FullReset": false,
+  "anchorAfter337HistoryClear": false,
+  "anchorAt337Boot": false,
+  "assets": 20,
+  "baseline": "02b5a7b80305057300b66047eaa940a59127281e",
+  "baselineStubs": {
+    "carto": 72,
+    "favicon": 2,
+    "font": 6,
+    "meteo": 12
+  },
+  "browser": "Edg/159.0.4402.55",
+  "dataRoundTrip": "PASS_SCOPED",
+  "documents": 20,
+  "end": "2026-12-14T00:42:25.610Z",
+  "erasure": "PASS_SCOPED",
+  "errors": 0,
+  "extraDocuments": 9,
+  "finalBuild": 345,
+  "finding": "337 implicit requests intercepted by local fixtures",
+  "forgotOnRollbackWithoutReset": true,
+  "holds": [
+    "337 implicit requests intercepted by local fixtures"
+  ],
+  "localTiming": {
+    "elapsedMs": 18,
+    "equal": true,
+    "latest": 11,
+    "maxMs": 2,
+    "samples": 12
+  },
+  "physicalDevice": false,
+  "platform": "darwin",
+  "profileRemoved": true,
+  "refused": 0,
+  "releaseAuthorized": false,
+  "scope": "337 -> 345 -> 337 -> 345, exact files, same virtual HTTPS URL, one temporary profile",
+  "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+  "source": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+  "start": "2026-12-14T00:41:42.030Z",
+  "status": "FINDING",
+  "tests": [
+    "both exact HTML files, five byte-identical static resources",
+    "337 creates spatial objects and two offline tiles",
+    "345 cold start reads 337 data offline while preserving saved preference",
+    "Stored point works across a normal save and restart, separate key has no coordinates",
+    "345 adds a waypoint and pauses a two-sample recording",
+    "Restored 337 reads both waypoints, track, polygon, paused journal, preferences and map bytes",
+    "Measure how a 337 save and history clear treat the unknown GPS key",
+    "Reapplied 345 reads the same data without restarting GPS or network",
+    "345 history clear removes the point, GIS data remain after another cold start",
+    "An ordinary rollback without clearing history forgets only the launch point",
+    "Quota failure leaves the saved snapshot untouched, failed deletion cannot be replayed on a later save",
+    "No legacy resurrection, no disabled or malformed point, no GPS on startup",
+    "GPS saves do not commit unsaved edits or replace a malformed store",
+    "Measure 12 updates on a padded 1 MiB document, preserve unrelated fields and reject older fixes",
+    "A suspended profile cannot persist a location",
+    "Planned rollback with GPS memory disabled in 345 keeps the point absent and vectors intact",
+    "Measure a full 337 reset after an unplanned rollback, in this disposable profile only"
+  ]
+}

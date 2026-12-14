@@ -3,9 +3,12 @@
 // --lab-recovery-data tests an in-memory LAB document without these headers.
 const assert=require('node:assert/strict');
 const {fixtures:{saveArea,area,draft}}=require('./field341.cjs');
-const candidate=require('./release344.cjs');
+const emergency=process.argv[2]==='--emergency-345';
+const candidate=emergency?require('./release345.cjs'):require('./release344.cjs');
+const version=candidate.build;
+const originMode='new-'+version;
 const mode=process.argv[3];
-assert.ok(process.argv.length===4&&['new-337','new-344','offline','online','strict'].includes(mode));
+assert.ok(process.argv.length===4&&['new-337',originMode,'offline','online','strict'].includes(mode));
 Object.assign(exports,candidate);
 
 function snapshot(){
@@ -32,10 +35,12 @@ async function click(selector,read,call){
 
 exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabRecovery,stage,pass,read,spatial,wait,
                    evaluate,until,call,result})=>{
-  const lab=scenario==='--lab-recovery-data';
+  const lab=scenario==='--lab-recovery-data'||emergency;
+  const restored=emergency?'337E':'LAB';
   assert.ok(lab||scenario==='--recovery-net-344');
   assert.equal(result.source,candidate.source);
-  result.scope=lab?'LAB_ONLY data recovery, exact 344 and experimental in-memory document, virtual HTTPS':
+  if(emergency)assert.equal(scenario,'--emergency-345');
+  result.scope=emergency?'Exact 345 and exact 337E, same URL, intercepted local responses only':lab?'LAB_ONLY data recovery, exact 344 and experimental in-memory document, virtual HTTPS':
     'Exact 344 and 337, synthetic settings, offline recovery headers only, virtual HTTPS';
   result.mode=mode;result.sha256=candidate.sha;result.physicalDevice=false;
   const settle=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -43,9 +48,9 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
     await leave();await tabs.restart();
     if(lab)await call('Emulation.setDeviceMetricsOverride',{width:1360,height:900,mobile:false,deviceScaleFactor:1});
   };
-  const load344=async()=>{
-    tabs.mark(344);
-    await go(344);
+  const loadCandidate=async()=>{
+    tabs.mark(version);
+    await go(version);
     await until('gisProfile.writable()&&!!document.querySelector("#miniMap .tile-marker")');
     assert.equal(await evaluate('state.forceOffline&&!isEffectivelyOnline()&&!fieldSignals.once&&!violations'),true);
   };
@@ -63,11 +68,11 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
     return v;
   };
   let before,map,rec;
-  stage('exact candidate and backup');switchTo(344);
+  stage('exact candidate and backup');switchTo(version);
   if(mode!=='new-337'){
     stage('seed disposable '+mode+' profile');
-    await load344();
-    if(mode!=='new-344'){
+    await loadCandidate();
+    if(mode!==originMode){
       // Only synthesize prior choices. The next process must read them unaided.
       await read(function(prefs){
         state._savedForceOffline=prefs.offline;
@@ -78,11 +83,11 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
     before=await read(spatial,'seed');
     await read(saveArea);await read(area,0);map=await read(area,1);
     assert.equal(map.status,'complete');assert.equal(map.hashes.length,2);
-    assert.equal(before.prefs[0],mode==='offline'||mode==='new-344');
-    if(mode!=='new-344')assert.equal(before.prefs[1],mode==='strict');
+    assert.equal(before.prefs[0],mode==='offline'||mode===originMode);
+    if(mode!==originMode)assert.equal(before.prefs[1],mode==='strict');
     await stop();
-    stage('normal cold 344 start and save before rollback');
-    await load344();
+    stage(`normal cold ${version} start and save before rollback`);
+    await loadCandidate();
     assert.deepEqual(await read(spatial),before);
     assert.deepEqual(await read(area),map);
     const changed=await read(spatial,'add');
@@ -90,7 +95,7 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
     assert.deepEqual(before.counts,[1,1]);assert.equal(before.stored.length,2);
     result.prior=before.prefs.slice(0,2);
     if(lab){
-      stage('synthetic GPS session on exact 344');
+      stage(`synthetic GPS session on exact ${version}`);
       await evaluate('document.getElementById("btnGpsRecorder").click()');
       await until('document.getElementById("gpsRecorderDialog").open&&!document.getElementById("gpsStart").disabled');
       stage('recorder start');
@@ -108,23 +113,25 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
       rec=await read(draft);
       assert.deepEqual(rec.points,[1700000000000,1700000090000]);
       assert.equal(await evaluate('!fieldSignals.live&&loadStore().gpsReopen?.lon===-1.26'),true);
-      pass('paused two-sample journal and reopening point present on 344');
+      pass(`paused two-sample journal and reopening point present on ${version}`);
     }
-    clean();pass('344 offline at cold start and preference preserved on ordinary save');
+    clean();pass(`${version} offline at cold start and preference preserved on ordinary save`);
     await stop();
   }
   if(lab){
-    stage('LAB response, no offline header or external stub');
-    switchTo(337);tabs.mark(337);enableLabRecovery();
+    stage(`${restored} response, no offline header or external stub`);
+    switchTo(337);tabs.mark(337);if(!emergency)enableLabRecovery();
     await go(337);
     await settle(1100);
     const state=result.atBoot=await read(snapshot);
-    assert.equal(await evaluate('APP_BUILD_NUM==="LAB"&&APP_BUILD_ID==="GIS-LAB-RECOVERY-ONLY"&&'+
+    const label=emergency?'APP_BUILD_NUM===337&&APP_BUILD_ID==="GIS-EMERGENCY-337E"&&':
+      'APP_BUILD_NUM==="LAB"&&APP_BUILD_ID==="GIS-LAB-RECOVERY-ONLY"&&';
+    assert.equal(await evaluate(label+
       'state.forceOffline&&!internetApiFetchAllowed()&&!tileFetchAllowed("osm")'),true);
     assert.ok(state.browserOnline&&state.checked&&state.badgeForced&&!state.online&&!state.badgeOnline);
     assert.equal(state.sensorCalls+state.violations+result.escaped,0);
     clean();
-    pass('LAB cold start offline, indicator aligned, no provider calls, automatic GPS or CSP denials');
+    pass(`${restored} cold start offline, indicator aligned, no provider calls, automatic GPS or CSP denials`);
     if(before){
       const intact=async()=>{
         assert.deepEqual(await read(spatial),before);assert.deepEqual(await read(area),map);
@@ -133,18 +140,18 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
         assert.equal(await evaluate('!fieldSignals.started&&!fieldSignals.once&&!violations&&!isEffectivelyOnline()'),true);
         clean();
       };
-      stage('LAB data and GPS erasure');
+      stage(`${restored} data and GPS erasure`);
       assert.equal(state.stored,before.prefs[0]);assert.equal(state.strict,before.prefs[1]);
       await intact();
-      pass('LAB retains vectors, settings, two offline PNGs and paused journal, forgets only the launch point');
-      stage('return from LAB to exact 344');
-      await stop();switchTo(344);await load344();
+      pass(`${restored} retains vectors, settings, two offline PNGs and paused journal, forgets only the launch point`);
+      stage(`return from ${restored} to exact ${version}`);
+      await stop();switchTo(version);await loadCandidate();
       await intact();
-      pass('exact 344 after LAB, no point resurrection, no data change, no implicit provider or sensor call');
+      pass(`exact ${version} after ${restored}, no point resurrection, no data change, no implicit provider or sensor call`);
     }
     assert.equal(result.documents,before?4:1);
     assert.equal(result.escaped,0);clean();
-    result.finalDocument=before?344:'LAB';
+    result.finalDocument=before?version:restored;
     result.recoveryAuthorized=false;
     return;
   }
@@ -159,7 +166,7 @@ exports.run=async({scenario,tabs,go,leave,switchTo,protectRecovery,enableLabReco
     assert.equal(result.atBoot.stored,before.prefs[0]);assert.equal(result.atBoot.strict,before.prefs[1]);
     pass('two waypoints, line, polygon, preferences and two offline PNGs preserved');
   }else pass('first arrival on restored 337, empty disposable profile');
-  if(mode==='new-344'){
+  if(mode===originMode){
     stage('trusted 337 network badge under offline response headers');
     const toggle=async()=>{
       if(await evaluate('document.getElementById("headerSettingsMenu").hidden'))

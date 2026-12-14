@@ -5,7 +5,9 @@ import WebKit
 
 let visible = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--visible-342"
 let lab = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--lab-recovery-data"
-let exact = lab || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-344")
+let emergency = CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--emergency-345"
+let compact = emergency || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-345")
+let exact = compact || lab || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--restore-344")
 let rollback = exact || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-rollback-343")
 let gpsStart = rollback || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--gps-start-343")
 let writer = visible || gpsStart || (CommandLine.arguments.count == 3 && CommandLine.arguments[2]=="--profile-342")
@@ -118,7 +120,7 @@ func check(_ view:WKWebView,_ expression:String,_ step:String){
 }
 // An offscreen WKWebView may defer the visual reveal until the first frame.
 // Require initialization and exclusive ownership. Do not claim a visible UI.
-let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===\(exact ? 344 : (gpsStart ? 343 : 342))&&gisProfile.writable())"
+let own = writer ? "(typeof gisProfile!=='undefined'&&APP_BUILD_NUM===\(exact ? (compact ? 345 : 344) : (gpsStart ? 343 : 342))&&gisProfile.writable())"
                  : "(typeof profileTrialOwner==='boolean'&&profileTrialOwner)"
 let gate = writer ? "gisProfileGate" : "profileGateTrial"
 let ready="""
@@ -155,9 +157,9 @@ if gpsStart {
     if rollback {
         check(view,"localStorage.getItem(GPS_START_KEY)===null&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2",
               "coordinates absent from standalone key")
-        if lab {
+        if lab || emergency {
             check(view,"(()=>{state._savedForceOffline=false;return saveStore()&&loadStore().settings.forceOffline===false&&!!loadStore().gpsReopen})()",
-                  "prepare synthetic prior online preference on 344")
+                  "prepare synthetic prior online preference on candidate")
         }
         _ = probe(view,"window.oldGPSDocument=true;true")
         view.reload()
@@ -167,22 +169,23 @@ if gpsStart {
             !window.oldGPSDocument&&document.readyState==='complete'&&
             typeof APP_BUILD_NUM!=='undefined'&&APP_BUILD_NUM===\(lab ? "'LAB'" : "337")&&
             document.getElementById('gpsArchiveImport')?.disabled===false
-            """,lab ? "laboratory document ready" : "original 337 ready")
+            """,emergency ? "337E ready" : (lab ? "laboratory document ready" : "original 337 ready"))
         let intact="state.mapWaypoints.length===1&&state.mapWaypoints[0].lat===1&&state.mapWaypoints[0].lon===2"
         check(view, intact+"&&trialQA.gps===0&&loadStore()?.gpsReopen===undefined&&localStorage.getItem('coordconv_gps_start_v1')===null",
-              lab ? "LAB forgets only the launch point" : "337 restart forgets the launch point without clearing history")
-        if lab {
+              (lab || emergency) ? "recovery forgets only the launch point" : "337 restart forgets the launch point without clearing history")
+        if lab || emergency {
             for _ in 0..<22 { pump() }
-            check(view,quiet+"&&APP_BUILD_ID==='GIS-LAB-RECOVERY-ONLY'&&state.forceOffline&&!isEffectivelyOnline()&&" +
+            let recoveryID = emergency ? "GIS-EMERGENCY-337E" : "GIS-LAB-RECOVERY-ONLY"
+            check(view,quiet+"&&APP_BUILD_ID==='\(recoveryID)'&&state.forceOffline&&!isEffectivelyOnline()&&" +
                   "loadStore().settings.forceOffline===false&&document.getElementById('chkForceOffline').checked&&" +
                   "document.getElementById('netStatus').classList.contains('forced')&&" +
                   "document.querySelector('#netStatus .net-label').textContent===t('net.forced')",
-                  "offline LAB despite stored online preference, coherent badge and no CSP violation or GPS")
+                  "offline recovery despite stored online preference, coherent badge and no CSP violation or GPS")
         }
-        reopen(lab ? "return from LAB" : "return from 337")
-        if lab {
+        reopen(emergency ? "return from 337E" : (lab ? "return from LAB" : "return from 337"))
+        if lab || emergency {
             check(view,"loadStore().settings.forceOffline===false&&state.forceOffline&&"+quiet,
-                  "344 stays offline without overwriting the saved choice")
+                  "candidate stays offline without overwriting the saved choice")
         }
         check(view, initial+"&&"+idle+"&&"+intact+"&&gisGpsStart.center()===null",
               "no point resurrection or GPS restart after rollback")
