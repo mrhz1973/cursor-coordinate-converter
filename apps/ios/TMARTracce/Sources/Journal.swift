@@ -1,0 +1,237 @@
+import Foundation
+import SQLite3
+
+struct Fix {
+    let ms: Int64
+    let lat, lon, accuracy: Double
+    let altitude: Double?
+    var valid: Bool {
+        (-90...90).contains(lat) && (-180...180).contains(lon) &&
+            accuracy.isFinite && accuracy >= 0
+    }
+    func meters(from p: Fix) -> Double {
+        let r = Double.pi / 180
+        let x = pow(sin((lat - p.lat) * r / 2), 2) +
+            cos(lat * r) * cos(p.lat * r) * pow(sin((lon - p.lon) * r / 2), 2)
+        return 12_742_000 * asin(sqrt(min(1, max(0, x))))
+    }
+}
+
+struct Sample {
+    let fix: Fix
+    let segment: Int
+}
+struct Track: Identifiable {
+    let id, start, since: Int64
+    let activeMS: Int64
+    let recording, saved: Bool
+    let segment, count: Int
+    let meters: Double
+    var date: Date { Date(timeIntervalSince1970: Double(start) / 1000) }
+    var label: String { "Traccia \(id)" }
+    var parts: Int { max(1, (count + Journal.limit - 1) / Journal.limit) }
+    func duration(at now: Int64) -> Int64 { activeMS + (recording ? max(0, now - since) : 0) }
+}
+
+extension Date {
+    var ms: Int64 { Int64((timeIntervalSince1970 * 1000).rounded()) }
+}
+
+// One writer. Each delegate batch is committed in full before the UI reports it.
+final class Journal {
+    static let limit = 50_000
+    static let gap: Int64 = 60_000
+    enum Failure: Error { case storage, state, empty }
+    private enum Value { case i(Int64), d(Double), none }
+    private var db: OpaquePointer?
+
+    init(directory: URL) throws {
+        let fm = FileManager.default
+        var folder = directory
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        #if os(iOS)
+        let protection = [FileAttributeKey.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        try fm.setAttributes(protection, ofItemAtPath: folder.path)
+        var flags = URLResourceValues()
+        flags.isExcludedFromBackup = true
+        try folder.setResourceValues(flags)
+        #endif
+        let file = folder.appendingPathComponent("tracce.sqlite")
+        guard sqlite3_open(file.path, &db) == SQLITE_OK else { throw Failure.storage }
+        sqlite3_busy_timeout(db, 1000)
+        #if os(iOS)
+        try fm.setAttributes(protection, ofItemAtPath: file.path)
+        #endif
+        try sql("PRAGMA journal_mode=DELETE")
+        try sql("PRAGMA synchronous=FULL")
+        try sql("PRAGMA foreign_keys=ON")
+        try sql("PRAGMA secure_delete=ON")
+        try sql("""
+        CREATE TABLE IF NOT EXISTS tracks(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, start INTEGER NOT NULL, since INTEGER NOT NULL,
+          elapsed INTEGER NOT NULL DEFAULT 0, recording INTEGER NOT NULL DEFAULT 1,
+          saved INTEGER NOT NULL DEFAULT 0, segment INTEGER NOT NULL DEFAULT 1,
+          n INTEGER NOT NULL DEFAULT 0, meters REAL NOT NULL DEFAULT 0)
+        """)
+        try sql("CREATE UNIQUE INDEX IF NOT EXISTS one_open ON tracks(saved) WHERE saved=0")
+        try sql("""
+        CREATE TABLE IF NOT EXISTS points(
+          track INTEGER REFERENCES tracks(id), ts INTEGER NOT NULL, lat REAL NOT NULL,
+          lon REAL NOT NULL, accuracy REAL NOT NULL, altitude REAL, segment INTEGER NOT NULL,
+          PRIMARY KEY(track,ts)) WITHOUT ROWID
+        """)
+        // A process restart never reactivates the GPS. Count only the observed interval.
+        try sql("""
+        UPDATE tracks SET recording=0, elapsed=elapsed+max(0,
+          coalesce((SELECT max(ts) FROM points WHERE track=tracks.id),since)-since)
+          WHERE recording=1
+        """)
+    }
+    deinit { sqlite3_close_v2(db) }
+
+    private func sql(_ query: String, _ args: [Value] = [], row: (OpaquePointer) -> Void = { _ in }) throws {
+        var p: OpaquePointer?
+        guard sqlite3_prepare_v2(db, query, -1, &p, nil) == SQLITE_OK, let s = p else { throw Failure.storage }
+        defer { sqlite3_finalize(s) }
+        for (k, v) in args.enumerated() {
+            let i = Int32(k + 1)
+            let rc: Int32
+            switch v {
+            case .i(let n): rc = sqlite3_bind_int64(s, i, n)
+            case .d(let d): rc = sqlite3_bind_double(s, i, d)
+            case .none: rc = sqlite3_bind_null(s, i)
+            }
+            guard rc == SQLITE_OK else { throw Failure.storage }
+        }
+        while true {
+            switch sqlite3_step(s) {
+            case SQLITE_ROW: row(s)
+            case SQLITE_DONE: return
+            default: throw Failure.storage
+            }
+        }
+    }
+    private func commit(_ body: () throws -> Void) throws {
+        try sql("BEGIN IMMEDIATE")
+        do {
+            try body()
+            try sql("COMMIT")
+        } catch {
+            try? sql("ROLLBACK")
+            throw error
+        }
+    }
+    func tracks(saved: Bool) throws -> [Track] {
+        var result = [Track]()
+        try sql("SELECT id,start,since,elapsed,recording,saved,segment,n,meters FROM tracks WHERE saved=? ORDER BY id DESC",
+                [.i(saved ? 1 : 0)]) { s in
+            let i = { (n: Int32) in sqlite3_column_int64(s, n) }
+            result.append(Track(id: i(0), start: i(1), since: i(2), activeMS: i(3),
+                                recording: i(4) == 1, saved: i(5) == 1,
+                                segment: Int(i(6)), count: Int(i(7)), meters: sqlite3_column_double(s, 8)))
+        }
+        return result
+    }
+    func current() throws -> Track? { try tracks(saved: false).first }
+
+    func start(_ now: Int64) throws {
+        try commit {
+            if let t = try current() {
+                guard !t.recording else { throw Failure.state }
+                try sql("UPDATE tracks SET recording=1,since=?,segment=segment+1 WHERE id=?", [.i(now), .i(t.id)])
+            } else {
+                try sql("INSERT INTO tracks(start,since) VALUES(?,?)", [.i(now), .i(now)])
+            }
+        }
+    }
+    func end(_ now: Int64, save: Bool) throws {
+        try commit {
+            guard let t = try current() else { throw Failure.state }
+            if save && t.count == 0 {
+                try sql("DELETE FROM tracks WHERE id=? AND n=0", [.i(t.id)])
+            } else {
+                try sql("UPDATE tracks SET elapsed=?,recording=0,saved=? WHERE id=?",
+                        [.i(t.duration(at: now)), .i(save ? 1 : 0), .i(t.id)])
+            }
+        }
+    }
+    func samples(_ id: Int64, limit: Int = 400, offset: Int = 0, newest: Bool = true) throws -> [Sample] {
+        var points = [Sample]()
+        let order = newest ? "DESC" : "ASC"
+        try sql("SELECT ts,lat,lon,accuracy,altitude,segment FROM points WHERE track=? ORDER BY ts \(order) LIMIT ? OFFSET ?",
+                [.i(id), .i(Int64(limit)), .i(Int64(offset))]) { s in
+            let d = { (n: Int32) in sqlite3_column_double(s, n) }
+            let p = Fix(ms: sqlite3_column_int64(s, 0), lat: d(1), lon: d(2), accuracy: d(3),
+                        altitude: sqlite3_column_type(s, 4) == SQLITE_NULL ? nil : d(4))
+            points.append(Sample(fix: p, segment: Int(sqlite3_column_int(s, 5))))
+        }
+        if newest { points.reverse() }
+        return points
+    }
+    @discardableResult func append(_ fixes: [Fix], now: Int64) throws -> Int {
+        var n = 0
+        try commit {
+            guard let t = try current(), t.recording else { throw Failure.state }
+            var prior = try samples(t.id, limit: 1).last
+            var segment = t.segment
+            var distance = t.meters
+            for p in fixes.sorted(by: { $0.ms < $1.ms }) {
+                guard p.valid, p.ms >= t.since, p.ms <= now + 1000, p.ms > (prior?.fix.ms ?? 0) else { continue }
+                if let last = prior, segment == last.segment {
+                    if p.ms - last.fix.ms > Self.gap { segment += 1 }
+                    else { distance += p.meters(from: last.fix) }
+                }
+                let alt = p.altitude.flatMap { $0.isFinite ? Value.d($0) : nil } ?? .none
+                try sql("INSERT INTO points VALUES(?,?,?,?,?,?,?)", [
+                    .i(t.id), .i(p.ms), .d(p.lat), .d(p.lon), .d(p.accuracy), alt, .i(Int64(segment))
+                ])
+                prior = Sample(fix: p, segment: segment)
+                n += 1
+            }
+            if n > 0 {
+                try sql("UPDATE tracks SET segment=?,n=n+?,meters=? WHERE id=?",
+                        [.i(Int64(segment)), .i(Int64(n)), .d(distance), .i(t.id)])
+            }
+        }
+        return n
+    }
+
+    func removeSaved(_ id: Int64) throws {
+        try commit {
+            try sql("DELETE FROM points WHERE track=? AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1)",
+                    [.i(id), .i(id)])
+            try sql("DELETE FROM tracks WHERE id=? AND saved=1", [.i(id)])
+            guard sqlite3_changes(db) == 1 else { throw Failure.state }
+        }
+    }
+
+    func gpx(_ track: Track, part: Int) throws -> Data {
+        guard track.saved, (0..<track.parts).contains(part) else { throw Failure.state }
+        let points = try samples(track.id, limit: Self.limit, offset: part * Self.limit, newest: false)
+        guard !points.isEmpty else { throw Failure.empty }
+        let clock = ISO8601DateFormatter()
+        clock.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let suffix = track.parts > 1 ? " · \(part + 1)/\(track.parts)" : ""
+        var xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <gpx version="1.1" creator="TMAR Tracce" xmlns="http://www.topografix.com/GPX/1/1">
+        <trk><name>\(track.label)\(suffix)</name>
+        """
+        func decimal(_ d: Double) -> String { String(format: "%.8f", d) }
+        var segment: Int?
+        for p in points {
+            if segment != p.segment {
+                if segment != nil { xml += "</trkseg>\n" }
+                xml += "<trkseg>\n"
+                segment = p.segment
+            }
+            let f = p.fix
+            let time = clock.string(from: Date(timeIntervalSince1970: Double(f.ms) / 1000))
+            xml += "<trkpt lat=\"\(decimal(f.lat))\" lon=\"\(decimal(f.lon))\">"
+            if let alt = f.altitude { xml += "<ele>\(decimal(alt))</ele>" }
+            xml += "<time>\(time)</time></trkpt>\n"
+        }
+        xml += "</trkseg></trk></gpx>\n"
+        return Data(xml.utf8)
+    }
+}

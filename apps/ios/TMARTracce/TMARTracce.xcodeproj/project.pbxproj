@@ -1,0 +1,71 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        AAAAAAAAAAAAAAAAAAAAA001 = {isa = PBXProject;
+            attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2700;};
+            buildConfigurationList = AAAAAAAAAAAAAAAAAAAAA003;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = it;
+            knownRegions = (it, Base);
+            mainGroup = AAAAAAAAAAAAAAAAAAAAA005;
+            productRefGroup = AAAAAAAAAAAAAAAAAAAAA007;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (AAAAAAAAAAAAAAAAAAAAA002);
+        };
+        AAAAAAAAAAAAAAAAAAAAA002 = {isa = PBXNativeTarget;
+            buildConfigurationList = AAAAAAAAAAAAAAAAAAAAA004;
+            buildPhases = (AAAAAAAAAAAAAAAAAAAAA008, AAAAAAAAAAAAAAAAAAAAA009, AAAAAAAAAAAAAAAAAAAAA010);
+            buildRules = ();
+            dependencies = ();
+            name = TMARTracce;
+            productName = TMARTracce;
+            productReference = DDDDDDDDDDDDDDDDDDDDD001;
+            productType = "com.apple.product-type.application";
+        };
+        AAAAAAAAAAAAAAAAAAAAA003 = {isa = XCConfigurationList; buildConfigurations = (BBBBBBBBBBBBBBBBBBBBB001, BBBBBBBBBBBBBBBBBBBBB002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+        AAAAAAAAAAAAAAAAAAAAA004 = {isa = XCConfigurationList; buildConfigurations = (BBBBBBBBBBBBBBBBBBBBB003, BBBBBBBBBBBBBBBBBBBBB004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+        AAAAAAAAAAAAAAAAAAAAA005 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAA006, DDDDDDDDDDDDDDDDDDDDD005, AAAAAAAAAAAAAAAAAAAAA007); sourceTree = "<group>";};
+        AAAAAAAAAAAAAAAAAAAAA006 = {isa = PBXGroup; children = (DDDDDDDDDDDDDDDDDDDDD002, DDDDDDDDDDDDDDDDDDDDD003, DDDDDDDDDDDDDDDDDDDDD004); path = Sources; sourceTree = "<group>";};
+        AAAAAAAAAAAAAAAAAAAAA007 = {isa = PBXGroup; children = (DDDDDDDDDDDDDDDDDDDDD001); name = Products; sourceTree = "<group>";};
+        AAAAAAAAAAAAAAAAAAAAA008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (CCCCCCCCCCCCCCCCCCCCC001, CCCCCCCCCCCCCCCCCCCCC002, CCCCCCCCCCCCCCCCCCCCC003); runOnlyForDeploymentPostprocessing = 0;};
+        AAAAAAAAAAAAAAAAAAAAA009 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+        AAAAAAAAAAAAAAAAAAAAA010 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+        BBBBBBBBBBBBBBBBBBBBB001 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf;}; name = Debug;};
+        BBBBBBBBBBBBBBBBBBBBB002 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";}; name = Release;};
+        BBBBBBBBBBBBBBBBBBBBB003 = {isa = XCBuildConfiguration; buildSettings = {
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+            PRODUCT_BUNDLE_IDENTIFIER = it.tmar.gis.tracce;
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 1;
+        }; name = Debug;};
+        BBBBBBBBBBBBBBBBBBBBB004 = {isa = XCBuildConfiguration; buildSettings = {
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+            PRODUCT_BUNDLE_IDENTIFIER = it.tmar.gis.tracce;
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 1;
+        }; name = Release;};
+        CCCCCCCCCCCCCCCCCCCCC001 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD002;};
+        CCCCCCCCCCCCCCCCCCCCC002 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD003;};
+        CCCCCCCCCCCCCCCCCCCCC003 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD004;};
+        DDDDDDDDDDDDDDDDDDDDD001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TMARTracce.app; sourceTree = BUILT_PRODUCTS_DIR;};
+        DDDDDDDDDDDDDDDDDDDDD002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>";};
+        DDDDDDDDDDDDDDDDDDDDD003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>";};
+        DDDDDDDDDDDDDDDDDDDDD004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>";};
+        DDDDDDDDDDDDDDDDDDDDD005 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+    };
+    rootObject = AAAAAAAAAAAAAAAAAAAAA001;
+}
