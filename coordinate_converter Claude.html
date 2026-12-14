@@ -27320,10 +27320,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-GPS-ROLLBACK-A";
-const APP_BUILD_DETAIL = "La mappa ricorda l’ultimo punto GPS e lo dimentica al ripristino della versione 337.";
+const APP_BUILD_ID = "GIS-GPS-RECOVERY-A";
+const APP_BUILD_DETAIL = "Recupero delle tracce e nuovo tentativo di salvataggio dal pannello GPS compatto.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 344;
+const APP_BUILD_NUM = 345;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111651,6 +111651,13 @@ const tmarGpsIntegration=(()=>{
  }
  function updateMobileHud(rec,m){
    const hud=$("gpsMobileHud"),act=$("gpsHudAction");if(!hud)return;
+   // Keep the original retry and recovery controls reachable when the dialog is collapsed.
+   const journalActions=$("gpsJournalActions");
+   for(const button of [$("gpsRetry"),$("gpsRecover")]){
+     if(hudActive&&!button.hidden){
+       if(button.parentElement!==hud)hud.insertBefore(button,$("gpsHudHint"));
+     }else if(button.parentElement===hud)journalActions.append(button);
+   }
    hud.dataset.recState=rec?"recording":current?"paused":"idle";
    act.dataset.action=m==="stopped"?"details":rec?"pause":"start";
    act.disabled=m==="stopped"?false:rec?$("gpsPause").disabled:$("gpsStart").disabled;
@@ -112172,7 +112179,7 @@ document.addEventListener("DOMContentLoaded", gisProfile.start, {once:true});
    <div data-gps-field="course"><small data-gps-i="course">Rotta GPS (N vero)</small><output id="gpsStatCourse">—</output></div>
    <div data-gps-field="compass"><small data-gps-i="compass">Bussola</small><output id="gpsStatCompass">—</output></div>
   </div>
-  <div class="gps-row">
+  <div id="gpsJournalActions" class="gps-row">
    <button type="button" id="gpsRecover" hidden data-gps-i="recover">Recupera</button>
    <button type="button" id="gpsRetry" hidden data-gps-i="retry">Riprova salvataggio</button>
   </div>
