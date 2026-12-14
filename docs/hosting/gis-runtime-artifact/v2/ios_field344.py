@@ -65,7 +65,7 @@ class Memory:
         return (*self.routes[route], "Thu, 01 Jan 1970 00:00:00 GMT")
 
 
-def make_app(root, authority):
+def make_app(root, authority, mode):
     app = root / "Field.app"
     app.mkdir()
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path")
@@ -79,7 +79,9 @@ def make_app(root, authority):
                 UIApplicationSceneManifest={"UIApplicationSupportsMultipleScenes": False},
                 GISLoopback="http://" + authority + "/gis")
     (app / "Info.plist").write_bytes(plistlib.dumps(spec))
-    js = run("node", str(HERE / "ios_field344.cjs"))
+    driver = {"field": "ios_field344.cjs", "interrupted-pause": "ios_pause344.cjs",
+              "lab-hud": "ios_hud_lab344.cjs"}[mode]
+    js = run("node", str(HERE / driver))
     m.require("window.iosFieldCheck" in js, "missing test instrumentation")
     (app / "checks.js").write_text(js, encoding="utf8")
     return app
@@ -109,7 +111,9 @@ def exercise(uid, app, receipt):
             receipt["failure"] = row
             raise ValueError("failed assertion at " + key)
         if key != "away":
-            receipt["observations"][key] = {k: row[k] for k in ("completed", "info", "surface", "hidden", "cleared", "states", "controls")
+            fields = ("completed", "info", "surface", "hidden", "cleared", "states", "controls",
+                      "interruption", "access", "confirmation", "retryCheck")
+            receipt["observations"][key] = {k: row[k] for k in fields
                                             if k in row}
             receipt["observations"][key]["tiles"] = row["map"]["present"]
             receipt["observations"][key]["samples"] = len(row["rec"]["points"])
@@ -141,12 +145,27 @@ def exercise(uid, app, receipt):
         processes.add(pid)
         current = read(phase)
         m.require(current["rec"]["id"] == back["rec"]["id"] and current["info"]["locks"], "journal or Web Locks")
-    mismatch = [k for k in ("return", "partial", "complete") if receipt["observations"][k]["recorder"] != "paused"]
+    obs = receipt["observations"]
+    phases = ("return", "partial", "complete")
+    if receipt.get("scenario") in ("interrupted-pause", "lab-hud"):
+        # First return is intentionally uncommitted. Only accept a real, observed abort.
+        m.require(obs["return"]["interruption"]["aborted"] == 1 and obs["return"]["recorder"] == "recording",
+                  "missing interrupted write")
+        for key, command in (("return", "gpsRetry"), ("partial", "gpsRecover")):
+            m.require(obs[key]["access"]["command"] == command, "missing control measurement")
+        receipt["unreachable"] = [obs[k]["access"]["command"] for k in ("return", "partial")
+                                  if not obs[k]["access"]["reachable"]]
+        if receipt["scenario"] == "lab-hud":
+            m.require(obs["complete"].get("retryCheck") == {"aborted": 1, "retried": True, "stopped": True}
+                      and obs["partial"].get("confirmation") == {"cancelKeptDraft": True,
+                           "approvedPaused": True, "prompts": 2}, "missing lab retry or confirmation")
+        phases = ("partial", "complete")
+    mismatch = [k for k in phases if obs[k]["recorder"] != "paused"]
     receipt.update(background="watch stopped", journalPauseMismatch=mismatch, launches=len(processes),
                    network="offline CSP, server on loopback", location="synthetic only")
 
 
-def main(key):
+def main(key, mode="field"):
     m.require(sys.platform == "darwin" and platform.machine() == "arm64" and os.geteuid() > 0, "ordinary Mac")
     m.require(key in DEVICES and shutil.disk_usage(tempfile.gettempdir()).free > 10 * 1024**3, "space or device")
     runtime = next(r for r in json.loads(sim("list", "runtimes", "-j"))["runtimes"]
@@ -161,7 +180,12 @@ def main(key):
     memory = Memory()
     name = "GIS-344-temporary-" + secrets.token_hex(9)
     with tempfile.TemporaryDirectory(prefix="field344-") as temp, running(TestOnlyServer(memory, None)) as server:
-        app = make_app(Path(temp), server.authority)
+        if mode != "field":
+            receipt["scenario"] = mode
+        if mode == "lab-hud":
+            receipt["scope"] = "LAB only, temporary DOM change on the simulator, not a 344 result"
+            receipt["labOnly"] = True
+        app = make_app(Path(temp), server.authority, mode)
         before = devices()
         uid = sim("create", name, device, RUNTIME, timeout=80)
         m.require(re.fullmatch("[0-9A-Fa-f-]{36}", uid) and uid not in before, "new simulator required")
@@ -171,7 +195,8 @@ def main(key):
             m.require(ours(), "simulator name and runtime")
             exercise(uid, app, receipt)
             m.require(memory.documents == 3, "expected three HTML responses")
-            receipt.update(status="FINDING" if receipt["journalPauseMismatch"] else "PASS_SCOPED", stage="finished")
+            finding = receipt["journalPauseMismatch"] or receipt.get("unreachable")
+            receipt.update(status="FINDING" if finding else "PASS_SCOPED", stage="finished")
         except Exception as exc:
             receipt["reason"] = str(exc)[:130] if isinstance(exc, (m.Stop, ValueError)) else type(exc).__name__
         finally:
@@ -189,5 +214,9 @@ def main(key):
 
 
 if __name__ == "__main__":
-    m.require(len(sys.argv) == 2, "phone or tablet required")
-    sys.exit(main(sys.argv[1]))
+    modes = {"--interrupt-pause": "interrupted-pause", "--lab-hud": "lab-hud"}
+    m.require(len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] in modes),
+              "phone or tablet and optional --interrupt-pause or --lab-hud required")
+    mode = modes[sys.argv[2]] if len(sys.argv) == 3 else "field"
+    m.require(mode != "lab-hud" or sys.argv[1] == "phone", "phone-only layout experiment")
+    sys.exit(main(sys.argv[1], mode))
