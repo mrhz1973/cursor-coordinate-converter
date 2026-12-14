@@ -1,0 +1,84 @@
+{
+  "scope": "App-local WKWebView simulator, synthetic locations and PNGs",
+  "mode": "field",
+  "platform": "27.2",
+  "device": "iPhone-16",
+  "inputMain": "74d344524fbac7eaa8c2eb29a8647bc49f0fb689",
+  "source": "1ed89672d82b1e6c1fa552da537775c89cc4349f",
+  "sha256": "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee",
+  "releaseAuthorized": false,
+  "physicalDevice": false,
+  "status": "PASS_SCOPED",
+  "stages": {
+    "start": {
+      "status": "recording",
+      "samples": 2,
+      "tiles": 1,
+      "checks": [
+        "fresh offline profile without a fix or sensor call",
+        "waypoint and partial map, zero then one decoded PNG of two",
+        "explicit start, one synthetic watch, two committed samples and latest fix"
+      ],
+      "info": {
+        "height": 723,
+        "locks": true,
+        "width": 393
+      }
+    },
+    "return": {
+      "status": "paused",
+      "samples": 2,
+      "tiles": 1,
+      "checks": [
+        "app switch stops GPS watch, no automatic restart",
+        "journal explicitly paused",
+        "unchanged waypoint, two draft samples and decoded image bytes"
+      ],
+      "info": {
+        "height": 735,
+        "locks": true,
+        "width": 393
+      }
+    },
+    "partial": {
+      "status": "paused",
+      "samples": 2,
+      "tiles": 2,
+      "checks": [
+        "journal explicitly paused",
+        "unchanged waypoint, two draft samples and decoded image bytes",
+        "cold start at stored fix without restarting location or recording",
+        "add the missing tile only and verify complete coverage"
+      ],
+      "info": {
+        "height": 757,
+        "locks": true,
+        "width": 393
+      }
+    },
+    "complete": {
+      "status": "paused",
+      "samples": 2,
+      "tiles": 2,
+      "checks": [
+        "journal explicitly paused",
+        "unchanged waypoint, two draft samples and decoded image bytes",
+        "cold start at stored fix without restarting location or recording"
+      ],
+      "info": {
+        "height": 757,
+        "locks": true,
+        "width": 393
+      }
+    }
+  },
+  "hardwareSDK": "typecheck only",
+  "swift": "8c58c6ea16a768a11d09e956fec11456c1d1c70fbbe99f1cc94110ff3ef2f3f3",
+  "checks": "0a2cc34d926906ac9aa443428ddc284c892dc206dd7d1b9eff8c2558de8161cb",
+  "driver": "9639052a5bef8c9499115dede9555b64eb506f232ebfea1c04ae856ec38efa7f",
+  "processes": 3,
+  "watchStopped": true,
+  "localOnly": true,
+  "simulatorRemoved": true,
+  "tempRemoved": true
+}
