@@ -12,6 +12,16 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     @Published private(set) var error: String?
     @Published private(set) var problem = false
     @Published private(set) var missed = false
+    @Published private(set) var locating = false
+    @Published private(set) var position: Fix?
+    @Published private(set) var course: Double?
+    @Published private(set) var speed: Double?
+    @Published var selected: Int64?
+    var onMap: Track? { current ?? archive.first { $0.id == selected } }
+    var fresh: Bool {
+        guard let p = position else { return false }
+        return (running || locating) && !missed && (-1000...15000).contains(Date().ms - p.ms)
+    }
     private var journal: Journal?
     private var manager: CLLocationManager?
     var running: Bool { manager != nil && !waiting && current?.recording == true }
@@ -44,10 +54,14 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         problem = true
         error = "Registrazione ferma. Scrittura o lettura non riuscita. Controlla lo spazio libero e riapri l’archivio per recuperare i punti confermati."
     }
-    func start() {
+    func start(locateOnly: Bool = false) {
         guard UIApplication.shared.applicationState == .active, manager == nil, !problem else { return }
         error = nil
         missed = false
+        locating = locateOnly
+        position = nil
+        course = nil
+        speed = nil
         let m = CLLocationManager()
         manager = m
         waiting = true
@@ -66,8 +80,11 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
             guard UIApplication.shared.applicationState == .active else { return }
             guard let journal else { failed(); return }
             do {
-                try journal.start(Date().ms)
-                try refresh()
+                if !locating {
+                    try journal.start(Date().ms)
+                    selected = nil
+                    try refresh()
+                }
             } catch { failed(); return }
             waiting = false
             m.activityType = .fitness
@@ -75,7 +92,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
             m.distanceFilter = kCLDistanceFilterNone
             m.pausesLocationUpdatesAutomatically = false
             m.showsBackgroundLocationIndicator = true
-            m.allowsBackgroundLocationUpdates = true
+            m.allowsBackgroundLocationUpdates = !locating
             m.startUpdatingLocation()
         case .notDetermined: break
         default:
@@ -83,6 +100,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         }
     }
     func scene(_ phase: ScenePhase) {
+        if phase == .background && locating { disconnect(); return }
         guard waiting, let m = manager else { return }
         if phase == .active { authorize(m) }
         if phase == .background { disconnect() }
@@ -90,6 +108,10 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     private func disconnect() {
         let m = manager
         manager = nil
+        locating = false
+        position = nil
+        speed = nil
+        course = nil
         m?.delegate = nil
         m?.stopUpdatingLocation()
         m?.allowsBackgroundLocationUpdates = false
@@ -98,11 +120,14 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         missed = false
     }
     func end(save: Bool) {
+        let justLocation = locating
         disconnect()
+        if justLocation { return }
         error = nil
         guard current != nil, let journal else { return }
         do {
             try journal.end(Date().ms, save: save)
+            if save { selected = current?.id }
             try refresh()
         } catch { failed() }
     }
@@ -112,14 +137,25 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     }
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) { authorize(manager) }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard manager === self.manager, running, let journal else { return }
-        let fixes = locations.map { loc in
+        guard manager === self.manager, !waiting, running || locating, let journal else { return }
+        let now = Date().ms
+        let ordered = locations.sorted { $0.timestamp < $1.timestamp }
+        let fixes = ordered.map { loc in
             Fix(ms: loc.timestamp.ms, lat: loc.coordinate.latitude, lon: loc.coordinate.longitude,
                 accuracy: loc.horizontalAccuracy, altitude: loc.verticalAccuracy >= 0 ? loc.altitude : nil)
         }
         do {
-            let n = try journal.append(fixes, now: Date().ms)
-            guard n > 0 else { return }
+            let n = locating ? 0 : try journal.append(fixes, now: now)
+            guard locating || n > 0 else { return }
+            if let (loc, p) = zip(ordered, fixes).reversed().first(where: {
+                $0.1.valid && $0.1.ms <= now + 1000 && $0.1.ms >= (self.position?.ms ?? 0) &&
+                (self.locating ? $0.1.ms >= now - 15000 : $0.1.ms >= (self.current?.since ?? now))
+            }) {
+                position = p
+                speed = loc.speed.isFinite && loc.speed >= 0 ? loc.speed : nil
+                course = (0..<360).contains(loc.course) && (speed ?? 0) >= 0.8 ? loc.course : nil
+            }
+            if locating { missed = position == nil; return }
             missed = false
             current = try journal.current()
             if UIApplication.shared.applicationState == .active, let t = current {
@@ -143,10 +179,15 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     func locationManagerDidPauseLocationUpdates(_ manager: CLLocationManager) {
         if manager === self.manager { interrupt("iOS ha sospeso la posizione. Riprendi la traccia quando sei pronto.") }
     }
+    func mapBatch(id: Int64, after: Int64) throws -> [Sample] {
+        guard let journal, onMap?.id == id, !problem else { throw Journal.Failure.state }
+        return try journal.samples(id, limit: 2048, newest: false, after: after)
+    }
     func remove(_ track: Track) throws {
         guard let journal, track.saved, !problem, !running, !waiting else { throw Journal.Failure.state }
         try journal.removeSaved(track.id)
         archive.removeAll { $0.id == track.id }
+        if selected == track.id { selected = nil }
     }
     func export(_ track: Track, part: Int) throws -> Data {
         guard let journal, !problem else { throw Journal.Failure.storage }

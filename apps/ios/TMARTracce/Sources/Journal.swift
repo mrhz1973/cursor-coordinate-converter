@@ -155,11 +155,12 @@ final class Journal {
             }
         }
     }
-    func samples(_ id: Int64, limit: Int = 400, offset: Int = 0, newest: Bool = true) throws -> [Sample] {
+    func samples(_ id: Int64, limit: Int = 400, offset: Int = 0, newest: Bool = true,
+                 after: Int64 = 0) throws -> [Sample] {
         var points = [Sample]()
         let order = newest ? "DESC" : "ASC"
-        try sql("SELECT ts,lat,lon,accuracy,altitude,segment FROM points WHERE track=? ORDER BY ts \(order) LIMIT ? OFFSET ?",
-                [.i(id), .i(Int64(limit)), .i(Int64(offset))]) { s in
+        try sql("SELECT ts,lat,lon,accuracy,altitude,segment FROM points WHERE track=? AND ts>? ORDER BY ts \(order) LIMIT ? OFFSET ?",
+                [.i(id), .i(after), .i(Int64(limit)), .i(Int64(offset))]) { s in
             let d = { (n: Int32) in sqlite3_column_double(s, n) }
             let p = Fix(ms: sqlite3_column_int64(s, 0), lat: d(1), lon: d(2), accuracy: d(3),
                         altitude: sqlite3_column_type(s, 4) == SQLITE_NULL ? nil : d(4))

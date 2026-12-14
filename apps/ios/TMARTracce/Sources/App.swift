@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import UniformTypeIdentifiers
 
 @main
@@ -7,7 +8,7 @@ struct TMARTracce: App {
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            Home(rec: recorder)
+            MapHome(rec: recorder)
                 .preferredColorScheme(.dark)
                 .tint(.mint)
                 .onChange(of: phase) { _, new in
@@ -32,8 +33,153 @@ private func duration(_ ms: Int64) -> String {
     return String(format: "%02lld:%02lld:%02lld", seconds / 3600, seconds / 60 % 60, seconds % 60)
 }
 
+struct MapHome: View {
+    @ObservedObject var rec: Recorder
+    @StateObject private var map = GISMap()
+    @Environment(\.scenePhase) private var phase
+    @State private var history = false
+    @State private var confirm = false
+    @State private var note = false
+    private let beat = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                navy
+                if let page = map.view {
+                    MapDocument(page: page).id(ObjectIdentifier(page))
+                }
+                if map.failed {
+                    VStack(spacing: 14) {
+                        Text("Mappa non disponibile").font(.headline)
+                        Text("Il GPS e il salvataggio restano indipendenti dalla mappa.").font(.footnote)
+                        Button("Riapri la mappa") { map.load() }.buttonStyle(.borderedProminent)
+                    }.padding().background(navy, in: RoundedRectangle(cornerRadius: 18))
+                } else if !map.ready {
+                    ProgressView("Apro GIS Tool…").padding().background(navy, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 8) {
+                TimelineView(.periodic(from: .now, by: 1)) { tick in
+                    HStack(spacing: 7) {
+                        Circle().fill(rec.fresh ? Color.mint : .gray).frame(width: 9, height: 9)
+                        Text(status).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
+                        if rec.fresh, let v = rec.speed {
+                            Text(String(format: "%.1f km/h", v * 3.6)).monospacedDigit().font(.caption.bold())
+                        }
+                        if let track = rec.onMap {
+                            Text(distance(track.meters)).font(.subheadline.bold()).monospacedDigit()
+                        }
+                        Button { note = true } label: {
+                            Image(systemName: "info.circle").frame(width: 32, height: 32)
+                        }.accessibilityLabel("Informazioni sulla mappa e sul GPS")
+                    }
+                    if let track = rec.current {
+                        HStack {
+                            Label(rec.running ? "REC" : "In pausa", systemImage: rec.running ? "record.circle" : "pause.fill")
+                                .foregroundStyle(rec.running ? Color.red : .orange)
+                            Text(duration(track.duration(at: tick.date.ms)))
+                            Spacer()
+                            Text("\(track.count) punti")
+                            if rec.fresh, let course = rec.course {
+                                Text(String(format:"  %.0f°", course))
+                            }
+                        }.font(.footnote.bold()).monospacedDigit()
+                    }
+                }
+                if let error = rec.error {
+                    Text(error).font(.footnote).foregroundStyle(.orange)
+                } else if rec.reduced {
+                    Text("Posizione approssimativa. Per orientarti attiva Posizione esatta.").font(.footnote).foregroundStyle(.orange)
+                }
+                HStack(spacing: 8) {
+                    button("Tracce", "list.bullet", .white, false) { history = true }
+                    if rec.problem {
+                        button("Recupera", "arrow.clockwise", .orange) { rec.open() }
+                    } else if rec.waiting || rec.locating {
+                        button(rec.waiting ? "Annulla" : "Ferma GPS", "stop.fill", .orange) { rec.end(save: false) }
+                    } else if rec.current != nil {
+                        if rec.running {
+                            button("Pausa", "pause.fill", .yellow) { rec.end(save: false) }
+                        } else {
+                            button("Riprendi", "play.fill", .mint) { rec.start(); map.recenter(rec) }
+                        }
+                        button("Termina", "stop.fill", .red) { confirm = true }
+                    } else {
+                        button("Solo GPS", "location.fill", .cyan) { rec.start(locateOnly: true); map.recenter(rec) }
+                        button("Avvia traccia", "record.circle", .mint) { rec.start(); map.recenter(rec) }
+                    }
+                    if rec.onMap != nil || rec.locating {
+                        button(map.following ? "Centra" : "Segui", "location.viewfinder", .mint, false) {
+                            map.recenter(rec)
+                        }
+                    }
+                }
+                if rec.current == nil && rec.onMap != nil {
+                    Button("Nascondi traccia salvata") { rec.selected = nil }.font(.footnote)
+                }
+            }.padding(.horizontal, 12).padding(.vertical, 8)
+        }
+        .background(navy.ignoresSafeArea())
+        .overlay { if phase != .active { navy.ignoresSafeArea().overlay(Text("TMAR GIS Tool").font(.headline)) } }
+        .onAppear {
+            if map.view == nil { map.load() }
+            #if TMAR_SIM_QA && targetEnvironment(simulator)
+            Driver.map = map
+            #endif
+        }
+        .onReceive(beat) { _ in
+            if phase == .active && !history { map.update(rec) }
+        }
+        .onChange(of: phase) { _, state in
+            if state == .active { map.recenter(rec) }
+        }
+        .onChange(of: rec.selected) { _, value in
+            if value != nil { history = false; map.recenter(rec) }
+        }
+        .sheet(isPresented: $history, onDismiss: { map.update(rec) }) {
+            Home(rec: rec, close: { history = false })
+        }
+        .confirmationDialog("Terminare la registrazione?", isPresented: $confirm, titleVisibility: .visible) {
+            Button(rec.current?.count == 0 ? "Termina senza punti" : "Termina e salva") { rec.end(save: true) }
+            Button("Annulla", role: .cancel) {}
+        }
+        .alert("Orientarsi sulla mappa", isPresented: $note) {
+            Button("Ho capito", role: .cancel) {}
+        } message: {
+            Text("La freccia indica la direzione del movimento. Il grigio indica una posizione passata. Trascina per esplorare e premi Segui per tornare al GPS.\n\nSolo GPS non salva e si ferma in background. Avvia traccia registra anche a schermo bloccato, finché non termini, metti in pausa o chiudi forzatamente l’app.\n\nGIS parte offline. Usa le mappe salvate in questa app oppure abilita la rete dai comandi GIS per questa sessione. Il fornitore può vedere l’area consultata.")
+        }
+    }
+    private var status: String {
+        if rec.problem { return "GPS fermo" }
+        if rec.waiting { return "Consenti la posizione" }
+        if rec.fresh, let p = rec.position {
+            return "GPS ±\(p.accuracy.formatted(.number.precision(.fractionLength(0)))) m"
+        }
+        if rec.position != nil || (rec.onMap?.count ?? 0) > 0 {
+            return rec.running || rec.locating ? "Ultimo punto · attendo GPS" : "Ultimo punto salvato"
+        }
+        if rec.running || rec.locating { return "Cerco la posizione…" }
+        return map.offline ? "Mappa offline · GPS spento" : "GPS spento"
+    }
+    private func button(_ title: String, _ icon: String, _ color: Color, _ filled: Bool = true,
+                        action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.headline)
+                Text(title).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .frame(minWidth: 52, maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(filled ? Color.black : color)
+            .background(filled ? color : panel, in: RoundedRectangle(cornerRadius: 14))
+        }
+    }
+}
+
 struct Home: View {
     @ObservedObject var rec: Recorder
+    let close: () -> Void
     @State private var confirm = false
     @State private var hide = false
     @Environment(\.scenePhase) private var phase
@@ -56,8 +202,9 @@ struct Home: View {
                     HStack {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
                             .foregroundStyle(.mint)
-                        Text("TMAR Tracce").font(.title2.bold())
+                        Text("Tracce").font(.title2.bold())
                         Spacer()
+                        Button("Mappa", action: close).buttonStyle(.bordered)
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         Label(state, systemImage: rec.running ? "record.circle.fill" : "location.circle")
@@ -102,7 +249,7 @@ struct Home: View {
                     }
                     ForEach(rec.archive) { t in
                         NavigationLink {
-                            ExportView(track: t, rec: rec)
+                            ExportView(track: t, rec: rec, close: close)
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 6) {
@@ -132,6 +279,8 @@ struct Home: View {
         VStack(spacing: 12) {
             if rec.problem {
                 action("Riapri archivio", "arrow.clockwise", .orange) { rec.open() }
+            } else if rec.locating {
+                action("Ferma GPS", "stop.fill", .orange) { rec.end(save: false) }
             } else if rec.waiting {
                 action("Annulla richiesta", "xmark", .orange) { rec.end(save: false) }
             } else {
@@ -204,6 +353,7 @@ private struct GPXFile: FileDocument {
 struct ExportView: View {
     let track: Track
     @ObservedObject var rec: Recorder
+    let close: () -> Void
     @State private var file: GPXFile?
     @State private var name = ""
     @State private var saving = false
@@ -218,7 +368,13 @@ struct ExportView: View {
                 LabeledContent("Distanza GPS", value: distance(track.meters))
                 LabeledContent("Punti", value: track.count.formatted())
             }
-            Section("Apri in TMAR GIS") {
+            if rec.current == nil {
+                Button("Mostra sulla mappa") {
+                    rec.selected = track.id
+                    close()
+                }
+            }
+            Section("Esporta per altri dispositivi") {
                 Text("Salva il GPX in File e importalo da GIS. Il file contiene posizioni e orari. Scegli «Su iPhone» per conservarlo in locale.")
                 if track.parts > 1 { Text("Esporta tutte le \(track.parts) parti in ordine.") }
                 ForEach(0..<track.parts, id: \.self) { i in

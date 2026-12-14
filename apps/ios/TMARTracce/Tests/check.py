@@ -7,6 +7,7 @@ import secrets
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
@@ -53,9 +54,13 @@ def wait_for(probe, timeout=18):
 
 
 def build(tmp, data):
-    project = tmp / "Project"
-    project.mkdir()
-    for f in [*SOURCES, ROOT / "Info.plist", ROOT / "TMARTracce.xcodeproj/project.pbxproj"]:
+    project = tmp / "Project/apps/ios/TMARTracce"
+    project.mkdir(parents=True)
+    html = ROOT.parents[2] / "coordinate_converter Claude.html"
+    require(hashlib.sha256(html.read_bytes()).hexdigest() ==
+            "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee", "GIS digest")
+    shutil.copyfile(html, project.parents[2] / html.name)
+    for f in [*SOURCES, ROOT / "Info.plist", ROOT / "Live.js", ROOT / "TMARTracce.xcodeproj/project.pbxproj"]:
         dst = project / f.relative_to(ROOT)
         dst.parent.mkdir(exist_ok=True)
         shutil.copyfile(f, dst)
@@ -64,11 +69,13 @@ def build(tmp, data):
                   "-configuration", "Release", "-destination", "generic/platform=" + platform,
                   "-derivedDataPath", tmp / "build", "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO",
                   "COMPILER_INDEX_STORE_ENABLE=NO", "build", cwd=project, timeout=300)
-        require("warning:" not in out, out[:300])
+        require("warning:" not in out, "\n".join(line[:430] for line in out.splitlines() if "warning:" in line)[:1500])
         app = tmp / "build/Build/Products" / ("Release-" + sdk) / "TMARTracce.app"
         plist = plistlib.loads((app / "Info.plist").read_bytes())
         require(plist["UIBackgroundModes"] == ["location"] and plist["CFBundleIdentifier"] == BID, "plist")
         require("NSLocationWhenInUseUsageDescription" in plist and not any("Always" in k for k in plist), "permission")
+        require((app / html.name).read_bytes() == html.read_bytes(), "bundled GIS")
+        require((app / "Live.js").read_bytes() == (ROOT / "Live.js").read_bytes(), "map layer")
         binary = (app / "TMARTracce").read_bytes()
         require(b"TMAR_SIM_QA" not in binary and b"export.gpx" not in binary, "driver in Release")
         data[sdk] = "RELEASE_UNSIGNED_OK"
@@ -81,7 +88,7 @@ def build(tmp, data):
     return qa
 
 
-def trial(uid, app, tmp, data):
+def trial(uid, app, tmp, data, map_only):
     sim("bootstatus", uid, "-b", timeout=210)
     sim("install", uid, app)
     sim("privacy", uid, "revoke", "location", BID)
@@ -102,7 +109,27 @@ def trial(uid, app, tmp, data):
         (doc / "next").write_text(value)
         (doc / "next").replace(doc / "step")
         wait_for(ack.is_file, 32)
+        if expected is None:
+            return json.loads(ack.read_text())
         require(ack.read_text() == expected, f"{value} {ack.read_text()} expected {expected}")
+
+    def layer(n, live, *, follow=True, segments=None, distinct=False):
+        last = {}
+        def ready():
+            nonlocal last
+            last = command("map", None)
+            return (last.get("layer") and last.get("controls") and last.get("initialized")
+                    and last.get("geoDisabled") and last.get("offline") and not last.get("network")
+                    and last.get("count", -1) >= n and last.get("live") is live and last.get("follow") is follow
+                    and (not live or last["visible"] and last["blue"] > 0)
+                    and (not distinct or last["cyan"] > 0)
+                    and (segments is None or last["segments"] == segments))
+        try:
+            wait_for(ready, 18)
+        except TimeoutError:
+            print("LAST MAP STATE", json.dumps(last), flush=True)
+            raise
+        return last
 
     def query(sql):
         with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as c:
@@ -131,7 +158,67 @@ def trial(uid, app, tmp, data):
     wait_for(lambda: count() >= 4, 38)
     data["foreground"] = count()
     progress("foreground")
+    probe = layer(4, True, segments=1)
+    print("MAP FIRST", json.dumps(probe), flush=True)
     sim("io", uid, "screenshot", tmp / "recording.png")
+    command("drag", None)
+    layer(4, True, follow=False)
+    command("center", "running")
+    layer(4, True)
+    zoomed = command("zoom", None)
+    require(zoomed.get("zoom", 0) > probe["zoom"], "zoom")
+    focused = layer(10, True, segments=1, distinct=True)
+    print("MAP FOCUS", json.dumps(focused), flush=True)
+    data["firstMap"] = [probe["count"], focused["count"], probe["zoom"], focused["zoom"]]
+    data["gesture"] = True
+    if map_only:
+        require(focused["arrow"] and focused["readout"] and focused["missing"], "moving GPS / missing tiles")
+        command("pause", "paused")
+        n = count()
+        gone = layer(n, False, segments=1)
+        require(gone["gray"] and gone["readout"], "paused readout")
+        command("tiles", None)
+        def cached():
+            p = command("map", None)
+            return p if p.get("cached", 0) and not p["missing"] and p["readout"] else False
+        local = wait_for(cached)
+        data["offlineTiles"] = local["cached"]
+        command("start", "running")
+        resumed = layer(n+4, True, segments=2)
+        require(resumed["readout"] and resumed["cached"] and not resumed["missing"], "resumed on cached tiles")
+        sim("io", uid, "screenshot", tmp / "returned.png")
+        sim("launch", uid, "com.apple.Preferences")
+        time.sleep(4)
+        sim("io", uid, "screenConfig", "--display=internal", "power", "off")
+        try:
+            time.sleep(2)
+            a, n = bg(), count()
+            time.sleep(20)
+            data["combined"] = dict(seconds=20, committed=count()-n, background=bg()-a)
+        finally:
+            sim("io", uid, "screenConfig", "--display=internal", "power", "on")
+        require(pid == launch(), "process changed")
+        end = layer(count(), True, segments=2)
+        require(end["readout"] and end["arrow"] and data["combined"]["background"] >= 15, "return readout")
+        data["returned"] = end["count"]
+        command("finish", "idle")
+        archived = layer(count(), False, segments=2)
+        require(archived["readout"] and archived["gray"] and not archived["blue"], "archive")
+        command("hide", "idle")
+        clear = layer(0, False, segments=0)
+        require(not clear["hasLabel"] and not clear["blue"] and not clear["gray"], "clear GPS layer")
+        command("select", "idle")
+        layer(count(), False, segments=2)
+        command("locate", "locating")
+        seen = layer(count(), True, segments=2)
+        require(seen["readout"] and seen["arrow"], "navigation with reference")
+        data["gpsReadout"] = True
+        data["missingTileWarning"] = True
+        data["savedTrackNavigation"] = True
+        data["externalResourcesObserved"] = seen["network"]
+        command("pause", "idle")
+        progress("map-only")
+        return
     sim("launch", uid, "com.apple.Preferences")
     time.sleep(3)
     a, n = bg(), count()
@@ -140,6 +227,7 @@ def trial(uid, app, tmp, data):
     progress("preferences")
     require(pid == launch(), "process changed")
     command("state", "running")
+    data["returnMap"] = layer(count(), True, segments=1, distinct=True)["count"]
     try:
         sim("io", uid, "screenConfig", "--display=internal", "power", "off")
     except RuntimeError:
@@ -173,10 +261,14 @@ def trial(uid, app, tmp, data):
             sim("io", uid, "screenConfig", "--display=internal", "power", "on")
         require(pid == launch(), "process changed")
         command("state", "running")
+        resume = layer(count(), True, segments=1, distinct=True)
+        data["mapAfterLock"] = resume["count"]
+        sim("io", uid, "screenshot", tmp / "returned.png")
     command("pause", "paused")
     n = count()
     time.sleep(4)
     require(count() == n, "points during pause")
+    require(layer(n, False, segments=1)["gray"] > 0, "paused must show last-known fix")
     data["pause"] = True
     command("start", "running")
     wait_for(lambda: count() >= n + 3)
@@ -187,6 +279,7 @@ def trial(uid, app, tmp, data):
     time.sleep(3)
     require(count() == n, "automatic restart")
     data["recovered"] = n
+    data["recoveredMap"] = layer(n, False, segments=2)["count"]
     command("start", "running")
     wait_for(lambda: count() >= n + 3)
     command("finish", "idle")
@@ -194,6 +287,23 @@ def trial(uid, app, tmp, data):
     time.sleep(3)
     require(count() == n and query("SELECT saved,recording,n FROM tracks") == [(1, 0, n)], "saved state")
     command("export", "idle")
+    saved = layer(n, False, segments=3)
+    require(saved["gray"] > 0 and saved["count"] == n, "archived map")
+    command("hide", "idle")
+    require(layer(0, False, segments=0)["count"] == 0, "clear overlay")
+    command("select", "idle")
+    layer(n, False, segments=3)
+    command("locate", "locating")
+    live = layer(n, True, segments=3)
+    require(live["count"] == n and count() == n, "locate only")
+    data["locateAlongSaved"] = True
+    sim("launch", uid, "com.apple.Preferences")
+    time.sleep(5)
+    launch()
+    command("state", "idle")
+    layer(n, False, segments=3)
+    require(count() == n, "must not store live position without REC")
+    data["locateStopsInBackground"] = True
     gpx = doc / "export.gpx"
     xml = ET.parse(gpx)
     pts = xml.findall(".//{*}trkpt")
@@ -214,7 +324,7 @@ def trial(uid, app, tmp, data):
                 0 < combo["maxGapMS"] < 5000, "gap while app hidden and display off")
 
 
-def simulate(app, tmp, data):
+def simulate(app, tmp, data, map_only=False):
     require(shutil.disk_usage(tmp).free > 3 * 1024**3, "disk")
     before = devices()
     uid = sim("create", NAME, DEVICE, RUNTIME)
@@ -225,7 +335,7 @@ def simulate(app, tmp, data):
 
     try:
         require(ours(), "identity")
-        trial(uid, app, tmp, data)
+        trial(uid, app, tmp, data, map_only)
     finally:
         require(ours(), "cleanup restricted to the new simulator")
         if devices()[uid][2] != "Shutdown":
@@ -285,12 +395,14 @@ def main():
         tmp = Path(work).resolve()
         app = build(tmp, data)
         print("STAGE built", flush=True)
-        simulate(app, tmp, data)
-        data["journal"] = storage(tmp)
-        data["interop"] = codec(tmp, ROOT.parents[2], {
-            "route.gpx": (data["export"]["points"], data["export"]["segments"]),
-            "small.gpx": (7, 4), "large0.gpx": (50000, 1), "large1.gpx": (1, 1)
-        })
+        only = sys.argv[1:] == ["--map"]
+        simulate(app, tmp, data, map_only=only)
+        if not only:
+            data["journal"] = storage(tmp)
+            data["interop"] = codec(tmp, ROOT.parents[2], {
+                "route.gpx": (data["export"]["points"], data["export"]["segments"]),
+                "small.gpx": (7, 4), "large0.gpx": (50000, 1), "large1.gpx": (1, 1)
+            })
     data["temporaryRemoved"] = not tmp.exists()
     print("RESULT_native", json.dumps(data), flush=True)
 

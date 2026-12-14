@@ -1,0 +1,9 @@
+# Verifica su iPhone · Mappa e posizione
+
+Stato aperto. Usare soltanto il dispositivo autorizzato dopo l’installazione firmata. I dati personali rimangono sul dispositivo. Per il riscontro bastano esiti e durate senza coordinate, tracce, schermate o identificativi.
+
+1. Aprire **TMAR GIS Tool** dall’icona dell’app, scollegato dal Mac e senza debugger. Controllare lo sfondo della zona nell’app. Verificare il caso senza cartografia, poi un’area effettivamente salvata. Provare in assenza di rete alle scale necessarie. L’archivio di Safari è separato. Nessuna rete esterna senza consenso.
+2. Attivare **Solo GPS**. Verificare il permesso durante l’uso, la precisione e il punto sulla zona corretta. In movimento confrontare la freccia e le coordinate con una posizione nota. Provare zoom e trascinamento e poi **Segui**. Cambiare app, rientrare e verificare che il GPS di sola consultazione sia fermo e non siano state create tracce.
+3. All’aperto in un luogo noto avviare una registrazione. Verificare contatore, linea, indicatore di sistema e stato in caso di segnale vecchio. Applicare le [finestre di prova fisica](../2026-12-14-gis-ios-tracce-background/IPHONE.md) con cambio app e blocco protetto. Alla riapertura devono essere visibili i nuovi segmenti, il punto recente e la progressione dei campioni, senza importare file. Se manca un fix recente deve essere leggibile «Ultimo».
+4. Provare pausa, ripresa e conclusione. Selezionare la traccia dall’archivio e usare Solo GPS su di essa. Verificare che il numero di punti archiviati resti invariato. Controllare i tempi nel GPX localmente. Provare l’uso prolungato e controllare i consumi.
+5. Segnalare separatamente eventuali problemi di cartografia, permesso, acquisizione, ritardo di visualizzazione, continuità, blocco schermo, comandi coperti o risultati diversi fra orientamenti. Nessun esito fisico dedotto dalle simulazioni.
