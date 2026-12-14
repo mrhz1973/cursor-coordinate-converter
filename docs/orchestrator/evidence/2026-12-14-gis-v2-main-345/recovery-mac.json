@@ -1,0 +1,79 @@
+{
+  "scope": "LOCAL_TEMPORARY_ONLY",
+  "status": "PASS_SCOPED",
+  "commit": "866c128345cae5becf736db41571ce7156ef1491",
+  "private_sites_removed": true,
+  "release_authorized": false,
+  "suites": {
+    "test_offline_recovery345": {
+      "suite": "test_offline_recovery345",
+      "tests": [
+        "test_before_switch_original_untouched",
+        "test_committed_recheck",
+        "test_failed_committed_recheck",
+        "test_interrupted_after_switch_or_during_rescue",
+        "test_pinned_offline_recipe",
+        "test_refuse_corrupt_or_missing_backups",
+        "test_refuse_downgrade_or_changed_journal",
+        "test_rescue_readiness_failure_keeps_journal"
+      ],
+      "summary": [
+        "Ran 8 tests in 1.719s",
+        "",
+        "OK"
+      ]
+    },
+    "test_artifact_publisher": {
+      "suite": "test_artifact_publisher",
+      "tests": [
+        "test_active_hardlink",
+        "test_active_symlink",
+        "test_approval_changes_before_switch",
+        "test_approval_hardlink",
+        "test_approval_symlink",
+        "test_approval_wrong_mode",
+        "test_backup_changes_before_commit",
+        "test_bad_current_bytes",
+        "test_baseline_not_ready",
+        "test_denied_approval",
+        "test_duplicate_approval_json",
+        "test_existing_bad_backup",
+        "test_failed_readiness_rolls_back",
+        "test_head_drift_before_switch_and_recover",
+        "test_lock_contention_real_process",
+        "test_missing_approval",
+        "test_missing_approved_baseline",
+        "test_no_journal",
+        "test_pending_journal_rejects_another_release",
+        "test_private_directory_mode",
+        "test_process_exit_after_commit",
+        "test_process_exit_after_switch_before_commit",
+        "test_process_exit_before_switch",
+        "test_public_directory_mode",
+        "test_public_directory_symlink",
+        "test_publish_exact",
+        "test_readiness_exception_retains_journal",
+        "test_recovery_refuses_bad_backup",
+        "test_recovery_refuses_bad_journal",
+        "test_recovery_refuses_unexpected_active",
+        "test_rollback_readiness_fail_keeps_journal",
+        "test_tampered_evidence",
+        "test_tampered_payload",
+        "test_untrusted_manifest_approval",
+        "test_wrong_approved_baseline"
+      ],
+      "summary": [
+        "Ran 35 tests in 0.543s",
+        "",
+        "OK"
+      ]
+    }
+  },
+  "modules": {
+    "artifact_publisher.py": "01903cf8bca84cc551f88d4a92b0cd12fdfa2bc58450aebd019bf85152a8e5f6",
+    "emergency_337.py": "6f7c23a38f73846b3cd35cdff89966619917eaa029f1a7ec4042945323d2ff82",
+    "v2/qualify_main341.py": "774d4d97d31922edcd3aff9304402908bef7aafdf2a28b53ad2fe6ce5ec4f771",
+    "v2/gis_delivery/test_download345.py": "009c093d5316f77cb0f5ebb4aaec9caca5a2b7b70dd3b76a972e1282208ba7ff",
+    "test_offline_recovery345.py": "97845e2476ed66aefd1207fd74979eef5ddbc7cfab1f9253dac273652546a522"
+  }
+}
