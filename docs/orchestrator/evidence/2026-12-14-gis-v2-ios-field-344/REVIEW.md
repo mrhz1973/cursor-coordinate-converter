@@ -1,0 +1,16 @@
+# Revisione delle prove GPS e mappa sulla 344
+
+14 dicembre 2026, Amman · DELICATO · REVIEW_GPT_SOSTITUTIVA_PASS_SCOPED · EXTERNAL_REVIEW_POST_HOC_PENDING · [Rapporto](REPORT.md)
+
+## Oggetto e separazione
+
+Revisione interna del solo delta di prova. [Origine e impronte dei controlli](provenance.json). Il selettore `--field-344` sceglie l’identità già registrata e riusa i [dati di prova](../../../hosting/gis-runtime-artifact/v2/field341.cjs). Il controllo per la 341 conserva il proprio selettore. I comandi di pubblicazione e le 58 prove già richieste rimangono separati da queste osservazioni. Non cambia l’HTML, la regola di pubblicazione, il backup o l’autorizzazione.
+
+- [Python](../../../hosting/gis-runtime-artifact/v2/ios_field344.py) richiede un Mac con utente ordinario e un simulatore nuovo del tipo atteso. Controlla identificatore assente prima della creazione, nome temporaneo e versione. Il passaggio ad altra app apre Impostazioni nel solo simulatore dedicato. Nessuna impostazione viene modificata. L’arresto e la rimozione sono vincolati al dispositivo temporaneo. Nessun comando prende come destinazione un dispositivo personale o il simulatore attivo per impostazione predefinita.
+- [Swift](../../../hosting/gis-runtime-artifact/v2/ios_field344.swift) compila per il simulatore. Il contenitore temporaneo consente la navigazione all’unico URL locale previsto, usa lo stesso archivio tra i riavvii e conserva il riferimento da confrontare fuori dai dati GIS. La pagina viene servita integra. Le funzioni di prova sono aggiunte dal contenitore e le coordinate sono simulate. Si misura il cambio di stato dell’app, senza dedurre il comportamento di Safari a schermo bloccato.
+- [Controllo JavaScript](../../../hosting/gis-runtime-artifact/v2/ios_field344.cjs) attende la pagina interattiva, verifica l’identità, il permesso di scrittura del profilo e il funzionamento offline. Verifica prima il comando di avvio, poi la chiusura dell’osservazione e il contenuto alla riapertura. Le chiavi degli oggetti possono essere riordinate. Valori, presenza delle chiavi, tipo e ordine degli elementi degli array devono coincidere. [Prova del confronto](initial-attempts.json) con due riordini equivalenti accettati e nove differenze rilevate.
+- Una bozza finale diversa da `paused` in una delle tre letture di controllo produce `FINDING` e codice 2 anche se i punti sono presenti. Un controllo non concluso non dà via libera. Due interruzioni precedenti restano documentate. I cicli conclusivi hanno dato codice 0 su entrambe le tipologie di simulatore. Il tempo della transizione resta da chiarire. La lettura dei campioni confronta marca temporale e ordine, senza attestare ogni campo né la precisione del sensore.
+
+## Rischi residui e decisioni
+
+Rimangono pendenti la verifica su apparati reali e la revisione esterna. La prova su Mac usa un contenitore locale senza autorizzazioni GPS native. Nessuna promessa di registrazione continua, download in background o conservazione indefinita. Per il [ripristino](../2026-12-14-gis-v2-recovery-network-344/REPORT.md) rimane necessaria la decisione sul file di emergenza. Nessuna estensione automatica alla preparazione di quel file, al rilascio o ad attività amministrative.

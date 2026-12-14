@@ -9,7 +9,8 @@ const cp = require('node:child_process');
 const {createHash} = require('node:crypto');
 const {once} = require('node:events');
 const {setTimeout: delay} = require('node:timers/promises');
-const field=process.argv[2]==='--field' ? require('./field341.cjs') : null;
+const field344=process.argv[2]==='--field-344'?require('./release344.cjs'):null;
+const field=field344||process.argv[2]==='--field' ? require('./field341.cjs') : null;
 const fallback=process.argv[2]==='--fallback';
 const scenario=process.argv[2];
 const recovery344=scenario==='--recovery-net-344'||scenario==='--lab-recovery-data';
@@ -24,24 +25,25 @@ const tabs=new Map();
 const single=(handover||fallback||process.argv[2]==='--single')?require('./rehearse341.cjs'):null;
 const tailnet=process.argv[2]==='--tailnet';
 const zone = 'tailc01234.ts.net';
-const host = single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
-if(!tailnet&&!single)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
-const test = 'https://'+host+':9443';
+const host = field344?'gis-field.invalid':single?'ionos-n8n-new.'+zone:tailnet?'qa-synthetic.'+zone:process.env.GIS_V2_TEST_NAME;
+if(!tailnet&&!single&&!field344)assert.match(host,/^gis-test-[a-f0-9]{8}\.internal$/);
+const test = 'https://'+host+(field344?'':':9443');
 const live = handover?'https://tmar-handover.invalid':'https://ionos-n8n-new.'+zone;
 const sibling = 'https://qa-synthetic.'+zone;
-const source = trial342?trial342.source:'834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
+const selected=field344||trial342;
+const source = selected?selected.source:'834dd3f4a20f3c63f3a6ba1434c7b9b30854f640';
 const result = {scope:'virtual HTTPS, all responses intercepted, no DNS or TLS proof',
   platform:process.platform,source,start:new Date(),tests:[],documents:0,assets:0,
   refused:0,errors:0,status:'INCOMPLETE'};
 const git=(...args)=>cp.execFileSync('git',['--no-lazy-fetch',...args],
   {windowsHide:true,maxBuffer:20*1024*1024});
-if(trial342)trial342.pin(git);
+if(selected)selected.pin(git);
 else assert.equal(git('rev-parse','origin/candidate/gis-v2-offline-341').toString().trim(),source);
 const dir = 'docs/hosting/gis-runtime-artifact/v2/';
 const layout = JSON.parse(git('show','HEAD:'+dir+'LAYOUT.json'));
 const files = new Map();
 for (const [route,sha] of Object.entries({
-  '/gis':trial342?trial342.sha:'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b',
+  '/gis':selected?selected.sha:'d4c3692e985c2f7248d32e9817048249a7c68979715ae29fbf04b0cfb545118b',
   ...layout.isolated_test_proposal.asset_sha256
 })){
   const data=git('show',source+':'+(route==='/gis'?'coordinate_converter Claude.html':route.slice(1)));
@@ -219,11 +221,11 @@ async function page(origin,write){
   const isTest=origin===test;
   const name=isTest?'TEST':'control';
   step=name+(write?' first open':' restore')+' / LocalStorage, IndexedDB, Cache Storage';
-  active=origin+'/gis?v=341-name-'+result.documents;
+  active=origin+'/gis?v='+(field344?'344-field-':'341-name-')+result.documents;
   const nav=await call('Page.navigate',{url:active});
   if(nav.errorText)throw Error('fixture navigation');
   const ready='location.href==='+JSON.stringify(active)+' && document.readyState==="complete"'+
-    (isTest?' && typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM===341 && !document.body.classList.contains("gis-boot")':'');
+    (isTest?' && typeof APP_BUILD_NUM!=="undefined" && APP_BUILD_NUM==='+(field344?344:341)+' && !document.body.classList.contains("gis-boot")':'');
   for(let i=0;i<100 && !(await evaluate(ready));i++)await delay(130);
   assert.ok(await evaluate(ready),'page not ready');
   assert.ok(await evaluate('location.origin==='+JSON.stringify(origin)+' && isSecureContext && !violations'));
@@ -232,6 +234,17 @@ async function page(origin,write){
       ' && !routingRemoteProviderOriginIsAllowed() && !routingEndpointForProvider("vps") && !routingOrsEndpoint()'+
       ' && !isPrivateEoxHostAllowed() && getNavProxyHost()===location.hostname'+
       ' && dflightHelperBaseUrl()==="https://"+location.hostname+":8010"'));
+  }
+  if(field344){
+    assert.ok(await evaluate('APP_BUILD_ID==="GIS-GPS-ROLLBACK-A"&&gisProfile.writable()&&!!navigator.locks'));
+    if(result.documents===1){
+      assert.ok(await evaluate('!loadStore()?.gpsReopen'));
+    }else{
+      assert.ok(await evaluate('(()=>{const a=loadStore()?.gpsReopen;return a?.lat===0.04&&a.lon===0.02&&'+
+        'a.ts===1700000090000&&state.viewCenter.lat===a.lat&&state.viewCenter.lon===a.lon&&'+
+        '!_gisMapGpsFixTransient&&!fieldSignals.started})()'),'paused anchor or launch center drift');
+      result.tests.push('last fix after tab switch and late callbacks, document '+result.documents);
+    }
   }
   if(field)return;
   assert.ok(await evaluate('('+stores.toString()+')('+JSON.stringify(name)+','+write+')'));
@@ -310,7 +323,8 @@ async function finish(){
       await single.run({fallback,result,live,profile,files,layout,git,source,call,evaluate,delay,
         scenario,trial342,tabs:handover?tabControl():null,stage:s=>{step=s}});
     }else if(field){
-      result.scope='Build341 synthetic recorder, tab visibility and offline area, virtual HTTPS';
+      result.scope='Build'+(field344?344:341)+' synthetic recorder, tab visibility and offline area, virtual HTTPS';
+      if(field344)Object.assign(result,{sha256:field344.sha,releaseAuthorized:false,webLocks:true});
       await field.run({open:()=>page(test,true),call,appTab,evaluate,delay,
         result,stage:s=>{step=s}});
       assert.equal(result.documents,3);
