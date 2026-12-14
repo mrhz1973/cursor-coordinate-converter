@@ -1,5 +1,5 @@
 # TMAR GIS Tool · ultimo passaggio
 
-14 dicembre 2026, Amman · [Punto GPS e mappa](inbox/2026-12-14_0311_gis-v2-ios-field-344.md) · [Prove](evidence/2026-12-14-gis-v2-ios-field-344/REPORT.md) · [Stato vivo](../FRONTIER.md)
+14 dicembre 2026, Amman · [345 e copia di emergenza](inbox/2026-12-14_0411_gis-v2-pin-345.md) · [Controlli](evidence/2026-12-14-gis-v2-pin-345/REPORT.md) · [Stato vivo](../FRONTIER.md)
 
-La 337 rimane in esercizio e la 344 è l’unica candidata. Ultimo punto, traccia e mappa ritrovati su Edge Windows e Mac e nei cicli conclusivi su simulatori iPhone e iPad. Il GPS web si ferma al cambio di app. Due prove preliminari incomplete, tempi della pausa da verificare su apparati reali. Attesa la scelta sulla copia di emergenza prima di modificare il ripristino. Nessun rilascio o intervento amministrativo. Fase 2 sospesa, R2 STOP.
+La 337 resta in esercizio. La 345 è integrata su main ed è l’unico prossimo aggiornamento. La 337E è riservata al ripristino. Superati in locale aggiornamento diretto, recupero con errore HTTPS e nuova approvazione di prova. Le 86 ricevute sono vincolate. GPS web in pausa quando la pagina è nascosta. Prove con dati sintetici su Windows, Mac e simulatori iPhone e iPad. Verifica fisica e operatore ancora da acquisire. Un solo indirizzo. Nessuna installazione, firma di produzione o pubblicazione. Fase 2 sospesa, R2 STOP.
