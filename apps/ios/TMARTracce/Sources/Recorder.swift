@@ -230,6 +230,14 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         archive.removeAll { $0.id == track.id }
         if selected == track.id { selected = nil }
     }
+    func timing(_ track: Track) async throws -> TrackTiming {
+        guard let journal, !problem else { throw Journal.Failure.storage }
+        let value = try await journal.timing(track)
+        guard self.journal === journal, !problem, archive.contains(where: { $0.id == track.id }) else {
+            throw Journal.Failure.state
+        }
+        return value
+    }
     func export(_ track: Track, part: Int) throws -> Data {
         guard let journal, !problem else { throw Journal.Failure.storage }
         return try journal.gpx(track, part: part)

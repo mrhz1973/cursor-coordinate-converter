@@ -24,6 +24,15 @@ GIS si apre con il pannello traccia ridotto. In alto a sinistra, **Avvia** regis
 6. Premi **Termina** e conferma. La traccia salvata resta visibile. Puoi nasconderla oppure selezionarne un’altra da **Tracce → Mostra sulla mappa** quando non c’è una sessione in corso. Con **Solo GPS** puoi confrontare la tua posizione con un percorso già registrato.
 7. Per una copia esterna, apri la traccia e scegli **Esporta GPX**. Scegli **Su iPhone** per salvarla in locale. Il GPX contiene posizioni e orari in chiaro. Oltre i 50.000 punti esporta tutte le parti. Nel GIS di un altro dispositivo usa **Importa GPX/KML/KMZ · 50.000**. La rimozione di una traccia dall’archivio richiede conferma e lascia intatte le copie esportate. L’archivio SQLite è escluso dal backup. Disinstallando l’app si perdono i dati locali.
 
+## Controllare gli intervalli di una traccia salvata
+
+Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.
+
+- **Attesa più lunga nello stesso segmento** mostra il tempo fra due punti consecutivi dello stesso segmento. Può evidenziare un intervallo anche dove la linea appare continua.
+- **Intervallo più lungo tra segmenti** confronta l’ultimo punto di un segmento con il primo del successivo. Può comprendere una pausa volontaria, una ripresa dopo una chiusura o un intervallo superiore a 60 secondi. A 60 secondi esatti la registrazione nello stesso segmento continua.
+
+Gli orari sono locali, con precisione al millisecondo. In caso di parità viene indicato il primo intervallo. Con un solo punto non si può calcolare un intervallo. Il riepilogo mostra i massimi e non distingue le cause o lo stato dello schermo. Per esaminare tutti i punti di un periodo specifico conserva il GPX in locale.
+
 ## Progetto e isolamento
 
 Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il checkout o nella cartella completa estratta dallo ZIP. Mantenere la struttura delle directory e il file HTML alla radice. Componenti iOS di sistema, senza nuovi pacchetti. Usare Xcode 27.2 per riprodurre il collaudo. Il progetto non contiene un team o credenziali. Per l’uso fisico servono consenso, [firma e profilo Xcode](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices). Non includere profili, database, GPX personali o coordinate nei commit.

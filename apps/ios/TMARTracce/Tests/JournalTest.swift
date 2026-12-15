@@ -6,7 +6,90 @@ struct JournalTest {
     static func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
         if try !value() { fatalError(message) }
     }
-    static func main() throws {
+    @MainActor
+    static func testTiming(in dir: URL, start: Int64) async throws {
+        func point(_ offset: Int64) -> Fix {
+            Fix(ms: start + offset, lat: 0, lon: 0, accuracy: 4, altitude: nil)
+        }
+
+        do {
+            let j = try Journal(directory: dir)
+            try j.start(start)
+            let firstBatch = (1...2047).map { point(Int64($0)) } + [point(62_046)]
+            try j.append(firstBatch, now: start + 63_000)
+            let delayedOffsets: [Int64] = [182_046, 122_046, 2047, 242_047, 542_047, 842_047]
+            try check(try j.append(delayedOffsets.map(point), now: start + 850_000) == 5,
+                      "delayed, unsorted batch ignores stale sample")
+            try check(try j.samples(1, limit: 7).map(\.segment) == [1, 1, 1, 1, 2, 3, 4],
+                      "59,999 and 60,000 ms stay together, 60,001 ms splits")
+            try j.end(start + 850_000, save: true)
+        }
+
+        let j = try Journal(directory: dir)
+        let saved = try j.tracks(saved: true)[0]
+        let cancelled = Task { @MainActor in try await j.timing(saved) }
+        cancelled.cancel()
+        do {
+            _ = try await cancelled.value
+            fatalError("cancelled scan returned a result")
+        } catch is CancellationError {}
+        let timing = try await j.timing(saved)
+        try check(timing.firstMS == start + 1 && timing.lastMS == start + 842_047 && timing.segments == 4,
+                  "timing survives relaunch")
+        try check(timing.longestWithin?.durationMS == 60_000 && timing.longestWithin?.startMS == start + 62_046 &&
+                  timing.longestWithin?.endMS == start + 122_046, "earliest within-segment maximum crosses the 2048-point boundary")
+        try check(timing.longestBreak?.durationMS == 300_000 && timing.longestBreak?.startMS == start + 242_047 &&
+                  timing.longestBreak?.endMS == start + 542_047, "earliest five-minute break")
+
+        let next: Int64 = 900_000
+        try j.start(start + next)
+        try j.append([point(next + 1)], now: start + next + 1)
+        let open = try j.current()!
+        do {
+            _ = try await j.timing(open)
+            fatalError("timing accepted open track")
+        } catch Journal.Failure.state {}
+        try j.end(start + next + 2, save: true)
+        let singleTrack = try j.tracks(saved: true)[0]
+        let single = try await j.timing(singleTrack)
+        try check(single.firstMS == start + next + 1 && single.lastMS == single.firstMS && single.segments == 1 &&
+                  single.longestWithin == nil && single.longestBreak == nil, "single-point timing")
+        try j.removeSaved(singleTrack.id)
+        try check(try !j.tracks(saved: true).contains { $0.id == singleTrack.id }, "single-point track deleted")
+        do {
+            _ = try await j.timing(singleTrack)
+            fatalError("timing accepted deleted track")
+        } catch Journal.Failure.state {}
+
+        try j.start(start + next + 1000)
+        try j.append([point(next + 1000)], now: start + next + 1000)
+        try j.end(start + next + 1100, save: false)
+        try j.start(start + next + 1200)
+        try j.end(start + next + 1300, save: false)
+        try j.start(start + next + 1400)
+        try j.append([point(next + 1500)], now: start + next + 1500)
+        try j.end(start + next + 1500, save: true)
+        let paused = try await j.timing(j.tracks(saved: true)[0])
+        try check(paused.segments == 2 && paused.longestWithin == nil && paused.longestBreak?.durationMS == 500,
+                  "brief pause separates nonempty segments")
+
+        // Corrupt only the synthetic fixture after all successful reads.
+        var db: OpaquePointer?
+        let path = dir.appendingPathComponent("tracce.sqlite").path
+        try check(sqlite3_open(path, &db) == SQLITE_OK, "timing fixture")
+        let rc = sqlite3_exec(db, "UPDATE tracks SET n=2048 WHERE id=\(saved.id)", nil, nil, nil)
+        sqlite3_close(db)
+        try check(rc == SQLITE_OK, "simulate an underestimated count")
+        let short = try j.tracks(saved: true).first { $0.id == saved.id }!
+        try check(short.count == 2048, "inconsistent count at a full page")
+        do {
+            _ = try await j.timing(short)
+            fatalError("partial timing accepted")
+        } catch Journal.Failure.state {}
+    }
+
+    @MainActor
+    static func main() async throws {
         let root = URL(filePath: CommandLine.arguments[1], directoryHint: .isDirectory)
         let dir = root.appendingPathComponent("testdb")
         let start: Int64 = 1_700_000_000_000
@@ -66,6 +149,8 @@ struct JournalTest {
         try j.end(series.last!.ms, save: true)
         let large = try j.tracks(saved: true)[0]
         try check(large.count == Journal.limit + 1 && large.parts == 2, "pagination")
+        let largeTiming = try await j.timing(large)
+        try check(largeTiming.segments == 1 && largeTiming.lastMS == series.last!.ms, "timing spans both GPX parts")
         for i in 0..<large.parts {
             try j.gpx(large, part: i).write(to: root.appendingPathComponent("large\(i).gpx"))
         }
@@ -83,6 +168,7 @@ struct JournalTest {
         try j.removeSaved(saved.id)
         try check(try j.samples(saved.id).isEmpty && j.current()?.count == 1, "delete isolation")
         try check(try j.tracks(saved: true).map(\.id) == [large.id], "other track")
+        try await testTiming(in: root.appendingPathComponent("timingdb"), start: start)
         print("JOURNAL_PASS")
     }
 }

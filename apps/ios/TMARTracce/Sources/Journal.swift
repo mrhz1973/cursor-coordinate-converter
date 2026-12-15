@@ -21,6 +21,17 @@ struct Sample {
     let fix: Fix
     let segment: Int
 }
+struct SampleInterval {
+    let startMS, endMS: Int64
+    var durationMS: Int64 { endMS - startMS }
+}
+
+struct TrackTiming {
+    let firstMS, lastMS: Int64
+    let segments: Int
+    let longestWithin, longestBreak: SampleInterval?
+}
+
 struct Track: Identifiable {
     let id, start, since: Int64
     let activeMS: Int64
@@ -132,6 +143,53 @@ final class Journal {
         }
         return result
     }
+    // Read only the two fields needed for the saved track. Release each SQLite
+    // statement before yielding so a recording can commit between pages.
+    @MainActor
+    func timing(_ track: Track) async throws -> TrackTiming {
+        guard track.saved, track.count > 0 else { throw Failure.state }
+        var first: Int64?
+        var previous: (ms: Int64, segment: Int64)?
+        var within, between: SampleInterval?
+        var count = 0, segments = 0
+        while count < track.count {
+            try Task.checkCancellation()
+            let before = count
+            // Probe one extra row on the final page, even at an exact page
+            // boundary. An understated count must not produce a partial result.
+            let remaining = track.count - count
+            let limit = remaining <= 2048 ? remaining + 1 : 2048
+            try sql("""
+                SELECT ts,segment FROM points WHERE track=? AND ts>? AND ts>=0
+                AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1 AND n=?)
+                ORDER BY ts LIMIT ?
+                """, [.i(track.id), .i(previous?.ms ?? -1), .i(track.id), .i(Int64(track.count)), .i(Int64(limit))]) { row in
+                let ms = sqlite3_column_int64(row, 0)
+                let segment = sqlite3_column_int64(row, 1)
+                if let last = previous {
+                    let interval = SampleInterval(startMS: last.ms, endMS: ms)
+                    if segment == last.segment {
+                        if interval.durationMS > (within?.durationMS ?? 0) { within = interval }
+                    } else {
+                        segments += 1
+                        if interval.durationMS > (between?.durationMS ?? 0) { between = interval }
+                    }
+                } else {
+                    first = ms
+                    segments = 1
+                }
+                previous = (ms, segment)
+                count += 1
+            }
+            guard count > before, count <= track.count else { throw Failure.state }
+            if count < track.count { await Task.yield() }
+        }
+        try Task.checkCancellation()
+        guard let first, let last = previous else { throw Failure.state }
+        return TrackTiming(firstMS: first, lastMS: last.ms, segments: segments,
+                           longestWithin: within, longestBreak: between)
+    }
+
     // Sum only intervals between consecutive samples within a segment.
     // Restore once at open/resume. No schema migration or per-fix scan.
     func sampleDuration(_ id: Int64) throws -> Int64 {

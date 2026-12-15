@@ -6,7 +6,7 @@
 
 **Repo:** `mrhz1973/cursor-coordinate-converter` · **File operativo:** `coordinate_converter Claude.html` (HTML standalone, vanilla JS; no framework/npm/bundler).
 
-**Routing vigente dal 10/12/2026 (decisione operatore):** ChatGPT è orchestratore e implementatore diretto tramite gli strumenti autorizzati: GitHub, TMAR Desktop Commander Windows/Mac, terminali nativi e canale VPS autorizzato. Nessun IDE o agente di sviluppo esterno è richiesto. Il reviewer AI esterno resta disciplinato dai gate di OM §4. Il nome storico del file HTML e il nome del repository non indicano un esecutore AI attivo.
+**Coordinamento dal 15/12/2026 (decisione operatore).** Codex coordina il progetto e può assegnare attività indipendenti ai [subagenti interni con modello e ragionamento scelti per compito](AGENTS.md). Solo il coordinatore integra e pubblica, usa Xcode e interviene su iPhone e VPS nel perimetro autorizzato. Strumenti autorizzati GitHub, TMAR Desktop Commander Windows/Mac, terminali nativi e canale VPS autorizzato. Nessun esecutore di sviluppo esterno. Il reviewer AI esterno resta disciplinato dai gate di OM §4.
 
 ### Autorità remota
 `git ls-remote origin refs/heads/main` = autorità **finale** su HEAD. Lo stato operativo è nei documenti **pinnati a quella HEAD**, non nella memoria dell’agente. RAW/CDN possono essere stale.

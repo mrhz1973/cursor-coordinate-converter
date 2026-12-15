@@ -608,6 +608,67 @@ private struct GPXFile: FileDocument {
     init(configuration: ReadConfiguration) throws { throw CocoaError(.fileReadUnsupportedScheme) }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
+private struct TrackTimingView: View {
+    let track: Track
+    let rec: Recorder
+    @State private var timing: TrackTiming?
+    @State private var unavailable = false
+
+    private func stamp(_ ms: Int64) -> String {
+        let date = Date(timeIntervalSince1970: Double(ms) / 1000)
+        return date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().second()
+            .secondFraction(.fractional(3)))
+    }
+
+    private func interval(_ title: String, _ value: SampleInterval) -> some View {
+        let ms = value.durationMS
+        let fraction = ms % 1000 == 0 ? "" : String(format: ",%03lld", ms % 1000)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+            Text(duration(ms) + fraction).bold().monospacedDigit()
+            Text("Da \(stamp(value.startMS))\na \(stamp(value.endMS))")
+                .font(.footnote).foregroundStyle(.secondary)
+        }.accessibilityElement(children: .combine)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let timing {
+                LabeledContent("Segmenti con punti", value: timing.segments.formatted())
+                LabeledContent("Primo punto", value: stamp(timing.firstMS))
+                if track.count == 1 {
+                    Text("Un solo punto salvato. Per misurare un intervallo servono almeno due punti.")
+                } else {
+                    LabeledContent("Ultimo punto", value: stamp(timing.lastMS))
+                    if let within = timing.longestWithin {
+                        interval("Attesa più lunga nello stesso segmento", within)
+                    } else {
+                        Text("Ogni segmento contiene un solo punto.")
+                    }
+                    if let gap = timing.longestBreak {
+                        interval("Intervallo più lungo tra segmenti", gap)
+                    }
+                    Text("Una pausa, una ripresa o più di 60 secondi senza punti possono separare due segmenti. Gli orari da soli non indicano la causa.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            } else if unavailable {
+                Text("Intervalli non disponibili. Riapri la traccia per riprovare.")
+            } else {
+                ProgressView("Calcolo degli intervalli…")
+            }
+        }
+        .task(id: track.id) {
+            guard timing == nil else { return }
+            do {
+                let value = try await rec.timing(track)
+                if !Task.isCancelled { timing = value }
+            } catch {
+                if !Task.isCancelled { unavailable = true }
+            }
+        }
+    }
+}
+
 struct ExportView: View {
     let track: Track
     @ObservedObject var rec: Recorder
@@ -617,6 +678,7 @@ struct ExportView: View {
     @State private var saving = false
     @State private var feedback = ""
     @State private var deleting = false
+    @State private var showTiming = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         List {
@@ -630,6 +692,11 @@ struct ExportView: View {
                 Button("Mostra sulla mappa") {
                     rec.selected = track.id
                     close()
+                }
+            }
+            Section {
+                DisclosureGroup("Intervalli GPS", isExpanded: $showTiming) {
+                    if showTiming { TrackTimingView(track: track, rec: rec).id(track.id) }
                 }
             }
             Section("Esporta per altri dispositivi") {
