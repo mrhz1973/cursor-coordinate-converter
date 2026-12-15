@@ -15,8 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BID = "it.tmar.gis.tracce"
-RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
-DEVICE = "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+DEVICE = "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro-Max"
 NAME = "TMAR-GPS-" + secrets.token_hex(10)
 SOURCES = sorted((ROOT / "Sources").glob("*.swift"))
 
@@ -38,6 +37,22 @@ def sim(*args, **kw):
     return run("xcrun", "simctl", *args, **kw)
 
 
+def select_runtime(runtimes):
+    compatible = []
+    for runtime in runtimes:
+        identifier = runtime.get("identifier", "")
+        match = re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-(\d+(?:-\d+)*)", identifier)
+        if not match or not runtime.get("isAvailable"):
+            continue
+        version = tuple(map(int, match[1].split("-")))
+        if version >= (18,) and any(d.get("identifier") == DEVICE for d in runtime.get("supportedDeviceTypes", [])):
+            compatible.append((version, identifier))
+    if not compatible:
+        raise SystemExit("Manca un runtime iOS 18 o successivo compatibile con iPhone 12 Pro Max. "
+                         "Nessun simulatore creato. Usa --local per le verifiche senza simulatore.")
+    return max(compatible)[1]
+
+
 def devices():
     return {v["udid"]: (os, v["name"], v["state"])
             for os, group in json.loads(sim("list", "devices", "-j"))["devices"].items() for v in group}
@@ -53,7 +68,7 @@ def wait_for(probe, timeout=18):
     raise TimeoutError("condition not reached")
 
 
-def build(tmp, data):
+def build(tmp, data, *, local):
     project = tmp / "Project/apps/ios/TMARTracce"
     project.mkdir(parents=True)
     html = ROOT.parents[2] / "coordinate_converter Claude.html"
@@ -64,7 +79,10 @@ def build(tmp, data):
         dst = project / f.relative_to(ROOT)
         dst.parent.mkdir(exist_ok=True)
         shutil.copyfile(f, dst)
-    for platform, sdk in [("iOS", "iphoneos"), ("iOS Simulator", "iphonesimulator")]:
+    platforms = [("iOS", "iphoneos")]
+    if not local:
+        platforms.append(("iOS Simulator", "iphonesimulator"))
+    for platform, sdk in platforms:
         out = run("xcodebuild", "-quiet", "-project", "TMARTracce.xcodeproj", "-scheme", "TMARTracce",
                   "-configuration", "Release", "-destination", "generic/platform=" + platform,
                   "-derivedDataPath", tmp / "build", "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO",
@@ -72,6 +90,7 @@ def build(tmp, data):
         require("warning:" not in out, "\n".join(line[:430] for line in out.splitlines() if "warning:" in line)[:1500])
         app = tmp / "build/Build/Products" / ("Release-" + sdk) / "TMARTracce.app"
         plist = plistlib.loads((app / "Info.plist").read_bytes())
+        data["version"] = [plist["CFBundleShortVersionString"], plist["CFBundleVersion"]]
         require(plist["UIBackgroundModes"] == ["location"] and plist["CFBundleIdentifier"] == BID, "plist")
         require("NSLocationWhenInUseUsageDescription" in plist and not any("Always" in k for k in plist), "permission")
         require((app / html.name).read_bytes() == html.read_bytes(), "bundled GIS")
@@ -79,6 +98,8 @@ def build(tmp, data):
         binary = (app / "TMARTracce").read_bytes()
         require(b"TMAR_SIM_QA" not in binary and b"export.gpx" not in binary, "driver in Release")
         data[sdk] = "RELEASE_UNSIGNED_OK"
+    if local:
+        return None
     qa = tmp / "TMARTracce.app"
     shutil.copytree(app, qa)
     run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "5", "-parse-as-library",
@@ -93,8 +114,10 @@ def trial(uid, app, tmp, data, map_only):
     sim("install", uid, app)
     sim("privacy", uid, "revoke", "location", BID)
 
+    real = sys.argv[1:] == ["--satellite"]
+
     def launch():
-        return sim("launch", uid, BID, "-AppleLanguages", "(it)", "-AppleLocale", "it_IT").split(": ")[-1]
+        return sim("launch", uid, BID, "-AppleLanguages", "(it)", "-AppleLocale", "it_IT", *(["-TMARRealTiles"] if real else [])).split(": ")[-1]
 
     launch()
     sandbox = Path(sim("get_app_container", uid, BID, "data")).resolve(strict=True)
@@ -145,8 +168,98 @@ def trial(uid, app, tmp, data, map_only):
     def progress(stage):
         print("STAGE", stage, json.dumps(data, sort_keys=True), flush=True)
 
+    if real:
+        def visible(provider, key="downloaded"):
+            last = {}
+            report=0
+            def probe():
+                nonlocal last, report
+                last = command("map", None)
+                if time.monotonic()>report:
+                    report=time.monotonic()+5
+                    print("PROBE", [last.get(k) for k in ("nativeResult","jsError","selected","downloaded","cached","pending")], flush=True)
+                return (not last.get("autoButton") and last.get("geoDisabled") and last.get("selected")==provider
+                        and last.get(key,0)>0 and not last.get("missing") and not last.get("pending"))
+            try:
+                wait_for(probe, 42)
+            except TimeoutError:
+                print("TILE STATE", last, flush=True)
+                raise
+            print("TILE OK", provider, key, last[key], last["zoom"], flush=True)
+            return last
+        command("state","idle")
+        first = visible("gsat")
+        command("bsat",None)
+        bing = visible("bsat")
+        require(not bing["network"] and not first["network"], "unexpected web traffic")
+        command("zoom",None)
+        zoom = visible("bsat")
+        require(zoom["zoom"]>bing["zoom"],"zoom in")
+        command("minus",None)
+        visible("bsat","cached")
+        command("saved",None)
+        saved = visible("bsat","cached")
+        require(saved["savedOnly"] and saved["downloaded"]==0,"saved only")
+        sim("terminate",uid,BID)
+        launch()
+        command("state","idle")
+        again=visible("bsat","cached")
+        require(again["savedOnly"] and again["downloaded"]==0,"offline after reopen")
+        data["satellite"]=[first["downloaded"],bing["downloaded"],zoom["downloaded"],again["cached"]]
+        return
+
+    def wait_panel(opened):
+        def matches():
+            p = command("map", None)
+            return p if (p.get("initialized") and p.get("controls") and p.get("railButton") and p.get("trackOpen") is opened and
+                         p.get("toolsEnabled") is not opened and (p["mapTop"] <= 5) == opened) else False
+        return wait_for(matches)
+
+    def full_map(active, show_panel=False):
+        last = {}
+        def ready():
+            nonlocal last
+            last = command("map", None)
+            if not (last.get("fullControl") and last.get("fullActive") is active and
+                    last.get("nativeFull") is active and last.get("hiddenStatus") is active):
+                return False
+            if active and (last["bottomTools"] or last["toolsEnabled"] or last["railButton"] or last["railVisible"] or last["mapTop"]>5):
+                return False
+            if not active and (not last["railButton"] or last["trackOpen"] != show_panel or last["toolsEnabled"] == show_panel):
+                return False
+            return last
+        try:
+            return wait_for(ready)
+        except TimeoutError:
+            print("FULL MAP", json.dumps(last),flush=True)
+            raise
+
+    def check_rail(p, visible):
+        dims = [p.get(k) for k in ("windowWidth","mapWidth","clearToggle","toggleTop","blocked")]
+        require(dims[0] and dims[1] and abs(dims[0]-dims[1]) <= 1 and dims[2],
+                "map must reach both sides with switch clear of system UI " + str(dims))
+        data["fullWidth"] = dims[:3]
+        require(p.get("railButton") and p.get("railMatches") and p.get("railVisible") is visible,
+                "rail state " + str({k:p.get(k) for k in ("railButton","railMatches","railVisible","exception")}))
+        if not visible:
+            require(not p["labels"] and not p["layersOpen"], "controls must not cover map")
+        return p
+
     command("state", "idle")
+    if map_only:
+        wait_panel(False)
+        wait_for(lambda: command("map",None).get("railButton"))
+        check_rail(command("map",None),True)
+        require(command("layers", None)["layersOpen"], "layers menu")
+        check_rail(command("rail",None),False)
+        command("expand", "idle")
+        check_rail(wait_panel(True),False)
+        require(count() == 0, "opening panel must not start REC")
+        command("shrink", "idle")
+        wait_panel(False)
     command("start", "idle-error")
+    if map_only:
+        wait_panel(True)
     require(count() == 0 and not query("SELECT id FROM tracks"), "denied must remain idle")
     data["denied"] = True
     sim("terminate", uid, BID)
@@ -154,6 +267,20 @@ def trial(uid, app, tmp, data, map_only):
     sim("location", uid, "start", "--speed=4", "--interval=1", "0.001,0.001", "0.001,0.035", "0.015,0.045")
     pid = launch()
     command("state", "idle")
+    if map_only:
+        idle = wait_panel(False)
+        wait_for(lambda: command("map",None).get("railButton"))
+        check_rail(command("map",None),False)
+        check_rail(command("rail",None),True)
+        data["railRestart"] = True
+        full_map(False)
+        command("fullscreen",None)
+        blank = full_map(True)
+        require(blank["mapHeight"]>idle["mapHeight"] and count()==0, "fullscreen idle")
+        command("fullscreen",None)
+        check_rail(full_map(False),True)
+        sim("io", uid, "screenshot", tmp / "idle.png")
+        data["idleMinimized"] = idle["mapHeight"]
     command("start", "running")
     wait_for(lambda: count() >= 4, 38)
     data["foreground"] = count()
@@ -161,12 +288,43 @@ def trial(uid, app, tmp, data, map_only):
     probe = layer(4, True, segments=1)
     print("MAP FIRST", json.dumps(probe), flush=True)
     sim("io", uid, "screenshot", tmp / "recording.png")
+    require(all(probe.get(k) for k in ("compact","icon","gps","singleZoom")), "touch controls")
+    require({"Livelli","Zoom +","Zoom −","Zoom area","Livello","Misura","Traccia","Poligoni",
+             "R&B","Waypoint","Nuovo punto","GPS"}.issubset(probe["labels"]), "desktop captions")
+    if map_only:
+        require(probe.get("trackOpen") and not probe["toolsEnabled"] and probe["mapTop"] <= 5, "rec panel slot")
+        initial = count()
+        command("shrink", "running")
+        def exposed():
+            p = command("map", None)
+            return p if not p.get("trackOpen") and p.get("toolsEnabled") and p.get("visible") and p.get("layer") else False
+        reduced = wait_for(exposed)
+        print("REDUCED", reduced["mapTop"], reduced["mapHeight"], flush=True)
+        wait_for(lambda: count() >= initial+3)
+        sim("io", uid, "screenshot", tmp / "reduced.png")
+        require(reduced["mapHeight"]>probe["mapHeight"], "minimum map area")
+        command("expand", "running")
+        # WebKit can receive the panel flag before SwiftUI finishes resizing its viewport.
+        def restored_bounds():
+            p = command("map",None)
+            return p.get("trackOpen") and p.get("mapHeight")==probe["mapHeight"]
+        wait_for(restored_bounds)
+        restored = layer(initial+3,True,segments=1)
+        require(not restored["toolsEnabled"] and restored["mapTop"]<=5 and
+                restored["mapHeight"]==probe["mapHeight"], "REC restored")
+        data["trackPanel"] = [probe["mapHeight"], reduced["mapHeight"], restored["mapHeight"], count()-initial]
+        check_rail(command("rail",None),False)
     command("drag", None)
-    layer(4, True, follow=False)
+    dragged = layer(4, True, follow=False)
+    if map_only:
+        check_rail(dragged,False)
+        check_rail(command("rail",None),True)
     command("center", "running")
     layer(4, True)
     zoomed = command("zoom", None)
     require(zoomed.get("zoom", 0) > probe["zoom"], "zoom")
+    require(command("minus",None)["zoom"]==probe["zoom"], "minus")
+    require(command("zoom",None)["zoom"]==zoomed["zoom"], "plus again")
     focused = layer(10, True, segments=1, distinct=True)
     print("MAP FOCUS", json.dumps(focused), flush=True)
     data["firstMap"] = [probe["count"], focused["count"], probe["zoom"], focused["zoom"]]
@@ -183,10 +341,32 @@ def trial(uid, app, tmp, data, map_only):
             return p if p.get("cached", 0) and not p["missing"] and p["readout"] else False
         local = wait_for(cached)
         data["offlineTiles"] = local["cached"]
+        command("shrink", "paused")
+        wait_panel(False)
         command("start", "running")
+        wait_panel(True)
+        data["autoExpand"] = ["start", "resume"]
         resumed = layer(n+4, True, segments=2)
         require(resumed["readout"] and resumed["cached"] and not resumed["missing"], "resumed on cached tiles")
         sim("io", uid, "screenshot", tmp / "returned.png")
+        command("fullscreen",None)
+        full_map(True)
+        before = count()
+        wait_for(lambda: count() >= before+2)
+        nav = layer(before+2, True, segments=2)
+        require(nav["fullActive"] and nav["readout"] and nav["mapHeight"]>resumed["mapHeight"] and
+                nav["zoom"]==resumed["zoom"] and nav["fullControl"],"fullscreen live")
+        sim("io",uid,"screenshot",tmp/"full.png")
+        command("fullscreen",None)
+        check_rail(full_map(False, True),True)
+        data["fullScreen"] = [resumed["mapHeight"],nav["mapHeight"],nav["hiddenStatus"]]
+        command("shrink", "running")
+        check_rail(wait_panel(False),True)
+        sim("io", uid, "screenshot", tmp / "rail-open.png")
+        check_rail(command("rail",None),False)
+        sim("io", uid, "screenshot", tmp / "rail-closed.png")
+        command("fullscreen",None)
+        full_map(True)
         sim("launch", uid, "com.apple.Preferences")
         time.sleep(4)
         sim("io", uid, "screenConfig", "--display=internal", "power", "off")
@@ -200,6 +380,15 @@ def trial(uid, app, tmp, data, map_only):
         require(pid == launch(), "process changed")
         end = layer(count(), True, segments=2)
         require(end["readout"] and end["arrow"] and data["combined"]["background"] >= 15, "return readout")
+        require(end["fullActive"] and end["readout"], "fullscreen must survive background REC")
+        full_map(True)
+        command("fullscreen",None)
+        end = full_map(False)
+        require(not end["trackOpen"] and end["toolsEnabled"], "manual collapse must survive background REC")
+        check_rail(end,False)
+        check_rail(command("rail",None),True)
+        data["railDuringREC"] = True
+        data["manualCollapsePreserved"] = True
         data["returned"] = end["count"]
         command("finish", "idle")
         archived = layer(count(), False, segments=2)
@@ -216,7 +405,15 @@ def trial(uid, app, tmp, data, map_only):
         data["missingTileWarning"] = True
         data["savedTrackNavigation"] = True
         data["externalResourcesObserved"] = seen["network"]
+        require(not seen["trackOpen"], "GPS without recording must not force REC panel")
         command("pause", "idle")
+        command("expand", "idle")
+        wait_panel(True)
+        sim("launch", uid, "com.apple.Preferences")
+        time.sleep(3)
+        require(pid == launch(), "process changed on idle return")
+        wait_panel(False)
+        data["idleReturnMinimized"] = True
         progress("map-only")
         return
     sim("launch", uid, "com.apple.Preferences")
@@ -327,11 +524,11 @@ def trial(uid, app, tmp, data, map_only):
 def simulate(app, tmp, data, map_only=False):
     require(shutil.disk_usage(tmp).free > 3 * 1024**3, "disk")
     before = devices()
-    uid = sim("create", NAME, DEVICE, RUNTIME)
+    uid = sim("create", NAME, DEVICE, data["runtime"])
     require(re.fullmatch("[0-9A-Fa-f-]{36}", uid) and uid not in before, "new simulator")
 
     def ours():
-        return devices().get(uid, ())[:2] == (RUNTIME, NAME)
+        return devices().get(uid, ())[:2] == (data["runtime"], NAME)
 
     try:
         require(ours(), "identity")
@@ -390,19 +587,27 @@ def codec(tmp, repo, expected):
 
 
 def main():
-    data = dict(device=DEVICE, runtime=RUNTIME, xcode=run("xcodebuild", "-version").splitlines()[0])
+    if sys.argv[1:] not in ([], ["--local"], ["--map"], ["--satellite"]):
+        raise SystemExit("Uso: check.py [--local | --map | --satellite]")
+    local = sys.argv[1:] == ["--local"]
+    data = {"mode": sys.argv[1].lstrip("-") if sys.argv[1:] else "full"}
+    if not local:
+        data["runtime"] = select_runtime(json.loads(sim("list", "runtimes", "-j"))["runtimes"])
+        data["device"] = DEVICE
+    data["xcode"] = run("xcodebuild", "-version").splitlines()[0]
     with tempfile.TemporaryDirectory(prefix="tmar-ios-") as work:
         tmp = Path(work).resolve()
-        app = build(tmp, data)
+        app = build(tmp, data, local=local)
         print("STAGE built", flush=True)
-        only = sys.argv[1:] == ["--map"]
-        simulate(app, tmp, data, map_only=only)
+        only = sys.argv[1:] in (["--map"], ["--satellite"])
+        if not local:
+            simulate(app, tmp, data, map_only=only)
         if not only:
             data["journal"] = storage(tmp)
-            data["interop"] = codec(tmp, ROOT.parents[2], {
-                "route.gpx": (data["export"]["points"], data["export"]["segments"]),
-                "small.gpx": (7, 4), "large0.gpx": (50000, 1), "large1.gpx": (1, 1)
-            })
+            expected = {"small.gpx": (7, 4), "large0.gpx": (50000, 1), "large1.gpx": (1, 1)}
+            if not local:
+                expected["route.gpx"] = (data["export"]["points"], data["export"]["segments"])
+            data["interop"] = codec(tmp, ROOT.parents[2], expected)
     data["temporaryRemoved"] = not tmp.exists()
     print("RESULT_native", json.dumps(data), flush=True)
 

@@ -2,7 +2,140 @@ import SwiftUI
 import CryptoKit
 import WebKit
 
-// One verified local document. No URL parameter, inbound script handler, remote page or phone data store shared with Safari.
+import Darwin
+import ImageIO
+
+// Only a tile key from the signed local document. No arbitrary URL, cookies,
+// redirect, filesystem or GPS interface. All other web network policy is unchanged.
+private final class TileRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+@MainActor
+private final class SatelliteProxy: NSObject, WKScriptMessageHandlerWithReply {
+    private static let server = "100.99.54.93"
+    private static let client: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.urlCache = nil
+        c.httpCookieStorage = nil
+        c.urlCredentialStorage = nil
+        c.connectionProxyDictionary = [:]
+        c.timeoutIntervalForRequest = 9
+        c.timeoutIntervalForResource = 14
+        c.httpMaximumConnectionsPerHost = 6
+        return URLSession(configuration: c, delegate: TileRedirects(), delegateQueue: nil)
+    }()
+    private var pending = [String: Task<String?, Never>]()
+    private static func tile(_ body: Any) -> String? {
+        guard let key = body as? String, key.utf8.count <= 32 else { return nil }
+        let f = key.split(separator: "/", omittingEmptySubsequences: false)
+        guard f.count == 4, f[0] == "gsat" || f[0] == "bsat",
+              let z = Int(f[1]), (0...20).contains(z),
+              let x = Int(f[2]), let y = Int(f[3]),
+              (0..<(1 << z)).contains(x), (0..<(1 << z)).contains(y),
+              key == "\(f[0])/\(z)/\(x)/\(y)" else { return nil }
+        return key
+    }
+
+    // A UDP route lookup sends no payload. Refuse carrier CGNAT and default LAN routes.
+    private static func tunnelRoute() -> Bool {
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        var peer = sockaddr_in()
+        peer.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        peer.sin_family = sa_family_t(AF_INET)
+        peer.sin_port = UInt16(5000).bigEndian
+        peer.sin_addr.s_addr = inet_addr(server)
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let rc = withUnsafePointer(to: &peer) { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(fd, $0, length) }
+        }
+        var local = sockaddr_in()
+        guard rc == 0, withUnsafeMutablePointer(to: &local, { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
+        }) == 0, UInt32(bigEndian: local.sin_addr.s_addr) & 0xffc00000 == 0x64400000 else { return false }
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0, let first = list else { return false }
+        defer { freeifaddrs(first) }
+        var current = list
+        while let item = current?.pointee {
+            current = item.ifa_next
+            guard let address = item.ifa_addr, address.pointee.sa_family == AF_INET,
+                  String(cString: item.ifa_name).hasPrefix("utun") else { continue }
+            if address.withMemoryRebound(to: sockaddr_in.self, capacity: 1, {
+                $0.pointee.sin_addr.s_addr == local.sin_addr.s_addr
+            }) { return true }
+        }
+        return false
+    }
+
+    private static func fetch(_ key: String) async -> String? {
+        #if TMAR_SIM_QA && targetEnvironment(simulator)
+        Driver.tileStatus="starting"
+        #endif
+        guard UIApplication.shared.applicationState == .active, tunnelRoute(),
+              let url = URL(string: "http://\(server):5000/\(key).jpg") else { return nil }
+        do {
+            let (bytes, response) = try await client.data(from: url)
+            #if TMAR_SIM_QA && targetEnvironment(simulator)
+            Driver.tileStatus="HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0) \(response.mimeType ?? "-") \(bytes.count)"
+            #endif
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  http.url == url, http.mimeType == "image/jpeg", bytes.count <= 1_048_576,
+                  bytes.starts(with: [0xff,0xd8,0xff]),
+                  let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+                  let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                  props[kCGImagePropertyPixelWidth] as? Int == 256,
+                  props[kCGImagePropertyPixelHeight] as? Int == 256 else { return nil }
+            #if TMAR_SIM_QA && targetEnvironment(simulator)
+            Driver.tileStatus="JPEG OK"
+            #endif
+            return bytes.base64EncodedString()
+        } catch {
+            #if TMAR_SIM_QA && targetEnvironment(simulator)
+            Driver.tileStatus="error \((error as NSError).code)"
+            #endif
+            return nil
+        }
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, message.webView?.url?.absoluteString == "https://gis-ios.tmar.invalid/gis",
+              let key = Self.tile(message.body), pending.count < 64 else { replyHandler(nil, "Invalid tile"); return }
+        let work: Task<String?, Never>
+        if let existing = pending[key] { work = existing }
+        else {
+            work = Task { [weak self] in
+                defer { self?.pending[key] = nil }
+                return await Self.fetch(key)
+            }
+            pending[key] = work
+        }
+        Task {
+            if let image = await work.value { replyHandler(image, nil) }
+            else { replyHandler(nil, "VPS unavailable") }
+        }
+    }
+}
+
+// The local map may only toggle its own presentation. Retain no web view here.
+@MainActor
+private final class MapPresentation: NSObject, WKScriptMessageHandler {
+    weak var owner: GISMap?
+    init(_ owner: GISMap) { self.owner = owner }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let owner, message.webView === owner.view, message.frameInfo.isMainFrame,
+              message.body as? String == "toggle", owner.ready, !owner.failed else { return }
+        owner.fullScreen.toggle()
+    }
+}
+
 @MainActor
 final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
     @Published private(set) var view: WKWebView?
@@ -10,8 +143,15 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     @Published private(set) var failed = false
     @Published private(set) var following = true
     @Published private(set) var offline = true
+    @Published var panelOpen = false
+    @Published var fullScreen = false
     private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
     private let digest = "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee"
+    // iOS can restore its clock after the first frame leaving full screen.
+    // Keep the last measured side region until the window geometry changes.
+    private var sideBounds: CGRect = .zero
+    private var sideInset: CGFloat = 0
+    private var sideBottom: CGFloat = 0
     private var loaded = false
     private var busy = false
     private var retry = 0
@@ -23,6 +163,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     private var center = true
 
     func load() {
+        fullScreen = false
         view?.navigationDelegate = nil
         view?.uiDelegate = nil
         view = nil
@@ -40,6 +181,14 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
               let script = try? String(contentsOf: js, encoding: .utf8) else { failed = true; return }
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .default()
+        cfg.userContentController.add(MapPresentation(self), name: "tmarPresentation")
+        cfg.userContentController.addScriptMessageHandler(SatelliteProxy(), contentWorld: .page, name: "tmarSatellite")
+        #if TMAR_SIM_QA && targetEnvironment(simulator)
+        if !ProcessInfo.processInfo.arguments.contains("-TMARRealTiles") {
+            cfg.userContentController.addUserScript(WKUserScript(source: "window.tmarTestOffline=true",
+                 injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         // Do not let the web recorder start another GPS session.
         let guardGPS = """
         Object.defineProperty(navigator,"geolocation",{value:undefined,configurable:false});
@@ -109,6 +258,37 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         center = true
         update(rec)
     }
+    // Extend the tiles under side indicators, but keep the controls clear of
+    // the camera and system UI. Window regions are converted to this page,
+    // which moves down when the native recording panel opens.
+    private func mapEdges(_ page: WKWebView) -> [String: CGFloat] {
+        guard #available(iOS 27.1, *), let window = page.window else { return [:] }
+        let safe = window.safeAreaLayoutGuide.layoutFrame
+        let frame = page.convert(page.bounds, to: window)
+        let left = max(0, safe.minX - frame.minX)
+        let measured = max(0, frame.maxX - safe.maxX)
+        if sideBounds != window.bounds || left > 0 || frame.maxX < window.bounds.maxX - 1 {
+            sideBounds = window.bounds
+            sideInset = 0
+            sideBottom = 0
+        }
+        if !fullScreen && measured > 0 { sideInset = measured }
+        let right = max(measured,sideInset)
+        guard left > 0 || right > 0 else { return [:] }
+        // On collapse the web page can receive panelOpen before its frame moves.
+        // Use the destination top immediately so the toggle never slides under the clock.
+        let pageTop = panelOpen && !fullScreen ? frame.minY : safe.minY
+        var bottom: CGFloat = 0
+        for region in window.reservedRegions(kind: .occlusion) {
+            let clipped = window.bounds.intersection(region.frame)
+            if !clipped.isNull && clipped.maxX > safe.maxX && clipped.minX < frame.maxX {
+                bottom = max(bottom, clipped.maxY)
+            }
+        }
+        if !fullScreen && measured > 0 { sideBottom = max(sideBottom, bottom) }
+        return ["left": left, "right": right, "endY": max(0,max(sideBottom,bottom) - pageTop)]
+    }
+
     func update(_ rec: Recorder) {
         guard let page = view, !failed, !busy, UIApplication.shared.applicationState == .active else { return }
         if !ready {
@@ -130,7 +310,8 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         let more = end < (track?.count ?? 0)
         let rows = samples.map { [$0.fix.lat, $0.fix.lon, Double($0.segment)] }
         var data: [String: Any] = ["rows": rows, "reset": reset, "more": more, "center": center,
-                                   "live": rec.fresh]
+                                   "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
+                                   "edges": mapEdges(page)]
         if let p = rec.position { data["pin"] = [p.lat, p.lon, p.accuracy, Double(p.ms)] }
         if let course = rec.course { data["course"] = course }
         center = false
@@ -156,7 +337,13 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             if self.following != follow { self.following = follow }
             if self.offline != offline { self.offline = offline }
             if !self.ready && !more && ack["painted"] as? Bool == true { self.ready = true }
-            if more || self.center || self.id != rec.onMap?.id { self.update(rec) }
+            if ack["locate"] as? Bool == true, UIApplication.shared.applicationState == .active {
+                if !rec.running && !rec.locating && !rec.waiting && rec.current == nil {
+                    rec.start(locateOnly: true)
+                }
+                self.center = true
+            }
+            if more || self.center || self.id != rec.onMap?.id || (ack["fullScreen"] as? Bool) != self.fullScreen { self.update(rec) }
         }
     }
 }

@@ -132,6 +132,15 @@ final class Journal {
         }
         return result
     }
+    // Sum only intervals between consecutive samples within a segment.
+    // Restore once at open/resume. No schema migration or per-fix scan.
+    func sampleDuration(_ id: Int64) throws -> Int64 {
+        var duration: Int64 = 0
+        try sql("SELECT coalesce(sum(span),0) FROM (SELECT max(ts)-min(ts) AS span FROM points WHERE track=? GROUP BY segment)",
+                [.i(id)]) { duration = sqlite3_column_int64($0, 0) }
+        return duration
+    }
+    private(set) var batchSampleMS: Int64 = 0
     func current() throws -> Track? { try tracks(saved: false).first }
 
     func start(_ now: Int64) throws {
@@ -171,6 +180,7 @@ final class Journal {
     }
     @discardableResult func append(_ fixes: [Fix], now: Int64) throws -> Int {
         var n = 0
+        var added: Int64 = 0
         try commit {
             guard let t = try current(), t.recording else { throw Failure.state }
             var prior = try samples(t.id, limit: 1).last
@@ -180,7 +190,7 @@ final class Journal {
                 guard p.valid, p.ms >= t.since, p.ms <= now + 1000, p.ms > (prior?.fix.ms ?? 0) else { continue }
                 if let last = prior, segment == last.segment {
                     if p.ms - last.fix.ms > Self.gap { segment += 1 }
-                    else { distance += p.meters(from: last.fix) }
+                    else { distance += p.meters(from: last.fix); added += p.ms - last.fix.ms }
                 }
                 let alt = p.altitude.flatMap { $0.isFinite ? Value.d($0) : nil } ?? .none
                 try sql("INSERT INTO points VALUES(?,?,?,?,?,?,?)", [
@@ -194,6 +204,7 @@ final class Journal {
                         [.i(Int64(segment)), .i(Int64(n)), .d(distance), .i(t.id)])
             }
         }
+        batchSampleMS = added
         return n
     }
 

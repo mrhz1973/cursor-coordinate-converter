@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import CoreLocation
 import UniformTypeIdentifiers
 
 @main
@@ -33,6 +34,115 @@ private func duration(_ ms: Int64) -> String {
     return String(format: "%02lld:%02lld:%02lld", seconds / 3600, seconds / 60 % 60, seconds % 60)
 }
 
+private enum GPSField: Int, CaseIterable, Identifiable {
+    case speed, distance, samples, count, altitude, accuracy, course, compass
+    var id: Int { rawValue }
+    var bit: Int { 1 << rawValue }
+    var title: String {
+        ["Velocità GPS","Distanza","Tempo campioni","Punti salvati","Quota GPS (ellissoide)",
+         "Precisione orizzontale","Rotta GPS (N vero)","Bussola"][rawValue]
+    }
+    var compact: String {
+        ["Velocità","Distanza","Campioni","Punti","Quota GPS","Precisione","Rotta","Bussola"][rawValue]
+    }
+}
+
+private struct GPSMetrics: View {
+    @ObservedObject var rec: Recorder
+    let now: Date
+    var compact = false
+    var singleRow = false
+    @AppStorage("gpsDisplayMask") private var mask = 255
+
+    private func value(_ field: GPSField) -> String {
+        let unknown = "—"
+        let fresh = rec.fresh && (rec.position.map { now.ms - $0.ms <= 15000 } ?? false)
+        switch field {
+        case .distance: return distance(rec.current?.meters ?? 0)
+        case .count: return (rec.current?.count ?? 0).formatted()
+        case .samples: return duration(rec.sampleMS)
+        case .compass:
+            guard rec.compassEnabled else { return "Spenta" }
+            guard CLLocationManager.headingAvailable() else { return "N/D" }
+            guard let h = rec.heading, h.magneticHeading.isFinite, h.magneticHeading >= 0 else { return unknown }
+            return "\(Int(h.magneticHeading.rounded()) % 360)° M"
+        case .speed:
+            guard fresh, let speed = rec.speed else { return unknown }
+            return String(format:"%.1f km/h",speed * 3.6)
+        case .accuracy:
+            guard fresh, let p = rec.position else { return unknown }
+            return String(format:"±%.1f m",p.accuracy)
+        case .course:
+            guard fresh, let course = rec.trueCourse else { return unknown }
+            return "\(Int(course.rounded()) % 360)° T"
+        case .altitude:
+            guard fresh, let alt = rec.ellipsoid, let error = rec.verticalAccuracy else { return unknown }
+            return compact ? String(format:"%.0f m",alt) : String(format:"%.1f ±%.1f m",alt,error)
+        }
+    }
+    var body: some View {
+        let fields = GPSField.allCases.filter { !compact || (mask & $0.bit) != 0 }
+        if singleRow {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) { readings(fields) }
+            }.fixedSize(horizontal: false, vertical: true)
+        } else {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 4), count: compact ? 4 : 2), spacing: 4) {
+                readings(fields)
+            }
+        }
+    }
+
+    private func readings(_ fields: [GPSField]) -> some View {
+        ForEach(fields) { field in
+            let reading = value(field)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(compact ? field.compact : field.title)
+                    .font(compact ? .caption2.weight(.medium) : .caption)
+                    .foregroundStyle(.secondary)
+                Text(reading)
+                    .font(compact ? .subheadline.bold() : .headline)
+                    .monospacedDigit().foregroundStyle(field == .distance ? Color.mint : Color.white)
+            }
+            .lineLimit(1).minimumScaleFactor(0.62)
+            .padding(.horizontal, compact ? 5 : 9).padding(.vertical, compact ? 4 : 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(field.title).accessibilityValue(reading)
+            .accessibilityIdentifier("metric-\(field.id)")
+        }
+    }
+}
+
+private struct GPSOptions: View {
+    @ObservedObject var rec: Recorder
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("gpsDisplayMask") private var mask = 255
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Sensori") {
+                    Toggle("Bussola magnetica",isOn:$rec.compassEnabled)
+                    Text("La bussola indica il nord magnetico (M). La rotta GPS è riferita al nord vero (T) e può mancare da fermo.").font(.footnote)
+                }
+                Section("Dati sulla mappa") {
+                    ForEach(GPSField.allCases) { field in
+                        Toggle(field.title, isOn: Binding(get: { mask & field.bit != 0 },
+                            set: { mask = $0 ? mask | field.bit : mask & ~field.bit }))
+                    }
+                    Button("Mostra tutti i dati") { mask = 255 }
+                }
+                Section {
+                    Text("Tempo REC esclude le pause. Tempo campioni somma gli intervalli fra punti dello stesso segmento. Il trattino indica un dato non disponibile.").font(.footnote)
+                }
+            }
+            .navigationTitle("Pannello GPS").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Fine") { dismiss() } }
+        }
+    }
+}
+
 struct MapHome: View {
     @ObservedObject var rec: Recorder
     @StateObject private var map = GISMap()
@@ -40,14 +150,192 @@ struct MapHome: View {
     @State private var history = false
     @State private var confirm = false
     @State private var note = false
+    @State private var options = false
+    @Environment(\.verticalSizeClass) private var verticalSize
     private let beat = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    private var mapEdges: Edge.Set {
+        if #available(iOS 27.1, *), verticalSize != .compact { return .horizontal }
+        return []
+    }
+
+    private var idleTrack: some View {
+        HStack(spacing: 0) {
+            Button { rec.start() } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "record.circle").font(.system(size: 16, weight: .bold)).foregroundStyle(.red)
+                    Text("Avvia")
+                }
+                .frame(width: 46, height: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Avvia registrazione traccia")
+            .accessibilityIdentifier("track-quick-start")
+            Rectangle().fill(Color.mint.opacity(0.35)).frame(width: 1, height: 26)
+            Button { setTrackPanel(true) } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "chevron.down").font(.system(size: 14, weight: .bold)).frame(height: 16)
+                    Text("Apri")
+                }
+                .foregroundStyle(.mint)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Apri pannello traccia")
+            .accessibilityIdentifier("track-panel-open")
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .buttonStyle(.plain).font(.caption2.bold())
+        .background(navy, in: RoundedRectangle(cornerRadius: 11))
+        .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.mint.opacity(0.48)).allowsHitTesting(false))
+    }
+
+    private var restoreTrack: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tick in
+            Button { setTrackPanel(true) } label: {
+                VStack(spacing: 1) {
+                    HStack(spacing: 4) {
+                        if rec.running {
+                            Circle().fill(Color.red).frame(width: 7, height: 7)
+                        }
+                        Text(rec.error != nil ? "Errore" : rec.waiting ? "Attesa" : rec.running ? "REC" : rec.current != nil ? "Pausa" : rec.locating ? "GPS" : "Traccia")
+                            .font(.caption.bold())
+                        Image(systemName: "chevron.down").font(.caption2.bold())
+                    }
+                    if let track = rec.current {
+                        Text(duration(track.duration(at: tick.date.ms)))
+                            .font(.caption2.bold()).monospacedDigit().foregroundStyle(.white)
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 82, height: 36)
+                .foregroundStyle(rec.error != nil ? Color.orange : Color.mint)
+                .background(navy, in: RoundedRectangle(cornerRadius: 11))
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.mint.opacity(0.48)))
+                .frame(height: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(rec.running ? "Apri pannello. Registrazione in corso" : "Apri pannello traccia")
+            .accessibilityValue(rec.current.map { duration($0.duration(at: tick.date.ms)) } ?? "")
+            .accessibilityIdentifier("track-panel-open")
+        }
+    }
+
+    private func setTrackPanel(_ open: Bool) {
+        map.panelOpen = open
+        map.update(rec)
+    }
+
+    private var navigationData: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tick in
+            HStack(spacing: 6) {
+                VStack(spacing: 1) {
+                    HStack(spacing: 4) {
+                        Circle().fill(rec.running ? Color.red : rec.fresh ? Color.mint : Color.orange)
+                            .frame(width: 7, height: 7)
+                        Text(rec.running ? "REC" : rec.locating ? "GPS" : "Pausa")
+                    }
+                    if let track = rec.current {
+                        Text(duration(track.duration(at: tick.date.ms))).monospacedDigit()
+                    }
+                }.font(.caption.bold()).fixedSize()
+                GPSMetrics(rec: rec, now: tick.date, compact: true, singleRow: true)
+            }.padding(.horizontal, 8).padding(.vertical, 3).background(navy)
+        }
+    }
+
+    private var trackPanel: some View {
+        VStack(spacing: 6) {
+            TimelineView(.periodic(from: .now, by: 1)) { tick in
+                let recording = rec.current != nil
+                let showData = recording || rec.locating
+                VStack(spacing: 4) {
+                    HStack(spacing: 6) {
+                        HStack(spacing: 5) {
+                            if rec.running {
+                                Circle().fill(Color.red).frame(width: 9, height: 9)
+                            }
+                            Text(rec.running ? "REC" : recording ? "Pausa" : rec.locating ? "GPS" : "Traccia")
+                                .foregroundStyle(rec.running ? Color.red : Color.mint)
+                            if let track = rec.current {
+                                Text(duration(track.duration(at: tick.date.ms))).monospacedDigit()
+                            }
+                        }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                        Circle().fill(rec.fresh ? Color.mint : .gray).frame(width: 7, height: 7)
+                        Text(status).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        if !showData, let track = rec.onMap {
+                            Text(distance(track.meters)).font(.subheadline.bold()).monospacedDigit()
+                        }
+                        Button { options = true } label: {
+                            Image(systemName: "slider.horizontal.3").frame(width: 40,height: 40)
+                        }.accessibilityLabel("Dati visualizzati e bussola")
+                        if !showData {
+                            Button { note = true } label: {
+                                Image(systemName: "info.circle").frame(width: 38, height: 40)
+                            }.accessibilityLabel("Informazioni sulla mappa e sul GPS")
+                        }
+                        Button { setTrackPanel(false) } label: {
+                            Image(systemName: "chevron.up")
+                                .font(.subheadline.bold())
+                                .frame(width: 42, height: 32)
+                                .foregroundStyle(.white)
+                                .background(panel, in: RoundedRectangle(cornerRadius: 10))
+                                .frame(width: 44, height: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Riduci pannello traccia e mostra la barra GIS")
+                        .accessibilityIdentifier("track-panel-minimize")
+                    }
+                    if showData {
+                        GPSMetrics(rec: rec, now: tick.date, compact: true)
+                    }
+                }
+            }
+            if let error = rec.error {
+                Text(error).font(.footnote).foregroundStyle(.orange)
+            } else if rec.reduced {
+                Text("Posizione approssimativa. Per orientarti attiva Posizione esatta.").font(.footnote).foregroundStyle(.orange)
+            }
+            HStack(spacing: 8) {
+                button("Tracce", "list.bullet", .white, false) { history = true }
+                if rec.problem {
+                    button("Recupera", "arrow.clockwise", .orange) { rec.open() }
+                } else if rec.waiting || rec.locating {
+                    button(rec.waiting ? "Annulla" : "Ferma GPS", "stop.fill", .orange) { rec.end(save: false) }
+                } else if rec.current != nil {
+                    if rec.running {
+                        button("Pausa", "pause.fill", .yellow) { rec.end(save: false) }
+                    } else {
+                        button("Riprendi", "play.fill", .mint) { rec.start() }
+                    }
+                    button("Termina", "stop.fill", .red) { confirm = true }
+                } else {
+                    button("Solo GPS", "location.fill", .cyan) { rec.start(locateOnly: true); map.recenter(rec) }
+                    button("Avvia traccia", "record.circle", .mint) { rec.start() }
+                }
+                if rec.onMap != nil || rec.locating {
+                    button(map.following ? "Centra" : "Segui", "location.viewfinder", .mint, false) {
+                        map.recenter(rec)
+                    }
+                }
+            }
+            if rec.current == nil && rec.onMap != nil {
+                Button("Nascondi traccia salvata") { rec.selected = nil }.font(.footnote)
+            }
+        }.padding(.horizontal, 12).padding(.top, 2).padding(.bottom, 9).background(navy)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
+            if map.fullScreen {
+                if rec.current != nil || rec.locating { navigationData }
+            } else if map.panelOpen { trackPanel }
             ZStack {
                 navy
                 if let page = map.view {
                     MapDocument(page: page).id(ObjectIdentifier(page))
+                        .ignoresSafeArea(.container, edges: mapEdges)
                 }
                 if map.failed {
                     VStack(spacing: 14) {
@@ -59,67 +347,17 @@ struct MapHome: View {
                     ProgressView("Apro GIS Tool…").padding().background(navy, in: RoundedRectangle(cornerRadius: 16))
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            VStack(spacing: 8) {
-                TimelineView(.periodic(from: .now, by: 1)) { tick in
-                    HStack(spacing: 7) {
-                        Circle().fill(rec.fresh ? Color.mint : .gray).frame(width: 9, height: 9)
-                        Text(status).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.8)
-                        Spacer(minLength: 0)
-                        if rec.fresh, let v = rec.speed {
-                            Text(String(format: "%.1f km/h", v * 3.6)).monospacedDigit().font(.caption.bold())
-                        }
-                        if let track = rec.onMap {
-                            Text(distance(track.meters)).font(.subheadline.bold()).monospacedDigit()
-                        }
-                        Button { note = true } label: {
-                            Image(systemName: "info.circle").frame(width: 32, height: 32)
-                        }.accessibilityLabel("Informazioni sulla mappa e sul GPS")
-                    }
-                    if let track = rec.current {
-                        HStack {
-                            Label(rec.running ? "REC" : "In pausa", systemImage: rec.running ? "record.circle" : "pause.fill")
-                                .foregroundStyle(rec.running ? Color.red : .orange)
-                            Text(duration(track.duration(at: tick.date.ms)))
-                            Spacer()
-                            Text("\(track.count) punti")
-                            if rec.fresh, let course = rec.course {
-                                Text(String(format:"  %.0f°", course))
-                            }
-                        }.font(.footnote.bold()).monospacedDigit()
-                    }
-                }
-                if let error = rec.error {
-                    Text(error).font(.footnote).foregroundStyle(.orange)
-                } else if rec.reduced {
-                    Text("Posizione approssimativa. Per orientarti attiva Posizione esatta.").font(.footnote).foregroundStyle(.orange)
-                }
-                HStack(spacing: 8) {
-                    button("Tracce", "list.bullet", .white, false) { history = true }
-                    if rec.problem {
-                        button("Recupera", "arrow.clockwise", .orange) { rec.open() }
-                    } else if rec.waiting || rec.locating {
-                        button(rec.waiting ? "Annulla" : "Ferma GPS", "stop.fill", .orange) { rec.end(save: false) }
-                    } else if rec.current != nil {
-                        if rec.running {
-                            button("Pausa", "pause.fill", .yellow) { rec.end(save: false) }
+            .overlay(alignment: verticalSize == .compact ? .top : .topLeading) {
+                if !map.panelOpen && !map.fullScreen {
+                    Group {
+                        if rec.current == nil && !rec.waiting && !rec.locating && !rec.problem && rec.error == nil {
+                            idleTrack
                         } else {
-                            button("Riprendi", "play.fill", .mint) { rec.start(); map.recenter(rec) }
+                            restoreTrack
                         }
-                        button("Termina", "stop.fill", .red) { confirm = true }
-                    } else {
-                        button("Solo GPS", "location.fill", .cyan) { rec.start(locateOnly: true); map.recenter(rec) }
-                        button("Avvia traccia", "record.circle", .mint) { rec.start(); map.recenter(rec) }
-                    }
-                    if rec.onMap != nil || rec.locating {
-                        button(map.following ? "Centra" : "Segui", "location.viewfinder", .mint, false) {
-                            map.recenter(rec)
-                        }
-                    }
+                    }.padding(.leading, verticalSize == .compact ? 0 : 7)
                 }
-                if rec.current == nil && rec.onMap != nil {
-                    Button("Nascondi traccia salvata") { rec.selected = nil }.font(.footnote)
-                }
-            }.padding(.horizontal, 12).padding(.vertical, 8)
+            }
         }
         .background(navy.ignoresSafeArea())
         .overlay { if phase != .active { navy.ignoresSafeArea().overlay(Text("TMAR GIS Tool").font(.headline)) } }
@@ -129,15 +367,38 @@ struct MapHome: View {
             Driver.map = map
             #endif
         }
+        .statusBarHidden(map.fullScreen)
+        .onChange(of: map.fullScreen) { _, full in
+            if full && (rec.error != nil || rec.waiting || rec.problem) { map.fullScreen = false }
+            map.update(rec)
+        }
+        .onChange(of: map.failed) { _, failed in
+            if failed { map.fullScreen = false }
+        }
         .onReceive(beat) { _ in
             if phase == .active && !history { map.update(rec) }
         }
         .onChange(of: phase) { _, state in
+            if state == .background && !map.fullScreen && rec.current == nil && !rec.waiting && rec.error == nil {
+                map.panelOpen = false
+            }
             if state == .active { map.recenter(rec) }
+        }
+        .onChange(of: rec.running) { _, running in
+            // Only the start/resume transition expands the panel. Keep manual minimization during REC.
+            if running {
+                history = false
+                map.panelOpen = true
+                map.recenter(rec)
+            }
+        }
+        .onChange(of: rec.error, initial: true) { _, error in
+            if error != nil { map.fullScreen = false; setTrackPanel(true) }
         }
         .onChange(of: rec.selected) { _, value in
             if value != nil { history = false; map.recenter(rec) }
         }
+        .sheet(isPresented: $options) { GPSOptions(rec: rec) }
         .sheet(isPresented: $history, onDismiss: { map.update(rec) }) {
             Home(rec: rec, close: { history = false })
         }
@@ -148,14 +409,15 @@ struct MapHome: View {
         .alert("Orientarsi sulla mappa", isPresented: $note) {
             Button("Ho capito", role: .cancel) {}
         } message: {
-            Text("La freccia indica la direzione del movimento. Il grigio indica una posizione passata. Trascina per esplorare e premi Segui per tornare al GPS.\n\nSolo GPS non salva e si ferma in background. Avvia traccia registra anche a schermo bloccato, finché non termini, metti in pausa o chiudi forzatamente l’app.\n\nGIS parte offline. Usa le mappe salvate in questa app oppure abilita la rete dai comandi GIS per questa sessione. Il fornitore può vedere l’area consultata.")
+            Text("La freccia indica la direzione del movimento. Il grigio indica una posizione passata. Trascina per esplorare e premi Segui per tornare al GPS.\n\nSolo GPS non salva e si ferma in background. Avvia traccia registra anche a schermo bloccato, finché non termini, metti in pausa o chiudi forzatamente l’app.\n\nGoogle e Bing caricano le immagini mancanti dal VPS con Tailscale. Anche il fornitore può dedurre l’area consultata. Per usare solo le immagini salvate, attiva la modalità offline nelle impostazioni GIS.")
         }
     }
     private var status: String {
         if rec.problem { return "GPS fermo" }
         if rec.waiting { return "Consenti la posizione" }
+        if rec.current != nil && !rec.running { return "In pausa" }
         if rec.fresh, let p = rec.position {
-            return "GPS ±\(p.accuracy.formatted(.number.precision(.fractionLength(0)))) m"
+            return p.accuracy <= 5 ? "GPS ottimo" : p.accuracy <= 15 ? "GPS buono" : p.accuracy <= 50 ? "GPS debole" : "GPS scarso"
         }
         if rec.position != nil || (rec.onMap?.count ?? 0) > 0 {
             return rec.running || rec.locating ? "Ultimo punto · attendo GPS" : "Ultimo punto salvato"
@@ -202,7 +464,7 @@ struct Home: View {
                     HStack {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
                             .foregroundStyle(.mint)
-                        Text("Tracce").font(.title2.bold())
+                        Text("Registrazione GPS").font(.title2.bold())
                         Spacer()
                         Button("Mappa", action: close).buttonStyle(.bordered)
                     }
@@ -216,6 +478,7 @@ struct Home: View {
                                     .font(.system(size: 52, weight: .medium, design: .rounded))
                                     .monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
                                 Text(signal(tick.date)).font(.subheadline).foregroundStyle(.secondary)
+                                GPSMetrics(rec: rec, now: tick.date)
                             }
                         }
                         if rec.reduced { Text("Posizione approssimativa. Attiva Posizione esatta per una traccia più precisa.").foregroundStyle(.orange) }
@@ -225,16 +488,11 @@ struct Home: View {
                                 Text("Anteprima degli ultimi \(rec.preview.count) punti").font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        Divider()
-                        HStack {
-                            stat("Distanza GPS", distance(rec.current?.meters ?? 0))
-                            stat("Punti salvati", (rec.current?.count ?? 0).formatted())
-                        }
                     }.padding(20).background(panel, in: RoundedRectangle(cornerRadius: 22))
                     if let error = rec.error { Text(error).foregroundStyle(.orange) }
                     controls
                     Text(rec.running
-                         ? "Puoi bloccare lo schermo o cambiare app. Tieni aperta TMAR Tracce in background. Se la chiudi forzatamente, la registrazione si interrompe."
+                         ? "Puoi bloccare lo schermo o cambiare app. Lascia GIS Tool in background. Se la chiudi forzatamente, la registrazione si interrompe."
                          : "Avvia il GPS per registrare anche a schermo bloccato. Le tracce restano su questo iPhone. Esporta un GPX per conservarne una copia.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Divider()

@@ -1,4 +1,4 @@
-// Only the local pinned GIS document receives these numeric samples. No storage, RPC or network.
+// GPS samples stay in the pinned local document. Only satellite tile indices go to the iOS VPS client.
 (() => {
   "use strict";
   const style = document.createElement("style");
@@ -13,9 +13,343 @@
   ].join("\n");
   document.head.appendChild(style);
   const root = document.getElementById("miniMap");
+  // Use the two actual desktop styles from the verified GIS document, including
+  // their captions and active states. Only the viewport and touch layout differ.
+  for (const id of ["gis-desktop-tools-285","gis-desktop-toolbar-dual-290"]) {
+    const source=document.getElementById(id).sheet.cssRules;
+    const desktop=Array.from(source).find(r=>r.media && !r.conditionText.includes("max-"));
+    const copy=document.createElement("style");
+    copy.textContent=Array.from(desktop.cssRules,r=>r.cssText).join("\n");
+    document.head.appendChild(copy);
+  }
+  const touch=document.createElement("style");
+  touch.textContent=`
+    #gisMobileFullscreenBtn,#gisMobileFullscreenExit {display:none!important;}
+    body.gis-mode #gisMapMount > .tmar-full-toggle {
+      position:absolute;top:6px;left:calc(9px + var(--tmar-left,0px));z-index:65;
+      display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;
+      touch-action:manipulation;cursor:pointer;padding:0;margin:0;
+      background:#081829f2;color:#58e4cd;border:1px solid #5de1cf99;
+      border-radius:12px;box-shadow:0 2px 6px #0004;
+    }
+    .tmar-full-toggle svg {width:23px;height:23px;pointer-events:none;}
+    .tmar-full-toggle:focus-visible {outline:3px solid #fbbf24;outline-offset:1px;}
+    body.gis-mode #gisMapMount > .tmar-full-toggle:active {background:#13555c;}
+    html body.gis-mode .tmar-navigation {left:calc(60px + var(--tmar-left,0px));}
+    html.tmar-full body.gis-mode .tmar-navigation {right:calc(8px + var(--tmar-right,0px));}
+    html.tmar-full body.gis-mode > header,
+    html.tmar-full body.gis-mode #gisMapMount > .tmar-rail-toggle,
+    html.tmar-full body.gis-mode #gisMapMount #miniMap .tile-map .tile-ctrls,
+    html.tmar-full body.gis-mode #gisMapMount #miniMap .tile-map .tile-readout {display:none!important;}
+    html.tmar-full body.gis-mode {--gis-mobile-header-est:0px!important;}
+    html.tmar-full body.gis-mode #gisMapMount {height:100dvh!important;min-height:0!important;}
+    html.tmar-full body.gis-mode #gisMapMount #miniMap .gis-mobile-hud-row {
+      right:auto!important;width:max-content;max-width:calc(100% - 12px);pointer-events:none;
+    }
+    html.tmar-full body.gis-mode #gisMapMount #miniMap .gis-mobile-hud-row :is(button,.gis-target-scale-panel) {display:none!important;}
+    html.tmar-full body.gis-mode #gisMapMount #miniMap .gis-mobile-hud-row :is(.tile-bottom-left,.tile-bl-row,.tile-scale) {flex:0 0 auto;}
+    /* The expanded native panel occupies the header slot, not the map. */
+    html.tmar-track-open body.gis-mode > header {display:none!important;}
+    html.tmar-track-open body.gis-mode {--gis-mobile-header-est:0px!important;}
+    html.tmar-track-open body.gis-mode #gisMapMount {height:100dvh!important;min-height:0!important;}
+    @media (orientation:portrait) {
+      html:not(.tmar-track-open) body.gis-mode > header .header-inner > .brand {min-height:40px;}
+      html:not(.tmar-track-open) body.gis-mode > header .header-inner > .brand h1 {max-width:calc(100vw - 210px);overflow:hidden;text-overflow:ellipsis;}
+    }
+    @media (orientation:landscape) and (max-height:600px) {
+      html:not(.tmar-track-open) body.gis-mode > header .brand {visibility:hidden;}
+      html:not(.tmar-track-open) body.gis-mode .header-inner>#appTopbar {max-width:calc(50% - 52px);}
+    }
+    html.tmar-side body.gis-mode > header {
+      padding-left:calc(8px + var(--tmar-left))!important;
+      padding-right:calc(8px + var(--tmar-right))!important;
+    }
+    html.tmar-side .tmar-navigation {left:calc(10px + var(--tmar-left));right:calc(78px + var(--tmar-right));}
+    body.gis-mode #gisMapMount > .tmar-rail-toggle {
+      position:absolute;top:calc(6px + var(--tmar-below,0px));right:17px;z-index:65;
+      display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;
+      touch-action:manipulation;cursor:pointer;padding:0;margin:0;
+      background:#081829f2;color:#58e4cd;border:1px solid #5de1cf99;
+      border-radius:12px;box-shadow:0 2px 6px #0004;
+    }
+    .tmar-rail-toggle svg {width:24px;height:24px;pointer-events:none;}
+    .tmar-rail-toggle[aria-expanded=false] svg {transform:rotate(180deg);}
+    .tmar-rail-toggle:focus-visible {outline:3px solid #fbbf24;outline-offset:1px;}
+    body.gis-mode #gisMapMount > .tmar-rail-toggle:active {background:#13555c;}
+    body.gis-mode #gisMapMount #miniMap.tmar-rail-hidden .tile-map .tile-ctrls {display:none!important;}
+    body.gis-mode #gisMapMount #miniMap.tmar-rail-hidden .gis-mobile-hud-row {right:6px;}
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls {
+      position:absolute!important;top:calc(54px + var(--tmar-below,0px))!important;bottom:22px!important;right:5px!important;
+      height:auto!important;max-height:none!important;width:68px!important;
+      box-sizing:border-box;align-items:center;gap:3px;touch-action:pan-y;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    }
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tile-layers .tlayer-btn {
+      transform:none;height:44px!important;min-height:44px!important;max-height:44px!important;
+    }
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tile-layers {
+      padding:0;align-self:center;height:44px;min-height:44px;
+    }
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls button {touch-action:manipulation;}
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level {font-size:15px;white-space:nowrap;}
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-ctrl-caption,
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-desktop-caption {font-size:10px;}
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tgps-btn[aria-pressed=true] {background:#0f766e;color:white;}
+    body.gis-mode #gisMapMount .tile-map .gis-mobile-hud-row {right:78px;}
+    .tmar-navigation {right:78px;}
+    .tmar-navigation>div {max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
+    .tile-ctrls::-webkit-scrollbar {display:none;}
+  `;
+  document.head.appendChild(touch);
+  let locateRequested=false, scroll=0;
+  // Keep the switch outside the tile DOM, which GPS following and zoom replace.
+  const fullToggle=document.createElement("button");
+  fullToggle.type="button";
+  fullToggle.className="tmar-full-toggle";
+  fullToggle.addEventListener("click",e=>{
+    e.stopPropagation();
+    window.webkit.messageHandlers.tmarPresentation.postMessage("toggle");
+  });
+  function present(full) {
+    const active=document.documentElement.classList.contains("tmar-full");
+    if (active===full && fullToggle.hasAttribute("aria-pressed")) return;
+    const rail=root.querySelector(".tile-ctrls");
+    if (full && !railHidden && rail && !state.mapBasemapMenuOpen) scroll=rail.scrollTop;
+    if (full && state.mapBasemapMenuOpen) {
+      state.mapBasemapMenuOpen=false;
+      setGisBasemapMenuUi(root,false);
+    }
+    document.documentElement.classList.toggle("tmar-full",full);
+    fullToggle.setAttribute("aria-pressed",String(full));
+    fullToggle.setAttribute("aria-label",full ? "Esci da tutto schermo" : "Mappa a tutto schermo");
+    const path=full ? "M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" : "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6";
+    fullToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+    if (!full && rail && !railHidden) rail.scrollTop=scroll;
+    if (active!==full) requestAnimationFrame(repaint);
+  }
+  const railPref="tmar.ios.railHidden";
+  let railHidden=false;
+  try { railHidden=localStorage.getItem(railPref)==="yes"; } catch (_) {}
+  const railToggle=document.createElement("button");
+  railToggle.type="button";
+  railToggle.className="tmar-rail-toggle";
+  railToggle.setAttribute("aria-controls","tmar-map-tools");
+  railToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  function syncRail() {
+    root.classList.toggle("tmar-rail-hidden",railHidden);
+    railToggle.setAttribute("aria-expanded",String(!railHidden));
+    railToggle.setAttribute("aria-label",railHidden ? "Mostra strumenti mappa" : "Nascondi strumenti mappa");
+  }
+  syncRail();
+  present(false);
+  railToggle.addEventListener("click",e=>{
+    e.stopPropagation();
+    const rail=root.querySelector(".tile-ctrls");
+    if (!railHidden && rail) {
+      if (!rail.classList.contains("is-basemap-menu-open")) scroll=rail.scrollTop;
+      if (state.mapBasemapMenuOpen) {
+        state.mapBasemapMenuOpen=false;
+        setGisBasemapMenuUi(root,false);
+      }
+    }
+    railHidden=!railHidden;
+    syncRail();
+    if (!railHidden && rail) rail.scrollTop=scroll;
+    try { localStorage.setItem(railPref,railHidden ? "yes" : "no"); } catch (_) {}
+  });
+
+  root.addEventListener("scroll",e=>{
+    if (!railHidden && !document.documentElement.classList.contains("tmar-full") && e.target.matches?.(".tile-ctrls") && !e.target.classList.contains("is-basemap-menu-open")) scroll=e.target.scrollTop;
+  },true);
+  root.addEventListener("click",e=>{
+    const button=e.target.closest(".tile-ctrls button");
+    if (!button || button.disabled) return;
+    if (button.dataset.nativeGps) {
+      e.stopImmediatePropagation();
+      if (e.isTrusted) locateRequested=true;
+      return;
+    }
+    if (!button.dataset.zdelta || !ready() || state._cartoUi?._areaDragging) return;
+    const a=anchorLatLonForTileMapRender();
+    if (!a) return;
+    e.stopImmediatePropagation();
+    moved=true;
+    mapZoomFocusClear();
+    renderTileMap(a.lat,a.lon,state.mapZoom+Number(button.dataset.zdelta));
+    schedule();
+  },true);
+  function toolbar(map) {
+    const rail=map.querySelector(".tile-ctrls");
+    if (!rail) return;
+    if (!fullToggle.isConnected) root.closest("#gisMapMount")?.appendChild(fullToggle);
+    if (!railToggle.isConnected) root.closest("#gisMapMount")?.appendChild(railToggle);
+    if (!rail.dataset.ios) {
+      rail.id="tmar-map-tools";
+      rail.dataset.ios="1";
+      const pinIcon=rail.querySelector(".twpt-btn img");
+      if (pinIcon) pinIcon.outerHTML='<svg class="twpt-ico-img" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5C3.5 15.3 12 23 12 23s8.5-7.7 8.5-13A8.5 8.5 0 0 0 12 1.5Z" fill="#2563eb" stroke="#1e40af" stroke-width="1.3"/><circle cx="12" cy="10" r="3.4" fill="#fff"/></svg>';
+      const level=rail.querySelector(".tz-level");
+      if (level?.firstChild?.nodeType===Node.TEXT_NODE) level.firstChild.data="z"+Number(state.mapZoom.toFixed(2));
+      const webGPS=rail.querySelector("#btnGisMapMyLocation");
+      if (webGPS) {
+        const native=document.createElement("button");
+        native.type="button";
+        native.className="tgps-btn";
+        native.dataset.nativeGps="1";
+        native.setAttribute("aria-label","GPS · Mostra la posizione");
+        native.innerHTML='<span class="gis-desktop-gps-icon" aria-hidden="true">◎</span><span class="gis-ctrl-caption">GPS</span>';
+        webGPS.replaceWith(native);
+      }
+      if (!railHidden) rail.scrollTop=scroll;
+    }
+    rail.querySelector("[data-native-gps]")?.setAttribute("aria-pressed",String(live && follow));
+  }
+
   let points = [], pin = null, live = false, course = null, follow = true;
   let moved = false, drag = null, lastCamera = 0, pendingCenter = true, frame = 0;
   let canvas, signature = "", revision = 0, painted = null;
+  // Auto mode is limited to the displayed satellite layer. Other GIS services
+  // keep their original per-session network policy, including strict OPSEC.
+  const satellite = id => id === "gsat" || id === "bsat";
+  let started = false, retryAt = 0, backoff = 4;
+  let savedOnly = !!window.tmarTestOffline;
+  try { savedOnly ||= localStorage.getItem("tmar.ios.savedOnly") === "yes"; } catch (_) {}
+  function automatic() {
+    return started && satellite(state.mapLayer) && !savedOnly && !state.opsecStrict;
+  }
+  function available(id) {
+    return id === state.mapLayer && !document.hidden && navigator.onLine &&
+      (automatic() || (!savedOnly && tileFetchAllowed(id)));
+  }
+  function repaint() {
+    const p = anchorLatLonForTileMapRender();
+    if (p && ready()) renderTileMap(p.lat,p.lon,state.mapZoom || 11);
+  }
+  function offlineChoice(only) {
+    savedOnly = only;
+    try { localStorage.setItem("tmar.ios.savedOnly", only ? "yes" : "no"); } catch (_) {}
+    retryAt=0;
+    backoff=4;
+    repaint();
+  }
+  function syncMode() {
+    const label=document.querySelector("#netStatus .net-label");
+    const check=document.getElementById("chkForceOffline");
+    if (automatic() && state.forceOffline) {
+      if (check) check.checked=false;
+      if (label && label.textContent!=="Satellite VPS") label.textContent="Satellite VPS";
+    } else if (label?.textContent==="Satellite VPS") {
+      syncForceOfflineCheckbox();
+      label.textContent=state.forceOffline ? t("net.forced") : t(navigator.onLine ? "net.online" : "net.offline");
+    }
+  }
+  function startMaps() {
+    if (started) return;
+    started=true;
+    if (window.tmarTestOffline) return;
+    // First upgrade: prefer Google for the stock, untouched street map.
+    // Keep Bing, other chosen maps and subsequent layer choices.
+    let first=true;
+    try {
+      first=localStorage.getItem("tmar.ios.satInit")!=="1";
+      localStorage.setItem("tmar.ios.satInit","1");
+    } catch (_) {}
+    if (first && state.mapLayer==="osm" && !savedOnly && !state.opsecStrict) setMapLayer("gsat");
+    if (satellite(state.mapLayer)) repaint();
+    syncMode();
+  }
+  document.addEventListener("change", e=>{
+    if (e.target.id==="chkForceOffline" && satellite(state.mapLayer) && !state.opsecStrict) {
+      if (state.forceOffline) e.stopImmediatePropagation();
+      offlineChoice(e.target.checked);
+    }
+  },true);
+  document.addEventListener("click", e=>{
+    if (e.target.closest("#netStatus") && satellite(state.mapLayer) && !state.opsecStrict) {
+      if (state.forceOffline && !savedOnly) {
+        e.stopImmediatePropagation();
+        offlineChoice(true);
+      } else if (!state.forceOffline) offlineChoice(true);
+    }
+  },true);
+  const baseSelect = setMapLayer;
+  setMapLayer = function(id) {
+    baseSelect(id);
+    if (!state.lastPoint) repaint();
+    syncMode();
+  };
+  const activeTiles = new Map();
+  async function readSatellite(key) {
+    if (activeTiles.has(key)) return activeTiles.get(key);
+    const task=(async ()=>{
+      const data=await window.webkit.messageHandlers.tmarSatellite.postMessage(key);
+      const bytes=Uint8Array.from(atob(data), ch=>ch.charCodeAt(0));
+      return new Blob([bytes],{type:"image/jpeg"});
+    })();
+    activeTiles.set(key,task);
+    try { return await task; } finally { activeTiles.delete(key); }
+  }
+  const originalTiles=hydrateMapTiles;
+  hydrateMapTiles=async function(host,id,layer,z,lat,lon,gen,signal) {
+    if (!satellite(id) || host!==root || !started ||
+        (state.forceOffline && !automatic()) || state.opsecStrict && !tileFetchAllowed(id)) {
+      return originalTiles.apply(this,arguments);
+    }
+    const current=()=>root._mapTileGen===gen && state.mapLayer===id && !signal?.aborted;
+    const wraps=[...root.querySelectorAll(".tile-wrap")];
+    root.querySelector(".tile-map")?.classList.toggle("tile-hints-on",state.tilePackHints!==false);
+    const {width,height}=root.getBoundingClientRect();
+    // Prefer the centre, including while the GPS is moving.
+    const dist=w=>Math.hypot(w.offsetLeft+128-width/2,w.offsetTop+128-height/2);
+    wraps.sort((a,b)=>dist(a)-dist(b));
+    async function load(w) {
+      const img=w.querySelector("img.tile");
+      if (!img || !current()) return;
+      const {tkey,xw,y,z:level}=w.dataset;
+      try {
+        let blob=await getTileBlobByKey(tkey).catch(()=>null);
+        if (!current()) return;
+        const cached=!!blob;
+        if (!blob) {
+          if (!available(id)) throw Error("offline");
+          blob=await readSatellite([id,level,xw,y].join("/"));
+        }
+        if (!current() || !w.isConnected || (!cached && !available(id))) return;
+        const old=img.getAttribute("data-blob-url");
+        if (old) URL.revokeObjectURL(old);
+        const src=URL.createObjectURL(blob);
+        img.setAttribute("data-blob-url",src);
+        img.src=src;
+        await img.decode();
+        if (!current()) return;
+        w.classList.remove("tile-missing","tile-pending","tile-network","tile-mission");
+        w.classList.add(cached?"tile-mission":"tile-network");
+        const placeholder=w.querySelector(".tile-void");
+        if (placeholder) placeholder.style.display="none";
+        if (!cached) void cacheTileFromDisplay(tkey,blob);
+      } catch (error) {
+        if (window.tmarDebugTiles) window.tmarTileError=String(error).slice(0,100);
+        if (!current()) return;
+        w.classList.remove("tile-pending","tile-mission","tile-network");
+        w.classList.add("tile-missing");
+        const placeholder=w.querySelector(".tile-void");
+        if (placeholder) placeholder.style.display="flex";
+      }
+    }
+    async function worker() {
+      while (current() && wraps.length) await load(wraps.shift());
+    }
+    await Promise.all(Array.from({length:6},worker));
+    if (!current()) return;
+    schedule();
+    monitorTileLoading(host,lat,lon);
+  };
+  function tryAgain() {
+    if (!started || !satellite(state.mapLayer) || !available(state.mapLayer) || !ready()) return;
+    if (root.querySelector(".tile-missing,.tile-pending")) repaint();
+  }
+  window.addEventListener("online",tryAgain);
+  document.addEventListener("visibilitychange",tryAgain);
   function inspect() {
     follow = false;
     pendingCenter = false;
@@ -74,6 +408,8 @@
       map.appendChild(stack);
     }
     const [coord,warning] = stack.children;
+    toolbar(map);
+    syncMode();
     let label = "";
     if (active) {
       let text;
@@ -89,7 +425,18 @@
       const b=el.getBoundingClientRect();
       return b.left<=px && px<b.right && b.top<=py && py<b.bottom;
     });
-    const tip=missing ? (state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
+    const sat=satellite(state.mapLayer);
+    const waiting=sat && (automatic() || (!state.forceOffline && !savedOnly && tileFetchAllowed(state.mapLayer)));
+    if (missing && waiting && navigator.onLine && !drag && !document.querySelector("dialog[open]")) {
+      if (!retryAt) retryAt=Date.now()+backoff*1000;
+      if (Date.now()>=retryAt) {
+        retryAt=0;
+        backoff=Math.min(backoff*2,60);
+        requestAnimationFrame(tryAgain);
+      }
+    } else if (!missing && !map.querySelector(".tile-pending")) { retryAt=0; backoff=4; }
+    const tip=missing && waiting ? "Satellite non disponibile · Verifica Tailscale e Internet" :
+      missing && state.opsecStrict ? "Mappa assente · OPSEC attivo" : missing ? (state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
     if (warning.textContent !== tip) warning.textContent=tip;
   }
 
@@ -174,9 +521,31 @@
   new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
   new ResizeObserver(schedule).observe(root);
   document.addEventListener("visibilitychange", schedule);
+  // Side insets apply to buttons, not to the map or its coordinate system.
+  function layoutEdges({left=0,right=0,endY=0}={}) {
+    const html=document.documentElement;
+    const mount=root.closest("#gisMapMount");
+    const top=mount?.getBoundingClientRect().top || 0;
+    const offset=Math.max(0,endY-top);
+    for (const [key,value] of [["--tmar-left",left],["--tmar-right",right],["--tmar-below",offset]]) {
+      const pixels=Math.ceil(value)+"px";
+      if (html.style.getPropertyValue(key)!==pixels) html.style.setProperty(key,pixels);
+    }
+    html.classList.toggle("tmar-side",left>0 || right>0);
+  }
   window.tmarDisplay = Object.freeze({
     frame(payload) {
       if (!ready() || document.hidden) return null;
+      const fullScreen=payload.fullScreen===true;
+      present(fullScreen);
+      const open=!fullScreen && payload.panelOpen!==false;
+      if (document.documentElement.classList.contains("tmar-track-open")!==open) {
+        document.documentElement.classList.toggle("tmar-track-open",open);
+        requestAnimationFrame(repaint);
+      }
+      layoutEdges(payload.edges);
+      startMaps();
+      if (!state.forceOffline && savedOnly && !window.tmarTestOffline && satellite(state.mapLayer)) offlineChoice(false);
       if (payload.reset) {
         points=[]; moved=false; pendingCenter=true; follow=true;
       }
@@ -191,7 +560,8 @@
       course = payload.course;
       if (!payload.more) camera(pin || points.at(-1));
       draw();
-      return {n:points.length, follow, offline:!!state.forceOffline, painted:!!painted};
+      const locate=locateRequested; locateRequested=false;
+      return {locate,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic(), painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};

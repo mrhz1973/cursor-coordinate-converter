@@ -20,6 +20,7 @@ struct JournalTest {
             let batch = [p(3000), p(1000), p(2000), p(2000), p(0, 91), p(-1000), p(9999), p(4000, 0, -1), p(20, .nan)]
             try check(try j.append(batch, now: start + 4000) == 3, "sorting or rejection")
             try check(try j.append([p(2000),p(3000)], now: start + 4000) == 0, "duplicate")
+            try check(try j.sampleDuration(1) == 2000 && j.batchSampleMS == 0, "sample duration and duplicate")
             try j.end(start + 4000, save: false)
             do {
                 try j.append([p(4500)], now: start + 4500)
@@ -27,10 +28,12 @@ struct JournalTest {
             } catch Journal.Failure.state {}
             try j.start(start + 5000)
             try check(try j.append([p(4999), p(5000), p(66000)], now: start + 66000) == 2, "gap")
+            try check(try j.sampleDuration(1) == 2000 && j.batchSampleMS == 0, "ignore pause and gap")
             try check(try j.samples(1).map(\.segment) == [1,1,1,2,3], "segments")
             try check((try j.current()?.meters ?? 0) < 230, "no false distance")
         }
         let j = try Journal(directory: dir)
+        try check(try j.sampleDuration(1) == 2000, "sample clock survives relaunch")
         try check(try j.current()?.recording == false, "crash recovery")
         try check(try j.current()?.activeMS == 65000, "duration")
         try j.start(start + 70000)

@@ -4,9 +4,17 @@ Il registratore nativo e la mappa GIS sono nella stessa applicazione. La vista p
 
 ## Prima dell’uscita
 
-GIS parte offline. La cartografia, le preferenze e i waypoint del browser non compaiono automaticamente nell’app. Verifica nella mappa dell’app che sia visibile la zona di interesse, con gli zoom che userai. I punti interrogativi indicano immagini mancanti. Se vuoi le immagini online, abilita volontariamente la rete dal menu impostazioni di GIS per la sessione. Il fornitore della cartografia può dedurre la zona consultata. Usa i comandi delle aree offline di GIS per conservare la cartografia nell’app e ricontrollala prima di partire. Le sorgenti che richiedono un proxy del server possono risultare indisponibili. Il solo registratore non richiede Internet o Tailscale.
+La mappa satellitare Google o Bing apre prima le immagini salvate. Per quelle mancanti usa automaticamente il VPS tramite Tailscale. Sul primo avvio con la mappa stradale predefinita viene selezionato Google Satellite. Per scegliere Bing apri **Livelli**. La cartografia, le preferenze e i waypoint del browser restano separati. Le richieste contengono sorgente, zoom e indici dei riquadri che rivelano la zona consultata. Il registratore rimane locale.
+
+Lascia connesso Tailscale per visualizzare zone nuove. Per limitare il satellite alle immagini salvate seleziona la casella offline nel GIS. La scelta persiste. OPSEC rigoroso disabilita il caricamento automatico. I servizi aggiuntivi di GIS mantengono le rispettive autorizzazioni. Prima di partire controlla che la zona sia visibile ai livelli di zoom che userai. I punti interrogativi indicano immagini mancanti. La visualizzazione non garantisce la disponibilità di un’intera area offline.
 
 ## Orientarsi e registrare
+
+Il pulsante con quattro angoli in alto a sinistra sulla mappa attiva **Tutto schermo**. Il titolo, le barre GIS e gli indicatori di stato si nascondono. Durante REC scorri in orizzontale la riga dei dati GPS per vedere i campi selezionati. Tocca di nuovo i quattro angoli per ritrovare i comandi, compresi Pausa e Termina. La registrazione continua durante il cambio di vista.
+
+La freccia in alto a destra sulla mappa nasconde o mostra i comandi laterali, da **Livelli** a **GPS**. La scelta resta su questo dispositivo. Puoi spostare la mappa anche con la barra chiusa. La registrazione continua.
+
+GIS si apre con il pannello traccia ridotto. In alto a sinistra, **Avvia** registra subito e mostra i dati. **Apri** mostra il pannello senza registrare. Durante REC la freccia in alto a destra libera la barra degli strumenti senza interrompere la traccia. Tocca **REC** per rivedere i dati. Dopo una pausa, **Riprendi** riapre il pannello.
 
 1. Scegli **Solo GPS** per orientarti senza salvare punti. Il rilevamento finisce quando l’app passa in background. Per registrare scegli **Avvia traccia**. Al primo utilizzo consenti la posizione durante l’uso. Per una migliore precisione abilita Posizione esatta.
 2. Attendi un segnale recente e, durante REC, controlla che il contatore dei punti aumenti. La linea verde acqua segue la traccia. Il punto blu indica la posizione recente. La freccia indica la direzione di marcia ricavata dal movimento, quando disponibile. Il grigio indica un dato passato. La vista della mappa ha il nord in alto.
@@ -22,11 +30,21 @@ Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il ch
 
 - [Recorder.swift](Sources/Recorder.swift) usa Core Location avviato in primo piano, con indicatore e permesso durante l’uso. [Apple documenta la prosecuzione in background](https://developer.apple.com/documentation/corelocation/cllocationmanager/allowsbackgroundlocationupdates).
 - [Journal.swift](Sources/Journal.swift) conserva tracce e punti in SQLite con commit per gruppo, ordine temporale e separazione dopo pause o buchi oltre 60 secondi. La [protezione dopo il primo sblocco](https://developer.apple.com/documentation/foundation/fileprotectiontype/completeuntilfirstuserauthentication) permette l’uso con display bloccato, con protezione inferiore alla modalità che chiude l’accesso a ogni blocco.
-- [App.swift](Sources/App.swift) gestisce comandi, stato, archivio ed esportazione tramite File. [GISMap.swift](Sources/GISMap.swift) carica in WebKit il monolite 345 locale completo solo dopo verifica di dimensione e SHA-256. Nessuna navigazione verso documenti remoti. [Live.js](Live.js) aggiunge la linea e il punto nel piano cartografico di GIS. Le coordinate passano come argomenti numerici alla vista locale. Nessuna richiesta di rete del registratore, esportazione automatica o accesso da JavaScript a servizi nativi. Il GIS conserva la scelta esplicita della rete per sessione.
+- [App.swift](Sources/App.swift) gestisce comandi, stato, archivio ed esportazione tramite File. [GISMap.swift](Sources/GISMap.swift) carica in WebKit il monolite 345 locale completo solo dopo verifica di dimensione e SHA-256. Nessuna navigazione verso documenti remoti. [Live.js](Live.js) aggiunge la linea e il punto nel piano cartografico di GIS. Le coordinate passano come argomenti numerici alla vista locale. Il registratore non esegue richieste di rete o esportazioni automatiche. La pagina locale può chiedere al componente nativo solo riquadri satellitari gsat o bsat con indici interi validi. Il client usa HTTP sulla porta 5000 all’interno del tunnel Tailscale, verifica la rotta locale, rifiuta i redirect e controlla le immagini JPEG. L’eccezione ATS riguarda un solo indirizzo privato. Se cambia l’indirizzo del VPS occorre aggiornare il client e la configurazione ATS.
 
 ## Ripetere il collaudo sul Mac
 
-Dal checkout Git che contiene i due oggetti HTML storici eseguire `python3 -E -s -S -B apps/ios/TMARTracce/Tests/check.py`. Servono il runtime iOS 27.2 e il modello simulato iPhone 16. La prova costruisce le app Release senza firma per i due SDK e un eseguibile dedicato al simulatore. Il comando crea, verifica e rimuove esclusivamente un nuovo simulatore con dati sintetici. Il codice di pilotaggio è escluso dal target di distribuzione. La prova iOS usa la mappa locale integrale, con controlli del livello disegnato. Il test GPX separato in WebKit su Mac esegue le funzioni di importazione delle versioni 337 e 345 verificate tramite SHA-256. Senza cronologia Git la verifica dei lettori non è disponibile.
+Il dispositivo di riferimento è **iPhone 12 Pro Max**. Dalla radice del checkout Git, con le due versioni storiche del documento HTML già presenti nella cronologia locale, eseguire
+
+```sh
+python3 -E -s -S -B apps/ios/TMARTracce/Tests/check.py --local
+```
+
+Questa modalità compila la Release iPhone senza firma. Verifica le risorse incorporate, i permessi dichiarati, il registro SQLite e l’esportazione con dati sintetici. WebKit su Mac legge i GPX con i lettori 337 e 345 verificati tramite SHA-256. La prova non avvia simulatori, non installa l’app e non misura la continuità del GPS.
+
+Per la prova completa omettere `--local`. Serve un runtime iOS 18 o successivo che supporti esplicitamente iPhone 12 Pro Max. Il comando usa il più recente compatibile già installato. Se manca, si ferma prima della compilazione senza cambiare modello o scaricare componenti. La prova costruisce le app Release senza firma per i due SDK e un eseguibile dedicato al simulatore. Crea e rimuove esclusivamente il proprio simulatore temporaneo. Verifica anche la traccia simulata sulla mappa locale integrale e il suo GPX. Il codice di pilotaggio è escluso dal target di distribuzione.
+
+Con `--satellite` la prova usa il VPS reale e la vista iniziale di un simulatore pulito per controllare Google, Bing, zoom e riapertura dalla cache. Richiede Tailscale sul Mac. Le altre prove non attivano il caricamento automatico dal VPS.
 
 Con `--map` lo stesso comando verifica separatamente la lettura delle coordinate, lo zoom, la segnalazione di immagini mancanti, una griglia sintetica caricata in IndexedDB nel solo simulatore, il ripristino della linea e il GPS sopra una traccia salvata. Il codice richiede un Mac con il simulatore indicato. Non sono necessarie credenziali Apple per queste prove.
 

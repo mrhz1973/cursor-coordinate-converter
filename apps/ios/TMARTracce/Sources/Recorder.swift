@@ -16,6 +16,33 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     @Published private(set) var position: Fix?
     @Published private(set) var course: Double?
     @Published private(set) var speed: Double?
+    @Published private(set) var sampleMS: Int64 = 0
+    @Published private(set) var ellipsoid: Double?
+    @Published private(set) var verticalAccuracy: Double?
+    @Published private(set) var trueCourse: Double?
+    @Published private(set) var heading: CLHeading?
+    @Published var compassEnabled = (UserDefaults.standard.object(forKey: "gpsCompass") as? Bool) ?? true {
+        didSet {
+            UserDefaults.standard.set(compassEnabled, forKey: "gpsCompass")
+            updateCompass()
+        }
+    }
+    func updateCompass() {
+        guard let manager else { return }
+        guard compassEnabled, !waiting, UIApplication.shared.applicationState == .active,
+              CLLocationManager.headingAvailable() else {
+            manager.stopUpdatingHeading()
+            heading = nil
+            return
+        }
+        manager.headingFilter = 1
+        manager.startUpdatingHeading()
+    }
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        guard manager === self.manager, compassEnabled, UIApplication.shared.applicationState == .active else { return }
+        heading = newHeading.headingAccuracy >= 0 ? newHeading : nil
+    }
+    func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { false }
     @Published var selected: Int64?
     var onMap: Track? { current ?? archive.first { $0.id == selected } }
     var fresh: Bool {
@@ -46,6 +73,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     private func refresh() throws {
         guard let journal else { throw Journal.Failure.state }
         current = try journal.current()
+        sampleMS = try current.map { try journal.sampleDuration($0.id) } ?? 0
         archive = try journal.tracks(saved: true)
         preview = try current.map { try journal.samples($0.id) } ?? []
     }
@@ -94,12 +122,15 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
             m.showsBackgroundLocationIndicator = true
             m.allowsBackgroundLocationUpdates = !locating
             m.startUpdatingLocation()
+            updateCompass()
         case .notDetermined: break
         default:
             interrupt("Posizione non disponibile. Consenti la posizione mentre usi l’app nelle impostazioni di iPhone.")
         }
     }
     func scene(_ phase: ScenePhase) {
+        if phase == .active { updateCompass() }
+        else { manager?.stopUpdatingHeading(); heading = nil }
         if phase == .background && locating { disconnect(); return }
         guard waiting, let m = manager else { return }
         if phase == .active { authorize(m) }
@@ -113,6 +144,11 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         speed = nil
         course = nil
         m?.delegate = nil
+        m?.stopUpdatingHeading()
+        heading = nil
+        ellipsoid = nil
+        verticalAccuracy = nil
+        trueCourse = nil
         m?.stopUpdatingLocation()
         m?.allowsBackgroundLocationUpdates = false
         waiting = false
@@ -147,11 +183,15 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         do {
             let n = locating ? 0 : try journal.append(fixes, now: now)
             guard locating || n > 0 else { return }
+            if !locating { sampleMS += journal.batchSampleMS }
             if let (loc, p) = zip(ordered, fixes).reversed().first(where: {
                 $0.1.valid && $0.1.ms <= now + 1000 && $0.1.ms >= (self.position?.ms ?? 0) &&
                 (self.locating ? $0.1.ms >= now - 15000 : $0.1.ms >= (self.current?.since ?? now))
             }) {
                 position = p
+                verticalAccuracy = loc.verticalAccuracy.isFinite && loc.verticalAccuracy >= 0 ? loc.verticalAccuracy : nil
+                ellipsoid = verticalAccuracy != nil && loc.ellipsoidalAltitude.isFinite ? loc.ellipsoidalAltitude : nil
+                trueCourse = (0..<360).contains(loc.course) ? loc.course : nil
                 speed = loc.speed.isFinite && loc.speed >= 0 ? loc.speed : nil
                 course = (0..<360).contains(loc.course) && (speed ?? 0) >= 0.8 ? loc.course : nil
             }
@@ -173,6 +213,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         guard manager === self.manager else { return }
+        if (error as? CLError)?.code == .headingFailure { heading = nil; return }
         if (error as? CLError)?.code == .locationUnknown { missed = true; return }
         interrupt("Posizione interrotta da iOS. Controlla il permesso GPS e riprova.")
     }
