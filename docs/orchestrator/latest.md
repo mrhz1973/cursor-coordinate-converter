@@ -1,5 +1,5 @@
 # TMAR GIS Tool · ultimo passaggio
 
-14 dicembre 2026, Amman · [App iPhone con mappa](inbox/2026-12-14_1809_gis-ios-mappa-live.md) · [Prove](evidence/2026-12-14-gis-ios-mappa-live/REPORT.md) · [Stato vivo](../FRONTIER.md)
+15 dicembre 2026, Amman · [App iPhone 0.10](inbox/2026-12-15_1036_gis-ios-iphone-010.md) · [Prove](evidence/2026-12-15-gis-ios-iphone-010/REPORT.md) · [Stato vivo](../FRONTIER.md)
 
-GIS-IOS-MAP-A. Posizione e traccia sulla mappa GIS nella stessa app iPhone, senza passaggio GPX locale. Prove su simulatore con coordinate e sfondo sintetici. Login e firma Apple non utilizzati. Consenso per installazione e prova fisica ancora atteso. L’archivio dell’app è separato da Safari. Sito web invariato, 337 in esercizio, 345 unica candidata e 337E di sola emergenza. Fase 2 sospesa. R2 STOP.
+GIS-IOS-IPHONE-010. La 0.10, build 10, risulta installata. Sviluppo e collaudi limitati a iPhone 12 Pro Max. Se manca il runtime adatto, usare `--local` per Release, registro e GPX. Mappe satellitari confermate dall’operatore con Tailscale. [Prossima verifica](evidence/2026-12-15-gis-ios-iphone-010/IPHONE.md) sulla continuità GPS in movimento, a schermo bloccato e con un’altra app in primo piano. Nessun PASS operatore complessivo. La 337 resta sul sito, la 345 è l’unica candidata web e la 337E resta di sola emergenza. Fase 2 sospesa. R2 STOP.
