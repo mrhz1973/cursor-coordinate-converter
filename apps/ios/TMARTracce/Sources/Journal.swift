@@ -26,10 +26,20 @@ struct SampleInterval {
     var durationMS: Int64 { endMS - startMS }
 }
 
+struct TrackGap: Identifiable {
+    let interval: SampleInterval
+    let crossesSegment: Bool
+    var id: Int64 { interval.startMS }
+}
+
 struct TrackTiming {
     let firstMS, lastMS: Int64
     let segments: Int
     let longestWithin, longestBreak: SampleInterval?
+    let gaps: [TrackGap]
+    let gapCount: Int
+    static let gapThresholdMS: Int64 = 10_000
+    static let gapListLimit = 5
 }
 
 struct Track: Identifiable {
@@ -151,6 +161,8 @@ final class Journal {
         var first: Int64?
         var previous: (ms: Int64, segment: Int64)?
         var within, between: SampleInterval?
+        var gaps = [TrackGap]()
+        var gapCount = 0
         var count = 0, segments = 0
         while count < track.count {
             try Task.checkCancellation()
@@ -168,7 +180,18 @@ final class Journal {
                 let segment = sqlite3_column_int64(row, 1)
                 if let last = previous {
                     let interval = SampleInterval(startMS: last.ms, endMS: ms)
-                    if segment == last.segment {
+                    let crossesSegment = segment != last.segment
+                    if interval.durationMS >= TrackTiming.gapThresholdMS {
+                        gapCount += 1
+                        // Scan chronologically. Insert after equal durations so
+                        // ties keep their original order across read pages.
+                        let index = gaps.firstIndex { $0.interval.durationMS < interval.durationMS } ?? gaps.endIndex
+                        if index < TrackTiming.gapListLimit {
+                            gaps.insert(TrackGap(interval: interval, crossesSegment: crossesSegment), at: index)
+                            if gaps.count > TrackTiming.gapListLimit { gaps.removeLast() }
+                        }
+                    }
+                    if !crossesSegment {
                         if interval.durationMS > (within?.durationMS ?? 0) { within = interval }
                     } else {
                         segments += 1
@@ -187,7 +210,7 @@ final class Journal {
         try Task.checkCancellation()
         guard let first, let last = previous else { throw Failure.state }
         return TrackTiming(firstMS: first, lastMS: last.ms, segments: segments,
-                           longestWithin: within, longestBreak: between)
+                           longestWithin: within, longestBreak: between, gaps: gaps, gapCount: gapCount)
     }
 
     // Sum only intervals between consecutive samples within a segment.

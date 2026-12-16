@@ -33,6 +33,8 @@ Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS*
 
 Gli orari sono locali, con precisione al millisecondo. In caso di parità viene indicato il primo intervallo. Con un solo punto non si può calcolare un intervallo. Il riepilogo mostra i massimi e non distingue le cause o lo stato dello schermo. Per esaminare tutti i punti di un periodo specifico conserva il GPX in locale.
 
+Dalla 0.12 puoi espandere **Intervalli da 10 s in su** per vedere quanti distacchi raggiungono quella durata e i cinque più lunghi con i relativi orari. L’elenco indica se ciascuno attraversa due segmenti, come accade anche con una pausa volontaria. Confronta gli orari con le fasi della prova sul telefono.
+
 ## Progetto e isolamento
 
 Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il checkout o nella cartella completa estratta dallo ZIP. Mantenere la struttura delle directory e il file HTML alla radice. Componenti iOS di sistema, senza nuovi pacchetti. Usare Xcode 27.2 per riprodurre il collaudo. Il progetto non contiene un team o credenziali. Per l’uso fisico servono consenso, [firma e profilo Xcode](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices). Non includere profili, database, GPX personali o coordinate nei commit.

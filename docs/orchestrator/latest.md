@@ -7,3 +7,5 @@ La 0.11, build 11, è installata su iPhone 12 Pro Max. Archivio delle tracce ver
 16 dicembre 2026. La 0.11 (11) è stata reinstallata in posto su iPhone 12 Pro Max con il profilo annuale Apple. La scadenza è il 16 dicembre 2027 alle 00:43, ora di Amman. L’archivio verificato prima e dopo è identico byte per byte. La prova GPS sul campo resta aperta. [Verifica della firma annuale](evidence/2026-12-15-gis-ios-intervals/IPHONE_PAID_SIGNING.md).
 
 Il [protocollo per la prova in movimento](evidence/2026-12-15-gis-ios-iphone-010/IPHONE.md) include il controllo locale dei campioni nelle singole finestre. I casi sintetici sono stati verificati sul Mac. Prova fisica ancora aperta.
+
+La 0.12, build 12, aggiunge al riepilogo delle tracce i cinque intervalli più lunghi da 10 secondi in su. Compilazione Release senza firma, test del registro sintetico, ordinamento dei distacchi e lettura dei GPX 337 e 345 superati su Mac con Xcode 27.2. Installata la 0.11. Prova fisica e verifica della nuova vista su telefono aperte.

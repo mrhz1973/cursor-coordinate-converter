@@ -613,6 +613,7 @@ private struct TrackTimingView: View {
     let rec: Recorder
     @State private var timing: TrackTiming?
     @State private var unavailable = false
+    @State private var showGaps = false
 
     private func stamp(_ ms: Int64) -> String {
         let date = Date(timeIntervalSince1970: Double(ms) / 1000)
@@ -647,6 +648,20 @@ private struct TrackTimingView: View {
                     }
                     if let gap = timing.longestBreak {
                         interval("Intervallo più lungo tra segmenti", gap)
+                    }
+                    if timing.gapCount > 0 {
+                        let seconds = TrackTiming.gapThresholdMS / 1000
+                        DisclosureGroup("Intervalli da \(seconds) s in su · \(timing.gapCount)", isExpanded: $showGaps) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                if timing.gaps.count < timing.gapCount {
+                                    Text("I \(timing.gaps.count) intervalli più lunghi")
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                }
+                                ForEach(timing.gaps) { gap in
+                                    interval(gap.crossesSegment ? "Tra segmenti" : "Nello stesso segmento", gap.interval)
+                                }
+                            }.padding(.top, 8)
+                        }
                     }
                     Text("Una pausa, una ripresa o più di 60 secondi senza punti possono separare due segmenti. Gli orari da soli non indicano la causa.")
                         .font(.footnote).foregroundStyle(.secondary)

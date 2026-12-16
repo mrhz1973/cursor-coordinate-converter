@@ -40,6 +40,10 @@ struct JournalTest {
                   timing.longestWithin?.endMS == start + 122_046, "earliest within-segment maximum crosses the 2048-point boundary")
         try check(timing.longestBreak?.durationMS == 300_000 && timing.longestBreak?.startMS == start + 242_047 &&
                   timing.longestBreak?.endMS == start + 542_047, "earliest five-minute break")
+        try check(timing.gapCount == 6 && timing.gaps.map { $0.interval.durationMS } ==
+                  [300_000, 300_000, 60_001, 60_000, 60_000], "ranked gaps across page boundaries")
+        try check(timing.gaps.map(\.crossesSegment) == [true, true, true, false, false] &&
+                  timing.gaps[0].id == start + 242_047, "segment labels and chronological ties")
 
         let next: Int64 = 900_000
         try j.start(start + next)
@@ -72,6 +76,17 @@ struct JournalTest {
         let paused = try await j.timing(j.tracks(saved: true)[0])
         try check(paused.segments == 2 && paused.longestWithin == nil && paused.longestBreak?.durationMS == 500,
                   "brief pause separates nonempty segments")
+        try check(paused.gapCount == 0 && paused.gaps.isEmpty, "short pause omitted from long intervals")
+
+        let gapStart = next + 2000
+        let offsets: [Int64] = [0, 9999, 19_999, 29_999, 39_999, 49_999, 59_999, 69_999]
+        try j.start(start + gapStart)
+        try j.append(offsets.map { point(gapStart + $0) }, now: start + gapStart + 70_000)
+        try j.end(start + gapStart + 70_000, save: true)
+        let capped = try await j.timing(j.tracks(saved: true)[0])
+        try check(capped.gapCount == 6 && capped.gaps.count == 5 &&
+                  capped.gaps.allSatisfy { $0.interval.durationMS == 10_000 } &&
+                  capped.gaps.last?.id == start + gapStart + 49_999, "inclusive threshold and capped list")
 
         // Corrupt only the synthetic fixture after all successful reads.
         var db: OpaquePointer?
