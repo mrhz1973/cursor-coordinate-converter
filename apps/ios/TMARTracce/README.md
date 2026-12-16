@@ -51,6 +51,8 @@ Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il ch
 
 ## Ripetere il collaudo sul Mac
 
+Da Mac o Windows, `node apps/ios/TMARTracce/Tests/map_actions.cjs` verifica con dati sintetici il consenso per le mappe, il salvataggio dei waypoint e il calcolo R/B. La prova usa il JavaScript dell’app con rete, interfaccia e archivio simulati. La visualizzazione e i tocchi su iPhone richiedono una prova sul dispositivo.
+
 Il dispositivo di riferimento è **iPhone 12 Pro Max**. Dalla radice del checkout Git, con le due versioni storiche del documento HTML già presenti nella cronologia locale, eseguire
 
 ```sh
