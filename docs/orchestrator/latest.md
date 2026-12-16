@@ -9,3 +9,5 @@ La 0.11, build 11, è installata su iPhone 12 Pro Max. Archivio delle tracce ver
 Il [protocollo per la prova in movimento](evidence/2026-12-15-gis-ios-iphone-010/IPHONE.md) include il controllo locale dei campioni nelle singole finestre. I casi sintetici sono stati verificati sul Mac. Prova fisica ancora aperta.
 
 La 0.12, build 12, aggiunge al riepilogo delle tracce i cinque intervalli più lunghi da 10 secondi in su. Compilazione Release senza firma, test del registro sintetico, ordinamento dei distacchi e lettura dei GPX 337 e 345 superati su Mac con Xcode 27.2. Installata la 0.11. Prova fisica e verifica della nuova vista su telefono aperte.
+
+La 0.12 build 12 è installata con archivio verificato. La 0.13 build 13 prepara il caricamento di Esri, OpenStreetMap OSMF e CARTO con consenso limitato al livello, oltre a Salva GPS e WP R/B. Compilazione locale, regressioni di archivio e GPX e controlli JavaScript superati. Verifica della 0.13 sul dispositivo aperta. [Aggiornamento 0.12](evidence/2026-12-15-gis-ios-intervals/IPHONE_012_INSTALL.md).

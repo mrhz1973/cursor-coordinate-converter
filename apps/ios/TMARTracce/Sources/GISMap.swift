@@ -180,6 +180,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
               SHA256.hash(data: bytes).map({ String(format: "%02x", $0) }).joined() == digest,
               let script = try? String(contentsOf: js, encoding: .utf8) else { failed = true; return }
         let cfg = WKWebViewConfiguration()
+        cfg.applicationNameForUserAgent = "TMAR-GIS-Tool"
         cfg.websiteDataStore = .default()
         cfg.userContentController.add(MapPresentation(self), name: "tmarPresentation")
         cfg.userContentController.addScriptMessageHandler(SatelliteProxy(), contentWorld: .page, name: "tmarSatellite")

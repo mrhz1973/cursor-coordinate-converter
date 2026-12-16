@@ -24,6 +24,12 @@ GIS si apre con il pannello traccia ridotto. In alto a sinistra, **Avvia** regis
 6. Premi **Termina** e conferma. La traccia salvata resta visibile. Puoi nasconderla oppure selezionarne un’altra da **Tracce → Mostra sulla mappa** quando non c’è una sessione in corso. Con **Solo GPS** puoi confrontare la tua posizione con un percorso già registrato.
 7. Per una copia esterna, apri la traccia e scegli **Esporta GPX**. Scegli **Su iPhone** per salvarla in locale. Il GPX contiene posizioni e orari in chiaro. Oltre i 50.000 punti esporta tutte le parti. Nel GIS di un altro dispositivo usa **Importa GPX/KML/KMZ · 50.000**. La rimozione di una traccia dall’archivio richiede conferma e lascia intatte le copie esportate. L’archivio SQLite è escluso dal backup. Disinstallando l’app si perdono i dati locali.
 
+## OSM, Esri e waypoint rapidi dalla 0.13
+
+Se GIS parte offline, scegli **OpenStreetMap (OSMF)**, **CARTO Voyager** o **Esri Satellite** in **Livelli** e conferma il caricamento da Internet. L’autorizzazione vale per il livello scelto fino al cambio di mappa. Con **OPSEC rigoroso** o **Solo mappe salvate**, restano visibili le immagini già disponibili. Google e Bing mantengono il percorso via Tailscale.
+
+Nella barra a destra, **Salva GPS** aggiunge un waypoint alla posizione GPS recente. Se il fix manca, il comando richiede la posizione e mostra quando riprovare. **WP R/B** fissa la posizione di partenza all’apertura del pannello. Inserisci la distanza in metri, il rilevamento in gradi rispetto al **nord vero** e un nome facoltativo. Il waypoint resta nella raccolta locale dell’app.
+
 ## Controllare gli intervalli di una traccia salvata
 
 Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.

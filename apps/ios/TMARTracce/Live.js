@@ -99,6 +99,12 @@
     .tmar-navigation {right:78px;}
     .tmar-navigation>div {max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
     .tile-ctrls::-webkit-scrollbar {display:none;}
+    .tmar-waypoint-dialog {max-width:min(320px,90vw);border:1px solid #6095a8;border-radius:14px;background:#0b2033;color:white;padding:16px;}
+    .tmar-waypoint-dialog form,.tmar-waypoint-dialog label {display:grid;gap:6px;}
+    .tmar-waypoint-dialog form {gap:12px;}
+    .tmar-waypoint-dialog input {min-height:44px;font-size:16px;width:100%;box-sizing:border-box;}
+    .tmar-waypoint-dialog footer {display:flex;justify-content:flex-end;gap:8px;}
+    .tmar-waypoint-dialog button {min-height:44px;}
   `;
   document.head.appendChild(touch);
   let locateRequested=false, scroll=0;
@@ -164,6 +170,23 @@
   root.addEventListener("click",e=>{
     const button=e.target.closest(".tile-ctrls button");
     if (!button || button.disabled) return;
+    if (directLayer(button.dataset.layer) && state.forceOffline && !state.opsecStrict &&
+        !savedOnly && !window.tmarTestOffline && navigator.onLine) {
+      e.stopImmediatePropagation();
+      if (!e.isTrusted) return;
+      const id=button.dataset.layer;
+      setMapLayer(id);
+      if (window.confirm("Caricare questa mappa da Internet? Il fornitore riceverà le richieste dei riquadri visibili. L’autorizzazione vale per questo livello fino al cambio mappa.")) {
+        directGrant=id;
+        repaint();
+      }
+      return;
+    }
+    if (button.dataset.quickWaypoint) {
+      e.stopImmediatePropagation();
+      if (e.isTrusted) quickWaypoint(button.dataset.quickWaypoint);
+      return;
+    }
     if (button.dataset.nativeGps) {
       e.stopImmediatePropagation();
       if (e.isTrusted) locateRequested=true;
@@ -199,6 +222,18 @@
         native.setAttribute("aria-label","GPS · Mostra la posizione");
         native.innerHTML='<span class="gis-desktop-gps-icon" aria-hidden="true">◎</span><span class="gis-ctrl-caption">GPS</span>';
         webGPS.replaceWith(native);
+        for (const [mode,label,title] of [["here","Salva GPS","Salva waypoint sulla posizione GPS"],["rb","WP R/B","Crea waypoint con distanza e rilevamento"]]) {
+          const action=document.createElement("button");
+          action.type="button";
+          action.className="tgps-btn";
+          action.dataset.quickWaypoint=mode;
+          action.setAttribute("aria-label",title);
+          const caption=document.createElement("span");
+          caption.className="gis-ctrl-caption";
+          caption.textContent=label;
+          action.appendChild(caption);
+          rail.appendChild(action);
+        }
       }
       if (!railHidden) rail.scrollTop=scroll;
     }
@@ -208,9 +243,75 @@
   let points = [], pin = null, live = false, course = null, follow = true;
   let moved = false, drag = null, lastCamera = 0, pendingCenter = true, frame = 0;
   let canvas, signature = "", revision = 0, painted = null;
+  let feedback="", feedbackTimer;
+  function waypointFeedback(message) {
+    feedback=message;
+    clearTimeout(feedbackTimer);
+    feedbackTimer=setTimeout(()=>{feedback="";schedule()},4000);
+    schedule();
+  }
+  function saveQuickWaypoint(point, name, source) {
+    ensureMapWaypointsState();
+    if (state.mapWaypoints.length >= 200) return "Archivio waypoint pieno.";
+    if (!waypointAdd(point.lat, point.lon, name, {from:source,icon:"hq",color:"#2563eb"})) {
+      return "Waypoint non aggiunto. Controlla l’ultimo punto e l’accesso all’archivio.";
+    }
+    const added=state.mapWaypoints.at(-1);
+    try {
+      if (JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints?.some(p=>p.id===added.id)) return "";
+    } catch (_) {}
+    state.mapWaypoints.pop();
+    renderMapWaypointsAll();
+    return "Salvataggio del waypoint non riuscito.";
+  }
+  function quickWaypoint(mode) {
+    if (!live || !pin || Math.abs(Date.now()-pin[3])>15000) {
+      locateRequested=true;
+      waypointFeedback("Attendi una posizione GPS recente e riprova.");
+      return;
+    }
+    const origin={lat:pin[0],lon:pin[1]};
+    if (mode==="here") {
+      const result=saveQuickWaypoint(origin,"GPS "+new Date().toLocaleTimeString(),"ios-gps");
+      waypointFeedback(result || "Waypoint GPS salvato");
+      return;
+    }
+    if (document.querySelector(".tmar-waypoint-dialog[open]")) return;
+    const dialog=document.createElement("dialog");
+    dialog.className="tmar-waypoint-dialog";
+    dialog.setAttribute("aria-label","Waypoint da GPS con distanza e rilevamento");
+    dialog.innerHTML='<form><strong>Waypoint R/B da GPS</strong><small>Origine fissata all’apertura.</small><label>Distanza (m)<input name="distance" inputmode="decimal" required></label><label>Rilevamento vero (°)<input name="bearing" inputmode="decimal" required></label><label>Nome facoltativo<input name="label" maxlength="60"></label><small data-error role="status"></small><footer><button type="button">Annulla</button><button type="submit">Salva</button></footer></form>';
+    const form=dialog.querySelector("form");
+    dialog.querySelector('button[type="button"]').onclick=()=>dialog.close();
+    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      const value=key=>{
+        const raw=form.elements.namedItem(key).value.trim();
+        return /^\d+(?:[.,]\d+)?$/.test(raw) ? Number(raw.replace(",",".")) : NaN;
+      };
+      const distance=value("distance"), bearing=value("bearing");
+      const error=dialog.querySelector("[data-error]");
+      if (!(distance>0 && distance<=100000 && bearing>=0 && bearing<=360)) {
+        error.textContent="Inserisci da più di 0 a 100.000 m e un rilevamento da 0° a 360°.";
+        return;
+      }
+      const target=vincentyDirect(origin.lat,origin.lon,distance,bearing%360);
+      const label=form.elements.namedItem("label").value.trim() || "R/B "+new Date().toLocaleTimeString();
+      const result=saveQuickWaypoint(target,label,"ios-gps-rb");
+      if (result) {error.textContent=result;return;}
+      dialog.close();
+      waypointFeedback("Waypoint R/B salvato");
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
   // Auto mode is limited to the displayed satellite layer. Other GIS services
   // keep their original per-session network policy, including strict OPSEC.
   const satellite = id => id === "gsat" || id === "bsat";
+  const directLayer = id => id === "osm" || id === "osmStandard" || id === "sat";
+  getOfflineTileLayer("osmStandard").url=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  let directGrant=null;
   let started = false, retryAt = 0, backoff = 4;
   let savedOnly = !!window.tmarTestOffline;
   try { savedOnly ||= localStorage.getItem("tmar.ios.savedOnly") === "yes"; } catch (_) {}
@@ -219,7 +320,11 @@
   }
   function available(id) {
     return id === state.mapLayer && !document.hidden && navigator.onLine &&
-      (automatic() || (!savedOnly && tileFetchAllowed(id)));
+      (automatic() || (!savedOnly && (tileFetchAllowed(id) || directAllowed(id))));
+  }
+  function directAllowed(id) {
+    return directLayer(id) && directGrant===id && id===state.mapLayer && !savedOnly &&
+      !state.opsecStrict && !window.tmarTestOffline;
   }
   function repaint() {
     const p = anchorLatLonForTileMapRender();
@@ -235,10 +340,13 @@
   function syncMode() {
     const label=document.querySelector("#netStatus .net-label");
     const check=document.getElementById("chkForceOffline");
-    if (automatic() && state.forceOffline) {
+    if (directAllowed(state.mapLayer) && state.forceOffline) {
+      if (check) check.checked=false;
+      if (label && label.textContent!=="Mappa online") label.textContent="Mappa online";
+    } else if (automatic() && state.forceOffline) {
       if (check) check.checked=false;
       if (label && label.textContent!=="Satellite VPS") label.textContent="Satellite VPS";
-    } else if (label?.textContent==="Satellite VPS") {
+    } else if (label?.textContent==="Satellite VPS" || label?.textContent==="Mappa online") {
       syncForceOfflineCheckbox();
       label.textContent=state.forceOffline ? t("net.forced") : t(navigator.onLine ? "net.online" : "net.offline");
     }
@@ -259,12 +367,22 @@
     syncMode();
   }
   document.addEventListener("change", e=>{
+    if (e.isTrusted && e.target.id==="chkForceOffline" && directLayer(state.mapLayer)) {
+      directGrant=null;
+      offlineChoice(e.target.checked);
+      if (state.forceOffline) { e.stopImmediatePropagation(); syncForceOfflineCheckbox(); syncMode(); }
+    }
     if (e.target.id==="chkForceOffline" && satellite(state.mapLayer) && !state.opsecStrict) {
       if (state.forceOffline) e.stopImmediatePropagation();
       offlineChoice(e.target.checked);
     }
   },true);
   document.addEventListener("click", e=>{
+    if (e.isTrusted && e.target.closest("#netStatus") && directAllowed(state.mapLayer)) {
+      directGrant=null;
+      offlineChoice(true);
+      if (state.forceOffline) { e.stopImmediatePropagation(); syncMode(); }
+    }
     if (e.target.closest("#netStatus") && satellite(state.mapLayer) && !state.opsecStrict) {
       if (state.forceOffline && !savedOnly) {
         e.stopImmediatePropagation();
@@ -274,6 +392,7 @@
   },true);
   const baseSelect = setMapLayer;
   setMapLayer = function(id) {
+    if (directGrant!==id) directGrant=null;
     baseSelect(id);
     if (!state.lastPoint) repaint();
     syncMode();
@@ -291,8 +410,10 @@
   }
   const originalTiles=hydrateMapTiles;
   hydrateMapTiles=async function(host,id,layer,z,lat,lon,gen,signal) {
-    if (!satellite(id) || host!==root || !started ||
-        (state.forceOffline && !automatic()) || state.opsecStrict && !tileFetchAllowed(id)) {
+    const direct=directAllowed(id);
+    const directSavedOnly=directLayer(id) && savedOnly;
+    if (host!==root || !started || (!direct && !directSavedOnly && (!satellite(id) ||
+        (state.forceOffline && !automatic()) || state.opsecStrict && !tileFetchAllowed(id)))) {
       return originalTiles.apply(this,arguments);
     }
     const current=()=>root._mapTileGen===gen && state.mapLayer===id && !signal?.aborted;
@@ -312,7 +433,12 @@
         const cached=!!blob;
         if (!blob) {
           if (!available(id)) throw Error("offline");
-          blob=await readSatellite([id,level,xw,y].join("/"));
+          if (direct) {
+            const url=buildTileUrl(layer,+level,+xw,+y);
+            const response=await fetch(url,{mode:"cors",credentials:"omit",redirect:"error",signal});
+            if (!response.ok || !/^image\/(png|jpeg)(?:;|$)/i.test(response.headers.get("content-type")||"")) throw Error("tile");
+            blob=await response.blob();
+          } else blob=await readSatellite([id,level,xw,y].join("/"));
         }
         if (!current() || !w.isConnected || (!cached && !available(id))) return;
         const old=img.getAttribute("data-blob-url");
@@ -326,7 +452,7 @@
         w.classList.add(cached?"tile-mission":"tile-network");
         const placeholder=w.querySelector(".tile-void");
         if (placeholder) placeholder.style.display="none";
-        if (!cached) void cacheTileFromDisplay(tkey,blob);
+        if (!cached && !direct) void cacheTileFromDisplay(tkey,blob);
       } catch (error) {
         if (window.tmarDebugTiles) window.tmarTileError=String(error).slice(0,100);
         if (!current()) return;
@@ -345,11 +471,14 @@
     monitorTileLoading(host,lat,lon);
   };
   function tryAgain() {
-    if (!started || !satellite(state.mapLayer) || !available(state.mapLayer) || !ready()) return;
+    if (!started || !(satellite(state.mapLayer) || directAllowed(state.mapLayer)) || !available(state.mapLayer) || !ready()) return;
     if (root.querySelector(".tile-missing,.tile-pending")) repaint();
   }
   window.addEventListener("online",tryAgain);
   document.addEventListener("visibilitychange",tryAgain);
+  document.addEventListener("visibilitychange",()=>{
+    if (document.hidden) document.querySelector(".tmar-waypoint-dialog[open]")?.close();
+  });
   function inspect() {
     follow = false;
     pendingCenter = false;
@@ -404,10 +533,13 @@
     if (!stack) {
       stack = document.createElement("div");
       stack.className="tmar-navigation";
-      stack.append(document.createElement("div"), document.createElement("div"));
+      const status=document.createElement("div");
+      status.setAttribute("role","status");
+      stack.append(document.createElement("div"), document.createElement("div"),status);
       map.appendChild(stack);
     }
-    const [coord,warning] = stack.children;
+    const [coord,warning,status] = stack.children;
+    if (status.textContent!==feedback) status.textContent=feedback;
     toolbar(map);
     syncMode();
     let label = "";
@@ -426,7 +558,8 @@
       return b.left<=px && px<b.right && b.top<=py && py<b.bottom;
     });
     const sat=satellite(state.mapLayer);
-    const waiting=sat && (automatic() || (!state.forceOffline && !savedOnly && tileFetchAllowed(state.mapLayer)));
+    const direct=directAllowed(state.mapLayer);
+    const waiting=direct || sat && (automatic() || (!state.forceOffline && !savedOnly && tileFetchAllowed(state.mapLayer)));
     if (missing && waiting && navigator.onLine && !drag && !document.querySelector("dialog[open]")) {
       if (!retryAt) retryAt=Date.now()+backoff*1000;
       if (Date.now()>=retryAt) {
@@ -435,7 +568,10 @@
         requestAnimationFrame(tryAgain);
       }
     } else if (!missing && !map.querySelector(".tile-pending")) { retryAt=0; backoff=4; }
-    const tip=missing && waiting ? "Satellite non disponibile · Verifica Tailscale e Internet" :
+    const tip=missing && direct ? "Mappa online non disponibile · Verifica Internet" :
+      missing && waiting ? "Satellite non disponibile · Verifica Tailscale e Internet" :
+      missing && directLayer(state.mapLayer) && state.forceOffline && !savedOnly && !state.opsecStrict
+        ? "Mappa offline · Seleziona di nuovo il livello per caricarlo online" :
       missing && state.opsecStrict ? "Mappa assente · OPSEC attivo" : missing ? (state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
     if (warning.textContent !== tip) warning.textContent=tip;
   }
@@ -561,7 +697,7 @@
       if (!payload.more) camera(pin || points.at(-1));
       draw();
       const locate=locateRequested; locateRequested=false;
-      return {locate,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic(), painted:!!painted};
+      return {locate,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic() && !directAllowed(state.mapLayer), painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};
