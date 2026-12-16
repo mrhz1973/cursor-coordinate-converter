@@ -1,0 +1,118 @@
+import AppKit
+import WebKit
+
+// Exercise the shipped GIS page and bridge in a disposable desktop WebKit.
+@MainActor
+final class WebMapCheck: NSObject, WKNavigationDelegate {
+    private let html: Data
+    private let script: String
+    private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
+    private var web: WKWebView?
+    var result: Int32?
+
+    init(html: Data, script: String) {
+        self.html = html
+        self.script = script
+    }
+
+    func start() {
+        let rules = """
+        [{"trigger":{"url-filter":"^https?://","unless-domain":["gis-ios.tmar.invalid"]},"action":{"type":"block"}}]
+        """
+        WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "TMAR-GIS-tests-offline", encodedContentRuleList: rules
+        ) { [weak self] list, _ in
+            MainActor.assumeIsolated {
+                guard let self, let list else { self?.result = 2; return }
+                let config = WKWebViewConfiguration()
+                config.websiteDataStore = .nonPersistent()
+                config.userContentController.add(list)
+                config.userContentController.addUserScript(WKUserScript(
+                    source: """
+                    window.tmarTestOffline=true;
+                    Object.defineProperty(navigator,'geolocation',{value:undefined});
+                    Object.defineProperty(document,'hidden',{value:false});
+                    window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+                    window.cancelAnimationFrame = clearTimeout;
+                    """,
+                    injectionTime: .atDocumentStart, forMainFrameOnly: true
+                ))
+                config.userContentController.addUserScript(WKUserScript(
+                    source: self.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true
+                ))
+                let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 428, height: 926), configuration: config)
+                self.web = page
+                page.navigationDelegate = self
+                page.load(self.html, mimeType: "text/html", characterEncodingName: "utf-8", baseURL: self.entry)
+            }
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(action.request.url == entry && action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        let probe = """
+        const valid = (width, height) => {
+          const map = document.querySelector("#miniMap");
+          if (!map || !window.tmarDisplay || !map.querySelector(".tile-ctrls")) return false;
+          const ack = window.tmarDisplay.frame({rows:[], edges:{}, reset:true, live:false, panelOpen:false});
+          if (!ack?.painted) return false;
+          const here = map.querySelectorAll("button[data-quick-waypoint=here]");
+          const rb = map.querySelectorAll("button[data-quick-waypoint=rb]");
+          if (here.length !== 1 || rb.length !== 1 || map.clientWidth !== width || map.clientHeight > height) return false;
+          return [here[0],rb[0]].every(button => {
+            const rect = button.getBoundingClientRect();
+            return rect.width >= 44 && rect.height >= 44 && !button.disabled;
+          });
+        };
+        for (let attempt=0; attempt<25; attempt++) {
+          if (valid(width, height)) return true;
+          await new Promise(resolve => setTimeout(resolve,80));
+        }
+        const map = document.querySelector("#miniMap");
+        const buttons = [...document.querySelectorAll("[data-quick-waypoint]")];
+        return {body:document.body.className, bridge:!!window.tmarDisplay, map:map?.clientWidth,
+                height:map?.clientHeight, window:[innerWidth,innerHeight],
+                buttons:buttons.map(b=>[b.offsetWidth,b.offsetHeight])};
+        """
+        verify(probe, width: 428, height: 926, landscape: false)
+    }
+
+    private func verify(_ probe: String, width: Int, height: Int, landscape: Bool) {
+        guard let web else { result = 3; return }
+        web.callAsyncJavaScript(probe, arguments: ["width": width, "height": height],
+                                in: nil, in: .page) { [weak self] answer in
+            guard let self else { return }
+            guard case .success(let value) = answer, value as? Bool == true else {
+                print("MAP_WEBKIT_FAIL", landscape ? "landscape" : "portrait", answer)
+                self.result = 4
+                return
+            }
+            if landscape {
+                self.result = 0
+                print("MAP_WEBKIT_PASS portrait landscape")
+            } else {
+                web.setFrameSize(NSSize(width: 926, height: 428))
+                self.verify(probe, width: 926, height: 428, landscape: true)
+            }
+        }
+    }
+}
+
+try MainActor.assumeIsolated {
+    guard CommandLine.arguments.count == 3 else { exit(1) }
+    _ = NSApplication.shared
+    let check = WebMapCheck(
+        html: try Data(contentsOf: URL(filePath: CommandLine.arguments[1])),
+        script: try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8)
+    )
+    check.start()
+    let deadline = Date().addingTimeInterval(25)
+    while check.result == nil && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    }
+    exit(check.result ?? 5)
+}

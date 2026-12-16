@@ -587,8 +587,20 @@ def codec(tmp, repo, expected):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--local"], ["--map"], ["--satellite"]):
-        raise SystemExit("Uso: check.py [--local | --map | --satellite]")
+    if sys.argv[1:] not in ([], ["--local"], ["--map"], ["--satellite"], ["--web-map"]):
+        raise SystemExit("Uso: check.py [--local | --map | --satellite | --web-map]")
+    if sys.argv[1:] == ["--web-map"]:
+        html = ROOT.parents[2] / "coordinate_converter Claude.html"
+        require(hashlib.sha256(html.read_bytes()).hexdigest() ==
+                "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee", "GIS HTML")
+        with tempfile.TemporaryDirectory(prefix="tmar-web-map-") as work:
+            tmp = Path(work)
+            run("xcrun", "swiftc", "-warnings-as-errors", "-module-cache-path", tmp / "cache",
+                ROOT / "Tests/WebMap.swift", "-o", tmp / "map", timeout=180)
+            result = run(tmp / "map", html, ROOT / "Live.js", timeout=35)
+            require(result == "MAP_WEBKIT_PASS portrait landscape", "map viewport and waypoint buttons")
+            print(result)
+        return
     local = sys.argv[1:] == ["--local"]
     data = {"mode": sys.argv[1].lstrip("-") if sys.argv[1:] else "full"}
     if not local:
