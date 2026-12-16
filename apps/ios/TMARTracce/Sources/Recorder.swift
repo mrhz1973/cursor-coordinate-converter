@@ -82,6 +82,11 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         problem = true
         error = "Registrazione ferma. Scrittura o lettura non riuscita. Controlla lo spazio libero e riapri l’archivio per recuperare i punti confermati."
     }
+    func requestMapPosition() {
+        guard current?.recording != true else { return }
+        start(locateOnly: true)
+    }
+
     func start(locateOnly: Bool = false) {
         guard UIApplication.shared.applicationState == .active, manager == nil, !problem else { return }
         error = nil

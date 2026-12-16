@@ -13,3 +13,5 @@ La 0.12, build 12, aggiunge al riepilogo delle tracce i cinque intervalli più l
 La 0.12 build 12 è installata con archivio verificato. La 0.13 build 13 prepara il caricamento di Esri, OpenStreetMap OSMF e CARTO con consenso limitato al livello, oltre a Salva GPS e WP R/B. Compilazione locale, regressioni di archivio e GPX e controlli JavaScript superati. Verifica della 0.13 sul dispositivo aperta. [Aggiornamento 0.12](evidence/2026-12-15-gis-ios-intervals/IPHONE_012_INSTALL.md).
 
 La 0.13 build 13 è installata su iPhone 12 Pro Max. L’archivio è identico byte per byte prima e dopo. Restano da provare Esri, OSM, waypoint rapidi e GPS in movimento a schermo bloccato. [Evidenza](evidence/2026-12-15-gis-ios-intervals/IPHONE_013_INSTALL.md).
+
+La 0.14 build 14 abilita la richiesta di una posizione per i waypoint anche con la traccia in pausa. La registrazione resta sospesa. Compilazione Release senza firma, registro e GPX verificati in locale. Il caso di regressione sul simulatore richiede un runtime compatibile con il 12 Pro Max, assente sul Mac. La 0.13 resta installata per il collaudo sul campo.

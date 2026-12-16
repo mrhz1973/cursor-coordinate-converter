@@ -30,6 +30,8 @@ Se GIS parte offline, scegli **OpenStreetMap (OSMF)**, **CARTO Voyager** o **Esr
 
 Nella barra a destra, **Salva GPS** aggiunge un waypoint alla posizione GPS recente. Se il fix manca, il comando richiede la posizione e mostra quando riprovare. **WP R/B** fissa la posizione di partenza all’apertura del pannello. Inserisci la distanza in metri, il rilevamento in gradi rispetto al **nord vero** e un nome facoltativo. Il waypoint resta nella raccolta locale dell’app.
 
+Dalla 0.14 i pulsanti GPS della mappa possono richiedere una posizione anche con la traccia in pausa. Dopo il fix puoi salvare il waypoint. Per tornare ai comandi della traccia premi **Ferma GPS**, quindi **Riprendi** quando vuoi ricominciare a registrare.
+
 ## Controllare gli intervalli di una traccia salvata
 
 Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.

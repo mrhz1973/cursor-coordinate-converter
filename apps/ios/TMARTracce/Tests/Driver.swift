@@ -171,7 +171,7 @@ enum Driver {
                     map?.panelOpen = cmd == "expand"
                     map?.update(r)
                 case "center": map?.recenter(r)
-                case "locate": r.start(locateOnly: true)
+                case "locate": r.requestMapPosition()
                 case "hide": r.selected = nil
                 case "select": r.selected = r.archive.first?.id
                 case "start": r.start()

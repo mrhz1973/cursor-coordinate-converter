@@ -339,9 +339,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             if self.offline != offline { self.offline = offline }
             if !self.ready && !more && ack["painted"] as? Bool == true { self.ready = true }
             if ack["locate"] as? Bool == true, UIApplication.shared.applicationState == .active {
-                if !rec.running && !rec.locating && !rec.waiting && rec.current == nil {
-                    rec.start(locateOnly: true)
-                }
+                rec.requestMapPosition()
                 self.center = true
             }
             if more || self.center || self.id != rec.onMap?.id || (ack["fullScreen"] as? Bool) != self.fullScreen { self.update(rec) }

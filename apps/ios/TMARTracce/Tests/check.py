@@ -466,6 +466,13 @@ def trial(uid, app, tmp, data, map_only):
     time.sleep(4)
     require(count() == n, "points during pause")
     require(layer(n, False, segments=1)["gray"] > 0, "paused must show last-known fix")
+    command("locate", "locating")
+    require(layer(n, True, segments=1)["count"] == n, "paused track with a fresh map fix")
+    require(count() == n and query("SELECT saved,recording,n FROM tracks") == [(0, 0, n)],
+            "finding a map fix must neither resume nor write to the paused track")
+    command("pause", "paused")
+    require(count() == n, "stopping map GPS must leave the paused track intact")
+    data["locateWhilePaused"] = True
     data["pause"] = True
     command("start", "running")
     wait_for(lambda: count() >= n + 3)
