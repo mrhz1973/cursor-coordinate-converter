@@ -25,3 +25,11 @@ python3 -ESB rehearse.py
 - Il ripristino opera esclusivamente nella directory temporanea di collaudo. Un controllo finale fallisce di proposito per verificare la restituzione del file originale tramite sostituzione atomica, il confronto col backup e l’avvio del proxy ripristinato. Il ritorno al comportamento precedente include il difetto sulle connessioni lente.
 
 Le prove non autorizzano interventi sul VPS. Il piano di servizio dovrà conservare lo stato valido prima della modifica, controllare nuovamente le impronte, qualificare l’avvio e il ripristino del solo proxy GIS e verificare via HTTPS privato la risposta completa e i percorsi invariati. Se il servizio effettivo è cambiato, rivalutare la modifica sulla nuova base.
+
+## Candidato per le cinque risorse HTTPS
+
+[assets.conf](assets.conf) propone cinque regole esatte per i quattro asset e la nota IGM identificati nel [riscontro sul VPS](../../../../orchestrator/evidence/2026-12-17-gis-v2-live-assets/REPORT.md). Ogni regola inoltra GET e HEAD alla risorsa omonima del servizio statico privato sulla porta 8000. Le regole riusano la configurazione comune e la sede prevista è esclusivamente il server HTTPS privato esistente. La fase 1 e la fase 2 condividono lo stesso indirizzo e la stessa porta a monte. Gli HTML 337, 345 e la copia 337E non fanno parte di questa modifica.
+
+Su Windows sono stati confrontati tutti e cinque i percorsi e le destinazioni con l'inventario della fase 1. Nessuna sovrapposizione con le regole storiche per /gis e itinerari nel commit c2fa665f. Esito confermato da revisione indipendente in sola lettura. La verifica è strutturale. Restano da provare avvio Nginx, risposta e hash di GET e HEAD su HTTPS, controllo browser e rientro sul file di configurazione precedente. Il controllo della configurazione completa del VPS dovrà includere il contesto in cui è inserito il frammento e i vincoli di accesso effettivi.
+
+Questo candidato riguarda il gateway, soggetto a verifica e autorizzazione separate dal passaggio di versione. Il contratto di migrazione della fase 2 prevede il gateway invariato rispetto alla baseline approvata. Un eventuale nuovo riferimento del gateway va quindi verificato e approvato prima di aggiornare tale baseline. Nessuna installazione, modifica a R2 o pubblicazione.
