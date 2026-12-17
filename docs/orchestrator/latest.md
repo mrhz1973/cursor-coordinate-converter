@@ -29,3 +29,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 17 dicembre 2026. La 337 originale risponde via HTTPS. Pagina ricevuta e verificata integralmente dal Mac al secondo tentativo, primo tentativo scaduto e misura Windows completa. Pacchetto 345 rigenerato sul Mac sulla revisione GitHub osservata. Fase 2 sospesa e R2 in STOP. [Verifica VPS](evidence/2026-12-17-gis-v2-live-check/REPORT.md).
 
 17 dicembre 2026. Cinque risorse della 337 integre sulla porta interna e non disponibili sull’origine privata HTTPS. La parità dei sei file via HTTPS resta aperta prima della prima pubblicazione. [Verifica HTTP e HTTPS](evidence/2026-12-17-gis-v2-live-assets/REPORT.md).
+
+17 dicembre 2026. Baseline Nginx del VPS rilevata in sola lettura. Frammenti invariati rispetto al collaudo locale. Inserimento separato del frammento asset e inversione esatta verificati in memoria. Modifica del gateway e pubblicazione ferme ai rispettivi gate. [Riscontro VPS](evidence/2026-12-17-gis-v2-gateway-baseline/REPORT.md).

@@ -1,0 +1,22 @@
+# GIS V2 · Baseline attuale del gateway prima della correzione HTTPS
+
+17 dicembre 2026, Amman. Revisione osservata di origin/main `56be2bf47c59e9398de4b75a26e185d5311f627a`. Verifiche in sola lettura con l’account ordinario GIS, l’identità già configurata e la verifica stretta della chiave host. Nessun sudo o comando di gestione del servizio.
+
+## Configurazione osservata
+
+Il servizio statico GIS, il proxy HTTPS GIS e Nginx risultavano attivi. Il file `/etc/nginx/sites-enabled/goi-ors-gateway` risolve a `/etc/nginx/sites-available/goi-ors-gateway`. Contiene un solo blocco server, con ascolto sull’indirizzo privato Tailscale alla porta 443 e il nome privato di GIS. Il blocco include `goi-gis-https443.locations.conf`. Nel file del sito non sono state trovate regole esatte per i cinque percorsi aggiunti dal candidato. Il frammento proposto `goi-gis-https443.assets.conf` risulta assente.
+
+| Oggetto letto | SHA-256 |
+| --- | --- |
+| File del sito attivo, 2.851 byte | `b57501bb9306127c6aef551a4afd8ecc720922ccb4979d8ab5461303478f5fd5` |
+| Frammento Nginx comune | `35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5` |
+| Frammento Nginx delle rotte GIS | `f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6` |
+| Proxy Python GIS in uso | `e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed` |
+
+I due frammenti coincidono con quelli del [collaudo locale](../2026-12-17-gis-v2-assets-tls/REPORT.md). Il proxy coincide con quello verificato dopo la [correzione dell’invio progressivo](../2026-12-13-gis-delivery-live/REPORT.md).
+
+## Trasformazione verificata in memoria
+
+Sul file del sito letto dal VPS è stata simulata, solo in memoria, l’aggiunta di una riga che include il nuovo frammento subito dopo l’inclusione delle rotte GIS. La variante ha 2.913 byte e SHA-256 `21230c6d00dc1ad9b256e1acf826b46531d283c29bc1c8a8f87a49d0fe7bb163`. Togliere la sola riga aggiunta restituisce esattamente i byte iniziali. Il [frammento candidato](../../../hosting/gis-runtime-artifact/v2/gis_delivery/assets.conf) ha SHA-256 `20d2ea215763d5fd8fc55b50d9ed30b8a4cfb6a4d8c0a6a2f5ce676672db04e9`. Non serve sostituire i due frammenti già vincolati.
+
+La prova di inversione è sui byte. Rimangono da verificare la configurazione Nginx completa sul server, i metadati della copia di sicurezza e il ripristino effettivo via HTTPS prima del rilascio. Non sono stati creati file sul VPS, non sono state attivate regole e non sono stati riavviati servizi. La 337 rimane la versione in esercizio. R2 resta in STOP. La correzione del gateway richiede la propria decisione e verifica operativa, distinta dalla migrazione e dalla prima pubblicazione della 345.
