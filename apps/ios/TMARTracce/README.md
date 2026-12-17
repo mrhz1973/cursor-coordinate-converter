@@ -34,6 +34,8 @@ Dalla 0.14 i pulsanti GPS della mappa possono richiedere una posizione anche con
 
 Dalla 0.15, se manca un fix recente, **Salva GPS** attende fino a 20 secondi e salva il punto al primo fix valido. **WP R/B** usa la stessa attesa e apre il modulo appena trova la posizione. Tocca di nuovo lo stesso pulsante per annullare la richiesta. Passare in background annulla l’attesa.
 
+Se l’archivio waypoint è pieno o in sola lettura, il messaggio compare subito, prima dell’attesa del GPS. L’app conferma il salvataggio dopo aver riletto le coordinate e il nome del punto dall’archivio locale.
+
 ## Controllare gli intervalli di una traccia salvata
 
 Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.

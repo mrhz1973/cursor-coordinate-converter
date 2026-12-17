@@ -178,6 +178,8 @@ function checkWaypoints() {
     waiting.button({ quickWaypoint: "here" });
     assert.equal(waiting.ctx.window.test.locate(), true);
     assert.equal(waiting.state.mapWaypoints.length, 0, "stale GPS point");
+    waiting.ctx.window.test.settleWaypoint();
+    assert.equal(waiting.state.mapWaypoints.length, 0, "a stale fix cannot complete a pending save");
     waiting.ctx.window.test.position([3, 4, 4, Date.now()], true);
     waiting.ctx.window.test.settleWaypoint();
     waiting.ctx.window.test.settleWaypoint();
@@ -189,6 +191,11 @@ function checkWaypoints() {
     cancelled.ctx.window.test.position([3, 4, 4, Date.now()], true);
     cancelled.ctx.window.test.settleWaypoint();
     assert.equal(cancelled.state.mapWaypoints.length, 0, "second tap cancels pending save");
+
+    const readOnly = fixture();
+    readOnly.profileWritable(false);
+    readOnly.button({ quickWaypoint: "rb" });
+    assert.equal(readOnly.ctx.window.test.locate(), false, "read-only profile skips a GPS request");
 
     const f = fixture();
     f.ctx.window.test.position([3, 4, 4, Date.now()], true);

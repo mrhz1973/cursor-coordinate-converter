@@ -254,10 +254,15 @@
     feedbackTimer=setTimeout(()=>{feedback="";schedule()},4000);
     schedule();
   }
-  function saveQuickWaypoint(point, name, source) {
+  function waypointArchiveError() {
     ensureMapWaypointsState();
     if (!gisProfile.writable()) return "Archivio waypoint in sola lettura.";
     if (state.mapWaypoints.length >= 200) return "Archivio waypoint pieno.";
+    return "";
+  }
+  function saveQuickWaypoint(point, name, source) {
+    const archiveError=waypointArchiveError();
+    if (archiveError) return archiveError;
     const previous=state.mapWaypoints.at(-1);
     if (!waypointAdd(point.lat, point.lon, name, {from:source,icon:"hq",color:"#2563eb"})) {
       return previous && Math.abs(previous.lat-point.lat)<1e-5 && Math.abs(previous.lon-point.lon)<1e-5
@@ -280,8 +285,14 @@
       return;
     }
     cancelWaypoint();
-    if (live && pin && Math.abs(Date.now()-pin[3])<=15000) {
-      completeWaypoint(mode,{lat:pin[0],lon:pin[1]});
+    const archiveError=waypointArchiveError();
+    if (archiveError) {
+      waypointFeedback(archiveError);
+      return;
+    }
+    const origin=waypointOrigin(Date.now());
+    if (origin) {
+      completeWaypoint(mode,origin);
     } else {
       pendingWaypoint={mode,deadline:Date.now()+20000};
       locateRequested=true;
@@ -300,13 +311,21 @@
   function settleWaypoint() {
     const request=pendingWaypoint;
     if (!request) return;
-    if (Date.now()>=request.deadline) {
+    const now=Date.now();
+    if (now>=request.deadline) {
       cancelWaypoint();
       waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
-    } else if (live && pin && !document.querySelector("dialog[open]")) {
-      cancelWaypoint();
-      completeWaypoint(request.mode,{lat:pin[0],lon:pin[1]});
+      return;
     }
+    const origin=waypointOrigin(now);
+    if (origin && !document.querySelector("dialog[open]")) {
+      cancelWaypoint();
+      completeWaypoint(request.mode,origin);
+    }
+  }
+  function waypointOrigin(now) {
+    if (!live || !pin || Math.abs(now-pin[3])>15000) return null;
+    return {lat:pin[0],lon:pin[1]};
   }
   function completeWaypoint(mode, origin) {
     if (mode==="here") {
