@@ -256,15 +256,20 @@
   }
   function saveQuickWaypoint(point, name, source) {
     ensureMapWaypointsState();
+    if (!gisProfile.writable()) return "Archivio waypoint in sola lettura.";
     if (state.mapWaypoints.length >= 200) return "Archivio waypoint pieno.";
+    const previous=state.mapWaypoints.at(-1);
     if (!waypointAdd(point.lat, point.lon, name, {from:source,icon:"hq",color:"#2563eb"})) {
-      return "Waypoint non aggiunto. Controlla l’ultimo punto e l’accesso all’archivio.";
+      return previous && Math.abs(previous.lat-point.lat)<1e-5 && Math.abs(previous.lon-point.lon)<1e-5
+        ? "Il punto coincide con l’ultimo waypoint."
+        : "Waypoint non aggiunto.";
     }
     const added=state.mapWaypoints.at(-1);
     try {
-      if (JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints?.some(p=>p.id===added.id)) return "";
+      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints?.find(p=>p.id===added.id);
+      if (saved && saved.lat===added.lat && saved.lon===added.lon && saved.name===added.name) return "";
     } catch (_) {}
-    state.mapWaypoints.pop();
+    state.mapWaypoints=state.mapWaypoints.filter(p=>p.id!==added.id);
     renderMapWaypointsAll();
     return "Salvataggio del waypoint non riuscito.";
   }

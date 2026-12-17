@@ -19,3 +19,5 @@ La 0.14 build 14 abilita la richiesta di una posizione per i waypoint anche con 
 La 0.14 build 14 firmata con profilo annuale è installata su iPhone 12 Pro Max. Il database delle tracce e i file WebKit, incluso LocalStorage, coincidono byte per byte prima e dopo. Restano da provare sul telefono Esri, OSM, waypoint con traccia in pausa e GPS durante il blocco schermo. [Evidenza](evidence/2026-12-15-gis-ios-intervals/IPHONE_014_INSTALL.md).
 
 La 0.15 build 15 prepara l’attesa del fix dopo un solo tocco sui waypoint rapidi, con annullamento e limite di 20 secondi. Test rinviati su richiesta dell’operatore. La 0.14 resta installata. Nella prova precedente il waypoint non risultava nel database WebKit riletto dal Mac. La causa della mancata persistenza resta da chiarire.
+
+La 0.15 conferma il salvataggio rapido solo dopo aver riletto dall’archivio l’identificativo, il nome e le coordinate. Distingue archivio in sola lettura, archivio pieno, punto coincidente con l’ultimo waypoint ed errore di scrittura. Resta da collaudare la persistenza dopo aver chiuso e riaperto l’app, anche durante la pausa della traccia.

@@ -32,6 +32,7 @@ function fixture() {
     let consent = false;
     let prompts = 0;
     let fallback = 0;
+    let profileWritable = true;
     let storageWritable = true;
     let dialog;
     const image = { decode: async () => {}, getAttribute: () => null, setAttribute() {} };
@@ -91,6 +92,7 @@ function fixture() {
         URL: { createObjectURL: () => "blob:test" },
         monitorTileLoading() {},
         ensureMapWaypointsState() {},
+        gisProfile: { writable: () => profileWritable },
         waypointAdd(lat, lon, name, meta) {
             state.mapWaypoints.push({ id: "wp" + state.mapWaypoints.length, lat, lon, name, meta });
             if (storageWritable) storage.set("waypoints", JSON.stringify({ mapWaypoints: state.mapWaypoints }));
@@ -123,6 +125,7 @@ function fixture() {
     return {
         state, requests, button, document, ctx,
         consent: value => { consent = value; },
+        profileWritable: value => { profileWritable = value; },
         storageWritable: value => { storageWritable = value; },
         prompts: () => prompts,
         fallback: () => fallback,
@@ -196,6 +199,11 @@ function checkWaypoints() {
     const saved = f.state.mapWaypoints[0];
     assert.equal(saved.lat, 3);
     assert.equal(saved.lon, 4);
+    f.ctx.window.test.position([5, 6, 4, Date.now()], true);
+    f.profileWritable(false);
+    f.button({ quickWaypoint: "here" });
+    assert.equal(f.state.mapWaypoints.length, 1, "read-only profile blocks a quick waypoint");
+    f.profileWritable(true);
     f.storageWritable(false);
     f.button({ quickWaypoint: "here" });
     assert.equal(f.state.mapWaypoints.length, 1, "failed write rolls back new waypoint");
