@@ -2,6 +2,8 @@
 
 > Unica fonte canonica LIVE STATE. Non persistere HEAD remota qui. Storico solo on-demand.
 
+17 dicembre · GIS V2 sul VPS. Audit dei 12 criteri aggiornato. Build337 attiva. 345 verificata come unica candidata. La correzione HTTPS dei cinque file attende autorizzazione alla ricarica del gateway. Fase 2 sospesa e R2 in STOP. [Audit operativo](orchestrator/evidence/2026-12-17-gis-v2-goal-audit/REPORT.md).
+
 | Campo | Valore |
 | --- | --- |
 | **WORKSTREAM ATTIVO** | GPS-REC-HUD-A — Build337 LIVE, deploy tecnico PASS; ABQA LIVE Windows 26/26 PASS scoped, QA operatore finding UX mobile; candidato R2 34/34 PASS scoped. Build336 ultima CLOSED. Build339 storica, QA delta 15/15 PASS scoped. Build345 integrata in main, unico prossimo aggiornamento. La prima pubblicazione dopo la migrazione verificata della 337 richiede la 345 e 86 prove. 337E di sola emergenza verificata in locale. Fase 2 sospesa. GIS-IOS-INTERVALS · 0.11 build 11 installata su iPhone 12 Pro Max con archivio verificato. [Coordinamento Codex e delega interna](../AGENTS.md). |
