@@ -51,6 +51,8 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     }
     private var journal: Journal?
     private var manager: CLLocationManager?
+    private var waypointTimeout: Task<Void, Never>?
+    private(set) var waypointCancellation = 0
     var running: Bool { manager != nil && !waiting && current?.recording == true }
 
     override init() {
@@ -87,7 +89,38 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         start(locateOnly: true)
     }
 
+    func requestWaypointPosition() {
+        guard current?.recording != true else { return }
+        if let waypointTimeout {
+            waypointTimeout.cancel()
+        } else {
+            guard manager == nil else { return }
+            start(locateOnly: true)
+            guard manager != nil, locating else { return }
+        }
+        // Bound the GPS session even if the map stops delivering updates.
+        waypointTimeout = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(21)) } catch { return }
+            guard !Task.isCancelled else { return }
+            self?.finishWaypointPosition()
+        }
+    }
+
+    func finishWaypointPosition() {
+        guard waypointTimeout != nil else { return }
+        disconnect()
+    }
+
+    func keepWaypointPositionForNavigation() {
+        waypointTimeout?.cancel()
+        waypointTimeout = nil
+    }
+
     func start(locateOnly: Bool = false) {
+        if locateOnly, waypointTimeout != nil {
+            keepWaypointPositionForNavigation()
+            return
+        }
         guard UIApplication.shared.applicationState == .active, manager == nil, !problem else { return }
         error = nil
         missed = false
@@ -142,6 +175,8 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         if phase == .background { disconnect() }
     }
     private func disconnect() {
+        waypointTimeout?.cancel()
+        waypointTimeout = nil
         let m = manager
         manager = nil
         locating = false
@@ -162,6 +197,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     }
     func end(save: Bool) {
         let justLocation = locating
+        if justLocation { waypointCancellation += 1 }
         disconnect()
         if justLocation { return }
         error = nil

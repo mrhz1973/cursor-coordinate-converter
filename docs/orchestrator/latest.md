@@ -23,3 +23,5 @@ La 0.15 build 15 prepara l’attesa del fix dopo un solo tocco sui waypoint rapi
 La 0.15 conferma il salvataggio rapido solo dopo aver riletto dall’archivio l’identificativo, il nome e le coordinate. Distingue archivio in sola lettura, archivio pieno, punto coincidente con l’ultimo waypoint ed errore di scrittura. Resta da collaudare la persistenza dopo aver chiuso e riaperto l’app, anche durante la pausa della traccia.
 
 Il controllo di scrittura ora precede la richiesta GPS, con esito immediato se l’archivio è pieno o in sola lettura. Lo stesso limite di 15 secondi per l’età della posizione si applica al tocco e alla fine dell’attesa. Collaudi rinviati fino al prossimo collegamento dell’iPhone.
+
+La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e dalla registrazione. Il GPS temporaneo termina al fix, all’annullamento o alla scadenza. La posizione usata dal modulo R/B resta fissata quando il modulo si apre. Da verificare su iPhone il ritorno a Riprendi con la traccia in pausa e la prosecuzione del GPS se era già attivo prima del waypoint.

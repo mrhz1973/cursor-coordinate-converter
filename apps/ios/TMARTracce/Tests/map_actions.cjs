@@ -115,7 +115,7 @@ function fixture() {
     assert.ok(end > 0);
     // Expose the injected script's state only in this VM. Production Live.js
     // remains byte-for-byte identical to the code in the signed app.
-    const hooks = "window.test = { startMaps, settleWaypoint, position(p, valid) { pin=p; live=valid; }, locate:()=>locateRequested };";
+    const hooks = "window.test = { startMaps, settleWaypoint, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
     vm.runInContext(source.slice(0, end) + hooks + source.slice(end), ctx, { filename: "Live.js" });
     ctx.window.test.startMaps();
     function button(dataset, isTrusted = true) {
@@ -184,10 +184,12 @@ function checkWaypoints() {
     waiting.ctx.window.test.settleWaypoint();
     waiting.ctx.window.test.settleWaypoint();
     assert.equal(waiting.state.mapWaypoints.length, 1, "save exactly once on first fix");
+    assert.equal(waiting.ctx.window.test.pending(), false, "native GPS can stop after the fix");
 
     const cancelled = fixture();
     cancelled.button({ quickWaypoint: "here" });
     cancelled.button({ quickWaypoint: "here" });
+    assert.equal(cancelled.ctx.window.test.pending(), false, "native GPS can stop after cancellation");
     cancelled.ctx.window.test.position([3, 4, 4, Date.now()], true);
     cancelled.ctx.window.test.settleWaypoint();
     assert.equal(cancelled.state.mapWaypoints.length, 0, "second tap cancels pending save");

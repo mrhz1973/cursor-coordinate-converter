@@ -316,6 +316,7 @@ struct MapHome: View {
                 }
                 if rec.onMap != nil || rec.locating {
                     button(map.following ? "Centra" : "Segui", "location.viewfinder", .mint, false) {
+                        rec.keepWaypointPositionForNavigation()
                         map.recenter(rec)
                     }
                 }

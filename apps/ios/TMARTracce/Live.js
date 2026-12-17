@@ -247,7 +247,8 @@
   let moved = false, drag = null, lastCamera = 0, pendingCenter = true, frame = 0;
   let canvas, signature = "", revision = 0, painted = null;
   let feedback="", feedbackTimer;
-  let pendingWaypoint=null, waypointTimer;
+  let pendingWaypoint=null, waypointTimer, waypointLocateRequested=false;
+  let waypointCancellation=0;
   function waypointFeedback(message) {
     feedback=message;
     clearTimeout(feedbackTimer);
@@ -295,7 +296,7 @@
       completeWaypoint(mode,origin);
     } else {
       pendingWaypoint={mode,deadline:Date.now()+20000};
-      locateRequested=true;
+      waypointLocateRequested=true;
       waypointTimer=setTimeout(()=>{
         cancelWaypoint();
         waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
@@ -304,7 +305,7 @@
     }
   }
   function cancelWaypoint() {
-    if (pendingWaypoint) locateRequested=false;
+    waypointLocateRequested=false;
     pendingWaypoint=null;
     clearTimeout(waypointTimer);
   }
@@ -733,6 +734,10 @@
   window.tmarDisplay = Object.freeze({
     frame(payload) {
       if (!ready() || document.hidden) return null;
+      if (Number.isInteger(payload.waypointCancellation) && payload.waypointCancellation!==waypointCancellation) {
+        waypointCancellation=payload.waypointCancellation;
+        cancelWaypoint();
+      }
       const fullScreen=payload.fullScreen===true;
       present(fullScreen);
       const open=!fullScreen && payload.panelOpen!==false;
@@ -759,7 +764,8 @@
       if (!payload.more) camera(pin || points.at(-1));
       draw();
       const locate=locateRequested; locateRequested=false;
-      return {locate,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic() && !directAllowed(state.mapLayer), painted:!!painted};
+      const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
+      return {locate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic() && !directAllowed(state.mapLayer), painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};
