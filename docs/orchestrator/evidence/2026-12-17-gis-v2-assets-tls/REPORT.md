@@ -15,3 +15,11 @@ Il [collaudo](../../../hosting/gis-runtime-artifact/v2/gis_delivery/rehearse_ass
 | Itinerari | GET di controllo `/_routing/gh/info` riuscito in tutte e tre le configurazioni con il backend di prova. |
 
 Il passaggio da 345 a 337E verifica che la configurazione candidata continui a servire le risorse quando cambia il solo HTML. Il ritorno alla configurazione storica riguarda invece la consegna HTTPS. Il collaudo non esercita il gateway Linux del VPS, i servizi reali di itinerari, la persistenza dei profili browser o il ripristino sul server. I 404 HTTPS effettivi sono [registrati a parte](../2026-12-17-gis-v2-live-assets/REPORT.md). Restano aperti il gate del gateway effettivo, il riscontro browser e la qualifica di migrazione e pubblicazione sul VPS. R2 in STOP. Nessuna GitHub Action o prova su iPhone.
+
+## Browser Edge
+
+17 dicembre 2026. Base origin/main `4e21e6bd0b8be9843b8486f3d994a40bcae4328f`. La 345 esatta è stata aperta in un profilo Edge temporaneo a 390 × 844 attraverso Nginx su loopback. La verifica TLS diretta è riuscita prima dell’apertura del browser. Edge non ha accettato il certificato autofirmato con la regola di avvio basata sulla chiave pubblica. Nell’esecuzione conclusiva il test ha consentito l’errore di autorità solo per l’origine di loopback appena verificata, senza installare una CA o cambiare la fiducia del computer.
+
+Il DOM della 345 ha caricato `/assets/measure-polygon.png`. Quattro immagini richieste separatamente dal browser sono state decodificate con larghezze naturali di 150, 150, 1.024 e 1.024 pixel. Il testo di attribuzione fa riferimento a `data/carto/igm/NOTICE.md` senza collegamento cliccabile. La richiesta separata dal browser ha restituito HTTP 200 e SHA-256 esatto. Zero tentativi GPS e zero richieste esterne intercettate durante questa prova. Verifiche di rete e ritorno alla baseline locale completate.
+
+L’esecuzione finale ha restituito codice 1 perché la rimozione del profilo Edge è rimasta parziale. Windows ha rifiutato l’accesso a file di blocco creati dal browser nel profilo temporaneo. Il codice mantiene distinto il completamento delle verifiche dalla pulizia del laboratorio. Nessun profilo utente utilizzato. Il risultato riguarda Edge con viewport mobile simulata, non Safari su iPhone. Gate del VPS, collaudo operatore e R2 invariati.

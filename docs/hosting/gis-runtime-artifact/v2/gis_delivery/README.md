@@ -43,3 +43,7 @@ node docs/hosting/gis-runtime-artifact/v2/gis_delivery/rehearse_assets.cjs /perc
 ```
 
 Tutti gli indirizzi sono di loopback. Il programma verifica il certificato temporaneo del laboratorio e verifica ogni risorsa contro il relativo hash prima di usarla come contenuto del servizio statico simulato. I due file Nginx storici sono verificati prima di cambiare, per il solo laboratorio, porte, percorso dell’include e destinazione dei log. I processi non usano la configurazione Nginx installata sul VPS. [Esito del 17 dicembre](../../../../orchestrator/evidence/2026-12-17-gis-v2-assets-tls/REPORT.md).
+
+### Browser facoltativo
+
+Passare il percorso di Edge come terzo argomento per aprire la 345 nel gateway HTTPS di laboratorio. Il laboratorio verifica TLS direttamente prima di aprire Edge. Il profilo Edge è temporaneo e ammette il certificato autofirmato soltanto per l’origine di loopback della prova, dopo la verifica diretta. Le richieste della pagina fuori da quell’origine sono intercettate. Il test verifica un’icona caricata dal DOM, decodifica separatamente le quattro immagini e confronta i byte della nota IGM. L’HTML riporta il percorso della nota come testo. [Riscontro browser](../../../../orchestrator/evidence/2026-12-17-gis-v2-assets-tls/REPORT.md#browser-edge).

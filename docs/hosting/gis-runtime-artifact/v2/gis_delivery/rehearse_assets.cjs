@@ -11,7 +11,7 @@ const path = require("node:path");
 const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 
-const [nginx, openssl] = process.argv.slice(2).map(file => path.resolve(file));
+const [nginx, openssl, edge] = process.argv.slice(2).map(file => path.resolve(file));
 assert.ok(nginx && openssl, "Pass paths to the Nginx and OpenSSL executables");
 const hist = "c2fa665f71a8b91f60046e8e09a345e011d625e1:docs/orchestrator/evidence/2026-11-09-gpt-routing-280/infra/nginx/";
 const commonName = "goi-gis-https443.common.conf";
@@ -57,6 +57,136 @@ function request(port, ca, route, method = "GET") {
         req.on("timeout", () => req.destroy(new Error("HTTPS request timed out")));
         req.end();
     });
+}
+
+async function checkBrowser(edge, port, root) {
+    const profile = path.join(root, "edge-profile");
+    const browser = spawn(edge, ["--headless=new", "--user-data-dir=" + profile,
+        "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
+        "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
+        "--disable-sync", "--disable-extensions", "--disable-component-update",
+        "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+        "about:blank"],
+    { windowsHide: true, stdio: "ignore" });
+    let ws, closeBrowser;
+    const pending = new Map();
+    const origin = "https://127.0.0.1:" + port;
+    try {
+        let endpoint;
+        for (let n = 0; n < 100 && !endpoint; n++) {
+            try {
+                const [port, target] = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").trim().split(/\r?\n/);
+                if (/^\d+$/.test(port) && /^\/devtools\/browser\/[0-9a-f-]+$/.test(target)) {
+                    endpoint = "ws://127.0.0.1:" + port + target;
+                }
+            } catch (error) {
+                if (error.code !== "ENOENT") throw error;
+            }
+            if (!endpoint) await delay(50);
+        }
+        assert.ok(endpoint, "Edge debugging endpoint unavailable");
+        ws = new WebSocket(endpoint);
+        await once(ws, "open");
+        let id = 0;
+        function call(method, params = {}, sessionId) {
+            return new Promise((resolve, reject) => {
+                const command = ++id;
+                const timeout = setTimeout(() => {
+                    pending.delete(command);
+                    reject(new Error("CDP timeout: " + method));
+                }, 10000);
+                pending.set(command, { resolve, reject, timeout });
+                ws.send(JSON.stringify({ id: command, method, params, sessionId }));
+            });
+        }
+        closeBrowser = () => call("Browser.close");
+        const blocked = [];
+        ws.addEventListener("message", ({ data }) => {
+            const message = JSON.parse(data);
+            if (message.id) {
+                const result = pending.get(message.id);
+                if (!result) return;
+                pending.delete(message.id);
+                clearTimeout(result.timeout);
+                if (message.error) result.reject(new Error(JSON.stringify(message.error)));
+                else result.resolve(message.result);
+            } else if (message.method === "Security.certificateError") {
+                const { eventId, requestURL, errorType } = message.params;
+                const permitsLabKey = new URL(requestURL).origin === origin && errorType === "ERR_CERT_AUTHORITY_INVALID";
+                call("Security.handleCertificateError", { eventId, action: permitsLabKey ? "continue" : "cancel" },
+                    message.sessionId).catch(() => {});
+            } else if (message.method === "Fetch.requestPaused") {
+                const { request, requestId } = message.params;
+                const allowed = request.method === "GET" && new URL(request.url).origin === origin;
+                if (!allowed) blocked.push(new URL(request.url).origin);
+                const method = allowed ? "Fetch.continueRequest" : "Fetch.failRequest";
+                const params = allowed ? { requestId } : { requestId, errorReason: "BlockedByClient" };
+                call(method, params, message.sessionId).catch(() => {});
+            }
+        });
+        const { targetId } = await call("Target.createTarget", { url: "about:blank" });
+        const { sessionId } = await call("Target.attachToTarget", { targetId, flatten: true });
+        const tab = (method, params) => call(method, params, sessionId);
+        await tab("Page.enable");
+        await tab("Security.enable");
+        await tab("Security.setOverrideCertificateErrors", { override: true });
+        await tab("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
+        await tab("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+        await tab("Page.addScriptToEvaluateOnNewDocument", {
+            source: "window.geoAttempts=0;Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){geoAttempts++},watchPosition(){geoAttempts++;return 0},clearWatch(){}}})",
+        });
+        const loaded = new Promise(resolve => {
+            ws.addEventListener("message", function waitForLoad({ data }) {
+                const message = JSON.parse(data);
+                if (message.sessionId !== sessionId || message.method !== "Page.loadEventFired") return;
+                ws.removeEventListener("message", waitForLoad);
+                resolve();
+            });
+        });
+        const nav = await tab("Page.navigate", { url: origin + "/gis" });
+        assert.equal(nav.errorText, undefined);
+        await Promise.race([loaded, delay(10000, null, { ref: false }).then(() => { throw new Error("Page load timeout"); })]);
+        const expression = "(" + (async function inspect(paths) {
+            const images = [...document.images].filter(img => paths.includes(new URL(img.src, location.href).pathname));
+            const icons = await Promise.all(paths.map(async route => {
+                const image = new Image();
+                image.src = route;
+                await image.decode();
+                return [route, image.naturalWidth];
+            }));
+            const notice = document.getElementById("cartoIgmAttributionNotes")?.textContent ?? "";
+            const response = await fetch("/data/carto/igm/NOTICE.md");
+            return { instructions: notice.includes("data/carto/igm/NOTICE.md"),
+                notice: await response.text(), status: response.status, icons,
+                appImages: images.filter(img => img.complete && img.naturalWidth > 0)
+                    .map(img => new URL(img.src, location.href).pathname), geoAttempts };
+        }).toString() + ")(" + JSON.stringify(routes.slice(0, 4).map(([route]) => route)) + ")";
+        const inspect = await tab("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+        assert.equal(inspect.exceptionDetails, undefined, JSON.stringify(inspect.exceptionDetails));
+        const result = inspect.result.value;
+        assert.equal(result.geoAttempts, 0);
+        assert.equal(result.instructions, true);
+        assert.equal(result.status, 200);
+        assert.equal(createHash("sha256").update(result.notice).digest("hex"), routes.at(-1)[2]);
+        assert.equal(result.icons.length, 4);
+        assert.ok(result.icons.every(([, width]) => width > 0));
+        assert.ok(result.appImages.length > 0, "No icon from GIS markup loaded");
+        console.log("PASS Edge GIS 345", JSON.stringify({ icons: result.icons, appImages: [...new Set(result.appImages)],
+            notice: result.status, externalAttemptsBlocked: blocked.length, geoAttempts: result.geoAttempts }));
+    } finally {
+        if (browser.exitCode === null && browser.signalCode === null && closeBrowser) {
+            const exited = once(browser, "exit");
+            closeBrowser().catch(() => {});
+            await Promise.race([exited, delay(2000)]);
+        }
+        if (ws) ws.close();
+        for (const { timeout } of pending.values()) clearTimeout(timeout);
+        if (browser.exitCode === null && browser.signalCode === null) {
+            const exited = once(browser, "exit");
+            browser.kill();
+            await exited;
+        }
+    }
 }
 
 async function main() {
@@ -169,6 +299,10 @@ async function main() {
             }
             console.log("PASS", build, "HTML, five resource GETs and five HEADs via verified TLS");
         }
+        if (edge) {
+            page = basePage[345];
+            await checkBrowser(edge, port, root);
+        }
         for (const [route] of routes) {
             assert.equal((await request(port, ca, route + "?v=1")).status, 400);
             assert.equal((await request(port, ca, route, "POST")).status, 403);
@@ -190,7 +324,12 @@ async function main() {
         if (backend.listening) await new Promise(resolve => backend.close(resolve));
         assert.equal(path.dirname(fs.realpathSync(root)), temp);
         assert.ok(path.basename(root).startsWith("gis-assets-tls-"));
-        fs.rmSync(root, { recursive: true, force: true });
+        try {
+            fs.rmSync(root, { recursive: true, force: true, maxRetries: 2, retryDelay: 250 });
+        } catch (error) {
+            console.error("Local laboratory cleanup failed:", error.code, root);
+            process.exitCode = 1;
+        }
     }
 }
 
