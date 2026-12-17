@@ -113,7 +113,7 @@ function fixture() {
     assert.ok(end > 0);
     // Expose the injected script's state only in this VM. Production Live.js
     // remains byte-for-byte identical to the code in the signed app.
-    const hooks = "window.test = { startMaps, position(p, valid) { pin=p; live=valid; }, locate:()=>locateRequested };";
+    const hooks = "window.test = { startMaps, settleWaypoint, position(p, valid) { pin=p; live=valid; }, locate:()=>locateRequested };";
     vm.runInContext(source.slice(0, end) + hooks + source.slice(end), ctx, { filename: "Live.js" });
     ctx.window.test.startMaps();
     function button(dataset, isTrusted = true) {
@@ -170,11 +170,24 @@ async function checkMaps() {
 }
 
 function checkWaypoints() {
+    const waiting = fixture();
+    waiting.ctx.window.test.position([1, 2, 4, Date.now() - 20_000], true);
+    waiting.button({ quickWaypoint: "here" });
+    assert.equal(waiting.ctx.window.test.locate(), true);
+    assert.equal(waiting.state.mapWaypoints.length, 0, "stale GPS point");
+    waiting.ctx.window.test.position([3, 4, 4, Date.now()], true);
+    waiting.ctx.window.test.settleWaypoint();
+    waiting.ctx.window.test.settleWaypoint();
+    assert.equal(waiting.state.mapWaypoints.length, 1, "save exactly once on first fix");
+
+    const cancelled = fixture();
+    cancelled.button({ quickWaypoint: "here" });
+    cancelled.button({ quickWaypoint: "here" });
+    cancelled.ctx.window.test.position([3, 4, 4, Date.now()], true);
+    cancelled.ctx.window.test.settleWaypoint();
+    assert.equal(cancelled.state.mapWaypoints.length, 0, "second tap cancels pending save");
+
     const f = fixture();
-    f.ctx.window.test.position([1, 2, 4, Date.now() - 20_000], true);
-    f.button({ quickWaypoint: "here" });
-    assert.equal(f.ctx.window.test.locate(), true);
-    assert.equal(f.state.mapWaypoints.length, 0, "stale GPS point");
     f.ctx.window.test.position([3, 4, 4, Date.now()], true);
     f.button({ quickWaypoint: "here" }, false);
     assert.equal(f.state.mapWaypoints.length, 0, "untrusted save");

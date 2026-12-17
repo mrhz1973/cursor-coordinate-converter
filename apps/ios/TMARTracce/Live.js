@@ -238,12 +238,16 @@
       if (!railHidden) rail.scrollTop=scroll;
     }
     rail.querySelector("[data-native-gps]")?.setAttribute("aria-pressed",String(live && follow));
+    for (const action of rail.querySelectorAll("[data-quick-waypoint]")) {
+      action.setAttribute("aria-pressed",String(pendingWaypoint?.mode===action.dataset.quickWaypoint));
+    }
   }
 
   let points = [], pin = null, live = false, course = null, follow = true;
   let moved = false, drag = null, lastCamera = 0, pendingCenter = true, frame = 0;
   let canvas, signature = "", revision = 0, painted = null;
   let feedback="", feedbackTimer;
+  let pendingWaypoint=null, waypointTimer;
   function waypointFeedback(message) {
     feedback=message;
     clearTimeout(feedbackTimer);
@@ -265,12 +269,41 @@
     return "Salvataggio del waypoint non riuscito.";
   }
   function quickWaypoint(mode) {
-    if (!live || !pin || Math.abs(Date.now()-pin[3])>15000) {
-      locateRequested=true;
-      waypointFeedback("Attendi una posizione GPS recente e riprova.");
+    if (pendingWaypoint?.mode===mode) {
+      cancelWaypoint();
+      waypointFeedback("Richiesta waypoint annullata.");
       return;
     }
-    const origin={lat:pin[0],lon:pin[1]};
+    cancelWaypoint();
+    if (live && pin && Math.abs(Date.now()-pin[3])<=15000) {
+      completeWaypoint(mode,{lat:pin[0],lon:pin[1]});
+    } else {
+      pendingWaypoint={mode,deadline:Date.now()+20000};
+      locateRequested=true;
+      waypointTimer=setTimeout(()=>{
+        cancelWaypoint();
+        waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
+      },20000);
+      schedule();
+    }
+  }
+  function cancelWaypoint() {
+    if (pendingWaypoint) locateRequested=false;
+    pendingWaypoint=null;
+    clearTimeout(waypointTimer);
+  }
+  function settleWaypoint() {
+    const request=pendingWaypoint;
+    if (!request) return;
+    if (Date.now()>=request.deadline) {
+      cancelWaypoint();
+      waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
+    } else if (live && pin && !document.querySelector("dialog[open]")) {
+      cancelWaypoint();
+      completeWaypoint(request.mode,{lat:pin[0],lon:pin[1]});
+    }
+  }
+  function completeWaypoint(mode, origin) {
     if (mode==="here") {
       const result=saveQuickWaypoint(origin,"GPS "+new Date().toLocaleTimeString(),"ios-gps");
       waypointFeedback(result || "Waypoint GPS salvato");
@@ -477,7 +510,10 @@
   window.addEventListener("online",tryAgain);
   document.addEventListener("visibilitychange",tryAgain);
   document.addEventListener("visibilitychange",()=>{
-    if (document.hidden) document.querySelector(".tmar-waypoint-dialog[open]")?.close();
+    if (document.hidden) {
+      cancelWaypoint();
+      document.querySelector(".tmar-waypoint-dialog[open]")?.close();
+    }
   });
   function inspect() {
     follow = false;
@@ -539,7 +575,8 @@
       map.appendChild(stack);
     }
     const [coord,warning,status] = stack.children;
-    if (status.textContent!==feedback) status.textContent=feedback;
+    const message=pendingWaypoint ? "Attendo il GPS per il waypoint · Tocca di nuovo per annullare" : feedback;
+    if (status.textContent!==message) status.textContent=message;
     toolbar(map);
     syncMode();
     let label = "";
@@ -694,6 +731,7 @@
       pin = p;
       live = current;
       course = payload.course;
+      if (!payload.more) settleWaypoint();
       if (!payload.more) camera(pin || points.at(-1));
       draw();
       const locate=locateRequested; locateRequested=false;
