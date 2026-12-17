@@ -25,3 +25,5 @@ La 0.15 conferma il salvataggio rapido solo dopo aver riletto dall’archivio l�
 Il controllo di scrittura ora precede la richiesta GPS, con esito immediato se l’archivio è pieno o in sola lettura. Lo stesso limite di 15 secondi per l’età della posizione si applica al tocco e alla fine dell’attesa. Collaudi rinviati fino al prossimo collegamento dell’iPhone.
 
 La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e dalla registrazione. Il GPS temporaneo termina al fix, all’annullamento o alla scadenza. La posizione usata dal modulo R/B resta fissata quando il modulo si apre. Da verificare su iPhone il ritorno a Riprendi con la traccia in pausa e la prosecuzione del GPS se era già attivo prima del waypoint.
+
+17 dicembre 2026. La 337 originale risponde via HTTPS. Pagina ricevuta e verificata integralmente dal Mac al secondo tentativo, primo tentativo scaduto e misura Windows completa. Pacchetto 345 rigenerato sul Mac sulla revisione GitHub osservata. Fase 2 sospesa e R2 in STOP. [Verifica VPS](evidence/2026-12-17-gis-v2-live-check/REPORT.md).
