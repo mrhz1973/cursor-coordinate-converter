@@ -1,8 +1,12 @@
-// GPS samples stay in the pinned local document. Only satellite tile indices go to the iOS VPS client.
+// GPS samples stay in the pinned local document. The VPS client receives only tile indices.
 (() => {
   "use strict";
+  // Keep the shared OPSEC implementation available for a future release.
+  Object.defineProperty(state,"opsecStrict",{configurable:true,enumerable:true,
+    get:()=>false,set:()=>{}});
   const style = document.createElement("style");
   style.textContent = [
+    "label:has(#setOpsecStrict),.geo-opsec-help{display:none!important}",
     "#btnGpsRecorder,#btnMyLocation,#btnGisMapMyLocation,#gpsStartToggle{display:none!important}",
     "#miniMap.tmar-no-anchor .tile-marker:not(.tile-marker-draft){display:none!important}",
     "#miniMap.tmar-follow .tile-readout .trp-point,#miniMap.tmar-follow .tile-readout .trp-cursor{display:none!important}",

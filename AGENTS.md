@@ -7,6 +7,16 @@ sessioni successive di questo repository. La scelta del modello della chat
 principale resta all’utente. Per il lavoro ordinario è consigliato
 **GPT-6.2 Sol con ragionamento Medio**.
 
+## Priorità di sviluppo · 18 dicembre 2026
+
+Il proprietario ha sospeso lo sviluppo di OPSEC. Nelle prossime versioni
+non esporre o attivare OPSEC rigoroso e non rendere il suo collaudo una
+condizione per il lavoro ordinario. Conservare il codice e le prove
+esistenti in Git per l'eventuale ripresa su richiesta esplicita del
+proprietario. La scelta si applica alle prossime versioni, senza
+ricostruire gli artefatti web già vincolati. La modalità Solo mappe
+salvate resta una funzione cartografica indipendente.
+
 ## Inizio del lavoro
 
 Il coordinatore segue [AI BOOT](README.md#ai-boot-agenti--fermarsi-qui-per-lo-stato-operativo)

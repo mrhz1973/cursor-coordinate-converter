@@ -164,14 +164,14 @@ async function checkMaps() {
     await f.render();
     assert.deepEqual(f.vpsRequests, ["nav/3/1/2"]);
     assert.equal(f.prompts(), 0, "switching basemaps never displays a confirmation");
-    const requests = f.requests.length;
     f.state.opsecStrict = true;
+    assert.equal(f.state.opsecStrict, false, "the iPhone build ignores a restored OPSEC preference");
     await f.render();
     f.ctx.setMapLayer("topo");
     await f.render();
-    assert.equal(f.requests.length, requests, "strict mode");
-    assert.equal(f.vpsRequests.length, 1, "strict mode blocks automatic VPS access");
-    f.state.opsecStrict = false;
+    assert.equal(f.requests.at(-1)?.url, "https://tiles.invalid/topo");
+    assert.equal(f.vpsRequests.length, 2, "Navionics stays available while OPSEC is paused");
+    const requests = f.requests.length;
     f.state.forceOffline = false;
     f.document.dispatch("change", {
         isTrusted: true,
