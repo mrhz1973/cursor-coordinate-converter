@@ -170,18 +170,6 @@
   root.addEventListener("click",e=>{
     const button=e.target.closest(".tile-ctrls button");
     if (!button || button.disabled) return;
-    if (directLayer(button.dataset.layer) && state.forceOffline && !state.opsecStrict &&
-        !savedOnly && !window.tmarTestOffline && navigator.onLine) {
-      e.stopImmediatePropagation();
-      if (!e.isTrusted) return;
-      const id=button.dataset.layer;
-      setMapLayer(id);
-      if (window.confirm("Caricare questa mappa da Internet? Il fornitore riceverà le richieste dei riquadri visibili. L’autorizzazione vale per questo livello fino al cambio mappa.")) {
-        directGrant=id;
-        repaint();
-      }
-      return;
-    }
     if (button.dataset.quickWaypoint) {
       e.stopImmediatePropagation();
       if (e.isTrusted) quickWaypoint(button.dataset.quickWaypoint);
@@ -364,25 +352,22 @@
     document.body.appendChild(dialog);
     dialog.showModal();
   }
-  // Auto mode is limited to the displayed satellite layer. Other GIS services
-  // keep their original per-session network policy, including strict OPSEC.
+  // Only the selected basemap can use this automatic display path.
   const satellite = id => id === "gsat" || id === "bsat";
-  const directLayer = id => id === "osm" || id === "osmStandard" || id === "sat";
+  const vpsLayer = id => satellite(id) || id === "nav";
+  const directLayers = new Set(["osm","osmStandard","osmHot","cyclosm","topo","sat",
+    "esriTopo","esriStreet","esriHillshade","esriRelief","esriOceanBase"]);
+  const managedLayer = id => directLayers.has(id) || vpsLayer(id);
   getOfflineTileLayer("osmStandard").url=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-  let directGrant=null;
   let started = false, retryAt = 0, backoff = 4;
   let savedOnly = !!window.tmarTestOffline;
   try { savedOnly ||= localStorage.getItem("tmar.ios.savedOnly") === "yes"; } catch (_) {}
   function automatic() {
-    return started && satellite(state.mapLayer) && !savedOnly && !state.opsecStrict;
+    return started && managedLayer(state.mapLayer) && !savedOnly && !state.opsecStrict && !window.tmarTestOffline;
   }
   function available(id) {
     return id === state.mapLayer && !document.hidden && navigator.onLine &&
-      (automatic() || (!savedOnly && (tileFetchAllowed(id) || directAllowed(id))));
-  }
-  function directAllowed(id) {
-    return directLayer(id) && directGrant===id && id===state.mapLayer && !savedOnly &&
-      !state.opsecStrict && !window.tmarTestOffline;
+      (automatic() || (!savedOnly && !window.tmarTestOffline && vpsLayer(id) && tileFetchAllowed(id)));
   }
   function repaint() {
     const p = anchorLatLonForTileMapRender();
@@ -395,16 +380,21 @@
     backoff=4;
     repaint();
   }
+  function toggleSavedMaps(only, event) {
+    event.stopImmediatePropagation();
+    if (only && !state.forceOffline) void setSessionOffline(true,event);
+    offlineChoice(only);
+    syncMode();
+  }
   function syncMode() {
     const label=document.querySelector("#netStatus .net-label");
     const check=document.getElementById("chkForceOffline");
-    if (directAllowed(state.mapLayer) && state.forceOffline) {
-      if (check) check.checked=false;
-      if (label && label.textContent!=="Mappa online") label.textContent="Mappa online";
-    } else if (automatic() && state.forceOffline) {
-      if (check) check.checked=false;
-      if (label && label.textContent!=="Satellite VPS") label.textContent="Satellite VPS";
-    } else if (label?.textContent==="Satellite VPS" || label?.textContent==="Mappa online") {
+    if (managedLayer(state.mapLayer) && !state.opsecStrict) {
+      if (check) check.checked=savedOnly;
+      const status=savedOnly ? "Solo mappe salvate" : !navigator.onLine ? t("net.offline") :
+        vpsLayer(state.mapLayer) ? "Mappa VPS" : "Mappa online";
+      if (label && label.textContent!==status) label.textContent=status;
+    } else if (["Satellite VPS","Mappa VPS","Mappa online","Solo mappe salvate"].includes(label?.textContent)) {
       syncForceOfflineCheckbox();
       label.textContent=state.forceOffline ? t("net.forced") : t(navigator.onLine ? "net.online" : "net.offline");
     }
@@ -421,59 +411,43 @@
       localStorage.setItem("tmar.ios.satInit","1");
     } catch (_) {}
     if (first && state.mapLayer==="osm" && !savedOnly && !state.opsecStrict) setMapLayer("gsat");
-    if (satellite(state.mapLayer)) repaint();
+    if (managedLayer(state.mapLayer)) repaint();
     syncMode();
   }
   document.addEventListener("change", e=>{
-    if (e.isTrusted && e.target.id==="chkForceOffline" && directLayer(state.mapLayer)) {
-      directGrant=null;
-      offlineChoice(e.target.checked);
-      if (state.forceOffline) { e.stopImmediatePropagation(); syncForceOfflineCheckbox(); syncMode(); }
-    }
-    if (e.target.id==="chkForceOffline" && satellite(state.mapLayer) && !state.opsecStrict) {
-      if (state.forceOffline) e.stopImmediatePropagation();
-      offlineChoice(e.target.checked);
+    if ((e.isTrusted || window.tmarTestControls===true) && e.target.id==="chkForceOffline" &&
+        managedLayer(state.mapLayer) && !state.opsecStrict) {
+      toggleSavedMaps(e.target.checked,e);
     }
   },true);
   document.addEventListener("click", e=>{
-    if (e.isTrusted && e.target.closest("#netStatus") && directAllowed(state.mapLayer)) {
-      directGrant=null;
-      offlineChoice(true);
-      if (state.forceOffline) { e.stopImmediatePropagation(); syncMode(); }
-    }
-    if (e.target.closest("#netStatus") && satellite(state.mapLayer) && !state.opsecStrict) {
-      if (state.forceOffline && !savedOnly) {
-        e.stopImmediatePropagation();
-        offlineChoice(true);
-      } else if (!state.forceOffline) offlineChoice(true);
+    if (e.isTrusted && e.target.closest("#netStatus") && managedLayer(state.mapLayer) && !state.opsecStrict) {
+      toggleSavedMaps(!savedOnly,e);
     }
   },true);
   const baseSelect = setMapLayer;
   setMapLayer = function(id) {
-    if (directGrant!==id) directGrant=null;
     baseSelect(id);
     if (!state.lastPoint) repaint();
     syncMode();
   };
   const activeTiles = new Map();
-  async function readSatellite(key) {
+  async function readVpsTile(key) {
     if (activeTiles.has(key)) return activeTiles.get(key);
     const task=(async ()=>{
       const data=await window.webkit.messageHandlers.tmarSatellite.postMessage(key);
       const bytes=Uint8Array.from(atob(data), ch=>ch.charCodeAt(0));
-      return new Blob([bytes],{type:"image/jpeg"});
+      return new Blob([bytes],{type:key.startsWith("nav/") ? "image/png" : "image/jpeg"});
     })();
     activeTiles.set(key,task);
     try { return await task; } finally { activeTiles.delete(key); }
   }
   const originalTiles=hydrateMapTiles;
   hydrateMapTiles=async function(host,id,layer,z,lat,lon,gen,signal) {
-    const direct=directAllowed(id);
-    const directSavedOnly=directLayer(id) && savedOnly;
-    if (host!==root || !started || (!direct && !directSavedOnly && (!satellite(id) ||
-        (state.forceOffline && !automatic()) || state.opsecStrict && !tileFetchAllowed(id)))) {
+    if (host!==root || !started || !managedLayer(id)) {
       return originalTiles.apply(this,arguments);
     }
+    const direct=directLayers.has(id);
     const current=()=>root._mapTileGen===gen && state.mapLayer===id && !signal?.aborted;
     const wraps=[...root.querySelectorAll(".tile-wrap")];
     root.querySelector(".tile-map")?.classList.toggle("tile-hints-on",state.tilePackHints!==false);
@@ -496,7 +470,7 @@
             const response=await fetch(url,{mode:"cors",credentials:"omit",redirect:"error",signal});
             if (!response.ok || !/^image\/(png|jpeg)(?:;|$)/i.test(response.headers.get("content-type")||"")) throw Error("tile");
             blob=await response.blob();
-          } else blob=await readSatellite([id,level,xw,y].join("/"));
+          } else blob=await readVpsTile([id,level,xw,y].join("/"));
         }
         if (!current() || !w.isConnected || (!cached && !available(id))) return;
         const old=img.getAttribute("data-blob-url");
@@ -510,7 +484,7 @@
         w.classList.add(cached?"tile-mission":"tile-network");
         const placeholder=w.querySelector(".tile-void");
         if (placeholder) placeholder.style.display="none";
-        if (!cached && !direct) void cacheTileFromDisplay(tkey,blob);
+        if (!cached && satellite(id)) void cacheTileFromDisplay(tkey,blob);
       } catch (error) {
         if (window.tmarDebugTiles) window.tmarTileError=String(error).slice(0,100);
         if (!current()) return;
@@ -529,7 +503,7 @@
     monitorTileLoading(host,lat,lon);
   };
   function tryAgain() {
-    if (!started || !(satellite(state.mapLayer) || directAllowed(state.mapLayer)) || !available(state.mapLayer) || !ready()) return;
+    if (!started || !managedLayer(state.mapLayer) || !available(state.mapLayer) || !ready()) return;
     if (root.querySelector(".tile-missing,.tile-pending")) repaint();
   }
   window.addEventListener("online",tryAgain);
@@ -619,9 +593,7 @@
       const b=el.getBoundingClientRect();
       return b.left<=px && px<b.right && b.top<=py && py<b.bottom;
     });
-    const sat=satellite(state.mapLayer);
-    const direct=directAllowed(state.mapLayer);
-    const waiting=direct || sat && (automatic() || (!state.forceOffline && !savedOnly && tileFetchAllowed(state.mapLayer)));
+    const waiting=managedLayer(state.mapLayer) && available(state.mapLayer);
     if (missing && waiting && navigator.onLine && !drag && !document.querySelector("dialog[open]")) {
       if (!retryAt) retryAt=Date.now()+backoff*1000;
       if (Date.now()>=retryAt) {
@@ -630,11 +602,10 @@
         requestAnimationFrame(tryAgain);
       }
     } else if (!missing && !map.querySelector(".tile-pending")) { retryAt=0; backoff=4; }
-    const tip=missing && direct ? "Mappa online non disponibile · Verifica Internet" :
-      missing && waiting ? "Satellite non disponibile · Verifica Tailscale e Internet" :
-      missing && directLayer(state.mapLayer) && state.forceOffline && !savedOnly && !state.opsecStrict
-        ? "Mappa offline · Seleziona di nuovo il livello per caricarlo online" :
-      missing && state.opsecStrict ? "Mappa assente · OPSEC attivo" : missing ? (state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
+    const tip=missing && waiting ? (vpsLayer(state.mapLayer) ?
+      "Mappa VPS non disponibile · Verifica Tailscale e Internet" : "Mappa online non disponibile · Verifica Internet") :
+      missing && state.opsecStrict ? "Mappa assente · OPSEC attivo" : missing ?
+        (savedOnly || state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
     if (warning.textContent !== tip) warning.textContent=tip;
   }
 
@@ -747,7 +718,6 @@
       }
       layoutEdges(payload.edges);
       startMaps();
-      if (!state.forceOffline && savedOnly && !window.tmarTestOffline && satellite(state.mapLayer)) offlineChoice(false);
       if (payload.reset) {
         points=[]; moved=false; pendingCenter=true; follow=true;
       }
@@ -765,7 +735,7 @@
       draw();
       const locate=locateRequested; locateRequested=false;
       const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
-      return {locate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:state.forceOffline && !automatic() && !directAllowed(state.mapLayer), painted:!!painted};
+      return {locate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};

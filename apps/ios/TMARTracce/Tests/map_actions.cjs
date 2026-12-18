@@ -26,11 +26,13 @@ function fixture() {
         osm: { url: () => "https://carto.invalid/tile.png" },
         osmStandard: {},
         sat: { url: () => "https://esri.invalid/tile.jpg" },
+        ...Object.fromEntries(["osmHot","cyclosm","topo","esriTopo","esriStreet","esriHillshade","esriRelief","esriOceanBase","nav"]
+            .map(id => [id, { url: () => "https://tiles.invalid/" + id }])),
     };
     const state = { mapLayer: "osm", forceOffline: true, opsecStrict: false, mapWaypoints: [] };
     const requests = [];
-    let consent = false;
     let prompts = 0;
+    const vpsRequests = [];
     let fallback = 0;
     let profileWritable = true;
     let storageWritable = true;
@@ -75,12 +77,18 @@ function fixture() {
     };
     const ctx = {
         state, document, navigator: { onLine: true }, Date, STORAGE_KEY: "waypoints",
-        window: { ...target(), confirm: () => { prompts++; return consent; } },
+        window: { ...target(), confirm: () => { prompts++; return false; },
+            webkit: { messageHandlers: { tmarSatellite: { postMessage(key) {
+                vpsRequests.push(key);
+                return Promise.resolve("iVBORw0KGgo=");
+            } } } } },
+        atob, Blob, Uint8Array,
         localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
         getOfflineTileLayer: id => layers[id], buildTileUrl: (layer, ...args) => layer.url(...args),
         setMapLayer: id => { state.mapLayer = id; },
         anchorLatLonForTileMapRender: () => null,
         syncForceOfflineCheckbox() {},
+        setSessionOffline: offline => { state.forceOffline = offline; },
         tileFetchAllowed: () => !state.forceOffline && !state.opsecStrict,
         hydrateMapTiles: async () => { fallback++; },
         getTileBlobByKey: async () => null,
@@ -124,7 +132,7 @@ function fixture() {
     }
     return {
         state, requests, button, document, ctx,
-        consent: value => { consent = value; },
+        vpsRequests,
         profileWritable: value => { profileWritable = value; },
         storageWritable: value => { storageWritable = value; },
         prompts: () => prompts,
@@ -137,38 +145,43 @@ function fixture() {
 async function checkMaps() {
     const f = fixture();
     await f.render();
-    assert.equal(f.requests.length, 0, "offline launch");
-    f.button({ layer: "sat" }, false);
-    assert.equal(f.prompts(), 0, "only a user action prompts");
-    f.button({ layer: "sat" });
+    assert.equal(f.requests[0]?.url, "https://carto.invalid/tile.png", "the visible basemap loads on launch");
+    f.ctx.setMapLayer("sat");
     await f.render();
-    assert.equal(f.requests.length, 0, "declined consent");
-    f.consent(true);
-    f.button({ layer: "sat" });
-    await f.render();
-    assert.equal(f.requests[0]?.url, "https://esri.invalid/tile.jpg");
-    assert.equal(f.requests[0].opts.credentials, "omit");
-    assert.equal(f.requests[0].opts.redirect, "error");
+    assert.equal(f.requests.at(-1)?.url, "https://esri.invalid/tile.jpg");
+    assert.equal(f.requests.at(-1).opts.credentials, "omit");
+    assert.equal(f.requests.at(-1).opts.redirect, "error");
     assert.equal(f.state.forceOffline, true, "session-wide offline policy intact");
     f.ctx.setMapLayer("osmStandard");
     await f.render();
-    assert.equal(f.requests.length, 1, "consent ends when switching layer");
-    f.button({ layer: "osmStandard" });
+    assert.equal(f.requests.at(-1)?.url, "https://tile.openstreetmap.org/3/1/2.png");
+    for (const id of ["osmHot", "cyclosm", "topo", "esriTopo", "esriStreet", "esriHillshade", "esriRelief", "esriOceanBase"]) {
+        f.ctx.setMapLayer(id);
+        await f.render();
+        assert.equal(f.requests.at(-1)?.url, "https://tiles.invalid/" + id);
+    }
+    f.ctx.setMapLayer("nav");
     await f.render();
-    assert.equal(f.requests[1]?.url, "https://tile.openstreetmap.org/3/1/2.png");
+    assert.deepEqual(f.vpsRequests, ["nav/3/1/2"]);
+    assert.equal(f.prompts(), 0, "switching basemaps never displays a confirmation");
+    const requests = f.requests.length;
     f.state.opsecStrict = true;
     await f.render();
-    assert.equal(f.requests.length, 2, "strict mode");
+    f.ctx.setMapLayer("topo");
+    await f.render();
+    assert.equal(f.requests.length, requests, "strict mode");
+    assert.equal(f.vpsRequests.length, 1, "strict mode blocks automatic VPS access");
     f.state.opsecStrict = false;
+    f.state.forceOffline = false;
     f.document.dispatch("change", {
         isTrusted: true,
         target: { id: "chkForceOffline", checked: true },
         stopImmediatePropagation() {},
     });
-    f.state.forceOffline = false;
+    assert.equal(f.state.forceOffline, true, "saved-only also disables an open online session");
     const fallback = f.fallback();
     await f.render();
-    assert.equal(f.requests.length, 2, "saved-only mode");
+    assert.equal(f.requests.length, requests, "saved-only mode");
     assert.equal(f.fallback(), fallback, "saved-only mode bypasses the regular network loader");
 }
 

@@ -33,8 +33,8 @@ private final class SatelliteProxy: NSObject, WKScriptMessageHandlerWithReply {
     private static func tile(_ body: Any) -> String? {
         guard let key = body as? String, key.utf8.count <= 32 else { return nil }
         let f = key.split(separator: "/", omittingEmptySubsequences: false)
-        guard f.count == 4, f[0] == "gsat" || f[0] == "bsat",
-              let z = Int(f[1]), (0...20).contains(z),
+        guard f.count == 4, ["gsat", "bsat", "nav"].contains(String(f[0])),
+              let z = Int(f[1]), (0...(f[0] == "nav" ? 18 : 20)).contains(z),
               let x = Int(f[2]), let y = Int(f[3]),
               (0..<(1 << z)).contains(x), (0..<(1 << z)).contains(y),
               key == "\(f[0])/\(z)/\(x)/\(y)" else { return nil }
@@ -78,22 +78,26 @@ private final class SatelliteProxy: NSObject, WKScriptMessageHandlerWithReply {
         #if TMAR_SIM_QA && targetEnvironment(simulator)
         Driver.tileStatus="starting"
         #endif
+        let nautical = key.hasPrefix("nav/")
+        let path = nautical ? "tiles/" + String(key.dropFirst(4)) + ".png" : key + ".jpg"
+        let mime = nautical ? "image/png" : "image/jpeg"
+        let magic: [UInt8] = nautical ? [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] : [0xff, 0xd8, 0xff]
         guard UIApplication.shared.applicationState == .active, tunnelRoute(),
-              let url = URL(string: "http://\(server):5000/\(key).jpg") else { return nil }
+              let url = URL(string: "http://\(server):5000/\(path)") else { return nil }
         do {
             let (bytes, response) = try await client.data(from: url)
             #if TMAR_SIM_QA && targetEnvironment(simulator)
             Driver.tileStatus="HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0) \(response.mimeType ?? "-") \(bytes.count)"
             #endif
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  http.url == url, http.mimeType == "image/jpeg", bytes.count <= 1_048_576,
-                  bytes.starts(with: [0xff,0xd8,0xff]),
+                  http.url == url, http.mimeType == mime, bytes.count <= 1_048_576,
+                  bytes.starts(with: magic),
                   let source = CGImageSourceCreateWithData(bytes as CFData, nil),
                   let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
                   props[kCGImagePropertyPixelWidth] as? Int == 256,
                   props[kCGImagePropertyPixelHeight] as? Int == 256 else { return nil }
             #if TMAR_SIM_QA && targetEnvironment(simulator)
-            Driver.tileStatus="JPEG OK"
+            Driver.tileStatus=nautical ? "PNG OK" : "JPEG OK"
             #endif
             return bytes.base64EncodedString()
         } catch {
@@ -185,6 +189,8 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         cfg.userContentController.add(MapPresentation(self), name: "tmarPresentation")
         cfg.userContentController.addScriptMessageHandler(SatelliteProxy(), contentWorld: .page, name: "tmarSatellite")
         #if TMAR_SIM_QA && targetEnvironment(simulator)
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.tmarTestControls=true",
+             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if !ProcessInfo.processInfo.arguments.contains("-TMARRealTiles") {
             cfg.userContentController.addUserScript(WKUserScript(source: "window.tmarTestOffline=true",
                  injectionTime: .atDocumentStart, forMainFrameOnly: true))
