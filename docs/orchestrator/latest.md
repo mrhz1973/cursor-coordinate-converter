@@ -39,3 +39,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 18 dicembre 2026. L’operatore sospende OPSEC e chiede di conservare il codice per una possibile ripresa futura. [Regola di sviluppo](../../AGENTS.md#priorità-di-sviluppo--18-dicembre-2026). La stessa 0.16 ancora in preparazione ignora anche una vecchia preferenza OPSEC attiva e nasconde il controllo su iPhone. Solo mappe salvate resta disponibile.
 
 18 dicembre 2026, Amman. Installazione in posto di GIS 0.16 build 16 con OPSEC sospeso su iPhone 12 Pro Max, revisione 4986e3d. Profilo Apple annuale verificato, scadenza 16 dicembre 2027 alle 00:43:23 locali. Backup privati sul Mac, SQLite integro e dati delle tracce, WebKit (incluso LocalStorage) e preferenze identici byte per byte prima e dopo. Restano da provare sul telefono i livelli e il GPS in background.
+
+19 dicembre 2026, Amman. Installazione in posto di GIS 0.17 build 17 su iPhone 12 Pro Max, revisione b138c4d. Verificati firma annuale, catalogo e metadati della nuova icona Home. Backup privati sul Mac, SQLite integro e dati delle tracce, WebKit (incluso LocalStorage) e preferenze identici byte per byte prima e dopo.
