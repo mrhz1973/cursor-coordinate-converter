@@ -28,15 +28,16 @@
         };
         AAAAAAAAAAAAAAAAAAAAA003 = {isa = XCConfigurationList; buildConfigurations = (BBBBBBBBBBBBBBBBBBBBB001, BBBBBBBBBBBBBBBBBBBBB002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
         AAAAAAAAAAAAAAAAAAAAA004 = {isa = XCConfigurationList; buildConfigurations = (BBBBBBBBBBBBBBBBBBBBB003, BBBBBBBBBBBBBBBBBBBBB004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
-        AAAAAAAAAAAAAAAAAAAAA005 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAA006, DDDDDDDDDDDDDDDDDDDDD005, DDDDDDDDDDDDDDDDDDDDD007, DDDDDDDDDDDDDDDDDDDDD008, AAAAAAAAAAAAAAAAAAAAA007); sourceTree = "<group>";};
+        AAAAAAAAAAAAAAAAAAAAA005 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAA006, DDDDDDDDDDDDDDDDDDDDD005, DDDDDDDDDDDDDDDDDDDDD007, DDDDDDDDDDDDDDDDDDDDD008, DDDDDDDDDDDDDDDDDDDDD009, AAAAAAAAAAAAAAAAAAAAA007); sourceTree = "<group>";};
         AAAAAAAAAAAAAAAAAAAAA006 = {isa = PBXGroup; children = (DDDDDDDDDDDDDDDDDDDDD002, DDDDDDDDDDDDDDDDDDDDD003, DDDDDDDDDDDDDDDDDDDDD004, DDDDDDDDDDDDDDDDDDDDD006); path = Sources; sourceTree = "<group>";};
         AAAAAAAAAAAAAAAAAAAAA007 = {isa = PBXGroup; children = (DDDDDDDDDDDDDDDDDDDDD001); name = Products; sourceTree = "<group>";};
         AAAAAAAAAAAAAAAAAAAAA008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (CCCCCCCCCCCCCCCCCCCCC001, CCCCCCCCCCCCCCCCCCCCC002, CCCCCCCCCCCCCCCCCCCCC003, CCCCCCCCCCCCCCCCCCCCC004); runOnlyForDeploymentPostprocessing = 0;};
         AAAAAAAAAAAAAAAAAAAAA009 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
-        AAAAAAAAAAAAAAAAAAAAA010 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (CCCCCCCCCCCCCCCCCCCCC005, CCCCCCCCCCCCCCCCCCCCC006); runOnlyForDeploymentPostprocessing = 0;};
+        AAAAAAAAAAAAAAAAAAAAA010 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (CCCCCCCCCCCCCCCCCCCCC005, CCCCCCCCCCCCCCCCCCCCC006, CCCCCCCCCCCCCCCCCCCCC007); runOnlyForDeploymentPostprocessing = 0;};
         BBBBBBBBBBBBBBBBBBBBB001 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf;}; name = Debug;};
         BBBBBBBBBBBBBBBBBBBBB002 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";}; name = Release;};
         BBBBBBBBBBBBBBBBBBBBB003 = {isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
             GENERATE_INFOPLIST_FILE = NO;
             INFOPLIST_FILE = Info.plist;
             IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -48,6 +49,7 @@
             TARGETED_DEVICE_FAMILY = 1;
         }; name = Debug;};
         BBBBBBBBBBBBBBBBBBBBB004 = {isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
             GENERATE_INFOPLIST_FILE = NO;
             INFOPLIST_FILE = Info.plist;
             IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -64,6 +66,8 @@
         CCCCCCCCCCCCCCCCCCCCC004 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD006;};
         CCCCCCCCCCCCCCCCCCCCC005 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD007;};
         CCCCCCCCCCCCCCCCCCCCC006 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD008;};
+        CCCCCCCCCCCCCCCCCCCCC007 = {isa = PBXBuildFile; fileRef = DDDDDDDDDDDDDDDDDDDDD009;};
+        DDDDDDDDDDDDDDDDDDDDD009 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>";};
         DDDDDDDDDDDDDDDDDDDDD006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GISMap.swift; sourceTree = "<group>";};
         DDDDDDDDDDDDDDDDDDDDD007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Live.js; sourceTree = "<group>";};
         DDDDDDDDDDDDDDDDDDDDD008 = {isa = PBXFileReference; lastKnownFileType = text.html; path = "../../../coordinate_converter Claude.html"; sourceTree = SOURCE_ROOT;};
