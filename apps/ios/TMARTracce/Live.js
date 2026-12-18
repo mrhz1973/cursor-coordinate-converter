@@ -257,7 +257,7 @@
   function closeRangeBearing() {
     rangeActive=false;
     rangeTarget=null;
-    rangeTouch=null;
+    clearRangeTouch();
     rangeLocateRequested=false;
     revision++;
     schedule();
@@ -283,11 +283,15 @@
     return !!target.closest(".tile-map") && !target.closest(
       "button,input,select,dialog,a,[role=button],.tile-ctrls,.tile-readout,.tile-bottom-left,.gis-mobile-hud-row");
   }
-  function selectRangeAt(target, x, y) {
+  function rangePointAt(target, x, y) {
     const center=state.viewCenter || state.lastPoint;
-    if (!rangeActive || state.mapMeasureMode || !center || !rangeSurface(target)) return false;
+    if (!rangeActive || state.mapMeasureMode || !center || !rangeSurface(target)) return null;
     const point=mapClientToLatLonMap(root,center.lat,center.lon,state.mapZoom || 11,x,y);
-    if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return false;
+    return point && Number.isFinite(point.lat) && Number.isFinite(point.lon) ? point : null;
+  }
+  function selectRangeAt(target, x, y) {
+    const point=rangePointAt(target,x,y);
+    if (!point) return false;
     selectRangeTarget(point);
     return true;
   }
@@ -295,6 +299,28 @@
     rangeTarget=[target.lat,target.lon];
     revision++;
     schedule();
+  }
+  function clearRangeTouch() {
+    if (rangeTouch) clearTimeout(rangeTouch.timer);
+    rangeTouch=null;
+  }
+  function holdRangeTarget(gesture, element) {
+    const end=rangeTarget;
+    const start=gesture.start;
+    const point=end && rangePointAt(element,start.clientX,start.clientY);
+    if (!point) return;
+    const zoom=state.mapZoom || 11;
+    const dx=normalizeLon(point.lon-end[1])*256*2**zoom/360;
+    const dy=(latToTileY(point.lat,zoom)-latToTileY(end[0],zoom))*256;
+    if (Math.hypot(dx,dy)>22) return;
+    gesture.onTarget=true;
+    gesture.timer=setTimeout(()=>{
+      if (rangeTouch!==gesture || rangeTarget!==end || !element.isConnected || document.hidden || state.mapMeasureMode) return;
+      gesture.saved=true;
+      const result=saveQuickWaypoint({lat:end[0],lon:end[1]},
+        "R/B "+new Date().toLocaleTimeString(),"ios-gps-rb");
+      waypointFeedback(result || "Waypoint R/B salvato");
+    },1000);
   }
   function rangeBearingMeasure() {
     const origin=rangeActive && rangeTarget && waypointOrigin(Date.now());
@@ -550,27 +576,35 @@
       waypointActions.length=0;
       cancelWaypoint();
       rangeLocateRequested=false;
-      rangeTouch=null;
+      clearRangeTouch();
     }
   });
   root.addEventListener("touchstart", e=>{
-    rangeTouch=e.isTrusted && rangeActive && e.touches.length===1 && rangeSurface(e.target)
-      ? e.touches[0] : null;
+    clearRangeTouch();
+    if (!e.isTrusted || !rangeActive || e.touches.length!==1 || !rangeSurface(e.target)) return;
+    rangeTouch={start:e.touches[0]};
+    holdRangeTarget(rangeTouch,e.target);
   },{capture:true,passive:true});
   root.addEventListener("touchmove", e=>{
-    const touch=e.touches[0];
-    if (rangeTouch && (e.touches.length!==1 ||
-        Math.hypot(touch.clientX-rangeTouch.clientX,touch.clientY-rangeTouch.clientY)>rangeTapSlop)) rangeTouch=null;
+    const start=rangeTouch?.start, touch=e.touches[0];
+    if (start && (e.touches.length!==1 ||
+        Math.hypot(touch.clientX-start.clientX,touch.clientY-start.clientY)>rangeTapSlop)) clearRangeTouch();
   },{capture:true,passive:true});
   root.addEventListener("touchend", e=>{
-    const start=rangeTouch, end=e.changedTouches[0];
-    rangeTouch=null;
-    if (e.isTrusted && start && end?.identifier===start.identifier && !e.touches.length &&
+    const gesture=rangeTouch, start=gesture?.start, end=e.changedTouches[0];
+    clearRangeTouch();
+    if (e.isTrusted && start && !gesture.saved && end?.identifier===start.identifier && !e.touches.length &&
         Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)<=rangeTapSlop) {
       selectRangeAt(e.target,end.clientX,end.clientY);
     }
   },{capture:true,passive:true});
-  root.addEventListener("touchcancel",()=>{rangeTouch=null;},true);
+  root.addEventListener("touchcancel",clearRangeTouch,true);
+  root.addEventListener("contextmenu",e=>{
+    if (rangeTouch?.onTarget) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
   function inspect() {
     follow = false;
     pendingCenter = false;
@@ -603,7 +637,7 @@
       typeof gisMapTileMathViewport === "function" && typeof renderTileMap === "function";
   }
   function camera(target) {
-    if (!follow || !target || drag || root.querySelector(".tile-map.dragging") ||
+    if (!follow || !target || drag || rangeTouch?.onTarget || root.querySelector(".tile-map.dragging") ||
         document.querySelector("dialog[open]") || document.hidden) return;
     if (!pendingCenter && (!live || performance.now() - lastCamera < 1250)) return;
     const z = moved ? state.mapZoom || 16 : Math.max(16, state.mapZoom || 11);

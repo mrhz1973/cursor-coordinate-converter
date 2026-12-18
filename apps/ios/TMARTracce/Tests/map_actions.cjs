@@ -37,6 +37,17 @@ function fixture() {
     let profileWritable = true;
     let storageWritable = true;
     let activeTool, closeTool;
+    let clock = 0, nextTimer = 0;
+    const timers = new Map();
+    function advance(ms) {
+        clock += ms;
+        for (const [id, timer] of timers) {
+            if (timer.at <= clock) {
+                timers.delete(id);
+                timer.callback();
+            }
+        }
+    }
     const image = { decode: async () => {}, getAttribute: () => null, setAttribute() {} };
     const tile = {
         ...target(),
@@ -70,6 +81,8 @@ function fixture() {
         setMapLayer: id => { state.mapLayer = id; },
         anchorLatLonForTileMapRender: () => null,
         mapClientToLatLonMap: (_root, _lat, _lon, _zoom, x, y) => ({ lat: y, lon: x }),
+        normalizeLon: lon => ((lon + 180) % 360 + 360) % 360 - 180,
+        latToTileY: (lat, zoom) => (90 - lat) * 2 ** zoom / 180,
         syncForceOfflineCheckbox() {},
         setSessionOffline: offline => { state.forceOffline = offline; },
         tileFetchAllowed: () => !state.forceOffline && !state.opsecStrict,
@@ -95,8 +108,12 @@ function fixture() {
         MutationObserver: class { observe() {} },
         ResizeObserver: class { observe() {} },
         requestAnimationFrame: () => 1,
-        setTimeout: () => 1,
-        clearTimeout() {},
+        setTimeout(callback, ms) {
+            const id = ++nextTimer;
+            timers.set(id, { callback, at: clock + ms });
+            return id;
+        },
+        clearTimeout(id) { timers.delete(id); },
     };
     const source = fs.readFileSync(path.join(__dirname, "..", "Live.js"), "utf8");
     const monolith = fs.readFileSync(path.join(__dirname, "../../../../coordinate_converter Claude.html"), "utf8");
@@ -125,14 +142,16 @@ function fixture() {
         storageWritable: value => { storageWritable = value; },
         prompts: () => prompts,
         fallback: () => fallback,
-        tapMap(lon, lat, dragPixels = 0) {
-            const element = { closest: selector => selector === ".tile-map" ? root : null };
+        tapMap(lon, lat, dragPixels = 0, heldMs = 0) {
+            const element = { isConnected: true, closest: selector => selector === ".tile-map" ? root : null };
             const touch = { identifier: 1, clientX: lon, clientY: lat };
             const tap = { isTrusted: true, target: element };
             root.dispatch("touchstart", { ...tap, touches: [touch] });
             if (dragPixels) root.dispatch("touchmove", { ...tap, touches: [{ ...touch, clientX: lon + dragPixels }] });
+            advance(heldMs);
             root.dispatch("touchend", { ...tap, touches: [], changedTouches: [touch] });
         },
+        storedWaypoints: () => JSON.parse(storage.get("waypoints") || "{}").mapWaypoints,
         render: () => ctx.hydrateMapTiles(root, state.mapLayer, layers[state.mapLayer], 3, 0, 0, 1),
     };
 }
@@ -286,6 +305,16 @@ function checkRangeBearing() {
     f.tapMap(0.005, 0.01);
     assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "a new tap replaces the target");
     assert.equal(f.state.mapWaypoints.length, 0, "measurement does not save a waypoint");
+    f.tapMap(0.005, 0.01, 0, 999);
+    assert.equal(f.state.mapWaypoints.length, 0, "releasing before one second does not save");
+    f.tapMap(0.005, 0.01, 5, 1100);
+    assert.equal(f.state.mapWaypoints.length, 0, "a pan cancels a hold");
+    f.tapMap(0.006, 0.01, 0, 1000);
+    assert.equal(f.state.mapWaypoints.length, 1, "holding near the marker saves once");
+    const [saved] = f.storedWaypoints();
+    assert.deepEqual([saved.lat, saved.lon], [0.01, 0.005], "save the exact target, not the finger or the origin");
+    assert.equal(saved.meta.from, "ios-gps-rb");
+    assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "releasing does not move the saved target");
     f.button({ rangeBearing: "1" });
     assert.equal(f.ctx.window.test.rangeBearingMeasure(), null, "second tap on R/B closes the measurement");
 }
