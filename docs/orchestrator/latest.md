@@ -31,3 +31,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 17 dicembre 2026. Cinque risorse della 337 integre sulla porta interna e non disponibili sull’origine privata HTTPS. La parità dei sei file via HTTPS resta aperta prima della prima pubblicazione. [Verifica HTTP e HTTPS](evidence/2026-12-17-gis-v2-live-assets/REPORT.md).
 
 17 dicembre 2026. Baseline Nginx del VPS rilevata in sola lettura. Frammenti invariati rispetto al collaudo locale. Inserimento separato del frammento asset e inversione esatta verificati in memoria. Modifica del gateway e pubblicazione ferme ai rispettivi gate. [Riscontro VPS](evidence/2026-12-17-gis-v2-gateway-baseline/REPORT.md).
+
+18 dicembre 2026. La 0.15 build 15 firmata con profilo annuale è installata in posto su iPhone 12 Pro Max. Tracce, WebKit e preferenze identici byte per byte prima e dopo. Resta il collaudo fisico. [Installazione 0.15](evidence/2026-12-15-gis-ios-intervals/IPHONE_015_INSTALL.md).
