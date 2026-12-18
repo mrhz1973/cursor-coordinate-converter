@@ -281,7 +281,7 @@ function checkRangeBearing() {
     f.ctx.window.test.position([0, 0.005, 4, Date.now()], true);
     const moved = f.ctx.window.test.rangeBearingMeasure();
     assert.ok(Math.abs(first.distance / 2 - moved.distance) < 0.01, "the target is fixed as the GPS moves");
-    f.tapMap(0.005, 0.01, 12);
+    f.tapMap(0.005, 0.01, 5);
     assert.equal(f.ctx.window.test.rangeBearingMeasure().distance, moved.distance, "panning does not set the target");
     f.tapMap(0.005, 0.01);
     assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "a new tap replaces the target");

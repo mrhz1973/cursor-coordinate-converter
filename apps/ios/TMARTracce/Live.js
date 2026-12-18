@@ -253,6 +253,7 @@
   const waypointActions=[];
   let rangeActive=false, rangeTarget=null, rangeLocateRequested=false, rangeGestureMoved=false;
   let rangeTouch=null, rangeWasRecording=false;
+  const rangeTapSlop=3; // Same threshold as GIS map panning.
   function closeRangeBearing() {
     rangeActive=false;
     rangeTarget=null;
@@ -559,13 +560,13 @@
   root.addEventListener("touchmove", e=>{
     const touch=e.touches[0];
     if (rangeTouch && (e.touches.length!==1 ||
-        Math.hypot(touch.clientX-rangeTouch.clientX,touch.clientY-rangeTouch.clientY)>9)) rangeTouch=null;
+        Math.hypot(touch.clientX-rangeTouch.clientX,touch.clientY-rangeTouch.clientY)>rangeTapSlop)) rangeTouch=null;
   },{capture:true,passive:true});
   root.addEventListener("touchend", e=>{
     const start=rangeTouch, end=e.changedTouches[0];
     rangeTouch=null;
     if (e.isTrusted && start && end?.identifier===start.identifier && !e.touches.length &&
-        Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)<=9) {
+        Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)<=rangeTapSlop) {
       selectRangeAt(e.target,end.clientX,end.clientY);
     }
   },{capture:true,passive:true});
@@ -585,10 +586,10 @@
   }
   root.addEventListener("pointerdown", startDrag, true);
   root.addEventListener("pointermove", e => {
-    if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) {
-      rangeGestureMoved=true;
-      inspect();
-    }
+    if (!drag) return;
+    const distance=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);
+    if (distance>rangeTapSlop) rangeGestureMoved=true;
+    if (distance>7) inspect();
   }, true);
   for (const end of ["pointerup","pointercancel","blur"]) {
     window.addEventListener(end, () => {
