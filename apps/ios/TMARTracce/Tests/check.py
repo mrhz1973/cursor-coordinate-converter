@@ -79,6 +79,7 @@ def build(tmp, data, *, local):
         dst = project / f.relative_to(ROOT)
         dst.parent.mkdir(exist_ok=True)
         shutil.copyfile(f, dst)
+    shutil.copytree(ROOT / "Assets.xcassets", project / "Assets.xcassets")
     platforms = [("iOS", "iphoneos")]
     if not local:
         platforms.append(("iOS Simulator", "iphonesimulator"))
