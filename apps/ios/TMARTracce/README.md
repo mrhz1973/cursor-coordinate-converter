@@ -28,11 +28,11 @@ GIS si apre con il pannello traccia ridotto. In alto a sinistra, **Avvia** regis
 
 Dalla 0.16, scegli il livello in **Livelli**. Le mappe OSM, CARTO, CyclOSM, OpenTopoMap ed Esri caricano automaticamente i riquadri visibili da Internet. Google Satellite, Bing e Navionics usano il VPS via Tailscale. **Solo mappe salvate** interrompe il caricamento dei livelli gestiti. OPSEC rigoroso è sospeso per decisione del proprietario.
 
-Nella barra a destra, **Salva GPS** aggiunge un waypoint alla posizione GPS recente. Se il fix manca, il comando richiede la posizione e mostra quando riprovare. **WP R/B** fissa la posizione di partenza all’apertura del pannello. Inserisci la distanza in metri, il rilevamento in gradi rispetto al **nord vero** e un nome facoltativo. Il waypoint resta nella raccolta locale dell’app.
+Nella barra a destra, **Salva GPS** salva un waypoint sulla posizione recente. Con **R/B GPS** tocca invece il bersaglio sulla mappa. Il bersaglio resta fisso e la linea, la distanza e il rilevamento rispetto al nord vero si aggiornano con la posizione GPS. Un altro tocco sulla mappa sposta il bersaglio. Premi di nuovo **R/B GPS** per chiudere. **Misura distanza** resta disponibile per misurare tra due punti scelti sulla mappa.
 
 Dalla 0.14 i pulsanti GPS della mappa possono richiedere una posizione anche con la traccia in pausa. Dopo il fix puoi salvare il waypoint. Per tornare ai comandi della traccia premi **Ferma GPS**, quindi **Riprendi** quando vuoi ricominciare a registrare.
 
-Dalla 0.15, se manca un fix recente, **Salva GPS** attende fino a 20 secondi e salva il punto al primo fix valido. **WP R/B** usa la stessa attesa e apre il modulo appena trova la posizione. Tocca di nuovo lo stesso pulsante per annullare la richiesta. Passare in background annulla l’attesa. Il GPS avviato dal waypoint si ferma alla fine della richiesta, così dopo un waypoint in pausa puoi usare subito **Riprendi**. Il GPS già acceso per orientarti o registrare continua a funzionare.
+Dalla 0.15, se manca un fix recente, **Salva GPS** attende fino a 20 secondi e salva il punto al primo fix valido. Tocca di nuovo lo stesso pulsante per annullare la richiesta. Passare in background annulla l’attesa. Il GPS avviato dal waypoint si ferma alla fine della richiesta, così dopo un waypoint in pausa puoi usare subito **Riprendi**. Il GPS già acceso per orientarti o registrare continua a funzionare.
 
 Se l’archivio waypoint è pieno o in sola lettura, il messaggio compare subito, prima dell’attesa del GPS. L’app conferma il salvataggio dopo aver riletto le coordinate e il nome del punto dall’archivio locale.
 

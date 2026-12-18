@@ -84,8 +84,8 @@
     body.gis-mode #gisMapMount #miniMap.tmar-rail-hidden .gis-mobile-hud-row {right:6px;}
     body.gis-mode #gisMapMount .tile-map .tile-ctrls {
       position:absolute!important;top:calc(54px + var(--tmar-below,0px))!important;bottom:22px!important;right:5px!important;
-      height:auto!important;max-height:none!important;width:68px!important;
-      box-sizing:border-box;align-items:center;gap:3px;touch-action:pan-y;
+      height:auto!important;max-height:none!important;width:60px!important;--ctrlW:54px!important;
+      box-sizing:border-box;align-items:center;gap:2px!important;touch-action:pan-y;
       -webkit-overflow-scrolling:touch;scrollbar-width:none;
     }
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .tile-layers .tlayer-btn {
@@ -95,7 +95,7 @@
       padding:0;align-self:center;height:44px;min-height:44px;
     }
     body.gis-mode #gisMapMount .tile-map .tile-ctrls button {touch-action:manipulation;}
-    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level {font-size:15px;white-space:nowrap;}
+    body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level {font-size:15px;white-space:nowrap;height:30px!important;min-height:30px!important;max-height:30px!important;}
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-ctrl-caption,
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-desktop-caption {font-size:10px;}
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .tgps-btn[aria-pressed=true] {background:#0f766e;color:white;}
@@ -103,12 +103,7 @@
     .tmar-navigation {right:78px;}
     .tmar-navigation>div {max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
     .tile-ctrls::-webkit-scrollbar {display:none;}
-    .tmar-waypoint-dialog {max-width:min(320px,90vw);border:1px solid #6095a8;border-radius:14px;background:#0b2033;color:white;padding:16px;}
-    .tmar-waypoint-dialog form,.tmar-waypoint-dialog label {display:grid;gap:6px;}
-    .tmar-waypoint-dialog form {gap:12px;}
-    .tmar-waypoint-dialog input {min-height:44px;font-size:16px;width:100%;box-sizing:border-box;}
-    .tmar-waypoint-dialog footer {display:flex;justify-content:flex-end;gap:8px;}
-    .tmar-waypoint-dialog button {min-height:44px;}
+    .tmar-navigation>.tmar-rb-readout {color:#ffe39a;font-variant-numeric:tabular-nums;}
   `;
   document.head.appendChild(touch);
   let locateRequested=false, scroll=0;
@@ -173,10 +168,21 @@
   },true);
   root.addEventListener("click",e=>{
     const button=e.target.closest(".tile-ctrls button");
-    if (!button || button.disabled) return;
+    if (!button) {
+      if (e.isTrusted && e.pointerType!=="touch" && !rangeGestureMoved &&
+          selectRangeAt(e.target,e.clientX,e.clientY)) e.stopImmediatePropagation();
+      return;
+    }
+    if (button.disabled) return;
+    if (button.dataset.rangeBearing) {
+      e.stopImmediatePropagation();
+      if (e.isTrusted) toggleRangeBearing();
+      return;
+    }
+    if (rangeActive && button.matches?.(".tmeas-btn,.twpt-btn,.ttrk-btn")) toggleRangeBearing();
     if (button.dataset.quickWaypoint) {
       e.stopImmediatePropagation();
-      if (e.isTrusted) quickWaypoint(button.dataset.quickWaypoint);
+      if (e.isTrusted) waypointActions.push(Date.now());
       return;
     }
     if (button.dataset.nativeGps) {
@@ -214,25 +220,28 @@
         native.setAttribute("aria-label","GPS · Mostra la posizione");
         native.innerHTML='<span class="gis-desktop-gps-icon" aria-hidden="true">◎</span><span class="gis-ctrl-caption">GPS</span>';
         webGPS.replaceWith(native);
-        for (const [mode,label,title] of [["here","Salva GPS","Salva waypoint sulla posizione GPS"],["rb","WP R/B","Crea waypoint con distanza e rilevamento"]]) {
-          const action=document.createElement("button");
-          action.type="button";
-          action.className="tgps-btn";
-          action.dataset.quickWaypoint=mode;
-          action.setAttribute("aria-label",title);
-          const caption=document.createElement("span");
-          caption.className="gis-ctrl-caption";
-          caption.textContent=label;
-          action.appendChild(caption);
-          rail.appendChild(action);
-        }
+        const save=document.createElement("button");
+        save.type="button";
+        save.className="tgps-btn";
+        save.dataset.quickWaypoint="here";
+        save.setAttribute("aria-label","Salva waypoint sulla posizione GPS");
+        save.innerHTML='<span class="gis-ctrl-caption">Salva GPS</span>';
+        native.after(save);
       }
+      const range=document.createElement("button");
+      range.type="button";
+      range.className="tgps-btn";
+      range.dataset.rangeBearing="1";
+      range.setAttribute("aria-label","Range e rilevamento dal GPS");
+      range.innerHTML='<span class="gis-ctrl-caption">R/B GPS</span>';
+      const measure=rail.querySelector(".tmeas-btn");
+      if (measure?.parentElement===rail) measure.after(range);
+      else rail.prepend(range);
       if (!railHidden) rail.scrollTop=scroll;
     }
     rail.querySelector("[data-native-gps]")?.setAttribute("aria-pressed",String(live && follow));
-    for (const action of rail.querySelectorAll("[data-quick-waypoint]")) {
-      action.setAttribute("aria-pressed",String(pendingWaypoint?.mode===action.dataset.quickWaypoint));
-    }
+    rail.querySelector("[data-quick-waypoint]")?.setAttribute("aria-pressed",String(!!pendingWaypoint));
+    rail.querySelector("[data-range-bearing]")?.setAttribute("aria-pressed",String(rangeActive));
   }
 
   let points = [], pin = null, live = false, course = null, follow = true;
@@ -240,7 +249,69 @@
   let canvas, signature = "", revision = 0, painted = null;
   let feedback="", feedbackTimer;
   let pendingWaypoint=null, waypointTimer, waypointLocateRequested=false;
-  let waypointCancellation=0;
+  let waypointStoppedAt=0;
+  const waypointActions=[];
+  let rangeActive=false, rangeTarget=null, rangeLocateRequested=false, rangeGestureMoved=false;
+  let rangeTouch=null, rangeWasRecording=false;
+  function closeRangeBearing() {
+    rangeActive=false;
+    rangeTarget=null;
+    rangeTouch=null;
+    rangeLocateRequested=false;
+    revision++;
+    schedule();
+  }
+  function toggleRangeBearing() {
+    if (rangeActive) {
+      mapToolDeactivate("ios-gps-range");
+      return;
+    }
+    mapToolActivate("ios-gps-range",closeRangeBearing);
+    // Leave the draft geometry available in Misura without arming its tap tool.
+    state.mapMeasureMode=false;
+    rangeActive=true;
+    rangeLocateRequested=!waypointOrigin(Date.now());
+    revision++;
+    schedule();
+  }
+  function updateRangeGPS(recording, paused) {
+    if (rangeActive && rangeWasRecording && paused) rangeLocateRequested=true;
+    rangeWasRecording=recording;
+  }
+  function rangeSurface(target) {
+    return !!target.closest(".tile-map") && !target.closest(
+      "button,input,select,dialog,a,[role=button],.tile-ctrls,.tile-readout,.tile-bottom-left,.gis-mobile-hud-row");
+  }
+  function selectRangeAt(target, x, y) {
+    const center=state.viewCenter || state.lastPoint;
+    if (!rangeActive || state.mapMeasureMode || !center || !rangeSurface(target)) return false;
+    const point=mapClientToLatLonMap(root,center.lat,center.lon,state.mapZoom || 11,x,y);
+    if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return false;
+    selectRangeTarget(point);
+    return true;
+  }
+  function selectRangeTarget(target) {
+    rangeTarget=[target.lat,target.lon];
+    revision++;
+    schedule();
+  }
+  function rangeBearingMeasure() {
+    const origin=rangeActive && rangeTarget && waypointOrigin(Date.now());
+    if (!origin) return null;
+    return vincentyInverse(origin.lat,origin.lon,rangeTarget[0],rangeTarget[1]);
+  }
+  function applyWaypointActions(capturedAt=0, stoppedAt=0) {
+    // A frame captured before the latest tap may also predate a native stop.
+    if (waypointActions.at(-1)>=capturedAt) return false;
+    if (stoppedAt!==waypointStoppedAt) {
+      waypointStoppedAt=stoppedAt;
+      cancelWaypoint();
+    }
+    for (const action of waypointActions.splice(0)) {
+      if (action>waypointStoppedAt) quickWaypoint();
+    }
+    return true;
+  }
   function waypointFeedback(message) {
     feedback=message;
     clearTimeout(feedbackTimer);
@@ -271,8 +342,8 @@
     renderMapWaypointsAll();
     return "Salvataggio del waypoint non riuscito.";
   }
-  function quickWaypoint(mode) {
-    if (pendingWaypoint?.mode===mode) {
+  function quickWaypoint() {
+    if (pendingWaypoint) {
       cancelWaypoint();
       waypointFeedback("Richiesta waypoint annullata.");
       return;
@@ -283,18 +354,14 @@
       waypointFeedback(archiveError);
       return;
     }
-    const origin=waypointOrigin(Date.now());
-    if (origin) {
-      completeWaypoint(mode,origin);
-    } else {
-      pendingWaypoint={mode,deadline:Date.now()+20000};
-      waypointLocateRequested=true;
-      waypointTimer=setTimeout(()=>{
-        cancelWaypoint();
-        waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
-      },20000);
-      schedule();
-    }
+    const now=Date.now();
+    pendingWaypoint={deadline:now+20000};
+    waypointLocateRequested=!waypointOrigin(now);
+    waypointTimer=setTimeout(()=>{
+      cancelWaypoint();
+      waypointFeedback("Posizione GPS non disponibile. Puoi riprovare.");
+    },20000);
+    schedule();
   }
   function cancelWaypoint() {
     waypointLocateRequested=false;
@@ -313,48 +380,13 @@
     const origin=waypointOrigin(now);
     if (origin && !document.querySelector("dialog[open]")) {
       cancelWaypoint();
-      completeWaypoint(request.mode,origin);
+      const result=saveQuickWaypoint(origin,"GPS "+new Date().toLocaleTimeString(),"ios-gps");
+      waypointFeedback(result || "Waypoint GPS salvato");
     }
   }
   function waypointOrigin(now) {
     if (!live || !pin || Math.abs(now-pin[3])>15000) return null;
     return {lat:pin[0],lon:pin[1]};
-  }
-  function completeWaypoint(mode, origin) {
-    if (mode==="here") {
-      const result=saveQuickWaypoint(origin,"GPS "+new Date().toLocaleTimeString(),"ios-gps");
-      waypointFeedback(result || "Waypoint GPS salvato");
-      return;
-    }
-    if (document.querySelector(".tmar-waypoint-dialog[open]")) return;
-    const dialog=document.createElement("dialog");
-    dialog.className="tmar-waypoint-dialog";
-    dialog.setAttribute("aria-label","Waypoint da GPS con distanza e rilevamento");
-    dialog.innerHTML='<form><strong>Waypoint R/B da GPS</strong><small>Origine fissata all’apertura.</small><label>Distanza (m)<input name="distance" inputmode="decimal" required></label><label>Rilevamento vero (°)<input name="bearing" inputmode="decimal" required></label><label>Nome facoltativo<input name="label" maxlength="60"></label><small data-error role="status"></small><footer><button type="button">Annulla</button><button type="submit">Salva</button></footer></form>';
-    const form=dialog.querySelector("form");
-    dialog.querySelector('button[type="button"]').onclick=()=>dialog.close();
-    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
-    form.addEventListener("submit",e=>{
-      e.preventDefault();
-      const value=key=>{
-        const raw=form.elements.namedItem(key).value.trim();
-        return /^\d+(?:[.,]\d+)?$/.test(raw) ? Number(raw.replace(",",".")) : NaN;
-      };
-      const distance=value("distance"), bearing=value("bearing");
-      const error=dialog.querySelector("[data-error]");
-      if (!(distance>0 && distance<=100000 && bearing>=0 && bearing<=360)) {
-        error.textContent="Inserisci da più di 0 a 100.000 m e un rilevamento da 0° a 360°.";
-        return;
-      }
-      const target=vincentyDirect(origin.lat,origin.lon,distance,bearing%360);
-      const label=form.elements.namedItem("label").value.trim() || "R/B "+new Date().toLocaleTimeString();
-      const result=saveQuickWaypoint(target,label,"ios-gps-rb");
-      if (result) {error.textContent=result;return;}
-      dialog.close();
-      waypointFeedback("Waypoint R/B salvato");
-    });
-    document.body.appendChild(dialog);
-    dialog.showModal();
   }
   // Only the selected basemap can use this automatic display path.
   const satellite = id => id === "gsat" || id === "bsat";
@@ -514,24 +546,55 @@
   document.addEventListener("visibilitychange",tryAgain);
   document.addEventListener("visibilitychange",()=>{
     if (document.hidden) {
+      waypointActions.length=0;
       cancelWaypoint();
-      document.querySelector(".tmar-waypoint-dialog[open]")?.close();
+      rangeLocateRequested=false;
+      rangeTouch=null;
     }
   });
+  root.addEventListener("touchstart", e=>{
+    rangeTouch=e.isTrusted && rangeActive && e.touches.length===1 && rangeSurface(e.target)
+      ? e.touches[0] : null;
+  },{capture:true,passive:true});
+  root.addEventListener("touchmove", e=>{
+    const touch=e.touches[0];
+    if (rangeTouch && (e.touches.length!==1 ||
+        Math.hypot(touch.clientX-rangeTouch.clientX,touch.clientY-rangeTouch.clientY)>9)) rangeTouch=null;
+  },{capture:true,passive:true});
+  root.addEventListener("touchend", e=>{
+    const start=rangeTouch, end=e.changedTouches[0];
+    rangeTouch=null;
+    if (e.isTrusted && start && end?.identifier===start.identifier && !e.touches.length &&
+        Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)<=9) {
+      selectRangeAt(e.target,end.clientX,end.clientY);
+    }
+  },{capture:true,passive:true});
+  root.addEventListener("touchcancel",()=>{rangeTouch=null;},true);
   function inspect() {
     follow = false;
     pendingCenter = false;
   }
   function startDrag(e) {
     if (e.target.closest("button,input,select,dialog,a,[role=button]")) return;
+    if (e.isPrimary===false) {
+      rangeGestureMoved=true;
+      return;
+    }
+    rangeGestureMoved=false;
     drag = [e.clientX, e.clientY];
   }
   root.addEventListener("pointerdown", startDrag, true);
   root.addEventListener("pointermove", e => {
-    if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) inspect();
+    if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) {
+      rangeGestureMoved=true;
+      inspect();
+    }
   }, true);
   for (const end of ["pointerup","pointercancel","blur"]) {
-    window.addEventListener(end, () => { drag = null; }, true);
+    window.addEventListener(end, () => {
+      if (end!=="pointerup") rangeGestureMoved=true;
+      drag=null;
+    }, true);
   }
   function ready() {
     return root && root.clientWidth && root.clientHeight && document.body.classList.contains("gis-mode") &&
@@ -574,10 +637,25 @@
       stack.className="tmar-navigation";
       const status=document.createElement("div");
       status.setAttribute("role","status");
-      stack.append(document.createElement("div"), document.createElement("div"),status);
+      const range=document.createElement("div");
+      range.className="tmar-rb-readout";
+      stack.append(document.createElement("div"), document.createElement("div"),status,range);
       map.appendChild(stack);
     }
-    const [coord,warning,status] = stack.children;
+    const [coord,warning,status,range] = stack.children;
+    let rangeText="";
+    if (rangeActive) {
+      const measure=rangeBearingMeasure();
+      if (!rangeTarget) rangeText="R/B GPS · Tocca il bersaglio sulla mappa";
+      else if (!measure) rangeText="R/B GPS · Attendo la posizione";
+      else {
+        const distance=measure.distance<1000 ? Math.round(measure.distance)+" m" :
+          (measure.distance/1000).toFixed(2).replace(".",",")+" km";
+        const bearing=measure.distance<.5 ? "—" : String(Math.round(measure.initialBearing)%360).padStart(3,"0")+"° vero";
+        rangeText="R/B GPS · "+distance+" · "+bearing;
+      }
+    }
+    if (range.textContent!==rangeText) range.textContent=rangeText;
     const message=pendingWaypoint ? "Attendo il GPS per il waypoint · Tocca di nuovo per annullare" : feedback;
     if (status.textContent!==message) status.textContent=message;
     toolbar(map);
@@ -662,6 +740,20 @@
       c.strokeStyle=stroke; c.lineWidth=line; c.stroke();
     }
     if (points.length) circle(xOf(points[0]),yOf(points[0]),5,"#39e58d","#093b36",2);
+    if (rangeActive && rangeTarget) {
+      const tx=xOf(rangeTarget), ty=yOf(rangeTarget);
+      if (live && pin) {
+        const px=xOf(pin), py=yOf(pin);
+        const endX=px+normalizeLon(rangeTarget[1]-pin[1])*scale;
+        const shift=tx-endX;
+        c.beginPath();
+        c.moveTo(px,py); c.lineTo(endX,ty);
+        if (Math.abs(shift)>180*scale) { c.moveTo(px+shift,py); c.lineTo(tx,ty); }
+        c.strokeStyle="#4b3010"; c.lineWidth=6; c.stroke();
+        c.strokeStyle="#ffd166"; c.lineWidth=3; c.stroke();
+      }
+      circle(tx,ty,7,"#ffd166","#4b3010",2);
+    }
     const marker = pin || points.at(-1);
     let visible = false;
     if (marker) {
@@ -709,10 +801,6 @@
   window.tmarDisplay = Object.freeze({
     frame(payload) {
       if (!ready() || document.hidden) return null;
-      if (Number.isInteger(payload.waypointCancellation) && payload.waypointCancellation!==waypointCancellation) {
-        waypointCancellation=payload.waypointCancellation;
-        cancelWaypoint();
-      }
       const fullScreen=payload.fullScreen===true;
       present(fullScreen);
       const open=!fullScreen && payload.panelOpen!==false;
@@ -734,12 +822,15 @@
       pin = p;
       live = current;
       course = payload.course;
-      if (!payload.more) settleWaypoint();
+      updateRangeGPS(payload.recording===true,payload.paused===true);
+      if (rangeActive && state.mapMeasureMode) mapToolDeactivate("ios-gps-range");
+      if (applyWaypointActions(payload.capturedAt,payload.waypointStoppedAt) && !payload.more) settleWaypoint();
       if (!payload.more) camera(pin || points.at(-1));
       draw();
-      const locate=locateRequested; locateRequested=false;
+      const locate=locateRequested, rangeLocate=rangeLocateRequested;
+      locateRequested=false; rangeLocateRequested=false;
       const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
-      return {locate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
+      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};

@@ -316,10 +316,12 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         let end = offset + samples.count
         let more = end < (track?.count ?? 0)
         let rows = samples.map { [$0.fix.lat, $0.fix.lon, Double($0.segment)] }
-        let waypointCancellation = rec.waypointCancellation
+        let waypointStoppedAt = rec.waypointStoppedAt
         var data: [String: Any] = ["rows": rows, "reset": reset, "more": more, "center": center,
                                    "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
-                                   "waypointCancellation": waypointCancellation,
+                                   "recording": rec.current?.recording == true,
+                                   "paused": rec.current?.recording == false,
+                                   "capturedAt": Date().ms, "waypointStoppedAt": waypointStoppedAt,
                                    "edges": mapEdges(page)]
         if let p = rec.position { data["pin"] = [p.lat, p.lon, p.accuracy, Double(p.ms)] }
         if let course = rec.course { data["course"] = course }
@@ -350,7 +352,8 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
                 rec.requestMapPosition()
                 self.center = true
             }
-            if rec.waypointCancellation == waypointCancellation {
+            if rec.waypointStoppedAt == waypointStoppedAt {
+                if ack["rangeLocate"] as? Bool == true { rec.requestMapPosition() }
                 if ack["waypointLocate"] as? Bool == true {
                     rec.requestWaypointPosition()
                 } else if ack["waypointPending"] as? Bool == false {

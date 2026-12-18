@@ -36,7 +36,7 @@ function fixture() {
     let fallback = 0;
     let profileWritable = true;
     let storageWritable = true;
-    let dialog;
+    let activeTool, closeTool;
     const image = { decode: async () => {}, getAttribute: () => null, setAttribute() {} };
     const tile = {
         ...target(),
@@ -52,26 +52,8 @@ function fixture() {
     document.documentElement = target();
     document.head = target();
     document.body = target();
-    document.querySelector = selector => selector === ".tmar-waypoint-dialog[open]" && dialog?.open ? dialog : null;
-    document.createElement = tag => {
-        if (tag !== "dialog") return target();
-        const fields = new Map(["distance", "bearing", "label"].map(name => [name, { value: "" }]));
-        const error = {};
-        const form = { ...target(), elements: { namedItem: key => fields.get(key) } };
-        dialog = {
-            ...target(),
-            fields, error, form,
-            showModal() { this.open = true; },
-            close() { this.open = false; this.dispatch("close", {}); },
-            remove() {},
-            querySelector(selector) {
-                if (selector === "form") return form;
-                if (selector === "[data-error]") return error;
-                return {};
-            },
-        };
-        return dialog;
-    };
+    document.querySelector = () => null;
+    document.createElement = () => target();
     document.getElementById = id => id === "miniMap" ? root : {
         sheet: { cssRules: [{ media: true, conditionText: "all", cssRules: [] }] },
     };
@@ -87,6 +69,7 @@ function fixture() {
         getOfflineTileLayer: id => layers[id], buildTileUrl: (layer, ...args) => layer.url(...args),
         setMapLayer: id => { state.mapLayer = id; },
         anchorLatLonForTileMapRender: () => null,
+        mapClientToLatLonMap: (_root, _lat, _lon, _zoom, x, y) => ({ lat: y, lon: x }),
         syncForceOfflineCheckbox() {},
         setSessionOffline: offline => { state.forceOffline = offline; },
         tileFetchAllowed: () => !state.forceOffline && !state.opsecStrict,
@@ -101,6 +84,8 @@ function fixture() {
         monitorTileLoading() {},
         ensureMapWaypointsState() {},
         gisProfile: { writable: () => profileWritable },
+        mapToolActivate(id, cleanup) { closeTool?.(); activeTool = id; closeTool = cleanup; },
+        mapToolDeactivate(id) { if (activeTool === id) { closeTool(); activeTool = closeTool = null; } },
         waypointAdd(lat, lon, name, meta) {
             state.mapWaypoints.push({ id: "wp" + state.mapWaypoints.length, lat, lon, name, meta });
             if (storageWritable) storage.set("waypoints", JSON.stringify({ mapWaypoints: state.mapWaypoints }));
@@ -115,7 +100,7 @@ function fixture() {
     };
     const source = fs.readFileSync(path.join(__dirname, "..", "Live.js"), "utf8");
     const monolith = fs.readFileSync(path.join(__dirname, "../../../../coordinate_converter Claude.html"), "utf8");
-    const geodesic = monolith.slice(monolith.indexOf("function vincentyDirect("), monolith.indexOf("/* --- Range Rings"));
+    const geodesic = monolith.slice(monolith.indexOf("function vincentyInverse("), monolith.indexOf("/* --- Range Rings"));
     vm.createContext(ctx);
     vm.runInContext("const DEG=Math.PI/180,RAD=180/Math.PI,WGS84={a:6378137,b:6356752.314245179,f:1/298.257223563};" +
         geodesic, ctx, { filename: "GIS geodesic" });
@@ -123,12 +108,15 @@ function fixture() {
     assert.ok(end > 0);
     // Expose the injected script's state only in this VM. Production Live.js
     // remains byte-for-byte identical to the code in the signed app.
-    const hooks = "window.test = { startMaps, settleWaypoint, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
+    const hooks = "window.test = { startMaps, settleWaypoint, applyWaypointActions, rangeBearingMeasure, updateRangeGPS, rangeLocate:()=>rangeLocateRequested, takeRangeLocate() { const value=rangeLocateRequested; rangeLocateRequested=false; return value; }, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
     vm.runInContext(source.slice(0, end) + hooks + source.slice(end), ctx, { filename: "Live.js" });
     ctx.window.test.startMaps();
-    function button(dataset, isTrusted = true) {
+    function button(dataset, isTrusted = true, flush = true) {
         const element = { dataset };
         root.dispatch("click", { isTrusted, target: { closest: () => element }, stopImmediatePropagation() {} });
+        if (flush && ctx.window.test.applyWaypointActions(Date.now() + 1, 0)) {
+            ctx.window.test.settleWaypoint();
+        }
     }
     return {
         state, requests, button, document, ctx,
@@ -137,7 +125,14 @@ function fixture() {
         storageWritable: value => { storageWritable = value; },
         prompts: () => prompts,
         fallback: () => fallback,
-        dialog: () => dialog,
+        tapMap(lon, lat, dragPixels = 0) {
+            const element = { closest: selector => selector === ".tile-map" ? root : null };
+            const touch = { identifier: 1, clientX: lon, clientY: lat };
+            const tap = { isTrusted: true, target: element };
+            root.dispatch("touchstart", { ...tap, touches: [touch] });
+            if (dragPixels) root.dispatch("touchmove", { ...tap, touches: [{ ...touch, clientX: lon + dragPixels }] });
+            root.dispatch("touchend", { ...tap, touches: [], changedTouches: [touch] });
+        },
         render: () => ctx.hydrateMapTiles(root, state.mapLayer, layers[state.mapLayer], 3, 0, 0, 1),
     };
 }
@@ -186,6 +181,38 @@ async function checkMaps() {
 }
 
 function checkWaypoints() {
+    const beforeStop = fixture();
+    beforeStop.button({ quickWaypoint: "here" }, true, false);
+    const stop = Date.now() + 1;
+    beforeStop.ctx.window.test.applyWaypointActions(stop + 1, stop);
+    assert.equal(beforeStop.ctx.window.test.pending(), false, "stop discards a queued earlier tap");
+    assert.equal(beforeStop.ctx.window.test.locate(), false);
+
+    const afterStop = fixture();
+    afterStop.button({ quickWaypoint: "here" });
+    assert.equal(afterStop.ctx.window.test.pending(), true);
+    const oldFrame = Date.now() - 2;
+    afterStop.button({ quickWaypoint: "here" }, true, false);
+    afterStop.ctx.window.test.position([8, 9, 4, Date.now()], true);
+    if (afterStop.ctx.window.test.applyWaypointActions(oldFrame, 0)) afterStop.ctx.window.test.settleWaypoint();
+    assert.equal(afterStop.state.mapWaypoints.length, 0, "an older frame cannot save the old request");
+    assert.equal(afterStop.ctx.window.test.pending(), true, "an older frame leaves the new tap queued");
+    afterStop.ctx.window.test.position(null, false);
+    afterStop.ctx.window.test.applyWaypointActions(Date.now() + 1, oldFrame + 1);
+    assert.equal(afterStop.ctx.window.test.pending(), true, "stop cancels the old request and starts the new one");
+    assert.equal(afterStop.ctx.window.test.locate(), true);
+    afterStop.ctx.window.test.position([3, 4, 4, Date.now()], true);
+    afterStop.ctx.window.test.settleWaypoint();
+    assert.equal(afterStop.state.mapWaypoints.length, 1);
+
+    const together = fixture();
+    together.button({ quickWaypoint: "here" }, true, false);
+    together.button({ quickWaypoint: "here" }, true, false);
+    together.ctx.window.test.position([3, 4, 4, Date.now()], true);
+    if (together.ctx.window.test.applyWaypointActions(Date.now() + 1, 0)) together.ctx.window.test.settleWaypoint();
+    assert.equal(together.state.mapWaypoints.length, 0, "two queued taps cancel even with a new fix");
+    assert.equal(together.ctx.window.test.pending(), false);
+
     const waiting = fixture();
     waiting.ctx.window.test.position([1, 2, 4, Date.now() - 20_000], true);
     waiting.button({ quickWaypoint: "here" });
@@ -237,25 +264,30 @@ function checkWaypoints() {
 
 function checkRangeBearing() {
     const f = fixture();
-    f.ctx.window.test.position([0, 179.999, 4, Date.now()], true);
-    f.button({ quickWaypoint: "rb" });
-    const d = f.dialog();
-    assert.ok(d.open);
-    d.fields.get("distance").value = "300,5";
-    d.fields.get("bearing").value = "361";
-    const submit = () => d.form.dispatch("submit", { preventDefault() {} });
-    submit();
-    assert.equal(f.state.mapWaypoints.length, 0, "invalid bearing");
-    assert.ok(d.error.textContent);
-    // The point is projected from the fix captured when the dialog opened.
-    f.ctx.window.test.position([1, 1, 4, Date.now()], true);
-    d.fields.get("bearing").value = "90";
-    d.fields.get("label").value = "Oggetto";
-    submit();
-    assert.equal(d.open, false);
-    const [point] = f.state.mapWaypoints;
-    assert.equal(point.name, "Oggetto");
-    assert.ok(Math.abs(point.lat) < 1e-7 && point.lon < -179.99, "east across the antimeridian from the captured fix");
+    f.state.viewCenter = { lat: 0, lon: 0 };
+    f.button({ rangeBearing: "1" });
+    assert.equal(f.ctx.window.test.takeRangeLocate(), true, "R/B requests navigation GPS when no fix is available");
+    f.ctx.window.test.updateRangeGPS(true, false);
+    f.ctx.window.test.updateRangeGPS(false, true);
+    assert.equal(f.ctx.window.test.takeRangeLocate(), true, "R/B continues through an explicit recording pause");
+    f.ctx.window.test.updateRangeGPS(false, true);
+    assert.equal(f.ctx.window.test.rangeLocate(), false, "a manual GPS stop does not keep restarting location");
+    f.tapMap(0.01, 0);
+    assert.equal(f.ctx.window.test.rangeBearingMeasure(), null, "no measurement from a stale or absent GPS fix");
+    f.ctx.window.test.position([0, 0, 4, Date.now()], true);
+    const first = f.ctx.window.test.rangeBearingMeasure();
+    assert.ok(first.distance > 1110 && first.distance < 1120);
+    assert.ok(Math.abs(first.initialBearing - 90) < 0.1);
+    f.ctx.window.test.position([0, 0.005, 4, Date.now()], true);
+    const moved = f.ctx.window.test.rangeBearingMeasure();
+    assert.ok(Math.abs(first.distance / 2 - moved.distance) < 0.01, "the target is fixed as the GPS moves");
+    f.tapMap(0.005, 0.01, 12);
+    assert.equal(f.ctx.window.test.rangeBearingMeasure().distance, moved.distance, "panning does not set the target");
+    f.tapMap(0.005, 0.01);
+    assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "a new tap replaces the target");
+    assert.equal(f.state.mapWaypoints.length, 0, "measurement does not save a waypoint");
+    f.button({ rangeBearing: "1" });
+    assert.equal(f.ctx.window.test.rangeBearingMeasure(), null, "second tap on R/B closes the measurement");
 }
 
 checkMaps().then(() => {

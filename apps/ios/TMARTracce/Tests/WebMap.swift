@@ -61,7 +61,7 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           const ack = window.tmarDisplay.frame({rows:[], edges:{}, reset:true, live:false, panelOpen:false});
           if (!ack?.painted) return false;
           const here = map.querySelectorAll("button[data-quick-waypoint=here]");
-          const rb = map.querySelectorAll("button[data-quick-waypoint=rb]");
+          const rb = map.querySelectorAll("button[data-range-bearing]");
           if (here.length !== 1 || rb.length !== 1 || map.clientWidth !== width || map.clientHeight > height) return false;
           return [here[0],rb[0]].every(button => {
             const rect = button.getBoundingClientRect();
@@ -73,7 +73,7 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           await new Promise(resolve => setTimeout(resolve,80));
         }
         const map = document.querySelector("#miniMap");
-        const buttons = [...document.querySelectorAll("[data-quick-waypoint]")];
+        const buttons = [...document.querySelectorAll("[data-quick-waypoint],[data-range-bearing]")];
         return {body:document.body.className, bridge:!!window.tmarDisplay, map:map?.clientWidth,
                 height:map?.clientHeight, window:[innerWidth,innerHeight],
                 buttons:buttons.map(b=>[b.offsetWidth,b.offsetHeight])};

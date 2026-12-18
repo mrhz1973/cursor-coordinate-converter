@@ -52,7 +52,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     private var journal: Journal?
     private var manager: CLLocationManager?
     private var waypointTimeout: Task<Void, Never>?
-    private(set) var waypointCancellation = 0
+    private(set) var waypointStoppedAt: Int64 = 0
     var running: Bool { manager != nil && !waiting && current?.recording == true }
 
     override init() {
@@ -197,7 +197,7 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
     }
     func end(save: Bool) {
         let justLocation = locating
-        if justLocation { waypointCancellation += 1 }
+        if justLocation { waypointStoppedAt = Date().ms }
         disconnect()
         if justLocation { return }
         error = nil
