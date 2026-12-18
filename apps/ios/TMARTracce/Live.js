@@ -315,7 +315,11 @@
     if (Math.hypot(dx,dy)>22) return;
     gesture.onTarget=true;
     gesture.timer=setTimeout(()=>{
-      if (rangeTouch!==gesture || rangeTarget!==end || !element.isConnected || document.hidden || state.mapMeasureMode) return;
+      if (rangeTouch!==gesture) return;
+      if (rangeTarget!==end || !element.isConnected || document.hidden || state.mapMeasureMode) {
+        clearRangeTouch();
+        return;
+      }
       gesture.saved=true;
       const result=saveQuickWaypoint({lat:end[0],lon:end[1]},
         "R/B "+new Date().toLocaleTimeString(),"ios-gps-rb");
@@ -628,6 +632,7 @@
   for (const end of ["pointerup","pointercancel","blur"]) {
     window.addEventListener(end, () => {
       if (end!=="pointerup") rangeGestureMoved=true;
+      if (end==="blur") clearRangeTouch();
       drag=null;
     }, true);
   }
@@ -637,7 +642,7 @@
       typeof gisMapTileMathViewport === "function" && typeof renderTileMap === "function";
   }
   function camera(target) {
-    if (!follow || !target || drag || rangeTouch?.onTarget || root.querySelector(".tile-map.dragging") ||
+    if (!follow || !target || drag || (rangeTouch?.onTarget && !rangeTouch.saved) || root.querySelector(".tile-map.dragging") ||
         document.querySelector("dialog[open]") || document.hidden) return;
     if (!pendingCenter && (!live || performance.now() - lastCamera < 1250)) return;
     const z = moved ? state.mapZoom || 16 : Math.max(16, state.mapZoom || 11);

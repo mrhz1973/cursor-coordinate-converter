@@ -142,12 +142,13 @@ function fixture() {
         storageWritable: value => { storageWritable = value; },
         prompts: () => prompts,
         fallback: () => fallback,
-        tapMap(lon, lat, dragPixels = 0, heldMs = 0) {
+        tapMap(lon, lat, dragPixels = 0, heldMs = 0, detached = false) {
             const element = { isConnected: true, closest: selector => selector === ".tile-map" ? root : null };
             const touch = { identifier: 1, clientX: lon, clientY: lat };
             const tap = { isTrusted: true, target: element };
             root.dispatch("touchstart", { ...tap, touches: [touch] });
             if (dragPixels) root.dispatch("touchmove", { ...tap, touches: [{ ...touch, clientX: lon + dragPixels }] });
+            if (detached) element.isConnected = false;
             advance(heldMs);
             root.dispatch("touchend", { ...tap, touches: [], changedTouches: [touch] });
         },
@@ -309,6 +310,8 @@ function checkRangeBearing() {
     assert.equal(f.state.mapWaypoints.length, 0, "releasing before one second does not save");
     f.tapMap(0.005, 0.01, 5, 1100);
     assert.equal(f.state.mapWaypoints.length, 0, "a pan cancels a hold");
+    f.tapMap(0.005, 0.01, 0, 1000, true);
+    assert.equal(f.state.mapWaypoints.length, 0, "a replaced map surface cancels the hold");
     f.tapMap(0.006, 0.01, 0, 1000);
     assert.equal(f.state.mapWaypoints.length, 1, "holding near the marker saves once");
     const [saved] = f.storedWaypoints();
