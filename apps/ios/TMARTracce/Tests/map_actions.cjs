@@ -127,18 +127,19 @@ function fixture() {
     assert.ok(end > 0);
     // Expose the injected script's state only in this VM. Production Live.js
     // remains byte-for-byte identical to the code in the signed app.
-    const hooks = "window.test = { startMaps, settleWaypoint, applyWaypointActions, rangeBearingMeasure, updateRangeGPS, rangeLocate:()=>rangeLocateRequested, takeRangeLocate() { const value=rangeLocateRequested; rangeLocateRequested=false; return value; }, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
+    const hooks = "window.test = { startMaps, settleWaypoint, applyTrackActions, rangeBearingMeasure() { const origin=rangeActive && rangeTarget && waypointOrigin(Date.now()); return origin ? vincentyInverse(origin.lat,origin.lon,rangeTarget[0],rangeTarget[1]) : null; }, updateRangeGPS, rangeLocate:()=>rangeLocateRequested, takeRangeLocate() { const value=rangeLocateRequested; rangeLocateRequested=false; return value; }, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
     vm.runInContext(source.slice(0, end) + hooks + source.slice(end), ctx, { filename: "Live.js" });
     ctx.window.test.startMaps();
-    function button(dataset, isTrusted = true, flush = true) {
-        const element = { dataset };
-        root.dispatch("click", { isTrusted, target: { closest: () => element }, stopImmediatePropagation() {} });
-        if (flush && ctx.window.test.applyWaypointActions(Date.now() + 1, 0)) {
-            ctx.window.test.settleWaypoint();
-        }
+    let actionID = 0;
+    function actions(...kinds) {
+        return kinds.map(kind => ({ id: ++actionID, kind, at: Date.now() }));
+    }
+    function send(kind) {
+        ctx.window.test.applyTrackActions(actions(kind));
+        ctx.window.test.settleWaypoint();
     }
     return {
-        state, requests, button, document, ctx,
+        state, requests, send, actions, document, ctx,
         vpsRequests,
         profileWritable: value => { profileWritable = value; },
         storageWritable: value => { storageWritable = value; },
@@ -148,11 +149,12 @@ function fixture() {
             const element = { isConnected: true, closest: selector => selector === ".tile-map" ? root : null };
             const touch = { identifier: 1, clientX: lon, clientY: lat };
             const tap = { isTrusted: true, target: element };
-            root.dispatch("touchstart", { ...tap, touches: [touch] });
-            if (dragPixels) root.dispatch("touchmove", { ...tap, touches: [{ ...touch, clientX: lon + dragPixels }] });
+            root.dispatch("touchstart", { ...tap, touches: [touch], stopPropagation() {} });
+            const end = { ...touch, clientX: lon + dragPixels };
+            if (dragPixels) root.dispatch("touchmove", { ...tap, touches: [end], stopPropagation() {} });
             if (detached) element.isConnected = false;
             advance(heldMs);
-            root.dispatch("touchend", { ...tap, touches: [], changedTouches: [touch] });
+            root.dispatch("touchend", { ...tap, touches: [], changedTouches: [end] });
         },
         storedWaypoints: () => JSON.parse(storage.get("waypoints") || "{}").mapWaypoints,
         render: () => ctx.hydrateMapTiles(root, state.mapLayer, layers[state.mapLayer], 3, 0, 0, 1),
@@ -204,40 +206,34 @@ async function checkMaps() {
 
 function checkWaypoints() {
     const beforeStop = fixture();
-    beforeStop.button({ quickWaypoint: "here" }, true, false);
-    const stop = Date.now() + 1;
-    beforeStop.ctx.window.test.applyWaypointActions(stop + 1, stop);
-    assert.equal(beforeStop.ctx.window.test.pending(), false, "stop discards a queued earlier tap");
+    const [old] = beforeStop.actions("waypoint");
+    beforeStop.ctx.window.test.applyTrackActions([old],old.at + 1);
+    assert.equal(beforeStop.ctx.window.test.pending(), false, "native stop discards an earlier tap");
     assert.equal(beforeStop.ctx.window.test.locate(), false);
 
     const afterStop = fixture();
-    afterStop.button({ quickWaypoint: "here" });
+    afterStop.send("waypoint");
     assert.equal(afterStop.ctx.window.test.pending(), true);
-    const oldFrame = Date.now() - 2;
-    afterStop.button({ quickWaypoint: "here" }, true, false);
-    afterStop.ctx.window.test.position([8, 9, 4, Date.now()], true);
-    if (afterStop.ctx.window.test.applyWaypointActions(oldFrame, 0)) afterStop.ctx.window.test.settleWaypoint();
-    assert.equal(afterStop.state.mapWaypoints.length, 0, "an older frame cannot save the old request");
-    assert.equal(afterStop.ctx.window.test.pending(), true, "an older frame leaves the new tap queued");
-    afterStop.ctx.window.test.position(null, false);
-    afterStop.ctx.window.test.applyWaypointActions(Date.now() + 1, oldFrame + 1);
+    const [fresh] = afterStop.actions("waypoint");
+    afterStop.ctx.window.test.applyTrackActions([fresh],fresh.at - 1);
     assert.equal(afterStop.ctx.window.test.pending(), true, "stop cancels the old request and starts the new one");
     assert.equal(afterStop.ctx.window.test.locate(), true);
     afterStop.ctx.window.test.position([3, 4, 4, Date.now()], true);
     afterStop.ctx.window.test.settleWaypoint();
-    assert.equal(afterStop.state.mapWaypoints.length, 1);
+    afterStop.ctx.window.test.applyTrackActions([fresh],fresh.at - 1);
+    afterStop.ctx.window.test.settleWaypoint();
+    assert.equal(afterStop.state.mapWaypoints.length, 1, "retry does not replay an acknowledged action");
 
     const together = fixture();
-    together.button({ quickWaypoint: "here" }, true, false);
-    together.button({ quickWaypoint: "here" }, true, false);
     together.ctx.window.test.position([3, 4, 4, Date.now()], true);
-    if (together.ctx.window.test.applyWaypointActions(Date.now() + 1, 0)) together.ctx.window.test.settleWaypoint();
+    together.ctx.window.test.applyTrackActions(together.actions("waypoint","waypoint"));
+    together.ctx.window.test.settleWaypoint();
     assert.equal(together.state.mapWaypoints.length, 0, "two queued taps cancel even with a new fix");
     assert.equal(together.ctx.window.test.pending(), false);
 
     const waiting = fixture();
     waiting.ctx.window.test.position([1, 2, 4, Date.now() - 20_000], true);
-    waiting.button({ quickWaypoint: "here" });
+    waiting.send("waypoint");
     assert.equal(waiting.ctx.window.test.locate(), true);
     assert.equal(waiting.state.mapWaypoints.length, 0, "stale GPS point");
     waiting.ctx.window.test.settleWaypoint();
@@ -249,8 +245,8 @@ function checkWaypoints() {
     assert.equal(waiting.ctx.window.test.pending(), false, "native GPS can stop after the fix");
 
     const cancelled = fixture();
-    cancelled.button({ quickWaypoint: "here" });
-    cancelled.button({ quickWaypoint: "here" });
+    cancelled.send("waypoint");
+    cancelled.send("waypoint");
     assert.equal(cancelled.ctx.window.test.pending(), false, "native GPS can stop after cancellation");
     cancelled.ctx.window.test.position([3, 4, 4, Date.now()], true);
     cancelled.ctx.window.test.settleWaypoint();
@@ -258,36 +254,34 @@ function checkWaypoints() {
 
     const readOnly = fixture();
     readOnly.profileWritable(false);
-    readOnly.button({ quickWaypoint: "rb" });
+    readOnly.send("waypoint");
     assert.equal(readOnly.ctx.window.test.locate(), false, "read-only profile skips a GPS request");
 
     const f = fixture();
     f.ctx.window.test.position([3, 4, 4, Date.now()], true);
-    f.button({ quickWaypoint: "here" }, false);
-    assert.equal(f.state.mapWaypoints.length, 0, "untrusted save");
-    f.button({ quickWaypoint: "here" });
+    f.send("waypoint");
     assert.equal(f.state.mapWaypoints.length, 1);
     const saved = f.state.mapWaypoints[0];
     assert.equal(saved.lat, 3);
     assert.equal(saved.lon, 4);
     f.ctx.window.test.position([5, 6, 4, Date.now()], true);
     f.profileWritable(false);
-    f.button({ quickWaypoint: "here" });
+    f.send("waypoint");
     assert.equal(f.state.mapWaypoints.length, 1, "read-only profile blocks a quick waypoint");
     f.profileWritable(true);
     f.storageWritable(false);
-    f.button({ quickWaypoint: "here" });
+    f.send("waypoint");
     assert.equal(f.state.mapWaypoints.length, 1, "failed write rolls back new waypoint");
     assert.equal(f.state.mapWaypoints[0], saved);
     f.state.mapWaypoints = Array(200).fill(saved);
-    f.button({ quickWaypoint: "here" });
+    f.send("waypoint");
     assert.equal(f.state.mapWaypoints.length, 200, "a full archive preserves all existing waypoints");
 }
 
 function checkRangeBearing() {
     const f = fixture();
     f.state.viewCenter = { lat: 0, lon: 0 };
-    f.button({ rangeBearing: "1" });
+    f.send("range");
     assert.equal(f.ctx.window.test.takeRangeLocate(), true, "R/B requests navigation GPS when no fix is available");
     f.ctx.window.test.updateRangeGPS(true, false);
     f.ctx.window.test.updateRangeGPS(false, true);
@@ -311,7 +305,9 @@ function checkRangeBearing() {
     f.tapMap(0.005, 0.01, 0, 999);
     assert.equal(f.state.mapWaypoints.length, 0, "releasing before one second does not save");
     f.tapMap(0.005, 0.01, 5, 1100);
-    assert.equal(f.state.mapWaypoints.length, 0, "a pan cancels a hold");
+    assert.equal(f.state.mapWaypoints.length, 0, "dragging the handle cancels the hold");
+    assert.ok(f.ctx.window.test.rangeBearingMeasure().distance > 100_000, "dragging the handle moves the target");
+    f.tapMap(0.005, 0.01);
     f.tapMap(0.005, 0.01, 0, 1000, true);
     assert.equal(f.state.mapWaypoints.length, 0, "a replaced map surface cancels the hold");
     f.tapMap(0.006, 0.01, 0, 1000);
@@ -319,33 +315,31 @@ function checkRangeBearing() {
     const [saved] = f.storedWaypoints();
     assert.deepEqual([saved.lat, saved.lon], [0.01, 0.005], "save the exact target, not the finger or the origin");
     assert.equal(saved.meta.from, "ios-gps-rb");
-    f.button({ rangeSave: "1" });
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "the same target does not save twice with two gestures");
     assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "releasing does not move the saved target");
-    f.button({ rangeBearing: "1" });
+    f.send("range");
     assert.equal(f.ctx.window.test.rangeBearingMeasure(), null, "second tap on R/B closes the measurement");
-    f.button({ rangeSave: "1" });
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "closing R/B clears the savable target");
-    f.button({ rangeBearing: "1" });
-    f.button({ rangeSave: "1" });
+    f.send("range");
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "a target must be set before a button save");
     f.tapMap(0.005, 0.03);
-    f.button({ rangeSave: "1" }, false);
-    assert.equal(f.state.mapWaypoints.length, 1, "an untrusted click does not save");
     f.profileWritable(false);
-    f.button({ rangeSave: "1" });
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "the contextual button respects a read-only archive");
     f.profileWritable(true);
     f.storageWritable(false);
-    f.button({ rangeSave: "1" });
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "a failed button save preserves earlier waypoints");
     f.storageWritable(true);
     f.document.hidden = true;
-    f.button({ rangeSave: "1" });
+    f.send("target");
     assert.equal(f.state.mapWaypoints.length, 1, "a hidden page cannot save a target");
     f.document.hidden = false;
     f.ctx.window.test.position(null, false);
-    f.button({ rangeSave: "1" });
+    f.send("target");
     const savedByButton = f.storedWaypoints().at(-1);
     assert.equal(f.state.mapWaypoints.length, 2);
     assert.deepEqual([savedByButton.lat, savedByButton.lon, savedByButton.meta.from], [0.03, 0.005, "ios-gps-rb"]);

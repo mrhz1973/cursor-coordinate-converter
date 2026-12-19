@@ -38,7 +38,8 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
                     injectionTime: .atDocumentStart, forMainFrameOnly: true
                 ))
                 config.userContentController.addUserScript(WKUserScript(
-                    source: self.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true
+                    source: self.script.replacingOccurrences(of: "\n})();",
+                        with: "\nwindow.tmarProbeSetRangeTarget=selectRangeTarget;\n})();"), injectionTime: .atDocumentEnd, forMainFrameOnly: true
                 ))
                 let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 428, height: 926), configuration: config)
                 self.web = page
@@ -60,23 +61,35 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           if (!map || !window.tmarDisplay || !map.querySelector(".tile-ctrls")) return false;
           const ack = window.tmarDisplay.frame({rows:[], edges:{}, reset:true, live:false, panelOpen:false});
           if (!ack?.painted) return false;
-          const here = map.querySelectorAll("button[data-quick-waypoint=here]");
-          const rb = map.querySelectorAll("button[data-range-bearing]");
-          if (here.length !== 1 || rb.length !== 1 || map.clientWidth !== width || map.clientHeight > height) return false;
-          const save = map.querySelector("button[data-range-save]");
-          if (!save?.matches(".tgps-btn") || !save.hidden || save.getBoundingClientRect().height !== 0) return false;
-          save.hidden = false;
-          const rect = save.getBoundingClientRect();
-          const saveFits = rect.width >= 44 && rect.height >= 44 && rect.right <= width && rect.bottom <= height &&
-                           getComputedStyle(save).pointerEvents === "auto" && !!save.getAttribute("aria-label");
-          save.hidden = true;
-          if (!saveFits) return false;
-          if (![here[0],rb[0]].every(button => {
-            const bounds = button.getBoundingClientRect();
-            return bounds.width >= 44 && bounds.height >= 44 && !button.disabled;
-          })) return false;
+          const railGPS=map.querySelector("button[data-native-gps]");
+          const measure=map.querySelector(".tile-ctrls .tmeas-btn");
+          if (!railGPS || !measure || map.clientWidth !== width || map.clientHeight > height ||
+              map.querySelector("[data-quick-waypoint],[data-range-bearing],[data-range-save]")) return false;
+          if (railGPS.getBoundingClientRect().height<44) return false;
 
           const display=window.tmarDisplay;
+          const rangePin=[44,10,4,Date.now()];
+          const rangeFrame={rows:[],edges:{},live:true,panelOpen:false,pin:rangePin};
+          const before=state.mapMeasurePts;
+          const armed=display.frame({...rangeFrame,trackActions:[{id:width,kind:"range"}]});
+          if (!armed?.rangeActive) return false;
+          window.tmarProbeSetRangeTarget({lat:44.005,lon:10.006});
+          const target=display.frame(rangeFrame);
+          const overlay=map.querySelector(".tmar-range-measure");
+          if (!target?.rangeHasTarget || overlay?.querySelectorAll(".mm-handle").length!==2 ||
+              overlay?.querySelector("line")?.getAttribute("marker-end")!=="url(#mmArrow)" ||
+              state.mapMeasureMode || state.mapMeasurePts!==before) return false;
+          const datelinePin=[44,179.9999,4,Date.now()];
+          display.frame({...rangeFrame,pin:datelinePin,center:true});
+          window.tmarProbeSetRangeTarget({lat:44,lon:-179.9999});
+          display.frame({...rangeFrame,pin:datelinePin});
+          const datelineLine=map.querySelector(".tmar-range-measure line");
+          const lineWidth=Math.abs(Number(datelineLine?.getAttribute("x1"))-Number(datelineLine?.getAttribute("x2")));
+          if (!(lineWidth>0 && lineWidth<130) || !datelineLine ||
+              getComputedStyle(datelineLine.closest("svg").querySelector("circle")).pointerEvents!=="none") return false;
+          display.frame({...rangeFrame,trackActions:[{id:width+1,kind:"range"}]});
+          if (map.querySelector(".tmar-range-measure")) return false;
+
           const position=[44,10,4,Date.now()];
           const base={edges:{}, live:true, panelOpen:false, pin:position};
           const rows=Array.from({length:2048},(_,i)=>[40+i/8192,8,1]);

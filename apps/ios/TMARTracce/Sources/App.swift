@@ -322,6 +322,28 @@ struct MapHome: View {
                     }
                 }
             }
+            HStack(spacing: 16) {
+                Button(map.rangeActive ? "Chiudi R/B" : "R/B") { map.runTrackAction(.range, rec) }
+                let title = map.waypointPending ? "Annulla attesa GPS" : "Salva waypoint"
+                if map.rangeHasTarget {
+                    Menu {
+                        Button("Salva bersaglio R/B") { map.runTrackAction(.target, rec) }
+                    } label: {
+                        Text(title)
+                    } primaryAction: {
+                        map.runTrackAction(.waypoint, rec)
+                    }
+                } else {
+                    Button(title) { map.runTrackAction(.waypoint, rec) }
+                }
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .disabled(map.failed || rec.problem)
+            if !map.trackToolStatus.isEmpty {
+                Text(map.trackToolStatus).font(.footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if rec.current == nil && rec.onMap != nil {
                 HStack {
                     Menu("Inquadra traccia") {

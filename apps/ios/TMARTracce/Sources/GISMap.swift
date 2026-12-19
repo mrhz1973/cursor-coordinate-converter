@@ -149,6 +149,14 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     @Published private(set) var offline = true
     @Published var panelOpen = false
     @Published var fullScreen = false
+    @Published private(set) var rangeActive = false
+    @Published private(set) var rangeHasTarget = false
+    @Published private(set) var trackToolStatus = ""
+    @Published private(set) var waypointPending = false
+
+    enum TrackAction: String { case range, waypoint, target }
+    private var nextTrackAction = 0
+    private var trackActions: [(id: Int, action: TrackAction, at: Int64)] = []
     private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
     private let digest = "96170c2bb917d9d2eec1028618760a971fe2fcbeb6a6193c3c5272b71783d6ee"
     // iOS can restore its clock after the first frame leaving full screen.
@@ -171,6 +179,11 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func load() {
         fullScreen = false
+        trackActions.removeAll()
+        rangeActive = false
+        rangeHasTarget = false
+        waypointPending = false
+        trackToolStatus = ""
         view?.navigationDelegate = nil
         view?.uiDelegate = nil
         view = nil
@@ -264,6 +277,12 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         a.addAction(UIAlertAction(title: "OK", style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text) })
         if !show(a) { completionHandler(nil) }
     }
+    func runTrackAction(_ action: TrackAction, _ rec: Recorder) {
+        nextTrackAction += 1
+        trackActions.append((nextTrackAction, action, Date().ms))
+        update(rec)
+    }
+
     func recenter(_ rec: Recorder) {
         savedFraming = nil
         center = true
@@ -342,8 +361,11 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
                                    "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
                                    "recording": rec.current?.recording == true,
                                    "paused": rec.current?.recording == false,
-                                   "capturedAt": Date().ms, "waypointStoppedAt": waypointStoppedAt,
+                                   "waypointStoppedAt": waypointStoppedAt,
                                    "edges": mapEdges(page)]
+        if !more && !trackActions.isEmpty {
+            data["trackActions"] = trackActions.map { ["id": $0.id, "kind": $0.action.rawValue, "at": $0.at] }
+        }
         if let framing { data["savedTrackFraming"] = framing.mode.rawValue }
         if let p = rec.position { data["pin"] = [p.lat, p.lon, p.accuracy, Double(p.ms)] }
         if let course = rec.course { data["course"] = course }
@@ -369,6 +391,17 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
                self.savedFraming?.id == framing.id, self.savedFraming?.mode == framing.mode {
                 self.savedFramingApplied = true
             }
+            if let accepted = ack["trackAction"] as? Int {
+                self.trackActions.removeAll { $0.id <= accepted }
+            }
+            let range = ack["rangeActive"] as? Bool ?? false
+            let target = ack["rangeHasTarget"] as? Bool ?? false
+            let pending = ack["waypointPending"] as? Bool ?? false
+            let message = ack["trackToolStatus"] as? String ?? ""
+            if self.rangeActive != range { self.rangeActive = range }
+            if self.rangeHasTarget != target { self.rangeHasTarget = target }
+            if self.waypointPending != pending { self.waypointPending = pending }
+            if self.trackToolStatus != message { self.trackToolStatus = message }
             let follow = ack["follow"] as? Bool ?? false
             let offline = ack["offline"] as? Bool ?? true
             if self.following != follow { self.following = follow }
@@ -387,7 +420,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
                     rec.finishWaypointPosition()
                 }
             }
-            if more || self.center || self.id != rec.onMap?.id || (ack["fullScreen"] as? Bool) != self.fullScreen { self.update(rec) }
+            if more || self.center || !self.trackActions.isEmpty || self.id != rec.onMap?.id || (ack["fullScreen"] as? Bool) != self.fullScreen { self.update(rec) }
         }
     }
 }
