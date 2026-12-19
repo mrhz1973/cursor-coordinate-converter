@@ -66,6 +66,18 @@ include gli estremi e mostra solo conteggi e orari. Per confermare che **Salva G
 è stato usato in pausa, confronta il suo orario con la finestra di pausa indicata
 dall’operatore e con i campioni della traccia.
 
+## Verificare i dati dopo un aggiornamento in posto
+
+Prima di installare, acquisisci una copia privata delle cartelle `TMAR`, `WebKit`
+e `Preferences` di GIS, inclusi i file associati di SQLite. Sul Mac esegui
+`python3 -B apps/ios/TMARTracce/Tests/check_upgrade_backup.py /percorso/prima`.
+Il controllo verifica che siano leggibili il registro delle tracce e l’archivio waypoint.
+Dopo l’installazione acquisisci una seconda copia prima di aprire GIS e aggiungila
+come ultimo argomento. Il confronto controlla nomi e contenuto dei file nelle tre
+cartelle. Segnala la cartella coinvolta e lascia intatte entrambe le copie.
+Una differenza nei file tecnici di WebKit richiede un controllo prima di
+attribuirla alla perdita di dati.
+
 ## Ripetere il collaudo sul Mac
 
 Da Mac o Windows, `node apps/ios/TMARTracce/Tests/map_actions.cjs` verifica con dati sintetici il caricamento dei livelli, il salvataggio dei waypoint e il calcolo R/B. La prova usa il JavaScript dell’app con rete, interfaccia e archivio simulati. La visualizzazione e i tocchi su iPhone richiedono una prova sul dispositivo.
