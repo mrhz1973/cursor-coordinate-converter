@@ -165,6 +165,8 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     private var cursor: Int64 = 0
     private var sent = 0
     private var center = true
+    private var savedStart: Int64?
+    private var savedStartApplied = false
 
     func load() {
         fullScreen = false
@@ -262,8 +264,23 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         if !show(a) { completionHandler(nil) }
     }
     func recenter(_ rec: Recorder) {
+        savedStart = nil
         center = true
         update(rec)
+    }
+    func focusSavedStart(_ rec: Recorder) {
+        guard let track = rec.onMap, track.saved, track.count > 0 else { return }
+        savedStart = track.id
+        savedStartApplied = false
+        center = false
+        update(rec)
+    }
+    func resume(_ rec: Recorder) {
+        if let savedStart, rec.onMap?.id == savedStart {
+            update(rec)
+        } else {
+            recenter(rec)
+        }
     }
     // Extend the tiles under side indicators, but keep the controls clear of
     // the camera and system UI. Window regions are converted to this page,
@@ -304,7 +321,9 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         }
         guard loaded, page.url == entry else { return }
         let track = rec.onMap
+        if savedStart != track?.id || track?.saved != true { savedStart = nil }
         let reset = needsReset || id != track?.id
+        if reset { savedStartApplied = false }
         let offset = reset ? 0 : sent
         let start = reset ? 0 : cursor
         var samples = [Sample]()
@@ -317,8 +336,10 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         let more = end < (track?.count ?? 0)
         let rows = samples.map { [$0.fix.lat, $0.fix.lon, Double($0.segment)] }
         let waypointStoppedAt = rec.waypointStoppedAt
+        let focusStart = savedStart != nil && !savedStartApplied && !more
         var data: [String: Any] = ["rows": rows, "reset": reset, "more": more, "center": center,
                                    "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
+                                   "focusSavedStart": focusStart,
                                    "recording": rec.current?.recording == true,
                                    "paused": rec.current?.recording == false,
                                    "capturedAt": Date().ms, "waypointStoppedAt": waypointStoppedAt,
@@ -343,6 +364,9 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             self.id = track?.id
             self.cursor = next
             self.sent = end
+            if focusStart && ack["focusedSavedStart"] as? Bool == true && self.savedStart == track?.id {
+                self.savedStartApplied = true
+            }
             let follow = ack["follow"] as? Bool ?? false
             let offline = ack["offline"] as? Bool ?? true
             if self.following != follow { self.following = follow }
@@ -350,6 +374,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             if !self.ready && !more && ack["painted"] as? Bool == true { self.ready = true }
             if ack["locate"] as? Bool == true, UIApplication.shared.applicationState == .active {
                 rec.requestMapPosition()
+                self.savedStart = nil
                 self.center = true
             }
             if rec.waypointStoppedAt == waypointStoppedAt {

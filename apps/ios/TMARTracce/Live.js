@@ -673,6 +673,21 @@
     lastCamera = performance.now();
     pendingCenter = false;
     moved = true;
+    return true;
+  }
+
+  function focusSavedStart() {
+    if (!points.length) return false;
+    const previousFollow=follow, previousCenter=pendingCenter;
+    follow=true;
+    pendingCenter=true;
+    if (camera(points[0])) {
+      inspect();
+      return true;
+    }
+    follow=previousFollow;
+    pendingCenter=previousCenter;
+    return false;
   }
 
   // GIS's lower readout belongs to the converted point or cursor, not the GPS.
@@ -886,12 +901,13 @@
       updateRangeGPS(payload.recording===true,payload.paused===true);
       if (rangeActive && state.mapMeasureMode) mapToolDeactivate("ios-gps-range");
       if (applyWaypointActions(payload.capturedAt,payload.waypointStoppedAt) && !payload.more) settleWaypoint();
-      if (!payload.more) camera(pin || points.at(-1));
+      const focusedSavedStart=!payload.more && payload.focusSavedStart===true && focusSavedStart();
+      if (!payload.more && payload.focusSavedStart!==true) camera(pin || points.at(-1));
       draw();
       const locate=locateRequested, rangeLocate=rangeLocateRequested;
       locateRequested=false; rangeLocateRequested=false;
       const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
-      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
+      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,focusedSavedStart,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};

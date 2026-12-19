@@ -71,10 +71,23 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
                            getComputedStyle(save).pointerEvents === "auto" && !!save.getAttribute("aria-label");
           save.hidden = true;
           if (!saveFits) return false;
-          return [here[0],rb[0]].every(button => {
-            const rect = button.getBoundingClientRect();
-            return rect.width >= 44 && rect.height >= 44 && !button.disabled;
-          });
+          if (![here[0],rb[0]].every(button => {
+            const bounds = button.getBoundingClientRect();
+            return bounds.width >= 44 && bounds.height >= 44 && !button.disabled;
+          })) return false;
+
+          const display=window.tmarDisplay;
+          const position=[44,10,4,Date.now()];
+          const base={edges:{}, live:true, panelOpen:false, pin:position};
+          const rows=Array.from({length:2048},(_,i)=>[40+i/8192,8,1]);
+          const partial=display.frame({...base, reset:true, rows, more:true, focusSavedStart:true});
+          const start=display.frame({...base, rows:[[41,9,1]], focusSavedStart:true});
+          if (partial?.focusedSavedStart || !start?.focusedSavedStart || start.follow || start.n!==2049 ||
+              Math.abs(state.viewCenter.lat-40)>.05 || Math.abs(state.viewCenter.lon-8)>.05) return false;
+          const stable=display.frame({...base, rows:[]});
+          if (stable?.follow || Math.abs(state.viewCenter.lat-40)>.05) return false;
+          const following=display.frame({...base, rows:[], center:true});
+          return !!following?.follow && Math.abs(state.viewCenter.lat-44)<=.05;
         };
         for (let attempt=0; attempt<25; attempt++) {
           if (valid(width, height)) return true;

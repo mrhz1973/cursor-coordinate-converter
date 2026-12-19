@@ -323,7 +323,11 @@ struct MapHome: View {
                 }
             }
             if rec.current == nil && rec.onMap != nil {
-                Button("Nascondi traccia salvata") { rec.selected = nil }.font(.footnote)
+                HStack {
+                    Button("Vai alla partenza") { map.focusSavedStart(rec) }
+                    Spacer()
+                    Button("Nascondi traccia salvata") { rec.selected = nil }
+                }.font(.footnote)
             }
         }.padding(.horizontal, 12).padding(.top, 2).padding(.bottom, 9).background(navy)
     }
@@ -384,7 +388,7 @@ struct MapHome: View {
             if state == .background && !map.fullScreen && rec.current == nil && !rec.waiting && rec.error == nil {
                 map.panelOpen = false
             }
-            if state == .active { map.recenter(rec) }
+            if state == .active { map.resume(rec) }
         }
         .onChange(of: rec.running) { _, running in
             // Only the start/resume transition expands the panel. Keep manual minimization during REC.
