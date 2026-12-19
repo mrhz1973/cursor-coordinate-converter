@@ -611,8 +611,8 @@ def main():
                  "f49c04d681aa68cb670603b836abd463124b7081:apps/ios/TMARTracce/Live.js"],
                 cwd=ROOT.parents[2], timeout=20))
             result = run(tmp / "map", html, ROOT / "Live.js", old_script, timeout=40)
-            require(result == "MAP_WEBKIT_PASS portrait landscape legacy-waypoints",
-                    "map viewport and persisted waypoints from iOS 0.19")
+            require(result == "MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint",
+                    "map viewport, persisted waypoints from iOS 0.19 and paused GPS save")
             print(result)
         return
     local = sys.argv[1:] == ["--local"]

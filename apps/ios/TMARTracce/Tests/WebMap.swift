@@ -202,14 +202,49 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
                 return
             }
             if landscape {
-                self.result = 0
-                print("MAP_WEBKIT_PASS portrait landscape legacy-waypoints")
+                self.verifyPausedWaypoint(on: web, previousWaypoints: previousWaypoints)
             } else {
                 web.setFrameSize(NSSize(width: 926, height: 428))
                 self.verify(probe, previousWaypoints: previousWaypoints, width: 926, height: 428, landscape: true)
             }
         }
     }
+    private func verifyPausedWaypoint(on page: WKWebView, previousWaypoints: String) {
+        let probe = """
+        const read = () => JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints;
+        const display = window.tmarDisplay;
+        const base = {edges:{}, panelOpen:true, paused:true, recording:false};
+        const action = {id:10000, kind:"waypoint", at:Date.now()};
+        const stale = [44.03,10.03,4,Date.now()-20000];
+        const waiting = display.frame({...base, reset:true, rows:[[44.01,10.01,1],[44.02,10.02,1]],
+                                       pin:stale, live:true, trackActions:[action]});
+        if (waiting?.n!==2 || !waiting.waypointPending || !waiting.waypointLocate ||
+            waiting.trackAction!==action.id || JSON.stringify(read())!==previousWaypoints) return false;
+
+        const fix = [44.03,10.03,4,Date.now()];
+        const saved = display.frame({...base, rows:[], pin:fix, live:true});
+        const points = read();
+        const point = points?.at(-1);
+        if (saved?.n!==2 || saved.waypointPending || saved.trackToolStatus!=="Waypoint GPS salvato" ||
+            points?.length!==3 || JSON.stringify(points.slice(0,2))!==previousWaypoints ||
+            point?.lat!==fix[0] || point.lon!==fix[1] || point.meta?.from!=="ios-gps") return false;
+
+        const retry = display.frame({...base, rows:[], pin:fix, live:true, trackActions:[action]});
+        return retry?.n===2 && !retry.waypointPending && JSON.stringify(read())===JSON.stringify(points);
+        """
+        page.callAsyncJavaScript(probe, arguments: ["previousWaypoints": previousWaypoints],
+                                 in: nil, in: .page) { [weak self] answer in
+            guard let self else { return }
+            if case .success(let value) = answer, value as? Bool == true {
+                self.result = 0
+                print("MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint")
+            } else {
+                print("MAP_WEBKIT_FAIL paused waypoint after upgrade")
+                self.result = 4
+            }
+        }
+    }
+
 }
 
 try MainActor.assumeIsolated {
