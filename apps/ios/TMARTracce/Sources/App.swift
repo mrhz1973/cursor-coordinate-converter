@@ -118,6 +118,9 @@ private struct GPSMetrics: View {
 
 private struct GPSOptions: View {
     @ObservedObject var rec: Recorder
+    @ObservedObject var map: GISMap
+    @State private var enteredCartoKey = ""
+    @State private var cartoMessage = ""
     @Environment(\.dismiss) private var dismiss
     @AppStorage("gpsDisplayMask") private var mask = 255
     var body: some View {
@@ -134,11 +137,30 @@ private struct GPSOptions: View {
                     }
                     Button("Mostra tutti i dati") { mask = 255 }
                 }
+                Section("CARTO Voyager") {
+                    Text(map.hasCartoKey ? "Chiave configurata" : "Chiave richiesta per caricare la mappa online")
+                    SecureField(map.hasCartoKey ? "Nuova chiave CARTO" : "Chiave CARTO", text: $enteredCartoKey)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button("Salva chiave") {
+                        if map.setCartoKey(enteredCartoKey) {
+                            enteredCartoKey = ""
+                            cartoMessage = "Chiave salvata. Seleziona CARTO Voyager in Livelli."
+                        } else {
+                            cartoMessage = "Impossibile salvare la chiave nel Portachiavi."
+                        }
+                    }.disabled(enteredCartoKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    if map.hasCartoKey {
+                        Button("Rimuovi chiave", role: .destructive) {
+                            cartoMessage = map.setCartoKey("") ? "Chiave rimossa." : "Impossibile rimuovere la chiave."
+                        }
+                    }
+                    if !cartoMessage.isEmpty { Text(cartoMessage).font(.footnote) }
+                }
                 Section {
                     Text("Tempo REC esclude le pause. Tempo campioni somma gli intervalli fra punti dello stesso segmento. Il trattino indica un dato non disponibile.").font(.footnote)
                 }
             }
-            .navigationTitle("Pannello GPS").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("GPS e mappe").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Fine") { dismiss() } }
         }
     }
@@ -271,7 +293,7 @@ struct MapHome: View {
                         }
                         Button { options = true } label: {
                             Image(systemName: "slider.horizontal.3").frame(width: 40,height: 40)
-                        }.accessibilityLabel("Dati visualizzati e bussola")
+                        }.accessibilityLabel("Impostazioni GPS e mappe")
                         if !showData {
                             Button { note = true } label: {
                                 Image(systemName: "info.circle").frame(width: 38, height: 40)
@@ -430,7 +452,7 @@ struct MapHome: View {
         .onChange(of: rec.selected) { _, value in
             if value != nil { history = false; map.recenter(rec) }
         }
-        .sheet(isPresented: $options) { GPSOptions(rec: rec) }
+        .sheet(isPresented: $options) { GPSOptions(rec: rec, map: map) }
         .sheet(isPresented: $history, onDismiss: { map.update(rec) }) {
             Home(rec: rec, close: { history = false })
         }

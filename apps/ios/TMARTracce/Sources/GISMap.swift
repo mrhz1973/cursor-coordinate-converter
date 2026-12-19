@@ -1,9 +1,42 @@
 import SwiftUI
 import CryptoKit
 import WebKit
+import Security
 
 import Darwin
 import ImageIO
+
+private enum CartoCredential {
+    private static let query: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: "it.tmar.gis.tracce.carto",
+        kSecAttrAccount as String: "voyager"
+    ]
+
+    static func read() -> String {
+        var request = query
+        request[kSecReturnData as String] = true
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(request as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    static func set(_ value: String) -> Bool {
+        if value.isEmpty {
+            let status = SecItemDelete(query as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        let data = Data(value.utf8)
+        let changes = [kSecValueData as String: data]
+        let status = SecItemUpdate(query as CFDictionary, changes as CFDictionary)
+        guard status == errSecItemNotFound else { return status == errSecSuccess }
+        var entry = query
+        entry[kSecValueData as String] = data
+        entry[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(entry as CFDictionary, nil) == errSecSuccess
+    }
+}
 
 // Only a tile key from the signed local document. No arbitrary URL, cookies,
 // redirect, filesystem or GPS interface. All other web network policy is unchanged.
@@ -153,6 +186,16 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     @Published private(set) var rangeHasTarget = false
     @Published private(set) var trackToolStatus = ""
     @Published private(set) var waypointPending = false
+    @Published private var cartoKey = CartoCredential.read()
+    var hasCartoKey: Bool { !cartoKey.isEmpty }
+
+    @discardableResult
+    func setCartoKey(_ value: String) -> Bool {
+        let key = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard CartoCredential.set(key) else { return false }
+        cartoKey = key
+        return true
+    }
 
     enum TrackAction: String { case range, waypoint, target }
     private var nextTrackAction = 0
@@ -361,7 +404,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
                                    "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
                                    "recording": rec.current?.recording == true,
                                    "paused": rec.current?.recording == false,
-                                   "waypointStoppedAt": waypointStoppedAt,
+                                   "waypointStoppedAt": waypointStoppedAt, "cartoKey": cartoKey,
                                    "edges": mapEdges(page)]
         if !more && !trackActions.isEmpty {
             data["trackActions"] = trackActions.map { ["id": $0.id, "kind": $0.action.rawValue, "at": $0.at] }

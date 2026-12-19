@@ -427,13 +427,37 @@
   const managedLayer = id => directLayers.has(id) || vpsLayer(id);
   getOfflineTileLayer("osmStandard").url=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
   let started = false, retryAt = 0, backoff = 4;
+  let cartoKey="";
+  const originalFetch=fetch;
+  const cartoRaster=/^https:\/\/(?:[abcd]\.)?basemaps\.cartocdn\.com\/rastertiles\/voyager\/\d+\/\d+\/\d+(?:@2x)?\.png(?:\?|$)/i;
+  // Keep the key out of the web runtime's original URL and network log.
+  fetch=async function(resource,options) {
+    if (typeof resource!=="string" || !cartoRaster.test(resource)) return originalFetch(resource,options);
+    if (!cartoKey) throw Error("carto-key-required");
+    const authorized=new URL(resource);
+    authorized.searchParams.set("key",cartoKey);
+    try {
+      return await originalFetch(authorized.href,{...options,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
+    } catch (_) {
+      throw Error("carto-network");
+    }
+  };
+  function setCartoKey(key) {
+    if (typeof key!=="string" || key===cartoKey) return;
+    cartoKey=key;
+    if (started && state.mapLayer==="osm") {
+      retryAt=0;
+      backoff=4;
+      repaint();
+    }
+  }
   let savedOnly = !!window.tmarTestOffline;
   try { savedOnly ||= localStorage.getItem("tmar.ios.savedOnly") === "yes"; } catch (_) {}
   function automatic() {
     return started && managedLayer(state.mapLayer) && !savedOnly && !state.opsecStrict && !window.tmarTestOffline;
   }
   function available(id) {
-    return id === state.mapLayer && !document.hidden && navigator.onLine &&
+    return id === state.mapLayer && (id!=="osm" || !!cartoKey) && !document.hidden && navigator.onLine &&
       (automatic() || (!savedOnly && !window.tmarTestOffline && vpsLayer(id) && tileFetchAllowed(id)));
   }
   function repaint() {
@@ -509,6 +533,12 @@
     activeTiles.set(key,task);
     try { return await task; } finally { activeTiles.delete(key); }
   }
+  async function fetchDirectTile(layer, level, x, y, signal) {
+    const url=buildTileUrl(layer,+level,+x,+y);
+    const response=await fetch(url,{mode:"cors",credentials:"omit",redirect:"error",signal});
+    if (!response.ok || !/^image\/(png|jpeg)(?:;|$)/i.test(response.headers.get("content-type")||"")) throw Error("tile");
+    return response.blob();
+  }
   const originalTiles=hydrateMapTiles;
   hydrateMapTiles=async function(host,id,layer,z,lat,lon,gen,signal) {
     if (host!==root || !started || !managedLayer(id)) {
@@ -529,16 +559,15 @@
       try {
         let blob=await getTileBlobByKey(tkey).catch(()=>null);
         if (!current()) return;
-        const cached=!!blob;
-        if (!blob) {
-          if (!available(id)) throw Error("offline");
-          if (direct) {
-            const url=buildTileUrl(layer,+level,+xw,+y);
-            const response=await fetch(url,{mode:"cors",credentials:"omit",redirect:"error",signal});
-            if (!response.ok || !/^image\/(png|jpeg)(?:;|$)/i.test(response.headers.get("content-type")||"")) throw Error("tile");
-            blob=await response.blob();
-          } else blob=await readVpsTile([id,level,xw,y].join("/"));
+        let cached=!!blob;
+        if (id==="osm" && available(id)) {
+          // A previously cached unauthenticated tile can contain a watermark.
+          const fresh=await fetchDirectTile(layer,level,xw,y,signal).catch(()=>null);
+          if (fresh) { blob=fresh; cached=false; }
+        } else if (!blob && available(id)) {
+          blob=direct ? await fetchDirectTile(layer,level,xw,y,signal) : await readVpsTile([id,level,xw,y].join("/"));
         }
+        if (!blob) throw Error("tile");
         if (!current() || !w.isConnected || (!cached && !available(id))) return;
         const old=img.getAttribute("data-blob-url");
         if (old) URL.revokeObjectURL(old);
@@ -768,7 +797,8 @@
         requestAnimationFrame(tryAgain);
       }
     } else if (!missing && !map.querySelector(".tile-pending")) { retryAt=0; backoff=4; }
-    const tip=missing && waiting ? (vpsLayer(state.mapLayer) ?
+    const cartoMissingKey=state.mapLayer==="osm" && !cartoKey && !savedOnly && navigator.onLine;
+    const tip=cartoMissingKey ? "CARTO Voyager · Aggiungi la chiave in GPS e mappe" : missing && waiting ? (vpsLayer(state.mapLayer) ?
       "Mappa VPS non disponibile · Verifica Tailscale e Internet" : "Mappa online non disponibile · Verifica Internet") :
       missing && state.opsecStrict ? "Mappa assente · OPSEC attivo" : missing ?
         (savedOnly || state.forceOffline ? "Mappa assente a questo zoom · Offline" : "Cartografia non disponibile") : "";
@@ -880,6 +910,7 @@
         requestAnimationFrame(repaint);
       }
       layoutEdges(payload.edges);
+      setCartoKey(payload.cartoKey);
       startMaps();
       if (payload.reset) {
         points=[]; moved=false; pendingCenter=true; follow=true;

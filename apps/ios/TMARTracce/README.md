@@ -28,6 +28,11 @@ GIS si apre con il pannello traccia ridotto. In alto a sinistra, **Avvia** regis
 
 Dalla 0.16, scegli il livello in **Livelli**. Le mappe OSM, CARTO, CyclOSM, OpenTopoMap ed Esri caricano automaticamente i riquadri visibili da Internet. Google Satellite, Bing e Navionics usano il VPS via Tailscale. **Solo mappe salvate** interrompe il caricamento dei livelli gestiti. OPSEC rigoroso è sospeso per decisione del proprietario.
 
+**CARTO Voyager** nella 0.21 usa la chiave personale. Apri **Traccia → Impostazioni
+GPS e mappe → CARTO Voyager**, incolla la chiave e tocca **Salva chiave**. La chiave
+si conserva nel Portachiavi dell’iPhone. I riquadri già salvati restano disponibili
+anche in modalità **Solo mappe salvate**. La chiave si richiede dal [sito CARTO](https://www.carto.com/basemaps/apikey/).
+
 Nel pannello **Traccia**, **Salva waypoint** salva un punto
 sulla posizione recente. **R/B** usa sulla mappa la linea, la freccia e la
 distanza di **Misura distanza**. La partenza segue il GPS e il bersaglio si

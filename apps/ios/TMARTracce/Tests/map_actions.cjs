@@ -23,7 +23,7 @@ function fixture() {
     const document = target();
     const storage = new Map([["tmar.ios.satInit", "1"]]);
     const layers = {
-        osm: { url: () => "https://carto.invalid/tile.png" },
+        osm: { url: (z, x, y) => "https://a.basemaps.cartocdn.com/rastertiles/voyager/" + [z, x, y].join("/") + ".png" },
         osmStandard: {},
         sat: { url: () => "https://esri.invalid/tile.jpg" },
         ...Object.fromEntries(["osmHot","cyclosm","topo","esriTopo","esriStreet","esriHillshade","esriRelief","esriOceanBase","nav"]
@@ -93,7 +93,7 @@ function fixture() {
             requests.push({ url, opts });
             return { ok: true, headers: { get: () => "image/png" }, blob: async () => ({}) };
         },
-        URL: { createObjectURL: () => "blob:test" },
+        URL: class extends URL { static createObjectURL() { return "blob:test"; } },
         monitorTileLoading() {},
         ensureMapWaypointsState() {},
         gisProfile: { writable: () => profileWritable },
@@ -127,7 +127,7 @@ function fixture() {
     assert.ok(end > 0);
     // Expose the injected script's state only in this VM. Production Live.js
     // remains byte-for-byte identical to the code in the signed app.
-    const hooks = "window.test = { startMaps, settleWaypoint, applyTrackActions, rangeBearingMeasure() { const origin=rangeActive && rangeTarget && waypointOrigin(Date.now()); return origin ? vincentyInverse(origin.lat,origin.lon,rangeTarget[0],rangeTarget[1]) : null; }, updateRangeGPS, rangeLocate:()=>rangeLocateRequested, takeRangeLocate() { const value=rangeLocateRequested; rangeLocateRequested=false; return value; }, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
+    const hooks = "window.test = { startMaps, setCartoKey, settleWaypoint, applyTrackActions, rangeBearingMeasure() { const origin=rangeActive && rangeTarget && waypointOrigin(Date.now()); return origin ? vincentyInverse(origin.lat,origin.lon,rangeTarget[0],rangeTarget[1]) : null; }, updateRangeGPS, rangeLocate:()=>rangeLocateRequested, takeRangeLocate() { const value=rangeLocateRequested; rangeLocateRequested=false; return value; }, position(p, valid) { pin=p; live=valid; }, locate:()=>waypointLocateRequested, pending:()=>!!pendingWaypoint };";
     vm.runInContext(source.slice(0, end) + hooks + source.slice(end), ctx, { filename: "Live.js" });
     ctx.window.test.startMaps();
     let actionID = 0;
@@ -164,7 +164,31 @@ function fixture() {
 async function checkMaps() {
     const f = fixture();
     await f.render();
-    assert.equal(f.requests[0]?.url, "https://carto.invalid/tile.png", "the visible basemap loads on launch");
+    assert.equal(f.requests.length, 0, "CARTO makes no anonymous tile requests");
+    const carto = "https://a.basemaps.cartocdn.com/rastertiles/voyager/3/1/2.png";
+    await assert.rejects(f.ctx.fetch(carto), /carto-key-required/);
+    const testKey = "fixture&key+1";
+    f.ctx.window.test.setCartoKey(testKey);
+    await f.render();
+    const [request] = f.requests;
+    const url = new URL(request.url);
+    assert.equal(url.origin + url.pathname, carto);
+    assert.equal(url.searchParams.get("key"), testKey);
+    assert.equal(request.opts.redirect, "error");
+    assert.equal(request.opts.cache, "no-store");
+    await f.ctx.fetch(carto, { mode: "cors", signal: "export-signal" });
+    assert.equal(new URL(f.requests.at(-1).url).searchParams.get("key"), testKey, "legacy tile downloads are authenticated");
+    assert.equal(f.requests.at(-1).opts.signal, "export-signal");
+    const other = "https://basemaps.cartocdn.com.invalid/rastertiles/voyager/3/1/2.png";
+    await f.ctx.fetch(other);
+    assert.equal(f.requests.at(-1).url, other, "the key stays scoped to CARTO");
+    f.ctx.window.test.setCartoKey("fixture-replacement");
+    await f.render();
+    assert.equal(new URL(f.requests.at(-1).url).searchParams.get("key"), "fixture-replacement");
+    f.ctx.window.test.setCartoKey("");
+    const beforeRemoval = f.requests.length;
+    await f.render();
+    assert.equal(f.requests.length, beforeRemoval, "removal stops authenticated tile requests");
     f.ctx.setMapLayer("sat");
     await f.render();
     assert.equal(f.requests.at(-1)?.url, "https://esri.invalid/tile.jpg");
@@ -201,6 +225,10 @@ async function checkMaps() {
     const fallback = f.fallback();
     await f.render();
     assert.equal(f.requests.length, requests, "saved-only mode");
+    f.ctx.window.test.setCartoKey("fixture-offline");
+    f.ctx.setMapLayer("osm");
+    await f.render();
+    assert.equal(f.requests.length, requests, "saved-only mode also blocks authenticated CARTO requests");
     assert.equal(f.fallback(), fallback, "saved-only mode bypasses the regular network loader");
 }
 
