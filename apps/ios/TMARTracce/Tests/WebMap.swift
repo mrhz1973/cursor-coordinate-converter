@@ -80,14 +80,33 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           const position=[44,10,4,Date.now()];
           const base={edges:{}, live:true, panelOpen:false, pin:position};
           const rows=Array.from({length:2048},(_,i)=>[40+i/8192,8,1]);
-          const partial=display.frame({...base, reset:true, rows, more:true, focusSavedStart:true});
-          const start=display.frame({...base, rows:[[41,9,1]], focusSavedStart:true});
-          if (partial?.focusedSavedStart || !start?.focusedSavedStart || start.follow || start.n!==2049 ||
+          const partial=display.frame({...base, reset:true, rows, more:true, savedTrackFraming:"start"});
+          const start=display.frame({...base, rows:[[41,9,1]], savedTrackFraming:"start"});
+          if (partial?.framedSavedTrack || !start?.framedSavedTrack || start.follow || start.n!==2049 ||
               Math.abs(state.viewCenter.lat-40)>.05 || Math.abs(state.viewCenter.lon-8)>.05) return false;
           const stable=display.frame({...base, rows:[]});
           if (stable?.follow || Math.abs(state.viewCenter.lat-40)>.05) return false;
           const following=display.frame({...base, rows:[], center:true});
-          return !!following?.follow && Math.abs(state.viewCenter.lat-44)<=.05;
+          if (!following?.follow || Math.abs(state.viewCenter.lat-44)>.05) return false;
+
+          const acrossDateline=[[40,179.75,1],[40,-179.75,1],[40,-179.5,2]];
+          const early=display.frame({...base, reset:true, rows:acrossDateline.slice(0,2),
+                                    more:true, savedTrackFraming:"entire"});
+          const fit=display.frame({...base, rows:acrossDateline.slice(2), savedTrackFraming:"entire"});
+          if (early?.framedSavedTrack || !fit?.framedSavedTrack || fit.follow || fit.n!==3 ||
+              Math.abs(normalizeLon(state.viewCenter.lon-180))>1 || state.mapZoom<5) return false;
+          const {W,H}=gisMapTileMathViewport(map);
+          const scale=256*2**state.mapZoom;
+          const rail=map.querySelector(".tile-ctrls").getBoundingClientRect();
+          const right=rail.width>0 ? rail.left-map.getBoundingClientRect().left : W;
+          if (!acrossDateline.every(([lat,lon]) => {
+            const x=W/2+normalizeLon(lon-state.viewCenter.lon)*scale/360;
+            const y=H/2+(latToTileY(lat,0)-latToTileY(state.viewCenter.lat,0))*scale;
+            return x>0 && x<right && y>0 && y<H;
+          })) return false;
+
+          const single=display.frame({...base, reset:true, rows:[[42,12,1]], savedTrackFraming:"entire"});
+          return !!single?.framedSavedTrack && !single.follow && Math.abs(state.viewCenter.lat-42)<.05;
         };
         for (let attempt=0; attempt<25; attempt++) {
           if (valid(width, height)) return true;

@@ -324,7 +324,10 @@ struct MapHome: View {
             }
             if rec.current == nil && rec.onMap != nil {
                 HStack {
-                    Button("Vai alla partenza") { map.focusSavedStart(rec) }
+                    Menu("Inquadra traccia") {
+                        Button("Intera traccia") { map.frameSavedTrack(rec, framing: .entire) }
+                        Button("Vai alla partenza") { map.frameSavedTrack(rec, framing: .start) }
+                    }
                     Spacer()
                     Button("Nascondi traccia salvata") { rec.selected = nil }
                 }.font(.footnote)

@@ -652,9 +652,13 @@
       !document.body.classList.contains("gis-boot") && typeof state === "object" &&
       typeof gisMapTileMathViewport === "function" && typeof renderTileMap === "function";
   }
+  function cameraBlocked() {
+    return drag || (rangeTouch?.onTarget && !rangeTouch.saved) ||
+      root.querySelector(".tile-map.dragging") || document.querySelector("dialog[open]") || document.hidden;
+  }
+
   function camera(target) {
-    if (!follow || !target || drag || (rangeTouch?.onTarget && !rangeTouch.saved) || root.querySelector(".tile-map.dragging") ||
-        document.querySelector("dialog[open]") || document.hidden) return;
+    if (!follow || !target || cameraBlocked()) return;
     if (!pendingCenter && (!live || performance.now() - lastCamera < 1250)) return;
     const z = moved ? state.mapZoom || 16 : Math.max(16, state.mapZoom || 11);
     const lat = Math.max(-85.05, Math.min(85.05, target[0])), lon = normalizeLon(target[1]);
@@ -688,6 +692,41 @@
     follow=previousFollow;
     pendingCenter=previousCenter;
     return false;
+  }
+
+  function frameEntireSavedTrack() {
+    if (!points.length || cameraBlocked()) return false;
+    let south=85.05, north=-85.05, west=Infinity, east=-Infinity;
+    const longitudes=trackLonsUnwrapTransient(points.map(point=>point[1]));
+    for (const [index,point] of points.entries()) {
+      const lat=Math.max(-85.05,Math.min(85.05,point[0]));
+      south=Math.min(south,lat);
+      north=Math.max(north,lat);
+      west=Math.min(west,longitudes[index]);
+      east=Math.max(east,longitudes[index]);
+    }
+    // Give a point or an axis-aligned route a small nonzero extent.
+    if (south===north) {
+      south=Math.max(-85.05,south-.0001);
+      north=Math.min(85.05,north+.0001);
+    }
+    if (west===east) { west-=.0001; east+=.0001; }
+    let usable=gisMapUsableRect(root);
+    const rail=root.querySelector(".tile-ctrls")?.getBoundingClientRect();
+    if (usable && rail?.width>0) {
+      const right=Math.min(usable.right,rail.left-root.getBoundingClientRect().left);
+      const w=right-usable.left;
+      if (w>=64) usable={...usable,right,w,cx:usable.left+w/2,fallback:false};
+    }
+    const fit=gisFitBboxPanelAware(root,{south,north,west,east},{usable});
+    if (!fit) return false;
+    mapZoomFocusClear();
+    state.viewCenter=fit.center;
+    const anchor=anchorLatLonForTileMapRender() || fit.center;
+    renderTileMap(anchor.lat,anchor.lon,fit.zoom);
+    moved=true;
+    inspect();
+    return true;
   }
 
   // GIS's lower readout belongs to the converted point or cursor, not the GPS.
@@ -901,13 +940,17 @@
       updateRangeGPS(payload.recording===true,payload.paused===true);
       if (rangeActive && state.mapMeasureMode) mapToolDeactivate("ios-gps-range");
       if (applyWaypointActions(payload.capturedAt,payload.waypointStoppedAt) && !payload.more) settleWaypoint();
-      const focusedSavedStart=!payload.more && payload.focusSavedStart===true && focusSavedStart();
-      if (!payload.more && payload.focusSavedStart!==true) camera(pin || points.at(-1));
+      let framedSavedTrack=false;
+      if (!payload.more) {
+        if (payload.savedTrackFraming==="start") framedSavedTrack=focusSavedStart();
+        else if (payload.savedTrackFraming==="entire") framedSavedTrack=frameEntireSavedTrack();
+        else camera(pin || points.at(-1));
+      }
       draw();
       const locate=locateRequested, rangeLocate=rangeLocateRequested;
       locateRequested=false; rangeLocateRequested=false;
       const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
-      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,focusedSavedStart,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
+      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,framedSavedTrack,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
     },
     status() {
       const {count,segments,visible,live,arrow} = painted || {};

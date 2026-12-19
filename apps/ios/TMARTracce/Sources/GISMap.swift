@@ -165,8 +165,9 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     private var cursor: Int64 = 0
     private var sent = 0
     private var center = true
-    private var savedStart: Int64?
-    private var savedStartApplied = false
+    enum SavedTrackFraming: String { case start, entire }
+    private var savedFraming: (id: Int64, mode: SavedTrackFraming)?
+    private var savedFramingApplied = false
 
     func load() {
         fullScreen = false
@@ -264,19 +265,19 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         if !show(a) { completionHandler(nil) }
     }
     func recenter(_ rec: Recorder) {
-        savedStart = nil
+        savedFraming = nil
         center = true
         update(rec)
     }
-    func focusSavedStart(_ rec: Recorder) {
+    func frameSavedTrack(_ rec: Recorder, framing: SavedTrackFraming) {
         guard let track = rec.onMap, track.saved, track.count > 0 else { return }
-        savedStart = track.id
-        savedStartApplied = false
+        savedFraming = (track.id, framing)
+        savedFramingApplied = false
         center = false
         update(rec)
     }
     func resume(_ rec: Recorder) {
-        if let savedStart, rec.onMap?.id == savedStart {
+        if let savedFraming, rec.onMap?.id == savedFraming.id {
             update(rec)
         } else {
             recenter(rec)
@@ -321,9 +322,9 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         }
         guard loaded, page.url == entry else { return }
         let track = rec.onMap
-        if savedStart != track?.id || track?.saved != true { savedStart = nil }
+        if savedFraming?.id != track?.id || track?.saved != true { savedFraming = nil }
         let reset = needsReset || id != track?.id
-        if reset { savedStartApplied = false }
+        if reset { savedFramingApplied = false }
         let offset = reset ? 0 : sent
         let start = reset ? 0 : cursor
         var samples = [Sample]()
@@ -336,14 +337,14 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         let more = end < (track?.count ?? 0)
         let rows = samples.map { [$0.fix.lat, $0.fix.lon, Double($0.segment)] }
         let waypointStoppedAt = rec.waypointStoppedAt
-        let focusStart = savedStart != nil && !savedStartApplied && !more
+        let framing = !savedFramingApplied && !more ? savedFraming : nil
         var data: [String: Any] = ["rows": rows, "reset": reset, "more": more, "center": center,
                                    "live": rec.fresh, "panelOpen": panelOpen, "fullScreen": fullScreen,
-                                   "focusSavedStart": focusStart,
                                    "recording": rec.current?.recording == true,
                                    "paused": rec.current?.recording == false,
                                    "capturedAt": Date().ms, "waypointStoppedAt": waypointStoppedAt,
                                    "edges": mapEdges(page)]
+        if let framing { data["savedTrackFraming"] = framing.mode.rawValue }
         if let p = rec.position { data["pin"] = [p.lat, p.lon, p.accuracy, Double(p.ms)] }
         if let course = rec.course { data["course"] = course }
         center = false
@@ -364,8 +365,9 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             self.id = track?.id
             self.cursor = next
             self.sent = end
-            if focusStart && ack["focusedSavedStart"] as? Bool == true && self.savedStart == track?.id {
-                self.savedStartApplied = true
+            if let framing, ack["framedSavedTrack"] as? Bool == true,
+               self.savedFraming?.id == framing.id, self.savedFraming?.mode == framing.mode {
+                self.savedFramingApplied = true
             }
             let follow = ack["follow"] as? Bool ?? false
             let offline = ack["offline"] as? Bool ?? true
@@ -374,7 +376,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             if !self.ready && !more && ack["painted"] as? Bool == true { self.ready = true }
             if ack["locate"] as? Bool == true, UIApplication.shared.applicationState == .active {
                 rec.requestMapPosition()
-                self.savedStart = nil
+                self.savedFraming = nil
                 self.center = true
             }
             if rec.waypointStoppedAt == waypointStoppedAt {
