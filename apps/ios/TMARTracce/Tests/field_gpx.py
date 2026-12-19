@@ -21,29 +21,31 @@ def instant(value):
 
 
 def timestamps(paths):
-    times = []
+    times, segments = [], []
     for index, path in enumerate(paths, 1):
         try:
             root = ET.parse(path).getroot()
             tracks = root.findall(f"{GPX}trk")
             if root.tag != f"{GPX}gpx" or len(tracks) != 1:
                 raise ValueError("Serve un GPX 1.1 con una sola traccia.")
-            points = tracks[0].findall(f"{GPX}trkseg/{GPX}trkpt")
-            if not points:
+            first = len(times)
+            for segment, node in enumerate(tracks[0].findall(f"{GPX}trkseg"), 1):
+                for point in node.findall(f"{GPX}trkpt"):
+                    stamp = instant(point.findtext(f"{GPX}time") or "")
+                    if times and stamp <= times[-1]:
+                        raise ValueError("Gli orari devono crescere. Controlla l’ordine delle parti.")
+                    times.append(stamp)
+                    segments.append((index, segment))
+            if len(times) == first:
                 raise ValueError("Il GPX non contiene punti.")
-            for point in points:
-                stamp = instant(point.findtext(f"{GPX}time") or "")
-                if times and stamp <= times[-1]:
-                    raise ValueError("Gli orari devono crescere. Controlla l’ordine delle parti.")
-                times.append(stamp)
         except (ET.ParseError, OSError, ValueError, OverflowError) as exc:
             # Keep file names, raw timestamps and XML values out of the report.
             raise ValueError(f"Parte {index}: file illeggibile oppure orari mancanti o fuori ordine.") from exc
-    return times
+    return times, segments
 
 
 def journal_timestamps(path, track_id):
-    """Read only sample times from one saved track in a complete backup."""
+    """Read sample times and segment numbers from a saved track backup."""
     try:
         path = path.resolve(strict=True)
         if any(path.with_name(path.name + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
@@ -52,26 +54,40 @@ def journal_timestamps(path, track_id):
             track = db.execute("SELECT n FROM tracks WHERE id=? AND saved=1", (track_id,)).fetchone()
             if track is None:
                 raise ValueError("La traccia indicata non compare fra quelle salvate.")
-            times = [
-                UNIX_EPOCH + timedelta(milliseconds=stamp)
-                for (stamp,) in db.execute("SELECT ts FROM points WHERE track=? ORDER BY ts", (track_id,))
-            ]
+            times, segments = [], []
+            for stamp, segment in db.execute("SELECT ts, segment FROM points WHERE track=? ORDER BY ts", (track_id,)):
+                times.append(UNIX_EPOCH + timedelta(milliseconds=stamp))
+                segments.append((1, segment))
             if not times or len(times) != track[0] or any(a >= b for a, b in zip(times, times[1:])):
                 raise ValueError("Il numero o l’ordine dei campioni della traccia è incoerente.")
-        return times
+        return times, segments
     except (sqlite3.Error, OSError, OverflowError, TypeError) as exc:
         raise ValueError("Copia SQLite illeggibile oppure orari dei campioni non validi.") from exc
 
 
-def coverage(times, start, end):
+def coverage(times, segments, start, end):
     # Exclude the transitions. Only points strictly inside the observed window
     # can demonstrate that a sample belongs to that phase of the test.
     inside = times[bisect_right(times, start):bisect_left(times, end)]
     boundaries = [start, *inside, end]
-    longest = max(b - a for a, b in zip(boundaries, boundaries[1:]))
+    gap_start, gap_end = max(zip(boundaries, boundaries[1:]), key=lambda pair: pair[1] - pair[0])
+    # Classify a clipped interval only if consecutive real samples bracket it.
+    left = bisect_right(times, gap_start) - 1
+    right = left + 1
+    kind = "campioni insufficienti ai margini"
+    if left >= 0 and right < len(times):
+        if segments[left][0] != segments[right][0]:
+            kind = "confine tra file GPX, segmento indeterminato"
+        elif segments[left] == segments[right]:
+            kind = "stesso segmento"
+        else:
+            kind = "tra segmenti, causa indeterminata"
     return {
         "points": len(inside),
-        "longest_seconds": longest.total_seconds(),
+        "longest_seconds": (gap_end - gap_start).total_seconds(),
+        "gap_start": gap_start,
+        "gap_end": gap_end,
+        "kind": kind,
         "bracketed": times[0] <= start and times[-1] >= end,
     }
 
@@ -89,22 +105,28 @@ def main():
     elif args.file or args.traccia is None or not 0 < args.traccia <= 2**63 - 1:
         parser.error("Indica --archivio e un numero di traccia valido, senza file GPX.")
     try:
-        windows = [(label, instant(start), instant(end)) for label, start, end in args.finestra]
+        windows = [
+            (label, instant(start), instant(end), datetime.fromisoformat(start.replace("Z", "+00:00")).tzinfo)
+            for label, start, end in args.finestra
+        ]
     except (ValueError, OverflowError):
         parser.error("Usa orari ISO 8601 con data e fuso orario esplicito.")
-    if any(start >= end for _, start, end in windows):
+    if any(start >= end for _, start, end, _ in windows):
         parser.error("La fine di ogni finestra deve seguire l’inizio.")
     try:
         if args.archivio is not None:
-            times = journal_timestamps(args.archivio, args.traccia)
+            times, segments = journal_timestamps(args.archivio, args.traccia)
         else:
-            times = timestamps(args.file)
+            times, segments = timestamps(args.file)
     except ValueError as exc:
         parser.error(str(exc))
-    for label, start, end in windows:
-        result = coverage(times, start, end)
+    for label, start, end, display_zone in windows:
+        result = coverage(times, segments, start, end)
         print(f"{label} — {result['points']} punti interni. "
               f"Intervallo massimo senza campioni nella finestra {result['longest_seconds']:.3f} s.")
+        print(f"  {result['gap_start'].astimezone(display_zone).isoformat(timespec='milliseconds')} → "
+              f"{result['gap_end'].astimezone(display_zone).isoformat(timespec='milliseconds')} "
+              f"({result['kind']}).")
         if not result["bracketed"]:
             print("La traccia non copre entrambi i margini della finestra. Controlla gli orari.")
 
