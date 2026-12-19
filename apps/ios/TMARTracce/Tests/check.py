@@ -605,8 +605,14 @@ def main():
             tmp = Path(work)
             run("xcrun", "swiftc", "-warnings-as-errors", "-module-cache-path", tmp / "cache",
                 ROOT / "Tests/WebMap.swift", "-o", tmp / "map", timeout=180)
-            result = run(tmp / "map", html, ROOT / "Live.js", timeout=35)
-            require(result == "MAP_WEBKIT_PASS portrait landscape", "map viewport and waypoint buttons")
+            old_script = tmp / "Live-019.js"
+            old_script.write_bytes(subprocess.check_output(
+                ["git", "--no-lazy-fetch", "show",
+                 "f49c04d681aa68cb670603b836abd463124b7081:apps/ios/TMARTracce/Live.js"],
+                cwd=ROOT.parents[2], timeout=20))
+            result = run(tmp / "map", html, ROOT / "Live.js", old_script, timeout=40)
+            require(result == "MAP_WEBKIT_PASS portrait landscape legacy-waypoints",
+                    "map viewport and persisted waypoints from iOS 0.19")
             print(result)
         return
     local = sys.argv[1:] == ["--local"]

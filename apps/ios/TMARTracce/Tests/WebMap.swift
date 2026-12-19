@@ -6,13 +6,18 @@ import WebKit
 final class WebMapCheck: NSObject, WKNavigationDelegate {
     private let html: Data
     private let script: String
+    private let previousScript: String
+    private let store = WKWebsiteDataStore.nonPersistent()
+    private var rules: WKContentRuleList?
+    private var previousWaypoints: String?
     private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
     private var web: WKWebView?
     var result: Int32?
 
-    init(html: Data, script: String) {
+    init(html: Data, script: String, previousScript: String) {
         self.html = html
         self.script = script
+        self.previousScript = previousScript
     }
 
     func start() {
@@ -24,28 +29,67 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
         ) { [weak self] list, _ in
             MainActor.assumeIsolated {
                 guard let self, let list else { self?.result = 2; return }
-                let config = WKWebViewConfiguration()
-                config.websiteDataStore = .nonPersistent()
-                config.userContentController.add(list)
-                config.userContentController.addUserScript(WKUserScript(
-                    source: """
-                    window.tmarTestOffline=true;
-                    Object.defineProperty(navigator,'geolocation',{value:undefined});
-                    Object.defineProperty(document,'hidden',{value:false});
-                    window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
-                    window.cancelAnimationFrame = clearTimeout;
-                    """,
-                    injectionTime: .atDocumentStart, forMainFrameOnly: true
-                ))
-                config.userContentController.addUserScript(WKUserScript(
-                    source: self.script.replacingOccurrences(of: "\n})();",
-                        with: "\nwindow.tmarProbeSetRangeTarget=selectRangeTarget;\n})();"), injectionTime: .atDocumentEnd, forMainFrameOnly: true
-                ))
-                let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 428, height: 926), configuration: config)
-                self.web = page
-                page.navigationDelegate = self
-                page.load(self.html, mimeType: "text/html", characterEncodingName: "utf-8", baseURL: self.entry)
+                self.rules = list
+                self.open(legacy: true)
             }
+        }
+    }
+
+    private func open(legacy: Bool) {
+        guard let rules else { result = 2; return }
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = store
+        config.userContentController.add(rules)
+        config.userContentController.addUserScript(WKUserScript(
+            source: """
+            window.tmarTestOffline=true;
+            Object.defineProperty(navigator,'geolocation',{value:undefined});
+            Object.defineProperty(document,'hidden',{value:false});
+            window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+            window.cancelAnimationFrame = clearTimeout;
+            """,
+            injectionTime: .atDocumentStart, forMainFrameOnly: true
+        ))
+        let source = legacy
+            ? previousScript.replacingOccurrences(of: "\n})();", with: """
+                \nwindow.tmarProbeSeedWaypoints = () => {
+                  const gps=saveQuickWaypoint({lat:44.01,lon:10.01},"GPS prova","ios-gps");
+                  const rb=saveQuickWaypoint({lat:44.02,lon:10.02},"R/B prova","ios-gps-rb");
+                  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints;
+                  return !gps && !rb && saved?.length===2 ? JSON.stringify(saved) : null;
+                };
+                })();
+                """)
+            : script.replacingOccurrences(of: "\n})();",
+                with: "\nwindow.tmarProbeSetRangeTarget=selectRangeTarget;\n})();")
+        config.userContentController.addUserScript(WKUserScript(
+            source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true
+        ))
+        let page = WKWebView(frame: CGRect(x: 0, y: 0, width: 428, height: 926), configuration: config)
+        web?.navigationDelegate = nil
+        web = page
+        page.navigationDelegate = self
+        page.load(html, mimeType: "text/html", characterEncodingName: "utf-8", baseURL: entry)
+    }
+
+    private func seedWaypoints(on page: WKWebView) {
+        let probe = """
+        for (let attempt=0; attempt<25; attempt++) {
+          const ack=window.tmarDisplay?.frame({rows:[],edges:{},reset:true,panelOpen:false});
+          if (ack?.painted) return window.tmarProbeSeedWaypoints();
+          await new Promise(resolve=>setTimeout(resolve,80));
+        }
+        return null;
+        """
+        page.callAsyncJavaScript(probe, arguments: [:], in: nil, in: .page) { [weak self] answer in
+            guard let self else { return }
+            guard case .success(let value) = answer, let previousWaypoints = value as? String else {
+                print("MAP_WEBKIT_FAIL legacy waypoint fixture")
+                self.result = 4
+                return
+            }
+            self.previousWaypoints = previousWaypoints
+            self.open(legacy: false)
         }
     }
 
@@ -55,12 +99,16 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let previousWaypoints else { seedWaypoints(on: webView); return }
         let probe = """
         const valid = (width, height) => {
           const map = document.querySelector("#miniMap");
           if (!map || !window.tmarDisplay || !map.querySelector(".tile-ctrls")) return false;
           const ack = window.tmarDisplay.frame({rows:[], edges:{}, reset:true, live:false, panelOpen:false});
           if (!ack?.painted) return false;
+          const saved=JSON.parse(localStorage.getItem(STORAGE_KEY))?.mapWaypoints;
+          if (JSON.stringify(saved)!==previousWaypoints ||
+              JSON.stringify(state.mapWaypoints)!==previousWaypoints) return false;
           const railGPS=map.querySelector("button[data-native-gps]");
           const measure=map.querySelector(".tile-ctrls .tmeas-btn");
           if (!railGPS || !measure || map.clientWidth !== width || map.clientHeight > height ||
@@ -140,12 +188,12 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
                 height:map?.clientHeight, window:[innerWidth,innerHeight],
                 buttons:buttons.map(b=>[b.offsetWidth,b.offsetHeight])};
         """
-        verify(probe, width: 428, height: 926, landscape: false)
+        verify(probe, previousWaypoints: previousWaypoints, width: 428, height: 926, landscape: false)
     }
 
-    private func verify(_ probe: String, width: Int, height: Int, landscape: Bool) {
+    private func verify(_ probe: String, previousWaypoints: String, width: Int, height: Int, landscape: Bool) {
         guard let web else { result = 3; return }
-        web.callAsyncJavaScript(probe, arguments: ["width": width, "height": height],
+        web.callAsyncJavaScript(probe, arguments: ["width": width, "height": height, "previousWaypoints": previousWaypoints],
                                 in: nil, in: .page) { [weak self] answer in
             guard let self else { return }
             guard case .success(let value) = answer, value as? Bool == true else {
@@ -155,24 +203,25 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
             }
             if landscape {
                 self.result = 0
-                print("MAP_WEBKIT_PASS portrait landscape")
+                print("MAP_WEBKIT_PASS portrait landscape legacy-waypoints")
             } else {
                 web.setFrameSize(NSSize(width: 926, height: 428))
-                self.verify(probe, width: 926, height: 428, landscape: true)
+                self.verify(probe, previousWaypoints: previousWaypoints, width: 926, height: 428, landscape: true)
             }
         }
     }
 }
 
 try MainActor.assumeIsolated {
-    guard CommandLine.arguments.count == 3 else { exit(1) }
+    guard CommandLine.arguments.count == 4 else { exit(1) }
     _ = NSApplication.shared
     let check = WebMapCheck(
         html: try Data(contentsOf: URL(filePath: CommandLine.arguments[1])),
-        script: try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8)
+        script: try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8),
+        previousScript: try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
     )
     check.start()
-    let deadline = Date().addingTimeInterval(25)
+    let deadline = Date().addingTimeInterval(32)
     while check.result == nil && Date() < deadline {
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
     }
