@@ -63,6 +63,14 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           const here = map.querySelectorAll("button[data-quick-waypoint=here]");
           const rb = map.querySelectorAll("button[data-range-bearing]");
           if (here.length !== 1 || rb.length !== 1 || map.clientWidth !== width || map.clientHeight > height) return false;
+          const save = map.querySelector("button[data-range-save]");
+          if (!save?.matches(".tgps-btn") || !save.hidden || save.getBoundingClientRect().height !== 0) return false;
+          save.hidden = false;
+          const rect = save.getBoundingClientRect();
+          const saveFits = rect.width >= 44 && rect.height >= 44 && rect.right <= width && rect.bottom <= height &&
+                           getComputedStyle(save).pointerEvents === "auto" && !!save.getAttribute("aria-label");
+          save.hidden = true;
+          if (!saveFits) return false;
           return [here[0],rb[0]].every(button => {
             const rect = button.getBoundingClientRect();
             return rect.width >= 44 && rect.height >= 44 && !button.disabled;

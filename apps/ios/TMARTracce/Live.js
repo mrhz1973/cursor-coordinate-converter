@@ -104,6 +104,8 @@
     .tmar-navigation>div {max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
     .tile-ctrls::-webkit-scrollbar {display:none;}
     .tmar-navigation>.tmar-rb-readout {color:#ffe39a;font-variant-numeric:tabular-nums;}
+    #miniMap .tmar-navigation>.tmar-rb-save {pointer-events:auto;width:auto;height:auto;min-height:44px;min-width:44px;max-width:100%;padding:6px 10px;border:1px solid #ffe39a;border-radius:8px;background:#081829;color:#ffe39a;font:600 12px/1.3 system-ui;}
+    #miniMap .tmar-navigation>.tmar-rb-save[hidden] {display:none;}
   `;
   document.head.appendChild(touch);
   let locateRequested=false, scroll=0;
@@ -167,6 +169,11 @@
     if (!railHidden && !document.documentElement.classList.contains("tmar-full") && e.target.matches?.(".tile-ctrls") && !e.target.classList.contains("is-basemap-menu-open")) scroll=e.target.scrollTop;
   },true);
   root.addEventListener("click",e=>{
+    if (e.target.closest("button[data-range-save]")?.dataset.rangeSave) {
+      e.stopImmediatePropagation();
+      if (e.isTrusted) saveRangeTarget();
+      return;
+    }
     const button=e.target.closest(".tile-ctrls button");
     if (!button) {
       if (e.isTrusted && e.pointerType!=="touch" && !rangeGestureMoved &&
@@ -321,10 +328,14 @@
         return;
       }
       gesture.saved=true;
-      const result=saveQuickWaypoint({lat:end[0],lon:end[1]},
-        "R/B "+new Date().toLocaleTimeString(),"ios-gps-rb");
-      waypointFeedback(result || "Waypoint R/B salvato");
+      saveRangeTarget();
     },1000);
+  }
+  function saveRangeTarget() {
+    if (!rangeActive || !rangeTarget || document.hidden || state.mapMeasureMode) return;
+    const [lat,lon]=rangeTarget;
+    const result=saveQuickWaypoint({lat,lon},"R/B "+new Date().toLocaleTimeString(),"ios-gps-rb");
+    waypointFeedback(result || "Waypoint R/B salvato");
   }
   function rangeBearingMeasure() {
     const origin=rangeActive && rangeTarget && waypointOrigin(Date.now());
@@ -679,10 +690,20 @@
       status.setAttribute("role","status");
       const range=document.createElement("div");
       range.className="tmar-rb-readout";
-      stack.append(document.createElement("div"), document.createElement("div"),status,range);
+      const save=document.createElement("button");
+      save.type="button";
+      // The map gesture handler recognizes tgps-btn as a control.
+      save.className="tgps-btn tmar-rb-save";
+      save.dataset.rangeSave="1";
+      save.textContent="Salva bersaglio";
+      save.setAttribute("aria-label","Salva il bersaglio R/B come waypoint");
+      save.hidden=true;
+      stack.append(document.createElement("div"), document.createElement("div"),status,range,save);
       map.appendChild(stack);
     }
-    const [coord,warning,status,range] = stack.children;
+    const [coord,warning,status,range,save] = stack.children;
+    const hideSave=!rangeActive || !rangeTarget;
+    if (save.hidden!==hideSave) save.hidden=hideSave;
     let rangeText="";
     if (rangeActive) {
       const measure=rangeBearingMeasure();

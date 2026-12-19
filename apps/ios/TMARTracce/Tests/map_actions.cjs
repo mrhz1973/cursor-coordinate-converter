@@ -100,6 +100,8 @@ function fixture() {
         mapToolActivate(id, cleanup) { closeTool?.(); activeTool = id; closeTool = cleanup; },
         mapToolDeactivate(id) { if (activeTool === id) { closeTool(); activeTool = closeTool = null; } },
         waypointAdd(lat, lon, name, meta) {
+            const previous = state.mapWaypoints.at(-1);
+            if (previous && Math.abs(previous.lat - lat) < 1e-5 && Math.abs(previous.lon - lon) < 1e-5) return false;
             state.mapWaypoints.push({ id: "wp" + state.mapWaypoints.length, lat, lon, name, meta });
             if (storageWritable) storage.set("waypoints", JSON.stringify({ mapWaypoints: state.mapWaypoints }));
             return true;
@@ -317,9 +319,40 @@ function checkRangeBearing() {
     const [saved] = f.storedWaypoints();
     assert.deepEqual([saved.lat, saved.lon], [0.01, 0.005], "save the exact target, not the finger or the origin");
     assert.equal(saved.meta.from, "ios-gps-rb");
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "the same target does not save twice with two gestures");
     assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "releasing does not move the saved target");
     f.button({ rangeBearing: "1" });
     assert.equal(f.ctx.window.test.rangeBearingMeasure(), null, "second tap on R/B closes the measurement");
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "closing R/B clears the savable target");
+    f.button({ rangeBearing: "1" });
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "a target must be set before a button save");
+    f.tapMap(0.005, 0.03);
+    f.button({ rangeSave: "1" }, false);
+    assert.equal(f.state.mapWaypoints.length, 1, "an untrusted click does not save");
+    f.profileWritable(false);
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "the contextual button respects a read-only archive");
+    f.profileWritable(true);
+    f.storageWritable(false);
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "a failed button save preserves earlier waypoints");
+    f.storageWritable(true);
+    f.document.hidden = true;
+    f.button({ rangeSave: "1" });
+    assert.equal(f.state.mapWaypoints.length, 1, "a hidden page cannot save a target");
+    f.document.hidden = false;
+    f.ctx.window.test.position(null, false);
+    f.button({ rangeSave: "1" });
+    const savedByButton = f.storedWaypoints().at(-1);
+    assert.equal(f.state.mapWaypoints.length, 2);
+    assert.deepEqual([savedByButton.lat, savedByButton.lon, savedByButton.meta.from], [0.03, 0.005, "ios-gps-rb"]);
+    f.ctx.window.test.position([0, 0.005, 4, Date.now()], true);
+    assert.ok(f.ctx.window.test.rangeBearingMeasure().initialBearing < 0.1, "button saves without clearing the target");
+    f.tapMap(0.005, 0.03, 0, 1000);
+    assert.equal(f.state.mapWaypoints.length, 2, "the hold cannot duplicate the waypoint just saved by the button");
 }
 
 checkMaps().then(() => {
