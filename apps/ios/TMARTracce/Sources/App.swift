@@ -327,6 +327,7 @@ struct MapHome: View {
                     Menu("Inquadra traccia") {
                         Button("Intera traccia") { map.frameSavedTrack(rec, framing: .entire) }
                         Button("Vai alla partenza") { map.frameSavedTrack(rec, framing: .start) }
+                        Button("Vai all’arrivo") { map.frameSavedTrack(rec, framing: .end) }
                     }
                     Spacer()
                     Button("Nascondi traccia salvata") { rec.selected = nil }

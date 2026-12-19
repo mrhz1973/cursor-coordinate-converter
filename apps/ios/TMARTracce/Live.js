@@ -680,12 +680,12 @@
     return true;
   }
 
-  function focusSavedStart() {
-    if (!points.length) return false;
+  function focusSavedPoint(point) {
+    if (!point) return false;
     const previousFollow=follow, previousCenter=pendingCenter;
     follow=true;
     pendingCenter=true;
-    if (camera(points[0])) {
+    if (camera(point)) {
       inspect();
       return true;
     }
@@ -942,7 +942,8 @@
       if (applyWaypointActions(payload.capturedAt,payload.waypointStoppedAt) && !payload.more) settleWaypoint();
       let framedSavedTrack=false;
       if (!payload.more) {
-        if (payload.savedTrackFraming==="start") framedSavedTrack=focusSavedStart();
+        if (payload.savedTrackFraming==="start") framedSavedTrack=focusSavedPoint(points[0]);
+        else if (payload.savedTrackFraming==="end") framedSavedTrack=focusSavedPoint(points.at(-1));
         else if (payload.savedTrackFraming==="entire") framedSavedTrack=frameEntireSavedTrack();
         else camera(pin || points.at(-1));
       }

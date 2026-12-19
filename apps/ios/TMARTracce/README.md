@@ -49,7 +49,8 @@ Dalla 0.12 puoi espandere **Intervalli da 10 s in su** per vedere quanti distacc
 
 Dalla 0.21, dopo aver aperto una traccia salvata sulla mappa, usa **Inquadra traccia**
 nel pannello traccia. **Intera traccia** adatta lo zoom al percorso salvato e
-**Vai alla partenza** inquadra il primo campione. L’inquadratura resta ferma anche
+**Vai alla partenza** e **Vai all’arrivo** inquadrano il primo e l’ultimo campione
+registrato. L’inquadratura resta ferma anche
 se il GPS è attivo. Con **Segui** puoi tornare alla tua posizione.
 
 Dalla 0.21 puoi cercare in **Tracce salvate** per numero della traccia o per una parte

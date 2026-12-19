@@ -86,6 +86,13 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
               Math.abs(state.viewCenter.lat-40)>.05 || Math.abs(state.viewCenter.lon-8)>.05) return false;
           const stable=display.frame({...base, rows:[]});
           if (stable?.follow || Math.abs(state.viewCenter.lat-40)>.05) return false;
+          const partialEnd=display.frame({...base, reset:true, rows, more:true, savedTrackFraming:"end"});
+          const end=display.frame({...base, rows:[[41,9,2]], savedTrackFraming:"end"});
+          if (partialEnd?.framedSavedTrack || !end?.framedSavedTrack || end.follow || end.n!==2049 ||
+              Math.abs(state.viewCenter.lat-41)>.05 || Math.abs(state.viewCenter.lon-9)>.05) return false;
+          const changedGPS=display.frame({...base, pin:[45,11,4,Date.now()], rows:[]});
+          if (changedGPS?.follow || Math.abs(state.viewCenter.lat-41)>.05) return false;
+
           const following=display.frame({...base, rows:[], center:true});
           if (!following?.follow || Math.abs(state.viewCenter.lat-44)>.05) return false;
 
@@ -106,7 +113,9 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           })) return false;
 
           const single=display.frame({...base, reset:true, rows:[[42,12,1]], savedTrackFraming:"entire"});
-          return !!single?.framedSavedTrack && !single.follow && Math.abs(state.viewCenter.lat-42)<.05;
+          if (!single?.framedSavedTrack || single.follow || Math.abs(state.viewCenter.lat-42)>=.05) return false;
+          const singleEnd=display.frame({...base, rows:[], savedTrackFraming:"end"});
+          return !!singleEnd?.framedSavedTrack && !singleEnd.follow && Math.abs(state.viewCenter.lat-42)<.05;
         };
         for (let attempt=0; attempt<25; attempt++) {
           if (valid(width, height)) return true;

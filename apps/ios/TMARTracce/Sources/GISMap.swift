@@ -165,7 +165,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     private var cursor: Int64 = 0
     private var sent = 0
     private var center = true
-    enum SavedTrackFraming: String { case start, entire }
+    enum SavedTrackFraming: String { case start, end, entire }
     private var savedFraming: (id: Int64, mode: SavedTrackFraming)?
     private var savedFramingApplied = false
 
