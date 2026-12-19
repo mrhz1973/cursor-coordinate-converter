@@ -27,6 +27,13 @@ struct JournalTest {
 
         let j = try Journal(directory: dir)
         let saved = try j.tracks(saved: true)[0]
+        try check(saved.matchesArchiveSearch("   ") &&
+                  saved.matchesArchiveSearch(String(saved.id)) &&
+                  saved.matchesArchiveSearch("traccia \(saved.id)") &&
+                  saved.matchesArchiveSearch(saved.archiveDateLabel) &&
+                  !saved.matchesArchiveSearch(String(saved.id + 10)) &&
+                  !saved.matchesArchiveSearch("voce inesistente"),
+                  "saved track search matches number or visible date")
         let cancelled = Task { @MainActor in try await j.timing(saved) }
         cancelled.cancel()
         do {

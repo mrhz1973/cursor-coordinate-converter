@@ -59,3 +59,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 2026-12-19. Aggiunto il controllo delle copie iPhone per il passaggio alla 0.20. Valida integrità e coerenza del registro tracce, leggibilità del payload waypoint e uguaglianza byte per byte di TMAR, WebKit e preferenze. Verificato con le copie private del passaggio alla 0.19 e con differenze sintetiche. 0.19 installata, 0.20 firmata pronta dopo la prova sul campo.
 
 2026-12-19. Ramo iPhone 0.21 build 21. Aggiunto Copia riepilogo GPS alla vista Intervalli GPS. Il testo contiene punti, segmenti e orari ISO con fuso e millisecondi, senza coordinate. Release senza firma, test registro e lettura GPX 337/345 superati sul Mac. Verifica del tocco su iPhone aperta. La 0.19 resta installata e la 0.20 firmata resta il prossimo aggiornamento.
+
+2026-12-19. Ramo iPhone 0.21. Aggiunta la ricerca in Tracce salvate per numero o data visualizzata. Il filtro conserva ordine e accesso a dettaglio, mappa, esportazione e riepilogo. Verificati filtro su dati sintetici, Release iOS senza firma, registro e GPX su Mac. La prova su iPhone resta aperta. La 0.20 resta il prossimo aggiornamento.

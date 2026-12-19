@@ -446,7 +446,12 @@ struct Home: View {
     let close: () -> Void
     @State private var confirm = false
     @State private var hide = false
+    @State private var archiveSearch = ""
     @Environment(\.scenePhase) private var phase
+
+    private var matchingTracks: [Track] {
+        rec.archive.filter { $0.matchesArchiveSearch(archiveSearch) }
+    }
     private var state: String {
         if rec.problem { return "Registrazione ferma" }
         if rec.waiting { return "In attesa del permesso" }
@@ -506,24 +511,38 @@ struct Home: View {
                     if rec.archive.isEmpty {
                         Text("Quando termini una traccia la trovi qui, pronta per l’esportazione in GPX.")
                             .foregroundStyle(.secondary)
-                    }
-                    ForEach(rec.archive) { t in
-                        NavigationLink {
-                            ExportView(track: t, rec: rec, close: close)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(t.label).bold()
-                                    Text(t.date.formatted(date: .abbreviated, time: .shortened))
-                                    Text("\(distance(t.meters)) · \(t.count) punti").foregroundStyle(.secondary)
+                    } else {
+                        TextField("Cerca per numero o data", text: $archiveSearch)
+                            .textFieldStyle(.roundedBorder)
+                            .submitLabel(.search)
+                            .autocorrectionDisabled()
+                        let tracks = matchingTracks
+                        if tracks.isEmpty {
+                            Text("Nessuna traccia corrisponde alla ricerca.")
+                                .foregroundStyle(.secondary)
+                        }
+                        LazyVStack(alignment: .leading, spacing: 12) {
+                            ForEach(tracks) { track in
+                                NavigationLink {
+                                    ExportView(track: track, rec: rec, close: close)
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Text(track.label).bold()
+                                            Text(track.archiveDateLabel)
+                                            Text("\(distance(track.meters)) · \(track.count) punti")
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                    }.padding().background(panel, in: RoundedRectangle(cornerRadius: 16))
                                 }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                            }.padding().background(panel, in: RoundedRectangle(cornerRadius: 16))
+                            }
                         }
                     }
                 }.padding(20)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(navy.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Terminare la registrazione?", isPresented: $confirm, titleVisibility: .visible) {

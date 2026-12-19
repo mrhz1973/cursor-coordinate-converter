@@ -81,6 +81,17 @@ struct Track: Identifiable {
     let meters: Double
     var date: Date { Date(timeIntervalSince1970: Double(start) / 1000) }
     var label: String { "Traccia \(id)" }
+    var archiveDateLabel: String { date.formatted(date: .abbreviated, time: .shortened) }
+
+    func matchesArchiveSearch(_ query: String) -> Bool {
+        let terms = query.split(whereSeparator: \.isWhitespace)
+        guard !terms.isEmpty else { return true }
+        let number = terms.count == 2 && terms.first?.localizedStandardCompare("Traccia") == .orderedSame
+            ? terms.last : (terms.count == 1 ? terms.first : nil)
+        if let number, let requested = Int64(number) { return id == requested }
+        let text = "\(label) \(archiveDateLabel)"
+        return terms.allSatisfy { text.localizedStandardContains($0) }
+    }
     var parts: Int { max(1, (count + Journal.limit - 1) / Journal.limit) }
     func duration(at now: Int64) -> Int64 { activeMS + (recording ? max(0, now - since) : 0) }
 }

@@ -47,6 +47,9 @@ Gli orari sono locali, con precisione al millisecondo. In caso di parità viene 
 
 Dalla 0.12 puoi espandere **Intervalli da 10 s in su** per vedere quanti distacchi raggiungono quella durata e i cinque più lunghi con i relativi orari. L’elenco indica se ciascuno attraversa due segmenti, come accade anche con una pausa volontaria. Confronta gli orari con le fasi della prova sul telefono.
 
+Dalla 0.21 puoi cercare in **Tracce salvate** per numero della traccia o per una parte
+della data visualizzata nell’elenco. Svuota la ricerca per rivedere tutte le tracce.
+
 Dalla 0.21, **Copia riepilogo GPS** salva negli appunti numero di punti, primo e ultimo orario
 e gli intervalli del riepilogo. Gli orari includono il fuso e i millisecondi. Il testo omette
 le coordinate.
