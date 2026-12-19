@@ -57,6 +57,15 @@ Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il ch
 
 Per confrontare gli orari di una prova sul campo con i campioni registrati, usa il [controllo locale per finestre](Tests/field_gpx.py) con il GPX o una copia del registro SQLite. Per ogni fase restituisce il numero di punti e gli orari del distacco massimo entro la finestra. Se i campioni lo permettono, indica se il distacco cade nello stesso segmento, tra segmenti o al confine tra file GPX. Il cambio di segmento da solo non identifica la causa. Il riepilogo omette le coordinate.
 
+Per verificare i due waypoint usa il [controllo LocalStorage](Tests/field_waypoints.py)
+su una copia privata della cartella WebKit di GIS acquisita a fine prova. Conserva
+`localstorage.sqlite3` e l’eventuale `localstorage.sqlite3-wal` nella stessa cartella.
+Usa `--finestra gps INIZIO FINE` per **Salva GPS** e `--finestra rb INIZIO FINE`
+per il waypoint sul bersaglio. Inserisci data, ora e fuso ISO 8601. Il riepilogo
+include gli estremi e mostra solo conteggi e orari. Per confermare che **Salva GPS**
+è stato usato in pausa, confronta il suo orario con la finestra di pausa indicata
+dall’operatore e con i campioni della traccia.
+
 ## Ripetere il collaudo sul Mac
 
 Da Mac o Windows, `node apps/ios/TMARTracce/Tests/map_actions.cjs` verifica con dati sintetici il caricamento dei livelli, il salvataggio dei waypoint e il calcolo R/B. La prova usa il JavaScript dell’app con rete, interfaccia e archivio simulati. La visualizzazione e i tocchi su iPhone richiedono una prova sul dispositivo.
