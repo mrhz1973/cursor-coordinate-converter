@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import CoreLocation
 import UniformTypeIdentifiers
+import UIKit
 
 @main
 struct TMARTracce: App {
@@ -615,6 +616,7 @@ private struct TrackTimingView: View {
     @State private var timing: TrackTiming?
     @State private var unavailable = false
     @State private var showGaps = false
+    @State private var copied = false
 
     private func stamp(_ ms: Int64) -> String {
         let date = Date(timeIntervalSince1970: Double(ms) / 1000)
@@ -666,6 +668,15 @@ private struct TrackTimingView: View {
                     }
                     Text("Una pausa, una ripresa o più di 60 secondi senza punti possono separare due segmenti. Gli orari da soli non indicano la causa.")
                         .font(.footnote).foregroundStyle(.secondary)
+                }
+                Button {
+                    UIPasteboard.general.string = timing.summaryText(for: track)
+                    copied = true
+                } label: {
+                    Label("Copia riepilogo GPS", systemImage: "doc.on.doc")
+                }.buttonStyle(.borderless)
+                if copied {
+                    Text("Riepilogo copiato.").font(.footnote).foregroundStyle(.secondary)
                 }
             } else if unavailable {
                 Text("Intervalli non disponibili. Riapri la traccia per riprovare.")

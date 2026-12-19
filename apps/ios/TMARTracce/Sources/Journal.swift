@@ -40,6 +40,37 @@ struct TrackTiming {
     let gapCount: Int
     static let gapThresholdMS: Int64 = 10_000
     static let gapListLimit = 5
+
+    func summaryText(for track: Track, timeZone: TimeZone = .current) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.timeZone = timeZone
+        func stamp(_ ms: Int64) -> String {
+            formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+        }
+        func line(_ title: String, _ interval: SampleInterval) -> String {
+            let seconds = String(format: "%.3f", locale: Locale(identifier: "it_IT"),
+                                 Double(interval.durationMS) / 1000)
+            return "\(title) · \(seconds) s · \(stamp(interval.startMS)) → \(stamp(interval.endMS))"
+        }
+
+        var lines = [
+            "\(track.label) · Intervalli GPS",
+            "Punti \(track.count) · Segmenti con punti \(segments)",
+            "Primo punto \(stamp(firstMS))",
+            "Ultimo punto \(stamp(lastMS))"
+        ]
+        if let longestWithin { lines.append(line("Massimo nello stesso segmento", longestWithin)) }
+        if let longestBreak { lines.append(line("Massimo tra segmenti", longestBreak)) }
+        if !gaps.isEmpty {
+            let threshold = Self.gapThresholdMS / 1000
+            lines.append("Intervalli da \(threshold) s · \(gaps.count) di \(gapCount) mostrati")
+            lines += gaps.map { gap in
+                line(gap.crossesSegment ? "Tra segmenti" : "Nello stesso segmento", gap.interval)
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
 }
 
 struct Track: Identifiable {

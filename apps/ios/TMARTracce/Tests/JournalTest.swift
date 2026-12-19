@@ -34,6 +34,11 @@ struct JournalTest {
             fatalError("cancelled scan returned a result")
         } catch is CancellationError {}
         let timing = try await j.timing(saved)
+        let summary = timing.summaryText(for: saved, timeZone: TimeZone(secondsFromGMT: 10_800)!)
+        try check(summary.contains("+03:00") && summary.contains("Punti \(saved.count)") &&
+                  summary.contains("5 di 6 mostrati") && summary.contains("Massimo nello stesso segmento") &&
+                  summary.contains("Massimo tra segmenti") && !summary.contains("<trkpt"),
+                  "copyable GPS timing summary includes timezone, sample count and bounded intervals")
         try check(timing.firstMS == start + 1 && timing.lastMS == start + 842_047 && timing.segments == 4,
                   "timing survives relaunch")
         try check(timing.longestWithin?.durationMS == 60_000 && timing.longestWithin?.startMS == start + 62_046 &&
