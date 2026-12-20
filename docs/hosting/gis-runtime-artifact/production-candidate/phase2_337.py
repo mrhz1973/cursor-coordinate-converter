@@ -1,7 +1,7 @@
 """One-time GIS 337 transition. No credential handling, signatures or releases.
 
 The caller supplies the pinned candidate bundle on stdin and the approved
-main commit. Only --activate-337 and --resume-337 may change persistent state. --inspect is
+main commit. Only --activate-337, --resume-337 and --after-return-337 may change persistent state. --inspect is
 the ordinary user's live read-only check. --bundle is completely offline.
 """
 import base64
@@ -847,7 +847,9 @@ def transition(spec, files, head, roles, dest, baseline):
         write_new(dest/"result.json", encode(dict(config=fingerprint, head=head,
                   outcome="337_ONLY_OPERATOR_REVIEW_PENDING", restore_checked=True)))
         return fingerprint
-    except BaseException:
+    except BaseException as first_failure:
+        label = str(first_failure)[:100] if isinstance(first_failure, Stop) else type(first_failure).__name__
+        announce("GIS_INITIAL_STOP "+label)
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, signal.SIG_IGN)
         try:
@@ -895,18 +897,93 @@ def staged_roles():
     return roles
 
 
+RETURNED_HEAD = "5353c1c774db827f55dd52e127f2b0c14595b44f"
+REFRESH_TIME = "Sun 2026-12-20 10:09:12 UTC"
+RETURN_TIME = "Sun 2026-12-20 10:09:14 UTC"
+
+
+def previous_inventory(saved, observed, timer, refresh, prior_gis):
+    # Reconciliation of ONE historical event only. Never used by a new
+    # cutover comparison. All new comparisons still require exact equality.
+    require(timer.get("LastTriggerUSec") == REFRESH_TIME and timer.get("Triggers") == "fwupd-refresh.service"
+            and timer.get("ActiveState") == "active" and timer.get("Result") == "success"
+            and refresh.get("ExecMainStartTimestamp") == refresh.get("ExecMainExitTimestamp") == REFRESH_TIME
+            and refresh.get("Result") == "success" and refresh.get("ActiveState") == "inactive",
+            "previous timer event not confirmed")
+    require(prior_gis.get("ActiveEnterTimestamp") == RETURN_TIME and prior_gis.get("MainPID") == "3461753"
+            and prior_gis.get("ActiveState") == "active" and prior_gis.get("Result") == "success",
+            "service changed since recovery")
+    def record(values):
+        rows = [dict(pair.split("=", 1) for pair in service) for service in values]
+        result = {row["Id"]:row for row in rows}
+        require(len(result) == len(rows) and "nginx.service" in result and
+                "goi-gis-https443-proxy.service" in result, "incomplete comparison")
+        return result
+    old = record(saved["services"])
+    now = record(observed["services"])
+    require("fwupd.service" not in old and "fwupd-refresh.service" not in old,
+            "refresh already present at prior baseline")
+    require(encode(saved["listeners"]) == encode(observed["listeners"]), "unresolved listener change")
+    if "fwupd.service" in now:
+        require(now["fwupd.service"] == {"Id":"fwupd.service", "MainPID":"3461474", "ActiveState":"active",
+                "ActiveEnterTimestampMonotonic":"1348962571908"}, "different firmware service instance")
+        del now["fwupd.service"]
+    require(old == now, "other prior service drift")
+
+
+def reconcile_archives(spec, roles, unit, drop, assets, observed):
+    root_path(ARCHIVE)
+    require(stat.S_IMODE(ARCHIVE.lstat().st_mode) == 0o700, "archive mode")
+    items = list(ARCHIVE.iterdir())
+    require(len(items) == 2 and all(re.fullmatch(r"cutover-[a-zA-Z0-9_-]+", x.name)
+                                   for x in items), "two distinct backups required")
+    records = {}
+    for folder in items:
+        repaired = os.path.lexists(folder/"before-verifier.py.bak")
+        head = RETURNED_HEAD if repaired else STAGED_HEAD
+        require(head not in records, "duplicate backup")
+        records[head] = verify_archive(folder, spec, roles, unit, drop, assets, head, repaired)
+    require(set(records) == {STAGED_HEAD, RETURNED_HEAD}, "previous receipts")
+    prior = records[RETURNED_HEAD]
+    require(prior["effective"]["MainPID"] == "167821", "pre-switch PID")
+    previous_inventory(prior["baseline"], observed,
+                       props("fwupd-refresh.timer", "LastTriggerUSec,Triggers,ActiveState,Result"),
+                       props("fwupd-refresh.service", "ExecMainStartTimestamp,ExecMainExitTimestamp,Result,ActiveState"),
+                       props(GIS, "ActiveEnterTimestamp,MainPID,ActiveState,Result"))
+    announce("GIS_PRIOR_INVENTORY_RECONCILED")
+
+
+def verified_lock(path, roles):
+    s = path.lstat()
+    require(stat.S_ISREG(s.st_mode) and s.st_size == 0 and s.st_nlink == 1 and
+            s.st_uid == roles["issuer_uid"] and s.st_gid == roles["publisher_uid"] and
+            stat.S_IMODE(s.st_mode) == 0o600, "issuer lock metadata")
+    no_acl(path)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        require(os.path.samestat(s, os.fstat(fd)), "issuer lock changed")
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    finally:
+        os.close(fd)
+
+
 def staged_before(spec, roles, unit, drop, assets):
     root_path(ARCHIVE)
     require(stat.S_IMODE(ARCHIVE.lstat().st_mode) == 0o700, "archive mode")
     items = list(ARCHIVE.iterdir())
     require(len(items) == 1 and re.fullmatch(r"cutover-[a-zA-Z0-9_-]+", items[0].name),
             "expected one staged backup only")
-    old = items[0]
+    verify_archive(items[0], spec, roles, unit, drop, assets, STAGED_HEAD, False)
+
+
+def verify_archive(old, spec, roles, unit, drop, assets, head, repaired):
     root_path(old)
     require(stat.S_IMODE(old.lstat().st_mode) == 0o700, "prior backup permissions")
     snapshots = {"snapshot-"+str(i): assets[item["path"]] for i, item in enumerate(spec["public_files"])}
     entries = {"original.service": unit, "original.conf": drop, "resolved-roles.json": encode(roles),
                **snapshots}
+    if repaired:
+        entries["before-verifier.py.bak"] = checked(old/"before-verifier.py.bak", OLD_VERIFIER, 0o600)
     exact_entries(old, [*entries, "before.json"])
     for name, raw in entries.items():
         checked(old/name, sha(raw), 0o600)
@@ -914,13 +991,13 @@ def staged_before(spec, roles, unit, drop, assets):
     s = path.lstat()
     require(stat.S_ISREG(s.st_mode) and 0 < s.st_size < 500000, "prior backup type")
     record = json.loads(checked(path, sha(path.read_bytes()), 0o600))
-    require(record["head"] == STAGED_HEAD and record["manifest"] == spec and record["gateway"] == NGINX
+    require(record["head"] == head and record["manifest"] == spec and record["gateway"] == NGINX
             and record["retired_grant"] == "absent" and record["legacy_inventory"] == "verified"
             and record["effective"]["DropInPaths"] == str(INITIAL), "prior backup identity")
-    return old
+    return record
 
 
-def staged_source(roles):
+def staged_source(roles, seed):
     # No writes or sync here. The first run failed on import, before the
     # issuer lock, Git advancement, daemon reload, or any change to the app.
     exact_entries(SOURCE, [".git"])
@@ -938,11 +1015,11 @@ def staged_source(roles):
             read("rev-parse", "--is-shallow-repository") == "false" and
             read("symbolic-ref", "HEAD") == "refs/heads/main", "staged Git identity")
     refs = read("for-each-ref", "--format=%(refname) %(objectname)").splitlines()
-    require(sorted(refs) == [name+" "+STAGED_SEED for name in
+    require(sorted(refs) == [name+" "+seed for name in
             ("refs/heads/main", "refs/remotes/origin/main")], "staged refs")
 
 
-def staged(spec, files, head):
+def staged(spec, files, head, returned=False):
     admin = os.geteuid() == 0
     require(sys.platform == "linux" and (admin or os.geteuid() == 1002), "inspection user")
     require((not admin or head != STAGED_HEAD) and pwd.getpwnam(PROPOSER).pw_uid == pwd.getpwnam(PROPOSER).pw_gid ==
@@ -975,21 +1052,29 @@ def staged(spec, files, head):
         require(not os.path.lexists(UNITS/parent/name) and
                 props(name, "UnitFileState")["UnitFileState"] == "disabled", "staged activation")
     roles = staged_roles()
+    if returned:
+        require(not admin or head != RETURNED_HEAD, "distinct reconciled source required")
+    verifier_pin = sha(files[VERIFIER]) if returned else OLD_VERIFIER
     for name in spec["code_files"]:
-        checked(CODE/name, OLD_VERIFIER if name == VERIFIER else sha(files[name]), 0o444)
+        checked(CODE/name, verifier_pin if name == VERIFIER else sha(files[name]), 0o444)
     for name in AUX:
         checked(UNITS/name, sha(files[PREFIX+name]), 0o644)
-    staged_source(roles)
+    staged_source(roles, RETURNED_HEAD if returned else STAGED_SEED)
     unit, assets = originals(spec)
     drop = checked(INITIAL, HISTORICAL[INITIAL.name], 0o644)
-    previous = checked(CODE/VERIFIER, OLD_VERIFIER, 0o444)
+    previous = checked(CODE/VERIFIER, verifier_pin, 0o444)
     if admin:
         check_legacy(spec)
         exact_entries(PRIVATE, ["current.json"])
-        exact_entries(DATA/"authority", [])
+        exact_entries(DATA/"authority", ["issuer.lock"] if returned else [])
+        if returned:
+            verified_lock(DATA/"authority/issuer.lock", roles)
         exact_entries(DATA/"decisions", [])
         installed(spec, {**files, VERIFIER: previous}, roles, False)
-        staged_before(spec, roles, unit, drop, assets)
+        if returned:
+            reconcile_archives(spec, roles, unit, drop, assets, inventory())
+        else:
+            staged_before(spec, roles, unit, drop, assets)
     config = effective(False)
     parity(spec)
     return unit, drop, assets, config, inventory(), roles, previous
@@ -1011,7 +1096,8 @@ def replace_verifier(directory, dest, old, new, uid=0, gid=0):
     checked(path, sha(new), 0o444, uid, gid)
 
 
-def activate(head, spec, files, resume=False):
+def activate(head, spec, files, resume=False, returned=False):
+    require(not returned or resume, "reconciliation mode")
     require(sys.platform == "linux" and os.geteuid() == os.getegid() == 0, "root only")
     os.umask(0o077)
     root_path(DROP)
@@ -1020,14 +1106,17 @@ def activate(head, spec, files, resume=False):
         stack.callback(os.close, lock)
         fcntl.flock(lock, fcntl.LOCK_NB | fcntl.LOCK_EX)
         if resume:
-            unit, drop, assets, conf, baseline, roles, previous = staged(spec, files, head)
+            unit, drop, assets, conf, baseline, roles, previous = staged(spec, files, head, returned)
             announce("GIS_STAGED_BACKUP_VERIFIED")
         else:
             unit, drop, assets, conf, baseline = eligible(spec, head)
         announce("GIS_ORIGINAL_VERIFIED")
         dest = backup(spec, head, unit, drop, assets, conf, baseline, resume)
         announce("GIS_BACKUP="+str(dest))
-        if resume:
+        if returned:
+            installed(spec, files, roles, False)
+            announce("GIS_EXISTING_MODULES_VERIFIED")
+        elif resume:
             replace_verifier(CODE, dest, previous, files[VERIFIER])
             installed(spec, files, roles, False)
             announce("GIS_VERIFIER_REPAIRED")
@@ -1044,7 +1133,7 @@ def activate(head, spec, files, resume=False):
 
 def main(argv):
     require(len(argv) == 3 and argv[1] in ("--bundle", "--inspect", "--activate-337",
-            "--inspect-staged", "--resume-337")
+            "--inspect-staged", "--resume-337", "--inspect-returned", "--after-return-337")
             and re.fullmatch("[0-9a-f]{40}", argv[2]), "arguments")
     spec, files = unpack(sys.stdin.buffer.read(500001))
     if argv[1] == "--bundle":
@@ -1053,16 +1142,17 @@ def main(argv):
         require(os.geteuid() != 0, "ordinary inspection")
         eligible(spec, argv[2])
         announce("GIS_PHASE1_INSPECTED")
-    elif argv[1] == "--inspect-staged":
+    elif argv[1] in ("--inspect-staged", "--inspect-returned"):
         require(os.geteuid() != 0, "ordinary inspection")
-        staged(spec, files, argv[2])
+        staged(spec, files, argv[2], argv[1] == "--inspect-returned")
         announce("GIS_STAGED_INSPECTED")
     else:
         def interrupted(*args):
             raise Stop("interrupted")
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
-        activate(argv[2], spec, files, argv[1] == "--resume-337")
+        activate(argv[2], spec, files, argv[1] in ("--resume-337", "--after-return-337"),
+                 argv[1] == "--after-return-337")
 
 
 if __name__ == "__main__":

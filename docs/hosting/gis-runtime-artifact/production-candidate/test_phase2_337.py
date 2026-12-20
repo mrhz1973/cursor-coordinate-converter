@@ -202,6 +202,35 @@ class Migration(unittest.TestCase):
             m.exact_entries(self.drop, [self.a.name])
         self.assertEqual(self.b.read_bytes(), b"unknown")
 
+    def test_only_the_observed_historical_timer_is_reconciled(self):
+        def service(name, pid, when):
+            return ["Id="+name, "MainPID="+pid, "ActiveState=active", "ActiveEnterTimestampMonotonic="+when]
+        before = dict(services=[service("nginx.service", "3", "100"),
+                                service("goi-gis-https443-proxy.service", "4", "101")],
+                      listeners=[["tcp", "100.99.54.93:8000"]])
+        after = dict(services=before["services"]+[service("fwupd.service", "3461474", "1348962571908")],
+                     listeners=[("tcp", "100.99.54.93:8000")])
+        timer = dict(LastTriggerUSec=m.REFRESH_TIME, Triggers="fwupd-refresh.service",
+                     ActiveState="active", Result="success")
+        refresh = dict(ExecMainStartTimestamp=m.REFRESH_TIME, ExecMainExitTimestamp=m.REFRESH_TIME,
+                       ActiveState="inactive", Result="success")
+        old_gis = dict(ActiveEnterTimestamp=m.RETURN_TIME, MainPID="3461753",
+                       ActiveState="active", Result="success")
+        m.previous_inventory(before, after, timer, refresh, old_gis)
+        m.previous_inventory(before, before, timer, refresh, old_gis)
+        for override in (dict(listeners=[]),
+                         dict(services=after["services"]+[service("other.service", "7", "60")]),
+                         dict(services=before["services"]+[service("fwupd.service", "6", "1348962571908")]),
+                         dict(services=before["services"][:1]),
+                         dict(services=[service("nginx.service", "8", "100")]+after["services"][1:])):
+            with self.assertRaises(m.Stop):
+                m.previous_inventory(before, {**after, **override}, timer, refresh, old_gis)
+        for index, key in ((0, "LastTriggerUSec"), (1, "ExecMainExitTimestamp"), (2, "MainPID")):
+            inputs = [dict(record) for record in (timer, refresh, old_gis)]
+            inputs[index][key] = "unknown"
+            with self.assertRaises(m.Stop):
+                m.previous_inventory(before, after, *inputs)
+
     def test_existing_object_not_replaced(self):
         with self.assertRaises(FileExistsError):
             m.write_new(self.a, b"new", 0o644, self.uid, self.gid)
