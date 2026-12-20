@@ -1,7 +1,7 @@
 """One-time GIS 337 transition. No credential handling, signatures or releases.
 
 The caller supplies the pinned candidate bundle on stdin and the approved
-main commit. Only --activate-337, --resume-337 and --after-return-337 may change persistent state. --inspect is
+main commit. Only --activate-337, --resume-337 and --after-issuer-337 may change persistent state. --inspect is
 the ordinary user's live read-only check. --bundle is completely offline.
 """
 import base64
@@ -707,28 +707,80 @@ def issuer_success(status):
             int(status.get("ExecMainExitTimestampMonotonic") or 0) > 0)
 
 
-def timer_run(after, previous, seconds=185):
+def trigger_us():
+    # systemctl formats some monotonic timestamps as a duration. Read
+    # the exact uint64 in microseconds on the same host as the service.
+    path = "/org/freedesktop/systemd1/unit/"+TIMER.replace("-", "_2d").replace(".", "_2e")
+    item = execute(["/usr/bin/busctl", "--system", "--timeout=5s", "get-property",
+                    "org.freedesktop.systemd1", path, "org.freedesktop.systemd1.Timer",
+                    "LastTriggerUSecMonotonic"], seconds=8).stdout
+    match = re.fullmatch(rb"t ([0-9]{1,20})\n", item)
+    require(match is not None, "timer timestamp type")
+    return int(match[1])
+
+
+def issuer_observation():
+    before = trigger_us()
+    status = props(ISSUE, "ActiveState,Result,ExecMainCode,ExecMainStatus,TriggeredBy,"
+                   "ExecMainStartTimestampMonotonic,ExecMainExitTimestampMonotonic")
+    tm = props(TIMER, "ActiveState,Unit,Triggers,Result")
+    after = trigger_us()
+    require(tm == dict(ActiveState="active", Result="success", Unit=ISSUE, Triggers=ISSUE)
+            and status.get("TriggeredBy") == TIMER, "issuer timer binding")
+    require(status.get("ActiveState") in ("activating", "inactive", "deactivating")
+            and status.get("Result") == "success", "issuer failed")
+    if before != after or status["ActiveState"] != "inactive" or not after:
+        return None
+    # A trigger can already be visible while the service job is queued.
+    start = int(status.get("ExecMainStartTimestampMonotonic") or 0)
+    if start < after:
+        return None
+    end = int(status.get("ExecMainExitTimestampMonotonic") or 0)
+    require(issuer_success(status) and start < end <= time.monotonic_ns()//1000, "timer issuer exit")
+    return after, start, end
+
+
+def timer_run(after, seconds=460):
+    # Allow for OnUnitInactiveSec=120s, accuracy 10s and a 300s oneshot.
     deadline = time.monotonic()+seconds
     while time.monotonic() < deadline:
-        status = props(ISSUE, "ActiveState,Result,ExecMainCode,ExecMainStatus,ExecMainExitTimestampMonotonic")
-        require(status.get("ActiveState") in ("activating", "inactive", "deactivating"), "issuer failed")
-        if status["ActiveState"] == "inactive":
-            require(issuer_success(status), "timer issuer exit")
-            if int(status["ExecMainExitTimestampMonotonic"]) > after:
-                fired = props(TIMER, "LastTriggerUSecMonotonic")
-                # systemd 255 formats the timer's monotonic field as a duration.
-                require(fired.get("LastTriggerUSecMonotonic") not in
-                        (previous, None, "", "0", "0s", "n/a"), "timer did not trigger")
-                return
+        observation = issuer_observation()
+        if observation and observation[0] > after:
+            return observation
         time.sleep(2)
     raise Stop("no distinct timer invocation")
+
+
+def double_timer(spec, head):
+    # An unreferenced successful oneshot can be garbage-collected before
+    # the first readback. Keep the timer active, with no boot links and
+    # no submission socket, and prove two real, separate timer firings.
+    for name in (TIMER, SOCKET):
+        require(props(name, "ActiveState,UnitFileState") ==
+                dict(ActiveState="inactive", UnitFileState="disabled"), "premature activation")
+    empty_state(spec)
+    fence = time.monotonic_ns()//1000
+    ctl("start", TIMER)
+    one = timer_run(fence)
+    empty_state(spec)
+    require(props(SOCKET, "ActiveState")["ActiveState"] == "inactive", "premature socket")
+    two = timer_run(one[2])
+    require(fence < one[0] <= one[1] < one[2] < two[0] <= two[1] < two[2], "timer sequence")
+    for user in (PUBLISHER, PROPOSER):
+        source_check(user, head)
+    canonical(head, PROPOSER)
+    empty_state(spec)
+    require(issuer_observation() == two, "issuer changed during verification")
+    return one, two
 
 
 def qualify(spec, files, head, roles, dest, baseline):
     # No release decisions exist. Test a zero-byte channel closure through the
     # actual proposer, after the socket has been verified. This is not a frame.
     empty_state(spec)
+    wait_quiet()
     canonical(head, PROPOSER)
+    require(baseline == inventory(), "inventory before channel proof")
     ctl("start", SOCKET)
     s = (RUN/"submit.sock").lstat()
     require(stat.S_ISSOCK(s.st_mode) and (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
@@ -759,20 +811,16 @@ def qualify(spec, files, head, roles, dest, baseline):
     write_new(dest/"configuration.json", material)
     fingerprint = sha(material)
     write_new(CODE/"qualified-configuration.sha256", (fingerprint+"\n").encode(), 0o444)
-    ctl("start", ISSUE, seconds=310)
-    status = props(ISSUE, "Result,ExecMainCode,ExecMainStatus,ExecMainExitTimestampMonotonic")
-    require(issuer_success(status), "issuer run")
-    for user in (PUBLISHER, PROPOSER):
-        source_check(user, head)
-    empty_state(spec)
-    canonical(head, PROPOSER)
+    runs = double_timer(spec, head)
+    write_new(dest/"timer-runs.json", encode({"head": head, "runs_us": runs}))
+    require(baseline == inventory(), "inventory before enabling timer")
     ctl("--no-reload", "enable", SOCKET, TIMER)
     ctl("daemon-reload", seconds=90)
-    before = props(TIMER, "LastTriggerUSecMonotonic")["LastTriggerUSecMonotonic"]
-    ctl("start", SOCKET, TIMER)
+    require(issuer_observation() == runs[1], "issuer changed before socket")
+    empty_state(spec)
+    ctl("start", SOCKET)
     for name in (SOCKET, TIMER):
         require(ctl("is-active", name) == "active" and ctl("is-enabled", name) == "enabled", "activation")
-    timer_run(int(status["ExecMainExitTimestampMonotonic"]), before)
     announce("GIS_TIMER_RUN_VERIFIED")
     require(installed(spec, files, roles, True) == paths, "installed files changed")
     effective(True)
@@ -782,6 +830,7 @@ def qualify(spec, files, head, roles, dest, baseline):
     canonical(head, PROPOSER)
     empty_state(spec)
     require(baseline == inventory(), "final service/listener comparison")
+    require(issuer_observation() == runs[1], "issuer changed at final readback")
     checked(CODE/"qualified-configuration.sha256", sha((fingerprint+"\n").encode()), 0o444)
     return fingerprint
 
@@ -900,6 +949,8 @@ def staged_roles():
 
 
 RETURNED_HEAD = "5353c1c774db827f55dd52e127f2b0c14595b44f"
+ISSUER_HEAD = "e38b9b39396e754d975a15c77f404253e822a6fb"
+ISSUER_RETURN_TIME = "Sun 2026-12-20 12:53:42 UTC"
 RETURN_TIME = "Sun 2026-12-20 10:09:14 UTC"
 
 
@@ -922,10 +973,11 @@ def quiet_refresh(timer, job, daemon, now):
         next_time = calendar.timegm(time.strptime(scheduled, "%a %Y-%m-%d %H:%M:%S UTC"))
     except ValueError:
         raise Stop("unexpected timer schedule") from None
-    return next_time - now > 240
+    # Two timer runs, the optional initial wait and the two oneshot timeouts.
+    return next_time - now > 970
 
 
-def wait_quiet(seconds=660):
+def wait_quiet(seconds=1450):
     # Read-only observation before maintenance. Never restart, stop or
     # reschedule unrelated system units. No deploy request has been sent.
     deadline = time.monotonic() + seconds
@@ -939,10 +991,11 @@ def wait_quiet(seconds=660):
     raise Stop("refresh still running or due soon")
 
 
-def previous_inventory(saved, observed, prior_gis):
+def previous_inventory(saved, observed, prior_gis, latest=False):
     # The historic trigger is recorded in the incident evidence. No unit
     # is subtracted here. Require every archived service and endpoint back.
-    require(prior_gis.get("ActiveEnterTimestamp") == RETURN_TIME and prior_gis.get("MainPID") == "3461753"
+    stamp, pid = (ISSUER_RETURN_TIME, "3736132") if latest else (RETURN_TIME, "3461753")
+    require(prior_gis.get("ActiveEnterTimestamp") == stamp and prior_gis.get("MainPID") == pid
             and prior_gis.get("ActiveState") == "active" and prior_gis.get("Result") == "success",
             "service changed since recovery")
     require(set(saved) == set(observed) == {"services", "listeners"}, "incomplete comparison")
@@ -957,23 +1010,45 @@ def previous_inventory(saved, observed, prior_gis):
     require(encode(saved["services"]) == encode(observed["services"]), "unresolved service change")
 
 
-def reconcile_archives(spec, roles, unit, drop, assets, observed):
+def withdrawn_material(raw, spec, roles, paths):
+    # Reconstruct the entire prior configuration, including the drop-in
+    # now absent from the live phase 1 service. Treat path order as opaque.
+    data = json.loads(raw)
+    inaccessible = data["effective"]["InaccessiblePaths"]
+    require(sorted(inaccessible.split()) == sorted(map(str, (PRIVATE, DATA/"authority",
+            DATA/"decisions", SOURCE))), "archived isolation")
+    fixed = dict(FragmentPath=str(UNITS/GIS), DropInPaths=str(FINAL), User=STATIC, Group=STATIC,
+                 DynamicUser="no", NoNewPrivileges="yes", WorkingDirectory=str(CODE), ProtectSystem="strict",
+                 ProtectHome="yes", ReadOnlyPaths=str(PUBLIC), InaccessiblePaths=inaccessible)
+    expected = encode(dict(manifest=MANIFEST, files=paths, roles=roles, gateway=NGINX, effective=fixed,
+                           unit=spec["legacy"]["unit_sha256"], inventory=INVENTORY))
+    require(expected == raw, "archived configuration")
+    return (sha(raw)+"\n").encode()
+
+
+def reconcile_archives(spec, roles, unit, drop, assets, observed, paths):
     root_path(ARCHIVE)
     require(stat.S_IMODE(ARCHIVE.lstat().st_mode) == 0o700, "archive mode")
     items = list(ARCHIVE.iterdir())
-    require(len(items) == 2 and all(re.fullmatch(r"cutover-[a-zA-Z0-9_-]+", x.name)
-                                   for x in items), "two distinct backups required")
+    require(len(items) == 3 and all(re.fullmatch(r"cutover-[a-zA-Z0-9_-]+", x.name)
+                                   for x in items), "three distinct backups required")
     records = {}
     for folder in items:
         repaired = os.path.lexists(folder/"before-verifier.py.bak")
-        head = RETURNED_HEAD if repaired else STAGED_HEAD
+        withdrawn = os.path.lexists(folder/"invalidated.sha256")
+        require(not (repaired and withdrawn), "ambiguous backup")
+        head = ISSUER_HEAD if withdrawn else RETURNED_HEAD if repaired else STAGED_HEAD
         require(head not in records, "duplicate backup")
-        records[head] = verify_archive(folder, spec, roles, unit, drop, assets, head, repaired)
-    require(set(records) == {STAGED_HEAD, RETURNED_HEAD}, "previous receipts")
+        records[head] = verify_archive(folder, spec, roles, unit, drop, assets, head, repaired, paths)
+    require(set(records) == {STAGED_HEAD, RETURNED_HEAD, ISSUER_HEAD}, "previous receipts")
     prior = records[RETURNED_HEAD]
     require(prior["effective"]["MainPID"] == "167821", "pre-switch PID")
-    previous_inventory(prior["baseline"], observed,
-                       props(GIS, "ActiveEnterTimestamp,MainPID,ActiveState,Result"))
+    last = records[ISSUER_HEAD]
+    require(last["effective"]["MainPID"] == "3461753" and last["effective"]["ActiveState"] == "active",
+            "previous recovery PID")
+    require(encode(prior["baseline"]) == encode(last["baseline"]), "archive inventory drift")
+    previous_inventory(last["baseline"], observed,
+                       props(GIS, "ActiveEnterTimestamp,MainPID,ActiveState,Result"), latest=True)
     announce("GIS_PRIOR_INVENTORY_RECONCILED")
 
 
@@ -1000,7 +1075,7 @@ def staged_before(spec, roles, unit, drop, assets):
     verify_archive(items[0], spec, roles, unit, drop, assets, STAGED_HEAD, False)
 
 
-def verify_archive(old, spec, roles, unit, drop, assets, head, repaired):
+def verify_archive(old, spec, roles, unit, drop, assets, head, repaired, paths=None):
     root_path(old)
     require(stat.S_IMODE(old.lstat().st_mode) == 0o700, "prior backup permissions")
     snapshots = {"snapshot-"+str(i): assets[item["path"]] for i, item in enumerate(spec["public_files"])}
@@ -1008,6 +1083,13 @@ def verify_archive(old, spec, roles, unit, drop, assets, head, repaired):
                **snapshots}
     if repaired:
         entries["before-verifier.py.bak"] = checked(old/"before-verifier.py.bak", OLD_VERIFIER, 0o600)
+    if head == ISSUER_HEAD:
+        path = old/"configuration.json"
+        s = path.lstat()
+        require(paths and stat.S_ISREG(s.st_mode) and 0 < s.st_size < 200000, "withdrawn record")
+        raw = checked(path, sha(path.read_bytes()), 0o600)
+        entries["configuration.json"] = raw
+        entries["invalidated.sha256"] = withdrawn_material(raw, spec, roles, paths)
     exact_entries(old, [*entries, "before.json"])
     for name, raw in entries.items():
         checked(old/name, sha(raw), 0o600)
@@ -1082,13 +1164,13 @@ def staged(spec, files, head, returned=False):
                 props(name, "UnitFileState")["UnitFileState"] == "disabled", "staged activation")
     roles = staged_roles()
     if returned:
-        require(not admin or head != RETURNED_HEAD, "distinct reconciled source required")
+        require(not admin or head not in (RETURNED_HEAD, ISSUER_HEAD), "distinct reconciled source required")
     verifier_pin = sha(files[VERIFIER]) if returned else OLD_VERIFIER
     for name in spec["code_files"]:
         checked(CODE/name, verifier_pin if name == VERIFIER else sha(files[name]), 0o444)
     for name in AUX:
         checked(UNITS/name, sha(files[PREFIX+name]), 0o644)
-    staged_source(roles, RETURNED_HEAD if returned else STAGED_SEED)
+    staged_source(roles, ISSUER_HEAD if returned else STAGED_SEED)
     unit, assets = originals(spec)
     drop = checked(INITIAL, HISTORICAL[INITIAL.name], 0o644)
     previous = checked(CODE/VERIFIER, verifier_pin, 0o444)
@@ -1100,9 +1182,10 @@ def staged(spec, files, head, returned=False):
         if returned:
             verified_lock(DATA/"authority/issuer.lock", roles)
         exact_entries(DATA/"decisions", [])
-        installed(spec, {**files, VERIFIER: previous}, roles, False)
+        paths = installed(spec, {**files, VERIFIER: previous}, roles, False)
         if returned:
-            reconcile_archives(spec, roles, unit, drop, assets, reference)
+            paths[str(FINAL)] = [sha(files[PREFIX+GIS+".d/"+FINAL.name]), 0o644]
+            reconcile_archives(spec, roles, unit, drop, assets, reference, paths)
         else:
             staged_before(spec, roles, unit, drop, assets)
     config = effective(False)
@@ -1165,7 +1248,7 @@ def activate(head, spec, files, resume=False, returned=False):
 
 def main(argv):
     require(len(argv) == 3 and argv[1] in ("--bundle", "--inspect", "--activate-337",
-            "--inspect-staged", "--resume-337", "--inspect-returned", "--after-return-337")
+            "--inspect-staged", "--resume-337", "--inspect-issuer", "--after-issuer-337")
             and re.fullmatch("[0-9a-f]{40}", argv[2]), "arguments")
     spec, files = unpack(sys.stdin.buffer.read(500001))
     if argv[1] == "--bundle":
@@ -1174,17 +1257,17 @@ def main(argv):
         require(os.geteuid() != 0, "ordinary inspection")
         eligible(spec, argv[2])
         announce("GIS_PHASE1_INSPECTED")
-    elif argv[1] in ("--inspect-staged", "--inspect-returned"):
+    elif argv[1] in ("--inspect-staged", "--inspect-issuer"):
         require(os.geteuid() != 0, "ordinary inspection")
-        staged(spec, files, argv[2], argv[1] == "--inspect-returned")
+        staged(spec, files, argv[2], argv[1] == "--inspect-issuer")
         announce("GIS_STAGED_INSPECTED")
     else:
         def interrupted(*args):
             raise Stop("interrupted")
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
-        activate(argv[2], spec, files, argv[1] in ("--resume-337", "--after-return-337"),
-                 argv[1] == "--after-return-337")
+        activate(argv[2], spec, files, argv[1] in ("--resume-337", "--after-issuer-337"),
+                 argv[1] == "--after-issuer-337")
 
 
 if __name__ == "__main__":

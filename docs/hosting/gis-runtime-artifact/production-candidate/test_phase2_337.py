@@ -166,18 +166,77 @@ class Migration(unittest.TestCase):
         self.assertEqual(events[-5:], ["CLOSED", "GIS_QUALIFICATION_WITHDRAWN", "CHECK_R3",
                                        "GIS_PHASE1_RESTORED_337", "GIS_ROLLBACK_VERIFIED"])
 
+    def observation(self, ticks=(7, 7), timer=None, **changes):
+        status = dict(ActiveState="inactive", Result="success", TriggeredBy=m.TIMER, ExecMainCode="1",
+                      ExecMainStatus="0", ExecMainStartTimestampMonotonic="8", ExecMainExitTimestampMonotonic="10")
+        state = dict(ActiveState="active", Result="success", Unit=m.ISSUE, Triggers=m.ISSUE)
+        with patch.object(m, "trigger_us", side_effect=ticks), \
+                patch.object(m, "props", side_effect=[{**status, **changes}, {**state, **(timer or {})}]):
+            return m.issuer_observation()
+
     def test_timer_requires_distinct_execution_and_trigger(self):
-        status = dict(ActiveState="inactive", Result="success", ExecMainCode="1", ExecMainStatus="0",
-                      ExecMainExitTimestampMonotonic="10")
-        with patch.object(m, "props", return_value=status), patch.object(m.time, "sleep"), \
+        self.assertEqual(self.observation(), (7, 8, 10))
+        self.assertIsNone(self.observation(ticks=(7, 14)))
+        self.assertIsNone(self.observation(ticks=(0, 0), ExecMainCode="0", ExecMainExitTimestampMonotonic="0"))
+        self.assertIsNone(self.observation(ticks=(14, 14)))
+        self.assertIsNone(self.observation(ActiveState="activating"))
+        with patch.object(m, "issuer_observation", return_value=(7, 8, 10)), patch.object(m.time, "sleep"), \
                 patch.object(m.time, "monotonic", side_effect=[0, 0, 20]), self.assertRaises(m.Stop):
-            m.timer_run(10, "0", 10)
-        status["ExecMainExitTimestampMonotonic"] = "12"
-        with patch.object(m, "props", side_effect=[status, {"LastTriggerUSecMonotonic":"1min"}]), \
-                self.assertRaises(m.Stop):
-            m.timer_run(10, "1min")
-        with patch.object(m, "props", side_effect=[status, {"LastTriggerUSecMonotonic":"2w 1d 4h 33min"}]):
-            m.timer_run(10, "1min")
+            m.timer_run(10, seconds=10)
+        with patch.object(m, "issuer_observation", side_effect=[None, (7, 8, 10), (12, 14, 16)]), \
+                patch.object(m.time, "sleep"):
+            self.assertEqual(m.timer_run(10), (12, 14, 16))
+
+    def test_timer_rejects_bad_exit_and_wrong_reference(self):
+        for change in (dict(ExecMainCode="0"), dict(ExecMainStatus="1"), dict(TriggeredBy=""),
+                       dict(Result="exit-code"), dict(ActiveState="failed"), dict(ExecMainExitTimestampMonotonic="8"),
+                       dict(timer={"Unit":"other"}), dict(timer={"ActiveState":"inactive"})):
+            with self.assertRaises(m.Stop):
+                self.observation(**change)
+
+    def test_dbus_timestamp_must_be_unsigned_microseconds(self):
+        for raw in (b"t 1358383583184\n", b"s 1h 2min\n", b"t 41\nt 42\n", b"t -2\n"):
+            with patch.object(m, "execute") as read:
+                read.return_value.stdout = raw
+                if raw.startswith(b"t 1358"):
+                    self.assertEqual(m.trigger_us(), 1358383583184)
+                else:
+                    with self.assertRaises(m.Stop):
+                        m.trigger_us()
+
+    def test_two_real_firings_before_enabling(self):
+        runs = [(7, 8, 10), (21, 22, 23)]
+        idle = dict(ActiveState="inactive", UnitFileState="disabled")
+        with patch.multiple(m, empty_state=lambda *a: None, source_check=lambda *a: None,
+                            canonical=lambda *a: None, props=lambda *a: idle), \
+                patch.object(m.time, "monotonic_ns", return_value=5000), patch.object(m, "ctl") as start:
+            with patch.object(m, "timer_run", side_effect=runs) as wait, \
+                    patch.object(m, "issuer_observation", return_value=runs[1]):
+                self.assertEqual(m.double_timer({}, "head"), tuple(runs))
+                self.assertEqual([x.args[0] for x in wait.call_args_list], [5, 10])
+                start.assert_called_once_with("start", m.TIMER)
+            for stale in ([(1, 2, 4), runs[1]], runs[:1]*2, [runs[0], (11, 9, 15)]):
+                with patch.object(m, "timer_run", side_effect=stale), self.assertRaisesRegex(m.Stop, "sequence"):
+                    m.double_timer({}, "head")
+            with patch.object(m, "timer_run", side_effect=runs), \
+                    patch.object(m, "issuer_observation", return_value=None), self.assertRaises(m.Stop):
+                m.double_timer({}, "head")
+
+    def test_withdrawn_config_binds_all_files_and_mounts(self):
+        spec = {"legacy":{"unit_sha256":"a"*64}}
+        roles, paths = {"static_uid":984}, {str(m.FINAL):["b"*64, 420]}
+        fixed = dict(FragmentPath=str(m.UNITS/m.GIS), DropInPaths=str(m.FINAL), User=m.STATIC, Group=m.STATIC,
+                     DynamicUser="no", NoNewPrivileges="yes", WorkingDirectory=str(m.CODE), ProtectSystem="strict",
+                     ProtectHome="yes", ReadOnlyPaths=str(m.PUBLIC),
+                     InaccessiblePaths=" ".join(map(str, (m.PRIVATE, m.SOURCE, m.DATA/"decisions", m.DATA/"authority"))))
+        data = dict(manifest=m.MANIFEST, files=paths, roles=roles, gateway=m.NGINX, effective=fixed,
+                    unit=spec["legacy"]["unit_sha256"], inventory=m.INVENTORY)
+        raw = m.encode(data)
+        self.assertEqual(m.withdrawn_material(raw, spec, roles, paths), (m.sha(raw)+"\n").encode())
+        for change in ({"roles":{}}, {"files":{}}, {"unit":""}, {"effective":{**fixed, "User":"root"}},
+                       {"effective":{**fixed, "InaccessiblePaths":str(m.PRIVATE)}}):
+            with self.assertRaises(m.Stop):
+                m.withdrawn_material(m.encode({**data, **change}), spec, roles, paths)
 
     def test_resume_only_known_staged_verifier(self):
         target = self.root/m.VERIFIER
@@ -212,6 +271,11 @@ class Migration(unittest.TestCase):
         old_gis = dict(ActiveEnterTimestamp=m.RETURN_TIME, MainPID="3461753",
                        ActiveState="active", Result="success")
         m.previous_inventory(before, after, old_gis)
+        new_gis = {**old_gis, "ActiveEnterTimestamp":m.ISSUER_RETURN_TIME, "MainPID":"3736132"}
+        m.previous_inventory(before, after, new_gis, latest=True)
+        for override in (old_gis, {**new_gis, "MainPID":"123"}, {**new_gis, "Result":"failed"}):
+            with self.assertRaises(m.Stop):
+                m.previous_inventory(before, after, override, latest=True)
         for override in (dict(listeners=[]), dict(listeners=after["listeners"]*2),
                          dict(services=after["services"]+[service("other.service", "7", "60")]),
                          dict(services=before["services"]+[service("fwupd.service", "3461474", "1348962571908")]),
