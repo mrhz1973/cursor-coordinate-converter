@@ -13450,7 +13450,7 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls .tgps-btn,
 body.gis-mode #gisMapMount .tile-map .tile-ctrls .ttrk-menu-item,
 body.gis-mode #gisMapMount .tile-map .tile-ctrls .twpt-menu-item{
  box-sizing:border-box;min-width:0;width:var(--ctrlW)!important;flex:0 0 auto;
- height:44px!important;min-height:44px!important;max-height:44px!important;
+ height:var(--ctrlH,44px)!important;min-height:var(--ctrlH,44px)!important;max-height:var(--ctrlH,44px)!important;
  margin:0;padding:2px 2px 2px;display:flex!important;flex-direction:column;
  align-items:center;justify-content:center;gap:1px;
  border-radius:7px;border:1px solid rgba(15,23,42,.18);
@@ -13463,7 +13463,7 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level{font-size:17px;font-w
 body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-ctrl-caption,
 body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-desktop-caption{
  display:block!important;flex:none;min-width:0;max-width:100%;
- font:700 9.5px/1.07 system-ui,sans-serif;white-space:normal;
+ font:700 var(--ctrlCaption,9.5px)/1.07 system-ui,sans-serif;white-space:normal;
  overflow-wrap:normal;word-break:normal;text-align:center;
  color:inherit;pointer-events:none;
 }
@@ -13601,6 +13601,33 @@ body.gis-mode #gisMapMount .tile-map .tile-ctrls{
     overflow:visible;
   }
 }
+/* A high-density laptop and a scaled UHD desktop can expose the same CSS viewport.
+   Keep the compact layout on touch screens and in short windows. */
+@media (hover:hover) and (pointer:fine) and (min-height:760px) and (min-width:2304px),
+       (hover:hover) and (pointer:fine) and (min-height:760px) and (min-width:1600px) and (min-resolution:1.5dppx),
+       (hover:hover) and (pointer:fine) and (min-height:760px) and (min-width:1200px) and (min-resolution:1.8dppx){
+  body.gis-mode #gisMapMount .tile-map .tile-ctrls{
+    --ctrlW:70px;--ctrlH:50px;--ctrlCaption:11px;width:76px;max-width:76px;
+    bottom:min(235px,calc(100dvh - var(--gis-toolbar-top) - 560px));
+  }
+  body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-btn{font-size:21px}
+  body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level{font-size:18px}
+  body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-desktop-gps-icon{font-size:24px}
+  body.gis-mode #gisMapMount .tile-map .tile-ctrls :is(.tmeas-btn,.ttrk-btn,.tlayer-btn,.twpt-btn,.ttrk-menu-item,.tz-btn) svg{
+    width:20px;height:20px;max-width:20px;max-height:20px;
+  }
+}
+@media (max-width:959px), (pointer:coarse), (hover:none){
+  .mini-map.mm-full .tile-map .tile-ctrls .tile-zoom .tz-level{
+    box-sizing:border-box;align-self:center;width:calc(var(--ctrlW,36px) - 2px);
+    font:600 10px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.3px
+  }
+}
+#gpsMapTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+#gpsRecorderDialog #gpsMapTools{margin:.45em 0}
+#gpsRecorderDialog #gpsMapTools button{min-width:0;padding-inline:.25em;font-weight:650;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+#gpsRecorderDialog #gpsMapTools button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+@media (pointer:coarse){#gpsRecorderDialog #gpsMapTools button{min-height:44px}}
 </style>
 <style id="gis-desktop-footer-hud-295">
 /* Footer classic/mobile retains its former markup and behavior. */
@@ -13852,11 +13879,18 @@ body.gis-mode.gps-rec-hud #gpsRecorderSettings #gpsMode{width:100%;min-width:0;m
  #gpsMobileHud .gps-hud-metric output{font-size:13px}
  #gpsMobileHud #gpsHudTimeValue{font-size:10.4px}
 }
+/* Short landscape phones keep all tools in REC without losing another row of map space. */
+@media(orientation:landscape) and (max-height:430px) and (min-width:540px){
+ body.gis-mode.gps-rec-hud #gpsMobileHud{grid-template-columns:minmax(0,4fr) minmax(0,3fr)}
+ body.gis-mode.gps-rec-hud #gpsMobileHud > :not(.gps-hud-actions):not(#gpsMapTools){grid-column:1/-1}
+ body.gis-mode.gps-rec-hud #gpsMobileHud #gpsMapTools button{font-size:11px;line-height:1.05;padding-inline:1px;overflow-wrap:anywhere}
+}
 
 /* Give explicit details/finalization priority on short landscape screens. */
 @media(orientation:landscape) and (max-height:600px){
  body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsMobileHud .gps-hud-metrics,
  body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsMobileHud .gps-hud-actions,
+ body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsMobileHud #gpsMapTools,
  body.gis-mode.gps-rec-hud.gps-rec-hud-details #gpsHudHint{display:none!important}
 }
 
@@ -19175,7 +19209,7 @@ const I18N = {
     "tip.trackAddCurrent":"Aggiunge alla traccia il punto attualmente convertito nella card risultati.",
     "tip.trackPickMap":"Attiva la modalità click-on-map: ogni click sulla mini-mappa aggiunge un punto.",
     "tip.trackMapBuild":"Traccia: ogni clic sulla mappa aggiunge un vertice senza nome (polyline aperta). Ripremi per uscire.",
-    "tip.trackToolbarExpand":"Altre azioni traccia (poligoni, Range & Bearing)",
+    "tip.trackToolbarExpand":"Menu poligoni",
     "tip.trackToolbarPolygons":"Apri poligoni",
     "toolbar.trackRangeBearing":"Range & Bearing",
     "tip.trackToolbarRangeBearing":"Apri Range & Bearing",
@@ -21791,7 +21825,7 @@ const I18N = {
     "tip.trackAddCurrent":"Adds to the track the point currently displayed in the results card.",
     "tip.trackPickMap":"Enable click-on-map mode: every click on the mini-map adds a point.",
     "tip.trackMapBuild":"Track: each map click adds an unnamed vertex (open polyline). Click again to exit.",
-    "tip.trackToolbarExpand":"More track actions (polygons, Range & Bearing)",
+    "tip.trackToolbarExpand":"Polygons menu",
     "tip.trackToolbarPolygons":"Open polygons",
     "toolbar.trackRangeBearing":"Range & Bearing",
     "tip.trackToolbarRangeBearing":"Open Range & Bearing",
@@ -24114,7 +24148,7 @@ const I18N = {
     "tip.trackAddCurrent":"Ajoute à la trace le point actuellement affiché dans la carte des résultats.",
     "tip.trackPickMap":"Active le mode clic-carte : chaque clic sur la mini-carte ajoute un point.",
     "tip.trackMapBuild":"Trace : chaque clic sur la carte ajoute un sommet sans nom (polyligne ouverte). Recliquer pour quitter.",
-    "tip.trackToolbarExpand":"Autres actions trace (polygones, distance & relèvement)",
+    "tip.trackToolbarExpand":"Menu des polygones",
     "tip.trackToolbarPolygons":"Ouvrir les polygones",
     "toolbar.trackRangeBearing":"Distance & relèvement",
     "tip.trackToolbarRangeBearing":"Ouvrir Distance & relèvement",
@@ -26881,7 +26915,9 @@ function mapPolyEditDocDragUp(ev){
   mapPolyEditDocDragCleanup();
   if (src === "draft"){
     if (state.polygonDrawMode){
-      if (wasClick && !mapPolyMoveDocDrag){
+      if (ev.type === "pointerup" && wasClick && d.finishCandidate && !mapPolyMoveDocDrag){
+        polygonFinishDraw();
+      } else if (wasClick && !mapPolyMoveDocDrag && ev.type === "pointerup"){
         try { polygonOpenVertexCoordModal(clickIdx); } catch(_){}
       } else {
         if (d.tileMap) renderPolygonDraftOverlay(d.tileMap, d.markerLat, d.markerLon, d.z);
@@ -27349,10 +27385,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-MAP-START-A";
-const APP_BUILD_DETAIL = "Mappe online automatiche e riapertura sull’ultimo punto GPS valido.";
+const APP_BUILD_ID = "GIS-RECORDER-MAP-A";
+const APP_BUILD_DETAIL = "Strumenti nella scheda REC, zoom al decimo, pulsanti adattivi e disegno continuo dei poligoni.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 347;
+const APP_BUILD_NUM = 348;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -61610,6 +61646,7 @@ function mapToolActivate(id, cleanup){
   _mapToolConsumer.outgoingId = null;
   _mapToolConsumer.transitioning = false;
   _mapToolInstall(toInstall);
+  tmarGpsIntegration.syncMapTools();
 }
 function mapToolDeactivate(id){
   if (_mapToolConsumer.transitioning){
@@ -61643,6 +61680,7 @@ function mapToolDeactivate(id){
   _mapToolConsumer.outgoingId = null;
   _mapToolConsumer.transitioning = false;
   _mapToolInstall(toInstall);
+  tmarGpsIntegration.syncMapTools();
 }
 function mapToolDeactivateAll(){ mapToolDeactivate(null); }
 function mapToolActiveId(){ return _mapToolConsumer.id; }
@@ -67005,6 +67043,7 @@ function trackBrushClearMapPickModeFully(){
     state.mapPickMode = false;
     const root = document.getElementById("miniMap");
     if (root) root.classList.remove("map-pick-mode");
+    tmarGpsIntegration.syncMapTools();
     const pickBtn = root && root.querySelector(".tile-pick");
     if (pickBtn){
       pickBtn.classList.remove("is-active");
@@ -72062,11 +72101,9 @@ function trackSyncPickModeUi(){
     const trackPanel = gisHub && !!state.trackModalOpen;
     const dlgPolySync = document.getElementById("polygonPanel");
     const polyPanelOn = gisHub && !!(state.polygonPanelOpen && dlgPolySync && dlgPolySync.open);
-    const dlgRrSync = document.getElementById("rangeRingsPanel");
-    const rrPanelOn = gisHub && !!(state.rangeRingsPanelOpen && dlgRrSync && dlgRrSync.open);
     const desktopSeparateTrack = gisHub && typeof window.matchMedia === "function"
       && window.matchMedia("(min-width:960px) and (hover:hover) and (pointer:fine)").matches;
-    const trackButtonOn = polyOn || trackPanel || (!desktopSeparateTrack && (polyPanelOn || rrPanelOn));
+    const trackButtonOn = polyOn || trackPanel || (!desktopSeparateTrack && polyPanelOn);
     mapTgl.classList.toggle("active", trackButtonOn);
     mapTgl.setAttribute("aria-pressed", trackButtonOn ? "true" : "false");
     const tipStr = t("tip.trackMapBuild");
@@ -72096,19 +72133,7 @@ function trackSyncPickModeUi(){
     const polyLblEl = trkPolyMenu.querySelector(".ttrk-menu-label");
     if (polyLblEl) polyLblEl.textContent = polyLbl;
   }
-  const trkRrMenu = root && root.querySelector('[data-role="track-map-rangerings"]');
-  if (trkRrMenu){
-    const dlgRr = document.getElementById("rangeRingsPanel");
-    const rrOnPanel = !!(state.rangeRingsPanelOpen && dlgRr && dlgRr.open);
-    trkRrMenu.classList.toggle("is-active", rrOnPanel);
-    trkRrMenu.setAttribute("aria-pressed", rrOnPanel ? "true" : "false");
-    const rrLbl = (typeof t === "function" ? (t("toolbar.trackRangeBearing") || "") : "") || "Range & Bearing";
-    const rrTip = (typeof t === "function" ? (t("tip.trackToolbarRangeBearing") || rrLbl) : "") || rrLbl;
-    trkRrMenu.setAttribute("data-tip", rrTip);
-    trkRrMenu.setAttribute("aria-label", rrTip);
-    const rrLblEl = trkRrMenu.querySelector(".ttrk-menu-label");
-    if (rrLblEl) rrLblEl.textContent = rrLbl;
-  }
+  tmarGpsIntegration.syncMapTools();
   const wpTgl = root && root.querySelector('[data-role="waypoint-map-toggle"]');
   if (wpTgl){
     wpTgl.classList.toggle("active", wpTbarOn);
@@ -72119,27 +72144,6 @@ function trackSyncPickModeUi(){
     wpTgl.setAttribute("data-tip", tipWp);
     wpTgl.setAttribute("aria-label", tipWp);
     wpTgl.removeAttribute("title");
-  }
-  const wpExpTgl = root && root.querySelector('[data-role="waypoint-map-menu-toggle"]');
-  if (wpExpTgl){
-    const wpMenuOn = !!state.mapWaypointToolbarMenuOpen;
-    wpExpTgl.setAttribute("aria-expanded", wpMenuOn ? "true" : "false");
-    const tipExp = (typeof t === "function" ? (t("tip.waypointToolbarExpand") || "") : "") || "Altre azioni waypoint";
-    wpExpTgl.setAttribute("data-tip", tipExp);
-    wpExpTgl.setAttribute("aria-label", tipExp);
-    wpExpTgl.removeAttribute("title");
-  }
-  const wpPickMenu = root && root.querySelector('[data-role="waypoint-map-pick"]');
-  if (wpPickMenu){
-    const pickOn = !!state.mapPickMode;
-    wpPickMenu.classList.toggle("is-active", pickOn);
-    wpPickMenu.setAttribute("aria-pressed", pickOn ? "true" : "false");
-    const pickAr = pickOn ? t("map.pickActive") : t("map.pickStart");
-    const pickTip = (typeof t === "function" ? (t("tip.waypointToolbarPick") || t("map.pickTip") || "") : "") || pickAr;
-    wpPickMenu.setAttribute("data-tip", pickTip);
-    wpPickMenu.setAttribute("aria-label", pickAr);
-    const pickLbl = wpPickMenu.querySelector(".twpt-menu-label");
-    if (pickLbl) pickLbl.textContent = pickAr;
   }
   const rrTgl = root && root.querySelector('[data-role="rangerings-open"]');
   if (rrTgl){
@@ -74733,7 +74737,8 @@ function renderTileMap(lat, lon, zoom){
     </div>`}
     ${(() => {
       const zoomGrpLbl = esc((typeof t === "function" ? t("tip.zoomControls") : "") || "Zoom");
-      const zoomLvlTip = esc((typeof t === "function" ? t("tip.zoomLevel") : "") || "Zoom") + " z" + zoom;
+      const zoomText = Number(zoom).toLocaleString(state.lang==="en"?"en":state.lang==="fr"?"fr":"it", {minimumFractionDigits:1, maximumFractionDigits:1, useGrouping:false});
+      const zoomLvlTip = esc((typeof t === "function" ? t("tip.zoomLevel") : "") || "Zoom") + " z" + zoomText;
       return `<div class="tile-zoom" role="group" aria-label="${zoomGrpLbl}">
       <button class="tz-btn" type="button" data-zdelta="1"  data-tip="${esc(t("tip.zoomIn"))}" aria-label="${esc(t("tip.zoomIn"))}" ${zoom >= layer.maxZoom ? "disabled" : ""}>+<span class="gis-ctrl-caption" aria-hidden="true">Zoom +</span></button>
       <button class="tz-btn" type="button" data-zdelta="-1" data-tip="${esc(t("tip.zoomOut"))}" aria-label="${esc(t("tip.zoomOut"))}" ${zoom <= 2 ? "disabled" : ""}>−<span class="gis-ctrl-caption" aria-hidden="true">Zoom −</span></button>
@@ -74743,7 +74748,7 @@ function renderTileMap(lat, lon, zoom){
         const ico = `<svg class="tz-box-zoom-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M14.5 14.5l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="11" r="3.25" stroke="currentColor" stroke-width="2"/></svg>`;
         return `<button class="tz-btn tz-box-zoom${onBox ? " is-active" : ""}" type="button" data-role="box-zoom-toggle" data-tip="${esc(tipBox)}" aria-label="${esc(tipBox)}" aria-pressed="${onBox ? "true" : "false"}">${ico}<span class="gis-ctrl-caption" aria-hidden="true">Zoom area</span></button>`;
       })()}
-      <span class="tz-level" title="${zoomLvlTip}" aria-label="${zoomLvlTip}">z${zoom}<span class="gis-ctrl-caption" aria-hidden="true">Livello</span></span>
+      <span class="tz-level" title="${zoomLvlTip}" aria-label="${zoomLvlTip}">z${zoomText}<span class="gis-ctrl-caption" aria-hidden="true">Livello</span></span>
     </div>`;
     })()}
     ${(() => {
@@ -74786,11 +74791,9 @@ function renderTileMap(lat, lon, zoom){
       const trackPanelOn = _gisHub && !!state.trackModalOpen;
       const dlgPolyTrk = document.getElementById("polygonPanel");
       const polyPanelOn = _gisHub && !!(state.polygonPanelOpen && dlgPolyTrk && dlgPolyTrk.open);
-      const dlgRrTrk = document.getElementById("rangeRingsPanel");
-      const rrPanelOn = _gisHub && !!(state.rangeRingsPanelOpen && dlgRrTrk && dlgRrTrk.open);
       const desktopSeparateTrack = _gisHub && typeof window.matchMedia === "function"
         && window.matchMedia("(min-width:960px) and (hover:hover) and (pointer:fine)").matches;
-      const on = !!(state.track.pickMode || trackPanelOn || (!desktopSeparateTrack && (polyPanelOn || rrPanelOn)));
+      const on = !!(state.track.pickMode || trackPanelOn || (!desktopSeparateTrack && polyPanelOn));
       const cls = on ? " active" : "";
       if (!_gisHub){
         return `<button class="ttrk-btn${cls}" type="button" data-role="track-map-toggle" data-tip="${tip}" aria-label="${tip}" aria-pressed="${on ? "true" : "false"}">${trackMapIcoSvg}</button>`;
@@ -74801,10 +74804,6 @@ function renderTileMap(lat, lon, zoom){
       const polyTip = esc((typeof t === "function" ? (t("tip.trackToolbarPolygons") || t("tip.polygonPanel") || "") : "") || "Apri poligoni");
       const polyActiveCls = polyPanelOn ? " is-active" : "";
       const polyMenuSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/></svg>`;
-      const rrLbl = esc((typeof t === "function" ? (t("toolbar.trackRangeBearing") || "") : "") || "Range & Bearing");
-      const rrTip = esc((typeof t === "function" ? (t("tip.trackToolbarRangeBearing") || t("toolbar.trackRangeBearing") || "") : "") || "Apri Range & Bearing");
-      const rrActiveCls = rrPanelOn ? " is-active" : "";
-      const rrMenuSvg = rangeRingsMapBtnSvg.replace('class="trr-ico-svg"', 'class="trr-ico-svg trr-ico-menu"');
       return `<div class="ttrk-group" data-role="track-toolbar-group">
         <div class="ttrk-row">
           <button class="ttrk-btn${cls}" type="button" data-role="track-map-toggle" data-tip="${tip}" aria-label="${tip}" aria-pressed="${on ? "true" : "false"}">${trackMapIcoSvg}<span class="gis-ctrl-caption" aria-hidden="true">Traccia</span></button>
@@ -74812,7 +74811,6 @@ function renderTileMap(lat, lon, zoom){
         </div>
         <div class="ttrk-menu" data-role="track-map-menu" role="menu"${trkMenuOpen ? "" : " hidden"}>
           <button type="button" class="ttrk-menu-item${polyActiveCls}" role="menuitem" data-role="track-map-polygons" data-tip="${polyTip}" aria-label="${polyTip}" aria-pressed="${polyPanelOn ? "true" : "false"}"><span class="ttrk-menu-ico" aria-hidden="true">${polyMenuSvg}</span><span class="ttrk-menu-label">${polyLbl}</span><span class="gis-desktop-caption" aria-hidden="true">Poligoni</span></button>
-          <button type="button" class="ttrk-menu-item${rrActiveCls}" role="menuitem" data-role="track-map-rangerings" data-tip="${rrTip}" aria-label="${rrTip}" aria-pressed="${rrPanelOn ? "true" : "false"}"><span class="ttrk-menu-ico" aria-hidden="true">${rrMenuSvg}</span><span class="ttrk-menu-label">${rrLbl}</span><span class="gis-desktop-caption" aria-hidden="true">R&B</span></button>
         </div>
       </div>`;
     })()}
@@ -74827,16 +74825,6 @@ function renderTileMap(lat, lon, zoom){
       if (!_gisHub){
         return `<button class="twpt-btn${cls}" type="button" data-role="waypoint-map-toggle" data-tip="${tip}" aria-label="${tip}" aria-pressed="${on ? "true" : "false"}">${waypointMapIcoImg}</button>`;
       }
-      const wpMenuOpen = !!state.mapWaypointToolbarMenuOpen;
-      const tipExp = esc((typeof t === "function" ? (t("tip.waypointToolbarExpand") || "") : "") || "Altre azioni waypoint");
-      const pickActiveCls = state.mapPickMode ? " is-active" : "";
-      const pickAr = state.mapPickMode ? t("map.pickActive") : t("map.pickStart");
-      const pickTip = esc((typeof t === "function" ? (t("tip.waypointToolbarPick") || t("map.pickTip") || "") : "") || pickAr);
-      const recTip = esc((typeof t === "function" ? (t("tip.waypointToolbarRecenter") || t("tip.recenter") || "") : "") || "Torna al punto");
-      const recLbl = esc(t("tip.recenterShort") || "Torna sul punto");
-      const recItem = (vcOffPxToolbar > 40)
-        ? `<button type="button" class="twpt-menu-item" role="menuitem" data-role="waypoint-map-recenter" data-tip="${recTip}" aria-label="${recTip}"><span class="twpt-menu-ico" aria-hidden="true">📍</span><span class="twpt-menu-label">${recLbl}</span><span class="gis-desktop-caption" aria-hidden="true">Ricentra</span></button>`
-        : "";
       /* Desktop: embedded icon avoids HTTPS 404 on assets/waypoint-map.png; mobile/classic unchanged. */
       const wpDesktopIcon = (typeof window.matchMedia === "function"
         && window.matchMedia("(min-width:960px) and (hover:hover) and (pointer:fine)").matches)
@@ -74845,11 +74833,6 @@ function renderTileMap(lat, lon, zoom){
       return `<div class="twpt-group" data-role="waypoint-toolbar-group">
         <div class="twpt-row">
           <button class="twpt-btn${cls}" type="button" data-role="waypoint-map-toggle" data-tip="${tip}" aria-label="${tip}" aria-pressed="${on ? "true" : "false"}">${wpDesktopIcon}<span class="gis-ctrl-caption" aria-hidden="true">Waypoint</span></button>
-          <button class="twpt-exp" type="button" data-role="waypoint-map-menu-toggle" data-tip="${tipExp}" aria-label="${tipExp}" aria-expanded="${wpMenuOpen ? "true" : "false"}" aria-haspopup="menu"><span aria-hidden="true">▾</span></button>
-        </div>
-        <div class="twpt-menu" data-role="waypoint-map-menu" role="menu"${wpMenuOpen ? "" : " hidden"}>
-          <button type="button" class="twpt-menu-item${pickActiveCls}" role="menuitem" data-role="waypoint-map-pick" data-tip="${pickTip}" aria-label="${esc(pickAr)}" aria-pressed="${state.mapPickMode ? "true" : "false"}"><span class="twpt-menu-ico" aria-hidden="true">🎯</span><span class="twpt-menu-label">${esc(pickAr)}</span><span class="gis-desktop-caption" aria-hidden="true">Nuovo punto</span></button>
-          ${recItem}
         </div>
       </div>`;
     })()}
@@ -75562,24 +75545,6 @@ function renderTileMap(lat, lon, zoom){
       try { refreshTileMapForTrackUi(); } catch(_){}
     });
   }
-  const trackRrMenu = root.querySelector('[data-role="track-map-rangerings"]');
-  if (trackRrMenu){
-    trackRrMenu.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (ev.cancelable) ev.preventDefault();
-      state.mapTrackToolbarMenuOpen = false;
-      gisToolButtonToggle({
-        isOpen(){
-          const d = document.getElementById("rangeRingsPanel");
-          return !!(state.rangeRingsPanelOpen && d && d.open);
-        },
-        open(){ openRangeRingsToolFromMap(); },
-        close(){ try { closeRangeRingsPanel(); } catch(_){} }
-      });
-      try { trackSyncPickModeUi(); } catch(_){}
-      try { refreshTileMapForTrackUi(); } catch(_){}
-    });
-  }
   const waypointMapTgl = root.querySelector('[data-role="waypoint-map-toggle"]');
   if (waypointMapTgl){
     waypointMapTgl.addEventListener("click", (ev) => {
@@ -75604,44 +75569,6 @@ function renderTileMap(lat, lon, zoom){
       const dlg = document.getElementById("waypointModal");
       if (state.waypointsModalOpen || (dlg && dlg.open)) closeWaypointModal();
       else if (typeof openWaypointModal === "function") openWaypointModal();
-    });
-  }
-  const waypointMenuTgl = root.querySelector('[data-role="waypoint-map-menu-toggle"]');
-  if (waypointMenuTgl){
-    waypointMenuTgl.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (ev.cancelable) ev.preventDefault();
-      const next = !state.mapWaypointToolbarMenuOpen;
-      if (next){
-        state.mapBasemapMenuOpen = false;
-        state.mapTrackToolbarMenuOpen = false;
-      }
-      state.mapWaypointToolbarMenuOpen = next;
-      renderTileMap(lat, lon, zoom);
-    });
-  }
-  const waypointPickMenu = root.querySelector('[data-role="waypoint-map-pick"]');
-  if (waypointPickMenu){
-    waypointPickMenu.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      state.mapWaypointToolbarMenuOpen = false;
-      const nextPick = !state.mapPickMode;
-      if (nextPick){
-        try { if (typeof rangeRingsClearPickCenterMode === "function") rangeRingsClearPickCenterMode(); } catch(_){}
-      }
-      state.mapPickMode = nextPick;
-      root.classList.toggle("map-pick-mode", !!state.mapPickMode);
-      renderTileMap(lat, lon, zoom);
-    });
-  }
-  const waypointRecenterMenu = root.querySelector('[data-role="waypoint-map-recenter"]');
-  if (waypointRecenterMenu){
-    waypointRecenterMenu.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      state.mapWaypointToolbarMenuOpen = false;
-      state.viewCenter = { lat, lon };
-      saveStore();
-      renderTileMap(lat, lon, zoom);
     });
   }
   const rrMapBtn = root.querySelector('[data-role="rangerings-open"]');
@@ -76809,8 +76736,7 @@ function attachPanHandlers(root, lat, lon, zoom){
             state._polygonDraftVertices.push([snapped ? snapped.lon : normalizeLon(pick.lon), pick.lat]);
             polygonHideDrawErr();
             state._polygonDraftLastClick = { ts: now, x: cx, y: cy };
-            renderPolygonPanelList();
-            refreshTileMapForTrackUi();
+            polygonRefreshDraft();
           }
           if (ev.cancelable) ev.preventDefault();
           try { ev.stopPropagation(); } catch(_){}
@@ -76942,6 +76868,7 @@ function attachPanHandlers(root, lat, lon, zoom){
         if (pick && Number.isFinite(pick.lat) && Number.isFinite(pick.lon)){
           state.mapPickMode = false;
           root.classList.remove("map-pick-mode");
+          tmarGpsIntegration.syncMapTools();
           renderResults(pick.lat, pick.lon, { type: "LatLon", raw: t("map.pickRaw") + " " + pick.lat.toFixed(5) + ", " + pick.lon.toFixed(5) });
         }
         return;
@@ -87483,7 +87410,7 @@ function gisPanelDefaultRect(root, opts){
   // Default placement: top-left under live chrome (MODAL-OPEN-TOP-ALIGN / EDGE-FIX1).
   // preferRight: optional right dock; polygon panel FIX1 uses LEFT (preferRight false).
   // Touched/saved/restored layouts still win via gisPanelApplyLayout.
-  const left = opts.preferRight ? Math.max(pad, vw - w - pad) : pad;
+  const left = opts.preferRight ? Math.max(pad, vw - w - pad - (opts.rightReserve || 0)) : pad;
   const safeTop = (typeof gisPanelSafeTop === "function") ? gisPanelSafeTop(opts) : pad;
   const top = Math.max(pad, safeTop);
   return gisPanelClampRect({ left, top, w, h }, { pad, minW, minH, maxW, maxH });
@@ -90803,9 +90730,7 @@ function polygonApplyVertexCoordModal(){
     polygonHideVertexCoordModalErr();
     polygonCloseVertexCoordModal();
     polygonHideDrawErr();
-    try { renderPolygonDraftInfo(); } catch(_){}
-    try { renderPolygonEditVertsList(); } catch(_){}
-    try { refreshTileMapForTrackUi(); } catch(_){}
+    polygonRefreshDraft();
     return true;
   }
   if (!polygonIsEditing()) return false;
@@ -91188,6 +91113,23 @@ function polygonSyncRemoveLastPointUi(){
   const dv = Array.isArray(state._polygonDraftVertices) ? state._polygonDraftVertices.length : 0;
   btn.disabled = dv === 0;
 }
+function polygonSyncDraftButtons(){
+  const finBtn = document.getElementById("polygonPanelFinishBtn");
+  const canBtn = document.getElementById("polygonPanelCancelBtn");
+  const dv = Array.isArray(state._polygonDraftVertices) ? state._polygonDraftVertices.length : 0;
+  if (finBtn) finBtn.hidden = !(state.polygonDrawMode && dv >= 3 && (!_polygonPresetDraw || _polygonPresetDraw.anchors.length===3));
+  polygonPresetSyncUi();
+  if (canBtn) canBtn.hidden = !state.polygonDrawMode;
+  polygonSyncRemoveLastPointUi();
+}
+// A vertex changes only the draft. Keep the basemap, loaded tiles and in-flight requests.
+function polygonRefreshDraft(){
+  const map = document.querySelector("#miniMap .tile-map");
+  const anchor = anchorLatLonForTileMapRender();
+  if (map) renderPolygonDraftOverlay(map, anchor?.lat, anchor?.lon, state.mapZoom);
+  polygonSyncDraftButtons();
+  renderPolygonDraftInfo();
+}
 function polygonRemoveLastDraftPoint(){
   if (!state.polygonDrawMode) return;
   if(polygonPresetUndo())return;
@@ -91196,8 +91138,7 @@ function polygonRemoveLastDraftPoint(){
   verts.pop();
   polygonHideDrawErr();
   state._polygonDraftLastClick = null;
-  refreshTileMapForTrackUi();
-  renderPolygonPanelList();
+  polygonRefreshDraft();
 }
 /* Preset construction is transient, scoped to an ordinary polygon draft.
  * Coordinates are [lon,lat]; shapes are regular in Web Mercator, not geodesic.
@@ -91253,8 +91194,7 @@ function polygonPresetAddAnchor(lon,lat){
   state._polygonDraftVertices=ring.map(p=>p.slice());
   state._polygonDraftLastClick=null;
   polygonHideDrawErr();
-  renderPolygonPanelList();
-  refreshTileMapForTrackUi();
+  polygonRefreshDraft();
   return true;
 }
 function polygonPresetUndo(){
@@ -91265,7 +91205,7 @@ function polygonPresetUndo(){
   state._polygonDraftVertices=d.anchors.map(p=>p.slice());
   state._polygonDraftLastClick=null;
   polygonHideDrawErr();
-  refreshTileMapForTrackUi();renderPolygonPanelList();
+  polygonRefreshDraft();
   return true;
 }
 function polygonPresetSyncUi(){
@@ -91300,6 +91240,7 @@ function polygonStartDraw(){
   try { ensureMapWaypointsState(); } catch(_){}
   if (state.track && state.track.pickMode){ state.track.pickMode = false; try { trackPickCancelDeferred(); } catch(_){} }
   state.waypointPickMode = false;
+  trackBrushClearMapPickModeFully();
   try { if (typeof rangeRingsClearPickCenterMode === "function") rangeRingsClearPickCenterMode(); } catch(_){}
   state.astroPickCenterMode = false;
   trackSyncPickModeUi();
@@ -91482,9 +91423,14 @@ function renderPolygonDraftOverlay(tileMap, markerLat, markerLon, zoom){
     try { mapRrCenterDocDragCleanup(); } catch(_){}
     try { mapPolyMoveDocDragCleanup(); } catch(_){}
     state._polygonDraftDragIdx = idx;
+    // The second tap on the freshly painted final vertex hits its handle.
+    const last = state._polygonDraftLastClick;
+    const finishCandidate = !_polygonPresetDraw && last && idx >= 2 && idx === state._polygonDraftVertices.length - 1
+      && performance.now() - last.ts < 400 && Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 12;
     state._polygonDraftLastClick = null;
     mapPolyEditDocDrag = {
       source: "draft",
+      finishCandidate: !!finishCandidate,
       pid: ev.pointerId,
       idx,
       root,
@@ -105613,14 +105559,7 @@ function renderPolygonPanelList(){
   /* "Nuovo poligono" button state: enabled when NOT drawing */
   const newBtn = document.getElementById("polygonPanelNewBtn");
   if (newBtn) newBtn.disabled = !!state.polygonDrawMode;
-  /* Show/hide finish/cancel buttons during draw */
-  const finBtn = document.getElementById("polygonPanelFinishBtn");
-  const canBtn = document.getElementById("polygonPanelCancelBtn");
-  const dv = Array.isArray(state._polygonDraftVertices) ? state._polygonDraftVertices.length : 0;
-  if (finBtn) finBtn.hidden = !(state.polygonDrawMode && dv >= 3 && (!_polygonPresetDraw || _polygonPresetDraw.anchors.length===3));
-  polygonPresetSyncUi();
-  if (canBtn) canBtn.hidden = !state.polygonDrawMode;
-  polygonSyncRemoveLastPointUi();
+  polygonSyncDraftButtons();
   const geoBtn = document.getElementById("polygonPanelExportGeoJsonBtn");
   const kmlBtn = document.getElementById("polygonPanelExportKmlBtn");
   const canExport = polys.length > 0;
@@ -111393,7 +111332,10 @@ function createGpsNavigationRotation(env,opts){
 function gpsRecorderPanelOpts(){
   const pad=8, maxW=Math.max(1,Math.min(500,innerWidth-2*pad)), safeTop=gisPanelSafeTop({topbarReserve:80});
   const maxH=Math.max(1,innerHeight-Math.max(pad,safeTop)-pad);
-  return {key:"gpsRecorder",pad,minW:Math.min(260,maxW),maxW,minH:Math.min(230,maxH),maxH,defaultW:Math.min(320,maxW),defaultH:Math.min(500,maxH),bodyMinH:0,bodyId:"gpsRecorderBody",headId:"gpsRecorderHead",closeId:"gpsRecorderConfigBtn",preferRight:true,topbarReserve:80};
+  const bar = document.querySelector("body.gis-mode #gisMapMount .tile-map .tile-ctrls");
+  const rightReserve = bar && window.matchMedia("(min-width:960px) and (hover:hover) and (pointer:fine)").matches
+    ? Math.max(0,innerWidth - bar.getBoundingClientRect().left) : 0;
+  return {key:"gpsRecorder",pad,minW:Math.min(260,maxW),maxW,minH:Math.min(230,maxH),maxH,defaultW:Math.min(320,maxW),defaultH:Math.min(500,maxH),bodyMinH:0,bodyId:"gpsRecorderBody",headId:"gpsRecorderHead",closeId:"gpsRecorderConfigBtn",preferRight:true,rightReserve,topbarReserve:80};
 }
 const tmarGpsIntegration=(()=>{
  const j=createGpsJournal(window),sensors=createRecorderSensors(window),$=id=>document.getElementById(id);
@@ -111485,7 +111427,33 @@ const tmarGpsIntegration=(()=>{
  const tr=k=>words[k]?.[state.lang==="en"?1:state.lang==="fr"?2:0]||k;
  const finite=v=>typeof v==="number"&&Number.isFinite(v);
  let ready=false,busy=false,resetting=false,current=null,activeSegments=[],rows=[],visibleDocs=new Map(),selected=new Set(),editing=null,watch=null,generation=0,pending=[],writing=null,writeFault=null,pauseRequest=null,lastFix=null,lastObserved=-1,lastWritten=null,lastFollow=0,centerPending=false,followSuspended=false,hudActive=false,hudFrame=0,hudHeight=0,hudReflow=false,recClock=null,statusKey="initial",statusExtra="",archiveKey="",archiveExtra="",refreshEpoch=0,channel=null,metres=0,elapsed=0,frame=0,minimizeClosures=0;
- const mapToolsBusy=()=>!!(mapToolActiveId()||state.mapMeasureMode||state.mapPickMode||state.waypointPickMode||state.polygonDrawMode||state.track?.pickMode||state._bboxSelecting||state.rangeRingsPickCenterMode||state.rangeRingsPickAndCreateMode||state._rrEditingMoveCenterMode||state.astroPickCenterMode||state.convertSourcePickMode||state._polyEdit?.moveMode||state._polyEdit?.dragIdx!=null||state._routing?.pickMode||state._cartoUi?.areaPickActive||(typeof boxZoomIsActive==="function"&&boxZoomIsActive()));
+ const mapToolsBusy=()=>!!(mapToolActiveId() || state.mapMeasureMode || state.mapPickMode || state.waypointPickMode ||
+   state.polygonDrawMode || state.track?.pickMode || state._bboxSelecting || state.rangeRingsPickCenterMode ||
+   state.rangeRingsPickAndCreateMode || state._rrEditingMoveCenterMode || state.astroPickCenterMode || state.convertSourcePickMode ||
+   state._polyEdit?.moveMode || state._polyEdit?.dragIdx!=null || state._routing?.pickMode || state._routing?.markerDrag ||
+   state._cartoUi?.areaPickActive || (state._workbench?.pickMode && workbenchIsPickModeActive()) ||
+   (typeof boxZoomIsActive==="function" && boxZoomIsActive()));
+ function bearingVisible(){
+   return !!(state.rangeRingsPanelOpen && $("rangeRingsPanel")?.open && !gisPanelIsMinimized("rangeRingsPanel"));
+ }
+ function pickBlocked(){
+   // An armed point can always be cancelled, even if a different tool subsequently took focus.
+   return !state.mapPickMode && (mapToolsBusy() || polygonIsEditing());
+ }
+ function syncMapTools(){
+   const pick=$("gpsPickPoint"),bearing=$("gpsRangeBearing");
+   if(!pick || !bearing)return;
+   const active=!!state.mapPickMode;
+   const label=t(active?"map.pickActive":"map.pickStart");
+   if(pick.textContent!==label)pick.textContent=label;
+   pick.setAttribute("aria-pressed",String(active));
+   pick.disabled=pickBlocked();
+   pick.title=t("tip.waypointToolbarPick")||t("map.pickTip")||label;
+   bearing.setAttribute("aria-pressed",String(bearingVisible()));
+   bearing.title=t("toolbar.trackRangeBearing")||"Range & Bearing";
+   bearing.setAttribute("aria-label",bearing.title);
+   $("gpsRecenter").disabled=mapToolsBusy()||!recorderCenterTarget();
+ }
  const nav=createGpsNavigationRotation(window,{
    translate:tr,offline:()=>state.forceOffline===true,
    recording:()=>watch!==null&&current?.ownedByCaller===true&&current.status==="recording",
@@ -111554,7 +111522,7 @@ const tmarGpsIntegration=(()=>{
    const o=gpsRecorderPanelOpts(),r=d.getBoundingClientRect(),work=$("miniMap")?.getBoundingClientRect();
    if(!r.width||!r.height)return;
    const pad=o.pad??8;
-   const L=Math.max(pad,work?.left??pad),R=Math.min(innerWidth-pad,work?.right??innerWidth-pad);
+   const L=Math.max(pad,work?.left??pad),R=Math.min(innerWidth-pad-o.rightReserve,work?.right??innerWidth-pad);
    const T=Math.max(pad,gisPanelSafeTop(o),work?.top??pad);
    const x=dock==="left"?L:dock==="right"?R-r.width:(L+R-r.width)/2;
    const y=dock==="top"?T:r.top;
@@ -111563,7 +111531,7 @@ const tmarGpsIntegration=(()=>{
  }
  function snapDock(){
    const d=$("gpsRecorderDialog"),r=d.getBoundingClientRect(),o=gpsRecorderPanelOpts(),work=$("miniMap")?.getBoundingClientRect();
-   const pad=o.pad??8,L=Math.max(pad,work?.left??pad),R=Math.min(innerWidth-pad,work?.right??innerWidth-pad),T=Math.max(pad,gisPanelSafeTop(o),work?.top??pad);
+   const pad=o.pad??8,L=Math.max(pad,work?.left??pad),R=Math.min(innerWidth-pad-o.rightReserve,work?.right??innerWidth-pad),T=Math.max(pad,gisPanelSafeTop(o),work?.top??pad);
    const choices=[["left",Math.abs(r.left-L)],["right",Math.abs(r.right-R)],["top",Math.abs(r.top-T)]].sort((a,b)=>a[1]-b[1]);
    const dock=choices[0][1]<=24?choices[0][0]:"free";
    if(settingsEnvelope?.present.dock!==dock){$("gpsDock").value=dock;void changeRecorderSettings("change");}
@@ -111677,6 +111645,9 @@ const tmarGpsIntegration=(()=>{
       !finite(f.lat)||!finite(f.lon)||Math.abs(f.lat)>90||Math.abs(f.lon)>180)return null;
    return {lat:f.lat,lon:f.lon,ts:f.tsMs};
  }
+ function recorderCenterTarget(){
+   return currentCenterFix() || state.lastPoint || gisGpsStart.center();
+ }
  function centerOnFix(p,automatic=false){
    if(!p||document.hidden||mapToolsBusy())return false;
    const root=$("miniMap"),map=root?.querySelector(".tile-map");
@@ -111747,6 +111718,9 @@ const tmarGpsIntegration=(()=>{
  function setHud(active){
    if(hudActive===!!active)return;
    hudActive=!!active;$("gpsMobileHud").hidden=!hudActive;
+   // Reuse the same buttons, focus targets and handlers in both recorder layouts.
+   const before=hudActive?$("gpsHudHint"):$("gpsFollowRow");
+   before.before($("gpsMapTools"));
    document.body.classList.toggle("gps-rec-hud",hudActive);
    document.body.classList.toggle("gps-rec-hud-details",hudActive&&$("gpsRecorderDialog").open);
    $("gpsHudReturn").hidden=!hudActive;$("gpsHudDetailsStats").hidden=!hudActive;
@@ -111902,7 +111876,7 @@ const tmarGpsIntegration=(()=>{
    $("gpsExport").disabled=!exportAvailable();if(!exportAvailable()&&!$("gpsExportChooser").hidden)setExportChooser(false);
    $("gpsRecover").hidden=m!=="recording"||own;$("gpsRecover").disabled=busy||refreshingPeer||!lockAvailable();
    $("gpsRetry").hidden=!writeFault;$("gpsRetry").disabled=busy;
-   $("gpsRecenter").disabled=!currentCenterFix();
+   syncMapTools();
    for(const id of ["gpsMode","gpsSeconds","gpsMetres","gpsAccuracy","gpsColor","gpsLine","gpsWidth","gpsOpacity","gpsCursor","gpsCursorSize","gpsDock","gpsProjection","gpsProjectionMetres","gpsDefaults",...fieldKeys.map(k=>"gpsField_"+k)])$(id).disabled=!ready||busy||refreshingPeer||!!writeFault||!lockAvailable()||(m==="recording"&&!own);
     const blockedHistory=!ready||busy||refreshingPeer||!!writeFault||!lockAvailable()||(m==="recording"&&!own);$("gpsUndo").disabled=blockedHistory||!settingsEnvelope?.past.length;$("gpsRedo").disabled=blockedHistory||!settingsEnvelope?.future.length;document.querySelectorAll("[data-gps-step]").forEach(b=>b.disabled=$(b.dataset.gpsStep).disabled);
    updateFollowUI();
@@ -112204,7 +112178,21 @@ const tmarGpsIntegration=(()=>{
    document.querySelectorAll("[data-gps-step]").forEach(b=>b.addEventListener("click",()=>stepSetting(b.dataset.gpsStep,Number(b.dataset.gpsDir))));
    $("gpsOrientation").addEventListener("change",e=>nav.choose(e.target.value));
    on("gpsCompassEnable",toggleCompass);
-   on("gpsRecenter",()=>{const p=currentCenterFix();if(p)centerOnFix(p,false);else msg("noFix")});
+   on("gpsRecenter",()=>{const p=recorderCenterTarget();if(p)centerOnFix(p,false);else msg("noFix")});
+   on("gpsPickPoint",()=>{
+     if(pickBlocked()){syncMapTools();return}
+     state.mapPickMode=!state.mapPickMode;
+     $("miniMap").classList.toggle("map-pick-mode",state.mapPickMode);
+     trackSyncPickModeUi();
+   });
+   on("gpsRangeBearing",()=>{
+     gisToolButtonToggle({
+       isOpen:bearingVisible,
+       open:()=>openRangeRingsToolFromMap(),
+       close:()=>closeRangeRingsPanel()
+     });
+     trackSyncPickModeUi();
+   });
    $("gpsFollow").addEventListener("change",()=>{
      followSuspended=false;centerPending=false;lastFollow=0;
      if($("gpsFollow").checked){const p=fresh();if(p)followFix(p)}
@@ -112240,7 +112228,7 @@ const tmarGpsIntegration=(()=>{
    }catch(e){ready=false;error(e,true);error(e)}
    setInterval(()=>{if(peerDirty)void syncPeer();if(hudReflow)refreshHudGeometry();if(d.open||watch!==null||hudActive){update();nav.refresh();if(hudActive)updateMobileHud(watch!==null&&current?.ownedByCaller===true&&current.status==="recording",current?.status||"idle");if(watch!==null)drawSoon()}},1000)
  }
- return {boot,open,syncLanguage,renderOverlay,assertResetAllowed,beginFullReset,clearForFullReset,resetAborted,rotationPadding:(w,h)=>nav.padding(w,h),inverseNavigationDelta:(map,x,y)=>nav.inverseDelta(map,x,y),navigationPolicyChanged:()=>nav.refresh()};
+ return {boot,open,syncLanguage,syncMapTools,renderOverlay,assertResetAllowed,beginFullReset,clearForFullReset,resetAborted,rotationPadding:(w,h)=>nav.padding(w,h),inverseNavigationDelta:(map,x,y)=>nav.inverseDelta(map,x,y),navigationPolicyChanged:()=>nav.refresh()};
 })();
 
 
@@ -112274,7 +112262,12 @@ document.addEventListener("DOMContentLoaded", gisProfile.start, {once:true});
    <button type="button" id="gpsPause" data-gps-i="pause">Pausa</button>
    <button type="button" id="gpsStop" class="gps-stop" data-gps-i="stop">Stop</button>
   </div>
-  <div id="gpsFollowRow"><label class="gps-check"><input id="gpsFollow" type="checkbox" aria-describedby="gpsFollowHint"><span data-gps-i="autoCenter">Autocentro</span></label><button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button></div>
+  <div id="gpsMapTools">
+   <button type="button" id="gpsRecenter" data-gps-i="recenter">Ricentra</button>
+   <button type="button" id="gpsPickPoint" aria-pressed="false">Nuovo punto</button>
+   <button type="button" id="gpsRangeBearing" aria-pressed="false">R/B</button>
+  </div>
+  <div id="gpsFollowRow"><label class="gps-check"><input id="gpsFollow" type="checkbox" aria-describedby="gpsFollowHint"><span data-gps-i="autoCenter">Autocentro</span></label></div>
   <div id="gpsFollowHint" role="status" class="gps-note">Autocentro disattivato</div>
   <div class="gps-row" id="gpsRecorderCompassRow"><button type="button" id="gpsCompassEnable" data-compass-state="idle" aria-pressed="false" aria-describedby="gpsCompassHint"><span class="gps-compass-dot" aria-hidden="true"></span><span data-gps-i="enableCompass">Bussola</span><span id="gpsCompassStateLabel">Disattivata</span></button></div>
   <div id="gpsCompassHint" data-gps-i="compassHint">Abilita o disabilita la bussola; per orientare la mappa scegli Direzione in alto (offline forzato).</div>
