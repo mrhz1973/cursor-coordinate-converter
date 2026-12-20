@@ -87,3 +87,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 20 dicembre 2026 · **HTTPS C concluso. Migrazione della sola 337 predisposta sul Mac.** [Istruzioni di ripresa](inbox/2026-12-20_1255_gis-migrazione-337-mac.md) · [Prove](evidence/2026-12-20-gis-migrazione-337/REPORT.md). Controllare la nuova finestra prima di qualsiasi altra attività sul VPS. Nessun reinvio automatico.
 
 20 dicembre 2026 · **Primo backup eseguito. 337 in fase 1, arresto prima del cambio.** [Ripresa sul Mac](inbox/2026-12-20_1307_gis-ripresa-337-mac.md) · [Prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Controllare subito la finestra Ripresa 337 e la sua ricevuta. Non rieseguire la prima installazione.
+
+20 dicembre 2026 · **337 ripristinata. Confronto amministrativo da verificare.** [Istruzioni](inbox/2026-12-20_1316_gis-verifica-337-mac.md) · [Prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Verificare la finestra Verifica 337 senza altri accessi SSH durante il confronto.
