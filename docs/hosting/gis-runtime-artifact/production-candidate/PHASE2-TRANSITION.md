@@ -38,6 +38,10 @@ Il titolare riapre il riesame di R2 e autorizza **un solo tentativo controllato*
 - Verificare identità del VPS, script, regola effettiva, servizio e backup prima del ritiro. Rispettare i controlli di integrità e il ripristino esclusivo previsti da R2. Una difformità, un rifiuto della piattaforma, una disconnessione o un esito incerto sospendono l’operazione. Sono esclusi tentativi automatici, canali alternativi e la delega di un’operazione bloccata.
 - Accettare il ritiro solo con ricevuta completa, riscontro indipendente sulla delega e verifica della 337 via HTTPS. La migrazione, il gateway e i rilasci hanno controlli separati. La 345 resta la prima pubblicazione ammessa dopo la migrazione qualificata, poi si qualifica la 346.
 
+## 20 dicembre 2026 · Ritiro completato con R3
+
+La [nuova autorizzazione](../../../orchestrator/inbox/2026-12-20_1128_gis-r3-invio-mac.md) è consumata. La [ricevuta R3 e i controlli successivi](../../../orchestrator/evidence/2026-12-20-gis-r3-ritiro/REPORT.md) confermano il ritiro della delega specifica. Conservare i backup R2 e R3. Il passaggio è chiuso. L’eventuale ripristino volontario richiede una decisione distinta.
+
 ## Gate prima della fase 2
 
 - Inventario amministrativo fresco, revisione effettiva del manifest,
@@ -46,9 +50,9 @@ Il titolare riapre il riesame di R2 e autorizza **un solo tentativo controllato*
 - Identità di firma indipendente scelta e chiave pubblica verificata.
   La [qualifica del trust](SIGNER-ENROLLMENT.md) resta da eseguire.
   Nessuna firma di produzione o installazione in questo passaggio.
-- Dismissione e ripristinabilità della sola delega GIS legacy, secondo
-  procedura amministrativa qualificata e separata; il grant non è
-  modificato in questo pass. Nessun helper alternativo o sudo generico.
+- Dismissione della sola delega GIS precedente completata con R3. Ripristino
+  verificato nell’intervento R2 e nel collaudo locale R3. Per la migrazione
+  verificare la permanenza della revoca e l’integrità delle due copie.
 - Cutover sulla Build337 esatta con publisher/timer non autorizzati
   finché non sono verificati tutti i gate di produzione. Ricevuta della
   migrazione completa e digest della configurazione solo dopo il pass
