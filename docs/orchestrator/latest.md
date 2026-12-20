@@ -99,3 +99,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 20 dicembre 2026 · [Esito della richiesta 345 e preferenza dell'operatore](inbox/2026-12-20_1611_gis-firma-345-mac.md). 337 attiva, 345 e 346 non inviate. Nessuna finestra in attesa. Telefono alla 0.19.
 
 20 dicembre 2026 · [Flusso GIS web concordato](inbox/2026-12-20_1611_gis-firma-345-mac.md). Prove utente solo sul VPS. Una richiesta ordinaria include il consenso alla pubblicazione. Situazione tecnica invariata.
+
+20 dicembre 2026 · [Consegna dal Mac e dal PC](evidence/2026-12-20-gis-consegna-condivisa/REPORT.md). [Stato del firmatario indipendente](inbox/2026-12-20_1818_gis-consegna-condivisa.md). Controllati gli 86 file di prova della 345 su Mac e VPS. La 337 resta online e la [346](evidence/2026-12-20-gis-carto-346/COMPATIBILITA.md) è ancora separata.
