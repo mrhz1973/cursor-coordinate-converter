@@ -28,6 +28,16 @@ Il rollback non deve riesporre il repository. Restano le procedure
 originali per transazioni e recupero del publisher, non attivo in questa
 fase di preparazione.
 
+<a id="mandato-9"></a>
+## Mandato §9 · decisione del titolare del 20 dicembre 2026
+
+Il titolare riapre il riesame di R2 e autorizza **un solo tentativo controllato** per ritirare la sola delega di pubblicazione GIS preesistente. Questa decisione sostituisce il divieto di riprovare del mandato del 12 dicembre. Il [rifiuto del 12 dicembre](../../../orchestrator/evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md) resta documentato. I controlli della piattaforma si applicano anche al nuovo tentativo.
+
+- Consultare il [registro operativo](../../../orchestrator/latest.md) prima di iniziare. L’autorizzazione vale una volta sola per questa decisione, anche al cambio di sessione. In caso di dubbio sul consumo del tentativo, verificare gli esiti in sola lettura.
+- Usare esclusivamente il canale ammesso e la [procedura R2 verificata](legacy-transition/PROCEDURE.md). L’amministratore si autentica di persona nel Terminale del Mac. Credenziali e sessione amministrativa restano sotto il suo controllo.
+- Verificare identità del VPS, script, regola effettiva, servizio e backup prima del ritiro. Rispettare i controlli di integrità e il ripristino esclusivo previsti da R2. Una difformità, un rifiuto della piattaforma, una disconnessione o un esito incerto sospendono l’operazione. Sono esclusi tentativi automatici, canali alternativi e la delega di un’operazione bloccata.
+- Accettare il ritiro solo con ricevuta completa, riscontro indipendente sulla delega e verifica della 337 via HTTPS. La migrazione, il gateway e i rilasci hanno controlli separati. La 345 resta la prima pubblicazione ammessa dopo la migrazione qualificata, poi si qualifica la 346.
+
 ## Gate prima della fase 2
 
 - Inventario amministrativo fresco, revisione effettiva del manifest,
@@ -59,4 +69,4 @@ nessuna mutazione VPS, nessun rilascio 339/340.
 
 ## Preflight e decisioni aggiornati — 12/12/2026
 
-Identità firmataria approvata, chiave pubblica verificata e passphrase non vuota confermata dall'operatore. Nessuna firma o trust installato. [Enrollment](SIGNER-ENROLLMENT.md). Inventario degli oggetti esistenti tramite canale ordinario Mac: dieci percorsi nuovi assenti, tre nomi identità liberi, dieci antenati root:root 0755 senza symlink o attributi ACL POSIX visibili, filesystem ext4 per i dati e tmpfs per /run; `getfacl` assente, nessun pacchetto aggiunto. [Rapporto](../../../orchestrator/evidence/2026-12-12-phase2-preflight/REPORT.md). Non è qualifica dei nuovi oggetti. Il successivo [blocco amministrativo](../../../orchestrator/evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md) impone STOP su R2. Nessun tentativo ulteriore, aggiramento o delega all’operatore. Fase1 resta LIVE e tutti i rilasci congelati.
+Identità firmataria approvata, chiave pubblica verificata e passphrase non vuota confermata dall'operatore. Nessuna firma o trust installato. [Enrollment](SIGNER-ENROLLMENT.md). Inventario degli oggetti esistenti tramite canale ordinario Mac: dieci percorsi nuovi assenti, tre nomi identità liberi, dieci antenati root:root 0755 senza symlink o attributi ACL POSIX visibili, filesystem ext4 per i dati e tmpfs per /run; `getfacl` assente, nessun pacchetto aggiunto. [Rapporto](../../../orchestrator/evidence/2026-12-12-phase2-preflight/REPORT.md). Non è qualifica dei nuovi oggetti. Il successivo [blocco amministrativo](../../../orchestrator/evidence/2026-12-12-legacy-retirement-admin-block/REPORT.md) ha sospeso R2 il 12 dicembre. La decisione successiva è nel [§9 del 20 dicembre](#mandato-9).
