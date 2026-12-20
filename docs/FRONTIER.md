@@ -2,7 +2,7 @@
 
 > Unica fonte canonica LIVE STATE. Non persistere HEAD remota qui. Storico solo on-demand.
 
-20 dicembre 2026 · **337 statica in esercizio. I cinque indirizzi HTTPS sono corretti e verificati.** [Intervento C e backup](orchestrator/evidence/2026-12-20-gis-https-337/REPORT.md) · [Consegna dal Mac e prove locali](orchestrator/evidence/2026-12-20-gis-consegna-mac/REPORT.md) · [Ritiro R3 concluso](orchestrator/evidence/2026-12-20-gis-r3-ritiro/REPORT.md). Conservare tutte le copie. Nessun altro intervento sul gateway. Resta la qualifica del passaggio della 337 alla fase 2 e del canale di pubblicazione. Prima la 345 firmata, poi la 346 con CARTO. Telefono alla 0.19 fino alla prova, poi 0.21.
+20 dicembre 2026 · **337 statica in esercizio. I cinque indirizzi HTTPS sono corretti e verificati.** [Intervento C e backup](orchestrator/evidence/2026-12-20-gis-https-337/REPORT.md) · [Consegna dal Mac e prove locali](orchestrator/evidence/2026-12-20-gis-consegna-mac/REPORT.md) · [Ritiro R3 concluso](orchestrator/evidence/2026-12-20-gis-r3-ritiro/REPORT.md). Conservare tutte le copie. Nessun altro intervento sul gateway. [Migrazione della 337](orchestrator/evidence/2026-12-20-gis-migrazione-337/REPORT.md) preparata e verificata in locale. Per la qualifica sul VPS occorrono avvio personale dal Mac, prova di ritorno e controllo indipendente. Prima la 345 firmata, poi la 346 con CARTO. Telefono alla 0.19 fino alla prova, poi 0.21.
 
 | Campo | Valore |
 | --- | --- |
