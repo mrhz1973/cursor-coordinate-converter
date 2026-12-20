@@ -16,4 +16,11 @@ Il titolare avvia personalmente la connessione amministrativa dopo la verifica i
 4. Con il socket locale verificato e nessuna decisione reale presente, chiusura del flusso senza inviare dati per provare l’identità del relay e il rifiuto prima della transazione. Nuova verifica di inattività. Controlli finali dell’emittente e del timer. La ricevuta del programma richiede riscontro indipendente prima di attestare la migrazione.
 5. In caso di errore durante il cambio, chiudere gli ingressi e ripristinare il solo drop-in originale dai byte verificati. Davanti a una transazione inattesa, a modifiche concorrenti o a un ripristino non confermato, arrestarsi e riconciliare i dati. Un’interruzione prima del cambio può lasciare oggetti nuovi non attivi. Non sovrascriverli, non ripetere l’installazione e conservare il backup. Mai riavviare la sola unità di base priva di drop-in.
 
+## Prove richieste per la conferma
+
+- Verificare le copie R2 e R3, l'originale ritirato in R3 e i metadati associati. Ripetere il controllo della revoca prima di confermare l'esito finale e dopo un ritorno alla fase 1. Non viene eseguito il vecchio comando.
+- Inizializzare la nuova fonte senza checkout alla revisione già pubblicata `f5cba0c95a81bb94ae71620df14b0c332c002561`. Richiedere un avanzamento reale fino alla main approvata tramite il modulo di sincronizzazione. Verificare nuovamente entrambe le ref e la lettura degli oggetti successivi da parte di proponente e publisher privi di permesso di scrittura.
+- Distinguere l'avvio manuale dell'emittente da una nuova esecuzione riuscita dopo l'attivazione del timer. La verifica confronta il tempo monotono dell'uscita e il marcatore di attivazione del timer.
+- Durante il ripristino, dopo la chiusura degli ingressi, conservare copia privata del digest di configurazione verificato e invalidarne la copia attiva. In caso di discordanza ripristinare comunque il drop-in noto quando gli ingressi sono chiusi e richiedere verifica amministrativa. Il ritorno non può risultare confermato con una qualifica residua.
+
 Per le verifiche indipendenti usare [il client Mac](../DELIVERY-MAC.md) solo dopo la firma di una decisione valida. Il programma di migrazione non firma decisioni e non pubblica la 345 o la 346. Per i casi di guasto simulati consultare [i test](test_phase2_337.py).

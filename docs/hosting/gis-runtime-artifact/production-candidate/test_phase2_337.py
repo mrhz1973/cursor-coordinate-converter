@@ -1,4 +1,5 @@
 """Temporary drop-ins and injected failures. Never invokes a real service."""
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -89,7 +90,8 @@ class Migration(unittest.TestCase):
                     raise RuntimeError("interruption")
             def verify(*args):
                 raise RuntimeError("post-check")
-            with patch.multiple(m, checked=lambda *a: b"old", announce=lambda *a: None,
+            with patch.multiple(m, CODE=self.root, check_legacy=lambda *a: None, empty_state=lambda *a: None,
+                                checked=lambda *a: b"old", announce=lambda *a: None,
                                 canonical=lambda *a: None, inactive=lambda: None,
                                 installed=lambda *a: None, stop_ingress=lambda *a: None,
                                 inventory=lambda: {}, originals=lambda *a: None,
@@ -106,6 +108,76 @@ class Migration(unittest.TestCase):
             m.stop_ingress({"not_initially_present":[str(latch)]})
         controller.assert_not_called()
         self.assertEqual(latch.read_bytes(), b"busy")
+
+    def test_retired_archive_integrity(self):
+        path = self.root/"archive"
+        path.mkdir(mode=0o700)
+        with self.assertRaises(m.Stop):
+            m.retired_copy(path, False, self.uid, self.gid)
+        pin = m.sha(b"old permission")
+        meta = dict(sha256=pin, uid=self.uid, gid=self.gid, mode="0o440",
+                    original_path="/etc/sudoers.d/tmar-gis-deploy")
+        with patch.object(m, "GRANT_PIN", pin):
+            m.write_new(path/"metadata.json", (json.dumps(meta, indent=2)+"\n").encode(),
+                        0o600, self.uid, self.gid)
+            m.write_new(path/"grant.backup", b"old permission", 0o440, self.uid, self.gid)
+            self.assertEqual(m.retired_copy(path, False, self.uid, self.gid), 0o440)
+            with self.assertRaises(m.Stop):
+                m.retired_copy(path, True, self.uid, self.gid)
+            m.write_new(path/"retired-original", b"old permission", 0o440, self.uid, self.gid)
+            self.assertEqual(m.retired_copy(path, True, self.uid, self.gid), 0o440)
+            with self.assertRaises(m.Stop):
+                m.retired_copy(path, False, self.uid, self.gid)
+            (path/"metadata.json").write_bytes(b"{}")
+            with self.assertRaises(m.Stop):
+                m.retired_copy(path, True, self.uid, self.gid)
+
+    def test_rollback_after_marker_is_written(self):
+        events = []
+        dest = self.root/"backup"
+        dest.mkdir()
+        marker = self.root/"qualified-configuration.sha256"
+        config = b"configuration"
+        expected = (m.sha(config)+"\n").encode()
+        withdraw = m.invalidate
+        def fail(*args):
+            m.write_new(dest/"configuration.json", config, 0o600, self.uid, self.gid)
+            m.write_new(marker, expected, 0o444, self.uid, self.gid)
+            raise m.Stop("failure after marker")
+        def step(spec, prior, candidate, second):
+            self.toggle(second)
+        m.write_new(dest/"original.conf", b"old", 0o600, self.uid, self.gid)
+        actual = m.checked
+        def read(path, digest, mode, *args):
+            return actual(path, digest, mode, *(args or (self.uid, self.gid)))
+        with patch.multiple(m, CODE=self.root, checked=read, announce=events.append,
+                            HISTORICAL={m.INITIAL.name:m.sha(b"old")}, canonical=lambda *a: None,
+                            inactive=lambda: None, installed=lambda *a: None, inventory=lambda: {},
+                            originals=lambda *a: None, switch=step, qualify=fail,
+                            check_legacy=lambda *a: events.append("CHECK_R3"),
+                            stop_ingress=lambda *a: events.append("CLOSED"),
+                            invalidate=lambda d: withdraw(d, self.uid, self.gid)), self.assertRaisesRegex(
+                                m.Stop, "failure after marker"):
+            m.transition({"not_initially_present":[]}, {m.PREFIX+m.GIS+".d/"+m.FINAL.name:b"new"},
+                         "d"*40, {}, dest, {})
+        self.expect(self.a, b"old")
+        self.assertFalse(marker.exists())
+        self.assertEqual((dest/"invalidated.sha256").read_bytes(), expected)
+        self.assertEqual(events[-5:], ["CLOSED", "GIS_QUALIFICATION_WITHDRAWN", "CHECK_R3",
+                                       "GIS_PHASE1_RESTORED_337", "GIS_ROLLBACK_VERIFIED"])
+
+    def test_timer_requires_distinct_execution_and_trigger(self):
+        status = dict(ActiveState="inactive", Result="success", ExecMainCode="1", ExecMainStatus="0",
+                      ExecMainExitTimestampMonotonic="10")
+        with patch.object(m, "props", return_value=status), patch.object(m.time, "sleep"), \
+                patch.object(m.time, "monotonic", side_effect=[0, 0, 20]), self.assertRaises(m.Stop):
+            m.timer_run(10, "0", 10)
+        status["ExecMainExitTimestampMonotonic"] = "12"
+        with patch.object(m, "props", side_effect=[status, {"LastTriggerUSecMonotonic":"1min"}]), \
+                self.assertRaises(m.Stop):
+            m.timer_run(10, "1min")
+        with patch.object(m, "props", side_effect=[status, {"LastTriggerUSecMonotonic":"2w 1d 4h 33min"}]):
+            m.timer_run(10, "1min")
 
     def test_existing_object_not_replaced(self):
         with self.assertRaises(FileExistsError):

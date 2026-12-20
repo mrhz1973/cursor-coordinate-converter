@@ -290,6 +290,31 @@ def effective(second, running=True):
     return p
 
 
+GRANT_PIN = "8206596d8c057c698f2eba5998cced90e0867619b169ae2fae5162a776629068"
+
+
+def retired_copy(path, original, uid=0, gid=0):
+    # The R2 attempt rolled back. Only R3 retains the original plus a copy.
+    s = path.lstat()
+    require(stat.S_ISDIR(s.st_mode) and (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
+            (uid, gid, 0o700), "legacy backup directory")
+    no_acl(path)
+    names = {"grant.backup", "metadata.json"}
+    if original:
+        names.add("retired-original")
+    require({item.name for item in path.iterdir()} == names, "legacy backup inventory")
+    mode = stat.S_IMODE((path/"grant.backup").lstat().st_mode)
+    require(mode in (0o440, 0o400), "legacy backup mode")
+    checked(path/"grant.backup", GRANT_PIN, mode, uid, gid)
+    expected = dict(sha256=GRANT_PIN, uid=uid, gid=gid, mode=oct(mode),
+                    original_path="/etc/sudoers.d/tmar-gis-deploy")
+    meta = (json.dumps(expected, indent=2)+"\n").encode()
+    checked(path/"metadata.json", sha(meta), 0o600, uid, gid)
+    if original:
+        checked(path/"retired-original", GRANT_PIN, mode, uid, gid)
+    return mode
+
+
 def check_legacy(spec):
     require(not os.path.lexists("/etc/sudoers.d/tmar-gis-deploy"), "retired grant present")
     execute(["/usr/sbin/visudo", "-c"])
@@ -300,10 +325,12 @@ def check_legacy(spec):
     denied = execute(["/usr/bin/sudo", "-n", "-l", "-U", PROPOSER, "--", spec["legacy"]["helper_path"]],
                      codes=(1,))
     require(not denied.stdout and not denied.stderr, "retired helper check")
+    modes = set()
     for suffix in ("20261212", "20261220-r3"):
         path = Path("/var/backups/tmar-gis-legacy-retirement-"+suffix)
         root_path(path)
-        require(stat.S_IMODE(path.stat().st_mode) == 0o700, "legacy backup")
+        modes.add(retired_copy(path, suffix.endswith("-r3")))
+    require(len(modes) == 1, "legacy metadata mismatch")
     path = Path(spec["legacy"]["checkout"])
     root_path(path)
     require((path/".git").is_dir() and not (path/".git").is_symlink(), "legacy metadata")
@@ -314,6 +341,7 @@ def check_legacy(spec):
             not execute(args+["status", "--porcelain"]).stdout, "legacy checkout")
     for item in spec["public_files"]:
         checked(path/item["path"], item["sha256"])
+    root_path(OLD/"admin-backup")
     checked(OLD/"admin-backup/original.service", spec["legacy"]["unit_sha256"], 0o400)
 
 
@@ -367,6 +395,7 @@ def eligible(spec, head):
         require(not os.path.lexists(path), "collision "+str(path))
     require(list(DROP.iterdir()) == [INITIAL], "drop-in collision")
     for name in AUX:
+        require(not os.path.lexists(UNITS/name), "unit file collision "+name)
         p = props(name, "LoadState,ActiveState,FragmentPath,DropInPaths")
         require(p["LoadState"] == "not-found" and p["ActiveState"] == "inactive" and
                 not p.get("FragmentPath") and not p.get("DropInPaths"), "existing "+name)
@@ -501,6 +530,10 @@ import prepare_artifact as prep, verify_build345_evidence as v
 i=v.FIRST
 data,packet=prep.candidate(root,i.source_commit,sys.argv[1],i.git_blob_oid,i.sha256,
                            i.size_bytes,i.build,i.block_id)
+assert git.p.line(root,'rev-parse','--verify',sys.argv[1]+'^{commit}')==sys.argv[1]
+assert git.p.git(root,'cat-file','blob',sys.argv[1]+':docs/hosting/gis-runtime-artifact/production-candidate/phase2_337.py')
+for path in root.rglob('*'):
+    assert not os.access(path, os.W_OK)
 assert ref.fresh_main()==sys.argv[1]
 print('SOURCE_READ_ONLY_OK')
 """
@@ -508,11 +541,21 @@ print('SOURCE_READ_ONLY_OK')
 
 
 def trusted_source(head):
-    execute(["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-c", "credential.helper=",
-             "-c", "http.sslVerify=true", "-c", "http.followRedirects=false", "-c", "protocol.file.allow=never",
-             "-c", "protocol.ext.allow=never", "clone", "--no-checkout", "--no-tags",
-             "--branch", "main", "--single-branch", "--no-recurse-submodules", "--quiet", REPO, SOURCE],
-            mask=0o022, home=CODE/"git-home", account=ISSUER, seconds=210)
+    # Seed this *new, empty* Git cache at a known ancestor. No branch is
+    # rewound. The real production updater must advance both refs itself.
+    seed = "f5cba0c95a81bb94ae71620df14b0c332c002561"
+    require(seed != head and not list(SOURCE.iterdir()), "fresh Git cache required")
+    def as_issuer(*args):
+        return execute(["/usr/bin/git", "-C", SOURCE, "-c", "core.hooksPath=/dev/null", "-c",
+                        "credential.helper=", "-c", "http.sslVerify=true", "-c", "http.followRedirects=false",
+                        "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never", *args],
+                       mask=0o022, home=CODE/"git-home", account=ISSUER, seconds=210).stdout
+    as_issuer("init", "--quiet", "--initial-branch=main")
+    as_issuer("remote", "add", "origin", REPO)
+    as_issuer("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-auto-maintenance",
+              "--no-write-fetch-head", "--refmap=", REPO, seed+":refs/remotes/origin/main")
+    as_issuer("update-ref", "refs/heads/main", seed, "0"*40)
+    require(as_issuer("rev-parse", "HEAD").strip().decode()==seed, "source seed")
     owner = pwd.getpwnam(ISSUER).pw_uid
     require(len(list(SOURCE.iterdir())) == 1 and (SOURCE/".git").is_dir(), "no checkout")
     for path in SOURCE.rglob("*"):
@@ -524,6 +567,7 @@ def trusted_source(head):
     require(worker(ISSUER, """
 import source_lifecycle as life
 import verify_build345_evidence as v
+assert life.sync() == "SOURCE_ADVANCED"
 assert life.sync() == "SOURCE_CURRENT"
 r=v.verify(life.c.SOURCE,sys.argv[1])
 assert r['release_authorized'] is False and len(v.REQUIRED_SIGNED_FILES)==86
@@ -574,7 +618,7 @@ print(me)
 def inactive():
     for name in AUX:
         p = props(name, "ActiveState,Job,MainPID,ControlPID")
-        require(p["ActiveState"] in ("inactive", "failed") and not p.get("Job") and
+        require(p["ActiveState"] in ("inactive", "failed") and p.get("Job") in ("", "0") and
                 all(p.get(k, "0") == "0" for k in ("MainPID", "ControlPID")), "busy "+name)
     require(not os.path.lexists(RUN/"submit.sock"), "live socket")
 
@@ -644,6 +688,29 @@ def empty_state(spec):
     require(all(not os.path.lexists(x) for x in spec["not_initially_present"]), "live transaction or approval")
 
 
+def issuer_success(status):
+    return (status.get("Result") == "success" and status.get("ExecMainCode") == "1"
+            and status.get("ExecMainStatus") == "0" and
+            int(status.get("ExecMainExitTimestampMonotonic") or 0) > 0)
+
+
+def timer_run(after, previous, seconds=185):
+    deadline = time.monotonic()+seconds
+    while time.monotonic() < deadline:
+        status = props(ISSUE, "ActiveState,Result,ExecMainCode,ExecMainStatus,ExecMainExitTimestampMonotonic")
+        require(status.get("ActiveState") in ("activating", "inactive", "deactivating"), "issuer failed")
+        if status["ActiveState"] == "inactive":
+            require(issuer_success(status), "timer issuer exit")
+            if int(status["ExecMainExitTimestampMonotonic"]) > after:
+                fired = props(TIMER, "LastTriggerUSecMonotonic")
+                # systemd 255 formats the timer's monotonic field as a duration.
+                require(fired.get("LastTriggerUSecMonotonic") not in
+                        (previous, None, "", "0", "0s", "n/a"), "timer did not trigger")
+                return
+        time.sleep(2)
+    raise Stop("no distinct timer invocation")
+
+
 def qualify(spec, files, head, roles, dest, baseline):
     # No release decisions exist. Test a zero-byte channel closure through the
     # actual proposer, after the socket has been verified. This is not a frame.
@@ -681,27 +748,26 @@ def qualify(spec, files, head, roles, dest, baseline):
     write_new(CODE/"qualified-configuration.sha256", (fingerprint+"\n").encode(), 0o444)
     ctl("start", ISSUE, seconds=310)
     status = props(ISSUE, "Result,ExecMainCode,ExecMainStatus,ExecMainExitTimestampMonotonic")
-    require(status["Result"] == "success" and status["ExecMainCode"] == "1"
-            and status["ExecMainStatus"] == "0" and int(status["ExecMainExitTimestampMonotonic"]) > 0,
-            "issuer run")
+    require(issuer_success(status), "issuer run")
     for user in (PUBLISHER, PROPOSER):
         source_check(user, head)
     empty_state(spec)
     canonical(head, PROPOSER)
     ctl("--no-reload", "enable", SOCKET, TIMER)
     ctl("daemon-reload", seconds=90)
+    before = props(TIMER, "LastTriggerUSecMonotonic")["LastTriggerUSecMonotonic"]
     ctl("start", SOCKET, TIMER)
     for name in (SOCKET, TIMER):
         require(ctl("is-active", name) == "active" and ctl("is-enabled", name) == "enabled", "activation")
-    for _ in range(90):
-        job = props(ISSUE, "ActiveState,Result")
-        if job["ActiveState"] != "activating":
-            break
-        time.sleep(1)
-    require(job == {"ActiveState": "inactive", "Result": "success"}, "timer execution")
+    timer_run(int(status["ExecMainExitTimestampMonotonic"]), before)
+    announce("GIS_TIMER_RUN_VERIFIED")
     require(installed(spec, files, roles, True) == paths, "installed files changed")
     effective(True)
     parity(spec)
+    check_legacy(spec)
+    originals(spec)
+    canonical(head, PROPOSER)
+    empty_state(spec)
     require(baseline == inventory(), "final service/listener comparison")
     checked(CODE/"qualified-configuration.sha256", sha((fingerprint+"\n").encode()), 0o444)
     return fingerprint
@@ -724,6 +790,27 @@ def stop_ingress(spec):
             ctl("--no-reload", "disable", name)
     inactive()
     empty_state(spec)
+
+
+def invalidate(dest, uid=0, gid=0):
+    marker = CODE/"qualified-configuration.sha256"
+    if not os.path.lexists(marker):
+        return
+    config = dest/"configuration.json"
+    require(stat.S_ISREG(config.lstat().st_mode) and config.lstat().st_size in range(1, 200000),
+            "unexpected configuration archive")
+    digest = sha(config.read_bytes())
+    checked(config, digest, 0o600, uid, gid)
+    payload = (digest+"\n").encode()
+    prior = marker.lstat()
+    checked(marker, sha(payload), 0o444, uid, gid)
+    write_new(dest/"invalidated.sha256", payload, 0o600, uid, gid)
+    checked(marker, sha(payload), 0o444, uid, gid)
+    require(os.path.samestat(prior, marker.lstat()), "qualification changed")
+    marker.unlink()
+    sync(CODE)
+    require(not os.path.lexists(marker), "qualification still active")
+    announce("GIS_QUALIFICATION_WITHDRAWN")
 
 
 def transition(spec, files, head, roles, dest, baseline):
@@ -752,9 +839,16 @@ def transition(spec, files, head, roles, dest, baseline):
             signal.signal(sig, signal.SIG_IGN)
         try:
             stop_ingress(spec)
-            prior = checked(dest/"original.conf", HISTORICAL[INITIAL.name], 0o600)
-            switch(spec, prior, new, False)
+            try:
+                invalidate(dest)
+            finally:
+                prior = checked(dest/"original.conf", HISTORICAL[INITIAL.name], 0o600)
+                switch(spec, prior, new, False)
             originals(spec)
+            check_legacy(spec)
+            inactive()
+            empty_state(spec)
+            require(not os.path.lexists(CODE/"qualified-configuration.sha256"), "qualification present")
             announce("GIS_PHASE1_RESTORED_337")
             require(baseline == inventory(), "restored with external drift")
             announce("GIS_ROLLBACK_VERIFIED")
