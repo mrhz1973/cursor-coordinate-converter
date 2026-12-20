@@ -1019,6 +1019,11 @@ def staged_source(roles, seed):
             ("refs/heads/main", "refs/remotes/origin/main")], "staged refs")
 
 
+def confirmed_baseline(reference):
+    require(inventory() == reference, "drift during preflight")
+    return reference
+
+
 def staged(spec, files, head, returned=False):
     admin = os.geteuid() == 0
     require(sys.platform == "linux" and (admin or os.geteuid() == 1002), "inspection user")
@@ -1063,6 +1068,7 @@ def staged(spec, files, head, returned=False):
     unit, assets = originals(spec)
     drop = checked(INITIAL, HISTORICAL[INITIAL.name], 0o644)
     previous = checked(CODE/VERIFIER, verifier_pin, 0o444)
+    reference = inventory()
     if admin:
         check_legacy(spec)
         exact_entries(PRIVATE, ["current.json"])
@@ -1072,12 +1078,12 @@ def staged(spec, files, head, returned=False):
         exact_entries(DATA/"decisions", [])
         installed(spec, {**files, VERIFIER: previous}, roles, False)
         if returned:
-            reconcile_archives(spec, roles, unit, drop, assets, inventory())
+            reconcile_archives(spec, roles, unit, drop, assets, reference)
         else:
             staged_before(spec, roles, unit, drop, assets)
     config = effective(False)
     parity(spec)
-    return unit, drop, assets, config, inventory(), roles, previous
+    return unit, drop, assets, config, confirmed_baseline(reference), roles, previous
 
 
 def replace_verifier(directory, dest, old, new, uid=0, gid=0):

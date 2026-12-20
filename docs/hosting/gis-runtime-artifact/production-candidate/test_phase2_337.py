@@ -231,6 +231,14 @@ class Migration(unittest.TestCase):
             with self.assertRaises(m.Stop):
                 m.previous_inventory(before, after, *inputs)
 
+    def test_baseline_cannot_change_after_reconciliation(self):
+        reference = dict(services=[("MainPID=1",)], listeners=[("tcp", "host:80")])
+        with patch.object(m, "inventory", return_value=dict(reference)):
+            self.assertIs(m.confirmed_baseline(reference), reference)
+        for override in (dict(services=[("MainPID=2",)]), dict(listeners=[])):
+            with patch.object(m, "inventory", return_value={**reference, **override}), self.assertRaises(m.Stop):
+                m.confirmed_baseline(reference)
+
     def test_existing_object_not_replaced(self):
         with self.assertRaises(FileExistsError):
             m.write_new(self.a, b"new", 0o644, self.uid, self.gid)
