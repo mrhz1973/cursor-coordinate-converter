@@ -15,13 +15,13 @@ Il controllo verifica il riferimento remoto, il programma, il canale, le impront
 
 ## Pubblicazione firmata
 
-Dopo la verifica delle prove della versione, della decisione indipendente e della sua firma, fissare il commit che contiene la coppia. Non modificare main durante la consegna. L'operazione `deliver` dello stesso programma è riservata alla decisione valida al commit fissato. Il client richiede la cache dell'emittente sincronizzata, ripete la verifica della firma e delle evidenze, attende un giro nuovo dell'emittente e controlla su HTTP e HTTPS la versione di partenza. Il relay e il publisher mantengono le verifiche di produzione, la gestione del backup e il ritorno in caso di guasto. Verificare anche sul Mac o PC pagina, cinque file ausiliari, routing e dati sintetici.
+Dopo la verifica delle prove della versione, della decisione indipendente e della sua firma, fissare il commit che contiene la coppia. Non modificare main durante la consegna. L'operazione `deliver` dello stesso programma è riservata alla decisione valida al commit fissato. Prima di aprire la connessione per un invio il client verifica di poter leggere e calcolare l'impronta dell'HTML dal commit richiesto. Il client richiede la cache dell'emittente sincronizzata, ripete la verifica della firma e delle evidenze, attende un giro nuovo dell'emittente e controlla su HTTP e HTTPS la versione di partenza. Il relay e il publisher mantengono le verifiche di produzione, la gestione del backup e il ritorno in caso di guasto. Verificare anche sul Mac o PC pagina, cinque file ausiliari, routing e dati sintetici.
 
 ## Interruzione
 
 Prima di qualsiasi invio al relay, il mittente riserva la decisione sul filesystem del VPS sotto l'account ordinario in `.tmar-gis-signed-delivery`. Nome esclusivo, contenuto sincronizzato sul disco, nessuna cancellazione automatica. Entrambe le postazioni usano quella stessa riserva. Non usare simultaneamente client precedenti con riserve locali. Il relay non coordina da solo le riserve di client diversi.
 
-Se una risposta manca o la parità finale è incerta, non ritentare da nessuna postazione. Riconciliare la versione, lo stato della transazione e le registrazioni protette attraverso il canale autorizzato. La sola uscita positiva del client non sostituisce la verifica applicativa. Non modificare a mano i file di stato o la cache Git.
+Su entrambe le postazioni il programma limita la connessione SSH a 40 minuti, con altri 15 secondi per la sua chiusura. La scadenza locale non annulla un invio già avvenuto sul server. Se una risposta manca o la parità finale è incerta, non ritentare da nessuna postazione. Riconciliare la versione, lo stato della transazione e le registrazioni protette attraverso il canale autorizzato. La sola uscita positiva del client non sostituisce la verifica applicativa. Non modificare a mano i file di stato o la cache Git.
 
 ## Perimetro della prova
 
