@@ -1,0 +1,816 @@
+"""One-time GIS 337 transition. No credential handling, signatures or releases.
+
+The caller supplies the pinned candidate bundle on stdin and the approved
+main commit. Only --activate-337 may change persistent state. --inspect is
+the ordinary user's live read-only check. --bundle is completely offline.
+"""
+import base64
+import contextlib
+import fcntl
+import grp
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+
+MANIFEST = "cdf2e44cf3d70b3a5f6e6e4f13e538afa930260c5b1015714ded1e86d1e83b58"
+INVENTORY = "044318e50fae7f0395ab3b394da0dc440ba6588065efbeb54a7a81fe6ef5f890"
+TRUST = "cfbdc7fe87e822f4c78e375524ff33b20e8aa25467cf283f3b52083a11b09450"
+NGINX = {
+    "/etc/nginx/sites-available/goi-ors-gateway":
+        "21230c6d00dc1ad9b256e1acf826b46531d283c29bc1c8a8f87a49d0fe7bb163",
+    "/etc/nginx/snippets/goi-gis-https443.assets.conf":
+        "20d2ea215763d5fd8fc55b50d9ed30b8a4cfb6a4d8c0a6a2f5ce676672db04e9",
+    "/etc/nginx/snippets/goi-gis-https443.common.conf":
+        "35702da28f71a7ab59574784af6ed1dc430e60d80c26e4bd8f31f31284f0f5c5",
+    "/etc/nginx/snippets/goi-gis-https443.locations.conf":
+        "f01bba43f03d3b90aa35da4f70cd60d9ef7b1e75b8b4084796197abf938e9ab6",
+    "/opt/goi-gis-https443/gis_same_origin_proxy.py":
+        "e1fe1de07af53890322d7326f639d9920b16a0da01979e9dd635d484ea8358ed",
+}
+HISTORICAL = {
+    "phase1_static.py": "c948053ea78ecb752b1b2177dec3e39ecf60d6ca6cdd240c80f59560809f1ea5",
+    "publication_model.py": "8b39ca01cbc0a485f6dbfb82bb61d7f55694e2fc92ec9af1acaa82cc77a05d3d",
+    "static_runtime.py": "8d4e7168a066884904eb46ce75eead4781454229f3ee80c57a6cc777c4dc42e5",
+    "90-tmar-gis-static-phase1.conf": "f53ebc94dc5b5cf5dfd8e2eab0fba3f4a506a63efd7df27fc0500bdd5b542ab0",
+}
+REPO = "https://github.com/mrhz1973/cursor-coordinate-converter.git"
+ORIGIN = "https://ionos-n8n-new.tailc01234.ts.net"
+DIRECT = "http://100.99.54.93:8000"
+GIS = "goi-gis-app.service"
+OLD = Path("/opt/tmar-gis-static-phase1")
+CODE = Path("/opt/tmar-gis-artifact")
+DATA = Path("/var/lib/tmar-gis-artifact")
+PUBLIC = DATA/"state/public"
+PRIVATE = DATA/"state/private"
+SOURCE = DATA/"source"
+ARCHIVE = Path("/var/backups/tmar-gis-artifact")
+RUN = Path("/run/tmar-gis-artifact")
+UNITS = Path("/etc/systemd/system")
+DROP = UNITS/(GIS+".d")
+INITIAL = DROP/"90-tmar-gis-static-phase1.conf"
+FINAL = DROP/"90-tmar-artifact.conf"
+PREFIX = "production-candidate/units/"
+PROPOSER = "tmar-gis-deploy"
+PUBLISHER = "tmar-gis-publisher"
+ISSUER = "tmar-gis-issuer"
+STATIC = "tmar-gis-static"
+ROLES = (STATIC, PUBLISHER, ISSUER)
+SOCKET = "tmar-gis-artifact-publisher.socket"
+CONSUMER = "tmar-gis-artifact-publisher.service"
+TIMER = "tmar-gis-artifact-issuer.timer"
+ISSUE = "tmar-gis-artifact-issuer.service"
+RECOVER = "tmar-gis-artifact-recovery.service"
+AUX = (SOCKET, CONSUMER, TIMER, ISSUE, RECOVER)
+ENV = dict(PATH="/usr/sbin:/usr/bin:/bin", LC_ALL="C", HOME="/nonexistent",
+           SYSTEMD_PAGER="cat", GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1")
+
+
+class Stop(Exception):
+    pass
+
+
+def require(ok, label):
+    if not ok:
+        raise Stop(label)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(record):
+    return (json.dumps(record, sort_keys=True, separators=(",", ":"))+"\n").encode()
+
+
+def unpack(data):
+    require(0 < len(data) <= 500000, "bundle length")
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(data, 1000000)
+    require(decoder.eof and not decoder.unused_data, "bundle framing")
+    decoded = json.loads(raw)
+    files = {k: base64.b64decode(v, validate=True) for k, v in decoded.items()}
+    for name, pin in (("manifest", MANIFEST), ("inventory", INVENTORY), ("signer", TRUST)):
+        require(sha(files[name]) == pin, "bundle "+name)
+    spec = json.loads(files["manifest"])
+    pins = json.loads(files["inventory"])["files"]
+    require(len(pins) == 27 and set(pins) == set(spec["code_files"]) |
+            {PREFIX+i for i in spec["unit_files"]}, "unexpected inventory")
+    require(set(files) == set(pins) | {"manifest", "inventory", "signer"}, "bundle keys")
+    for key, pin in pins.items():
+        require(sha(files[key]) == pin, "file "+key)
+    return spec, files
+
+
+def execute(args, *, data=None, codes=(0,), seconds=35, account=None, home=None, mask=0o077):
+    env = dict(ENV)
+    kwargs = {}
+    if account:
+        user = pwd.getpwnam(account)
+        require(user.pw_uid > 0, "non-root worker")
+        kwargs.update(user=user.pw_uid, group=user.pw_gid, extra_groups=[])
+    if home:
+        env.update(HOME=str(home), XDG_CONFIG_HOME=str(home))
+    p = subprocess.run([str(s) for s in args], cwd="/", env=env, input=data or b"",
+                       capture_output=True, timeout=seconds, umask=mask, **kwargs)
+    label = str(args[2] if args[1] == "--no-pager" else args[1])
+    require(p.returncode in codes, Path(args[0]).name+" "+label[:44]+" failed "+str(p.returncode))
+    return p
+
+
+def ctl(*args, seconds=45):
+    return execute(["/usr/bin/systemctl", "--no-pager", *args], seconds=seconds).stdout.decode().strip()
+
+
+def props(unit, fields):
+    lines = ctl("show", "--all", "-p", fields, unit).splitlines()
+    return dict(line.split("=", 1) for line in lines if "=" in line)
+
+
+def sync(path):
+    fd = os.open(path, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def no_acl(path):
+    if sys.platform != "linux" and os.geteuid() != 0:
+        return  # macOS offline fixtures have no Linux ACL xattrs.
+    require(not any(a.startswith("system.posix_acl_") for a in
+                    os.listxattr(path, follow_symlinks=False)), "ACL "+path.name)
+
+
+def root_path(path):
+    for directory in (path, *path.parents):
+        s = directory.lstat()
+        require(stat.S_ISDIR(s.st_mode) and not s.st_uid and not s.st_gid and not s.st_mode & 0o022,
+                "ancestor "+directory.name)
+        no_acl(directory)
+
+
+def checked(path, digest, mode=None, uid=0, gid=0):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        s = os.fstat(fd)
+        require(stat.S_ISREG(s.st_mode) and 0 < s.st_size < 16000000 and
+                (s.st_uid, s.st_gid, s.st_nlink) == (uid, gid, 1)
+                and not s.st_mode & 0o022 and (mode is None or stat.S_IMODE(s.st_mode) == mode),
+                "metadata "+path.name)
+        data = stream.read(16000000)
+        require(len(data) == s.st_size and sha(data) == digest, "digest "+path.name)
+        require(os.path.samestat(s, path.lstat()) and os.fstat(fd).st_ctime_ns == s.st_ctime_ns,
+                "changed "+path.name)
+    no_acl(path)
+    return data
+
+
+def write_new(path, data, mode=0o600, uid=0, gid=0):
+    fd = os.open(path, os.O_WRONLY | os.O_NOFOLLOW | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+        stream.flush()
+        if (uid, gid) != (os.geteuid(), os.getegid()):
+            os.fchown(fd, uid, gid)
+        os.fchmod(fd, mode)
+        os.fsync(fd)
+    sync(path.parent)
+    checked(path, sha(data), mode, uid, gid)
+
+
+def mkdir(path, mode=0o700, uid=0, gid=0):
+    path.mkdir(mode=0o700)
+    os.chown(path, uid, gid, follow_symlinks=False)
+    os.chmod(path, mode)
+    sync(path.parent)
+    s = path.lstat()
+    require(stat.S_ISDIR(s.st_mode) and (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
+            (uid, gid, mode), "directory metadata")
+    no_acl(path)
+
+
+def gateway():
+    require(Path("/etc/nginx/sites-enabled/goi-ors-gateway").resolve(strict=True) ==
+            Path("/etc/nginx/sites-available/goi-ors-gateway"), "gateway target")
+    for name, pin in NGINX.items():
+        path = Path(name)
+        root_path(path.parent)
+        checked(path, pin, 0o644)
+
+
+def parity(spec):
+    gateway()
+    for entry in spec["public_files"]:
+        url = "/"+entry["path"]
+        for base in (DIRECT, ORIGIN):
+            route = ("/gis" if base == ORIGIN else "/coordinate_converter%20Claude.html") \
+                    if url.endswith(".html") else url
+            raw = execute(["/usr/bin/curl", "-q", "--noproxy", "*", "-sS", "--compressed",
+                           "--connect-timeout", "4", "--max-time", "22", "--max-filesize", "13000000",
+                           "-w", "\n%{http_code}|%{ssl_verify_result}|%{content_type}", base+route]).stdout
+            content, _, info = raw.rpartition(b"\n")
+            mime = {".html":"text/html", ".md":"text/plain", ".svg":"image/svg+xml",
+                    ".png":"image/png"}[Path(entry["path"]).suffix]
+            require(info.split(b";", 1)[0] == ("200|0|"+mime).encode() and
+                    len(content) == entry["bytes"] and sha(content) == entry["sha256"],
+                    "parity "+route)
+    for route in ("/", "/.git/config", "/docs/FRONTIER.md", "/assets/igm-notice.md"):
+        status = execute(["/usr/bin/curl", "-q", "--noproxy", "*", "-sS", "--max-time", "6",
+                          "-o", "/dev/null", "-w", "%{http_code}", DIRECT+route]).stdout
+        require(status == b"404", "unexpected public route")
+    routing = execute(["/usr/bin/curl", "-q", "--noproxy", "*", "-fsS", "--max-time", "8",
+                       "--max-filesize", "1500000", ORIGIN+"/_routing/gh/info"]).stdout
+    require(isinstance(json.loads(routing), dict), "routing response")
+
+
+def inventory():
+    names = {line.split()[0] for line in ctl("list-units", "--type=service", "--state=running",
+                                            "--plain", "--no-legend").splitlines() if line.strip()}
+    names -= {GIS, CONSUMER, ISSUE, RECOVER}
+    require({"nginx.service", "goi-gis-https443-proxy.service"} <= names, "production services")
+    raw = ctl("show", "-p", "Id,ActiveState,MainPID,ActiveEnterTimestampMonotonic", *sorted(names))
+    services = sorted(tuple(sorted(item.splitlines())) for item in raw.split("\n\n") if item.strip())
+    listeners = execute(["/usr/bin/ss", "-H", "-ltnu"]).stdout.decode().splitlines()
+    endpoints = sorted((row[0], row[4]) for row in map(str.split, listeners) if len(row) >= 5)
+    require(any(address == "100.99.54.93:8000" for _, address in endpoints), "GIS bind")
+    return {"services": services, "listeners": endpoints}
+
+
+def effective(second, running=True):
+    fields = ("Type,FragmentPath,DropInPaths,ActiveState,SubState,MainPID,User,Group,SupplementaryGroups,"
+              "DynamicUser,NeedDaemonReload,WorkingDirectory,ExecStart,ExecStartPre,ExecStartPost,ExecStop,"
+              "ExecCondition,ExecStopPost,ExecReload,NoNewPrivileges,PrivateDevices,UMask,ProtectSystem,"
+              "ProtectHome,CapabilityBoundingSet,AmbientCapabilities,ReadWritePaths,ReadOnlyPaths,"
+              "InaccessiblePaths,Requires,Wants,UnitFileState")
+    p = props(GIS, fields)
+    user = STATIC if second else "tmar-gis-static-phase1"
+    wd = CODE if second else OLD
+    script = wd/("static_service.py" if second else "phase1_static.py")
+    require(p["Type"] == "simple" and p["FragmentPath"] == str(UNITS/GIS) and
+            p["DropInPaths"] == str(FINAL if second else INITIAL) and
+            p["NeedDaemonReload"] == "no" and p["UnitFileState"] == "enabled" and
+            p["DynamicUser"] == ("no" if second else "yes") and p["WorkingDirectory"] == str(wd)
+            and p["User"] == p["Group"] == user, "effective GIS identity")
+    require(all(not p.get(k) for k in ("ExecStartPre", "ExecStartPost", "ExecStop", "ExecStopPost",
+            "ExecReload", "ExecCondition", "SupplementaryGroups", "CapabilityBoundingSet",
+            "AmbientCapabilities", "ReadWritePaths")), "unexpected inherited directives")
+    start = p["ExecStart"]
+    require(start.count("argv[]=") == 1 and
+            "argv[]=/usr/bin/python3 -E -s -S -B "+str(script)+" ;" in start and
+            p["ProtectSystem"] == "strict" and p["UMask"] == "0077" and
+            p["PrivateDevices"] == p["NoNewPrivileges"] == p["ProtectHome"] == "yes" and
+            set(p["Requires"].split()) == {"sysinit.target", "system.slice", "-.mount"} and
+            set(p["Wants"].split()) == {"tailscaled.service", "tmp.mount", "network-online.target"},
+            "effective start or isolation")
+    if second:
+        require(p["ReadOnlyPaths"] == str(PUBLIC) and set(p["InaccessiblePaths"].split()) ==
+                {str(PRIVATE), str(DATA/"authority"), str(DATA/"decisions"), str(SOURCE)}, "static mounts")
+    if running:
+        pid = int(p["MainPID"])
+        require(p["ActiveState"] == "active" and p["SubState"] == "running" and pid > 1, "GIS stopped")
+        uid = Path("/proc", str(pid)).stat().st_uid
+        require(uid != 0 and (not second or uid == pwd.getpwnam(STATIC).pw_uid), "GIS PID owner")
+        if os.geteuid() == 0:
+            bind = execute(["/usr/bin/ss", "-H", "-ltnp", "sport = :8000"]).stdout.decode().splitlines()
+            require(len(bind) == 1 and bind[0].split()[3] == "100.99.54.93:8000" and
+                    "pid="+str(pid)+"," in bind[0], "unexpected bind process")
+            require(Path("/proc", str(pid), "cmdline").read_bytes().split(b"\0") ==
+                    [b"/usr/bin/python3", b"-E", b"-s", b"-S", b"-B", bytes(script), b""], "GIS process")
+    return p
+
+
+def check_legacy(spec):
+    require(not os.path.lexists("/etc/sudoers.d/tmar-gis-deploy"), "retired grant present")
+    execute(["/usr/sbin/visudo", "-c"])
+    result = execute(["/usr/bin/sudo", "-n", "-l", "-U", PROPOSER], codes=(0, 1))
+    host = os.uname().nodename.split(".", 1)[0]
+    expected = f"User {PROPOSER} is not allowed to run sudo on {host}.\n".encode()
+    require(not result.stderr and result.stdout == expected, "sudo inventory")
+    denied = execute(["/usr/bin/sudo", "-n", "-l", "-U", PROPOSER, "--", spec["legacy"]["helper_path"]],
+                     codes=(1,))
+    require(not denied.stdout and not denied.stderr, "retired helper check")
+    for suffix in ("20261212", "20261220-r3"):
+        path = Path("/var/backups/tmar-gis-legacy-retirement-"+suffix)
+        root_path(path)
+        require(stat.S_IMODE(path.stat().st_mode) == 0o700, "legacy backup")
+    path = Path(spec["legacy"]["checkout"])
+    root_path(path)
+    require((path/".git").is_dir() and not (path/".git").is_symlink(), "legacy metadata")
+    args = ["/usr/bin/git", "--no-optional-locks", "-c", "core.fsmonitor=false",
+            "-c", "core.hooksPath=/dev/null", "-C", path]
+    require(execute(args+["rev-parse", "HEAD"]).stdout.strip().decode() ==
+            spec["baseline"]["source_commit"] and
+            not execute(args+["status", "--porcelain"]).stdout, "legacy checkout")
+    for item in spec["public_files"]:
+        checked(path/item["path"], item["sha256"])
+    checked(OLD/"admin-backup/original.service", spec["legacy"]["unit_sha256"], 0o400)
+
+
+def originals(spec):
+    root_path(OLD)
+    root_path(DROP)
+    root_path(Path(spec["legacy"]["helper_path"]).parent)
+    checked(Path(spec["legacy"]["helper_path"]), spec["legacy"]["helper_sha256"], 0o755)
+    unit = checked(UNITS/GIS, spec["legacy"]["unit_sha256"], 0o644)
+    for name, pin in HISTORICAL.items():
+        checked(OLD/name, pin, 0o444)
+    assets = {}
+    for item in spec["public_files"]:
+        path = OLD/"public"/item["path"]
+        root_path(path.parent)
+        assets[item["path"]] = checked(path, item["sha256"], 0o444)
+    return unit, assets
+
+
+def canonical(head, account):
+    out = execute(["/usr/bin/git", "-c", "http.sslVerify=true", "-c", "http.followRedirects=false",
+                   "-c", "credential.helper=", "ls-remote", "--exit-code", REPO, "refs/heads/main"],
+                  account=account).stdout
+    require(out == (head+"\trefs/heads/main\n").encode(), "canonical HEAD moved")
+
+
+def eligible(spec, head):
+    require(sys.platform == "linux" and re.fullmatch("[a-f0-9]{40}", head), "Linux or HEAD")
+    admin = os.geteuid() == 0
+    proposer = pwd.getpwnam(PROPOSER)
+    group = grp.getgrnam(PROPOSER)
+    require(proposer.pw_uid == proposer.pw_gid == group.gr_gid == 1002 and not group.gr_mem and
+            [p.pw_name for p in pwd.getpwall() if p.pw_gid == group.gr_gid] == [PROPOSER],
+            "ordinary identity")
+    require(admin or os.geteuid() == proposer.pw_uid, "wrong account")
+    canonical(head, PROPOSER if admin else None)
+    for role in ROLES:
+        for query in (pwd.getpwnam, grp.getgrnam):
+            try:
+                query(role)
+            except KeyError:
+                continue
+            raise Stop("existing role "+role)
+    for parent in (CODE.parent, DATA.parent, ARCHIVE.parent, RUN.parent, DROP,
+                   UNITS/"sockets.target.wants", UNITS/"timers.target.wants"):
+        root_path(parent)
+        fs = execute(["/usr/bin/findmnt", "-n", "-o", "TARGET,FSTYPE", "--target", parent]).stdout.split()
+        require(fs == ([b"/run", b"tmpfs"] if parent == RUN.parent else [b"/", b"ext4"]), "mount")
+    for path in (CODE, DATA, ARCHIVE, RUN, UNITS/"sockets.target.wants"/SOCKET,
+                 UNITS/"timers.target.wants"/TIMER):
+        require(not os.path.lexists(path), "collision "+str(path))
+    require(list(DROP.iterdir()) == [INITIAL], "drop-in collision")
+    for name in AUX:
+        p = props(name, "LoadState,ActiveState,FragmentPath,DropInPaths")
+        require(p["LoadState"] == "not-found" and p["ActiveState"] == "inactive" and
+                not p.get("FragmentPath") and not p.get("DropInPaths"), "existing "+name)
+    require(shutil.disk_usage(DATA.parent).free > 2*1024**3, "free space")
+    unit, assets = originals(spec)
+    drop = checked(INITIAL, HISTORICAL[INITIAL.name], 0o644)
+    if admin:
+        check_legacy(spec)
+    config = effective(False)
+    parity(spec)
+    return unit, drop, assets, config, inventory()
+
+
+def backup(spec, head, unit, drop, assets, config, services):
+    mkdir(ARCHIVE)
+    dest = Path(tempfile.mkdtemp(prefix="cutover-", dir=ARCHIVE))
+    sync(ARCHIVE)
+    root_path(dest)
+    write_new(dest/"original.service", unit)
+    write_new(dest/"original.conf", drop)
+    for index, item in enumerate(spec["public_files"]):
+        write_new(dest/("snapshot-"+str(index)), assets[item["path"]])
+    record = dict(head=head, manifest=spec, effective=config, baseline=services,
+                  retired_grant="absent", legacy_inventory="verified", gateway=NGINX,
+                  recovery="Restore original.conf as sole phase1 drop-in. Never use bare base unit.")
+    write_new(dest/"before.json", encode(record))
+    return dest
+
+
+def provision(spec, files, assets):
+    # No login shells, home directories, membership changes or sudo grants.
+    definitions = "".join('u '+name+' - "GIS service" /nonexistent /usr/sbin/nologin\n' for name in ROLES)
+    execute(["/usr/bin/systemd-sysusers", "-"], data=definitions.encode())
+    ids = {"root": 0}
+    for name in ROLES:
+        u, g = pwd.getpwnam(name), grp.getgrnam(name)
+        require(u.pw_uid == u.pw_gid == g.gr_gid and 0 < u.pw_uid < 1000 and not g.gr_mem and
+                u.pw_shell == "/usr/sbin/nologin" and u.pw_dir == "/nonexistent" and
+                set(os.getgrouplist(name, u.pw_gid)) == {u.pw_gid}, "service user "+name)
+        ids[name] = u.pw_uid
+    require(len(set(ids.values())) == 4, "distinct roles")
+    roles = dict(schema="TMAR_GIS_SERVICE_ROLES_V1", issuer_uid=ids[ISSUER],
+                 publisher_uid=ids[PUBLISHER], static_uid=ids[STATIC], proposer_uid=1002)
+    for entry in spec["directories"]:
+        path = Path(entry["path"])
+        if path not in (DROP, ARCHIVE):
+            mkdir(path, int(entry["mode"], 8), ids[entry["owner"]], ids[entry["group"]])
+    for name in spec["code_files"]:
+        write_new(CODE/name, files[name], 0o444)
+    write_new(CODE/"config.json", encode(roles), 0o444)
+    write_new(CODE/"release-allowed-signers", files["signer"], 0o444)
+    write_new(CODE/"git-home/.gitconfig", spec["git_config"]["content"].encode(), 0o444)
+    pub = ids[PUBLISHER]
+    for item in spec["public_files"]:
+        write_new(PUBLIC/item.get("storage_path", item["path"]), assets[item["path"]], 0o644, pub, pub)
+    write_new(PRIVATE/"current.json", encode(spec["baseline"]), 0o600, pub, pub)
+    for name in AUX:
+        write_new(UNITS/name, files[PREFIX+name], 0o644)
+    return roles
+
+
+def bind_directory(directory, first, second, old, new, forward, uid=0, gid=0):
+    """Leave a recognized drop-in continuously present even between renames."""
+    active = list(directory.iterdir())
+    require(len(active) == 1 and active[0] in (first, second), "ambiguous drop-in")
+    current = active[0]
+    target, data = (second, new) if forward else (first, old)
+    require(stat.S_ISREG(current.lstat().st_mode), "invalid active type")
+    prior = sha(current.read_bytes())
+    require(prior in (sha(old), sha(new)), "unknown drop-in")
+    checked(current, prior, 0o644, uid, gid)
+    if forward:
+        require(current == first and prior == sha(old), "unexpected initial drop-in")
+    if prior != sha(data):
+        with tempfile.TemporaryDirectory(prefix=".gis-drop-", dir=directory.parent) as tmp:
+            candidate = Path(tmp)/"candidate"
+            write_new(candidate, data, 0o644, uid, gid)
+            checked(current, prior, 0o644, uid, gid)
+            require(list(directory.iterdir()) == [current], "concurrent change")
+            os.replace(candidate, current)
+            sync(directory)
+    checked(current, sha(data), 0o644, uid, gid)
+    if current != target:
+        require(not os.path.lexists(target) and list(directory.iterdir()) == [current],
+                "unexpected drop-in destination")
+        os.rename(current, target)
+        sync(directory)
+    require(list(directory.iterdir()) == [target], "nonexclusive drop-in")
+    checked(target, sha(data), 0o644, uid, gid)
+
+
+def switch(spec, old, new, second):
+    checked(UNITS/GIS, spec["legacy"]["unit_sha256"], 0o644)
+    require(sha(old) == HISTORICAL[INITIAL.name], "original changed")
+    bind_directory(DROP, INITIAL, FINAL, old, new, second)
+    ctl("daemon-reload", seconds=90)
+    effective(second, False)
+    ctl("restart", GIS, seconds=100)
+    for count in range(12):
+        try:
+            actual = effective(second)
+            parity(spec)
+            return actual
+        except (Stop, FileNotFoundError):
+            if count == 11:
+                raise
+            time.sleep(0.5)
+
+
+def worker(account, code, *args, seconds=75):
+    prelude = 'import sys; sys.path.insert(0,"/opt/tmar-gis-artifact")\n'
+    return execute(["/usr/bin/python3", "-ISB", "-c", prelude+code, *args], account=account,
+                   seconds=seconds, home=CODE/"git-home", mask=0o022).stdout
+
+
+def source_check(account, head):
+    code = """
+import git_authority as git, release_config as c, os
+from pathlib import Path
+c.configure_git_environment()
+root=Path(c.SOURCE)
+ref=git.GitAuthority(root)
+ref._guard_context()
+assert os.listdir(root)==['.git']
+assert not os.access(root,os.W_OK) and not os.access(root/'.git',os.W_OK)
+for name in ('HEAD','refs/remotes/origin/main','refs/heads/main'):
+    assert git.p.line(root,'rev-parse',name)==sys.argv[1]
+import release_authority as a
+for name in [a.DECISION,a.SIGNATURE]:
+    assert a.blob(root,sys.argv[1],name,16384,optional=True) is None
+import prepare_artifact as prep, verify_build345_evidence as v
+i=v.FIRST
+data,packet=prep.candidate(root,i.source_commit,sys.argv[1],i.git_blob_oid,i.sha256,
+                           i.size_bytes,i.build,i.block_id)
+assert ref.fresh_main()==sys.argv[1]
+print('SOURCE_READ_ONLY_OK')
+"""
+    require(worker(account, code, head) == b"SOURCE_READ_ONLY_OK\n", "source reader "+account)
+
+
+def trusted_source(head):
+    execute(["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-c", "credential.helper=",
+             "-c", "http.sslVerify=true", "-c", "http.followRedirects=false", "-c", "protocol.file.allow=never",
+             "-c", "protocol.ext.allow=never", "clone", "--no-checkout", "--no-tags",
+             "--branch", "main", "--single-branch", "--no-recurse-submodules", "--quiet", REPO, SOURCE],
+            mask=0o022, home=CODE/"git-home", account=ISSUER, seconds=210)
+    owner = pwd.getpwnam(ISSUER).pw_uid
+    require(len(list(SOURCE.iterdir())) == 1 and (SOURCE/".git").is_dir(), "no checkout")
+    for path in SOURCE.rglob("*"):
+        s = path.lstat()
+        require(s.st_uid == owner and not s.st_mode & 0o022 and
+                (stat.S_ISDIR(s.st_mode) or stat.S_ISREG(s.st_mode) and s.st_nlink == 1),
+                "source mode or alias")
+        no_acl(path)
+    require(worker(ISSUER, """
+import source_lifecycle as life
+import verify_build345_evidence as v
+assert life.sync() == "SOURCE_CURRENT"
+r=v.verify(life.c.SOURCE,sys.argv[1])
+assert r['release_authorized'] is False and len(v.REQUIRED_SIGNED_FILES)==86
+print("ISSUER_OK")
+""", head, seconds=250) == b"ISSUER_OK\n", "issuer source")
+    for name in (PROPOSER, PUBLISHER):
+        source_check(name, head)
+
+
+def check_users(roles):
+    # Read/execute as the actual isolated principals, never as the installer.
+    code = """
+import os, release_config as c, release_authority as a, endpoint_readiness as r
+import publication_model as m, verify_build345_evidence as v
+from pathlib import Path
+s=c.load_config()
+me=os.geteuid()
+assert not os.getgroups() and me in (s.static_uid,s.issuer_uid,s.publisher_uid)
+assert not os.access(c.CODE,os.W_OK)
+a.validate_trust((Path(c.CODE)/c.TRUST_SIGNERS).read_bytes())
+pub=Path(c.STATE)/'public'
+priv=Path(c.STATE)/'private'
+assert os.access(pub,os.W_OK)==(me==s.publisher_uid)
+assert os.access(priv,os.R_OK)==(me==s.publisher_uid)
+assert os.access(c.APPROVALS,os.W_OK)==(me==s.issuer_uid)
+assert os.access(c.APPROVALS,os.R_OK)==(me!=s.static_uid)
+assert os.access(c.DECISIONS,os.R_OK)==(me==s.issuer_uid)
+assert os.access(c.SOURCE,os.W_OK)==(me==s.issuer_uid)
+snap=m.Snapshot(v.BASELINE,(pub/m.RUNTIME).read_bytes())
+snap.validate()
+if me==s.static_uid:
+    import static_runtime as st
+    f=st.StaticFiles(str(pub),s.publisher_uid)
+    try:
+        assert f.read(st.RUNTIME_PATH)[0]==snap.content
+        for path in st.ASSETS:
+            assert f.read(path)[0]
+    finally:
+        f.close()
+else:
+    assert r.EndpointReadiness()(snap).matches(snap)
+print(me)
+"""
+    for user in ROLES:
+        require(int(worker(user, code)) == roles[user.split("-")[-1]+"_uid"], "role "+user)
+
+
+def inactive():
+    for name in AUX:
+        p = props(name, "ActiveState,Job,MainPID,ControlPID")
+        require(p["ActiveState"] in ("inactive", "failed") and not p.get("Job") and
+                all(p.get(k, "0") == "0" for k in ("MainPID", "ControlPID")), "busy "+name)
+    require(not os.path.lexists(RUN/"submit.sock"), "live socket")
+
+
+def installed(spec, files, roles, second):
+    paths = {}
+    for name in spec["code_files"]:
+        paths[CODE/name] = (files[name], 0o444)
+    for name in AUX:
+        paths[UNITS/name] = (files[PREFIX+name], 0o644)
+        p = props(name, "FragmentPath,DropInPaths,NeedDaemonReload,LoadState,User,Group,ExecStart,"
+                  "NoNewPrivileges,ProtectSystem,ProtectHome,SupplementaryGroups,CapabilityBoundingSet")
+        require(p["LoadState"] == "loaded" and p["FragmentPath"] == str(UNITS/name) and
+                not p.get("DropInPaths") and p["NeedDaemonReload"] == "no", "loaded "+name)
+        if name.endswith(".service"):
+            worker_name = ISSUER if name == ISSUE else PUBLISHER
+            command = next(line[10:] for line in files[PREFIX+name].decode().splitlines()
+                           if line.startswith("ExecStart="))
+            require(p["User"] == p["Group"] == worker_name and "argv[]="+command+" ;" in p["ExecStart"]
+                    and p["NoNewPrivileges"] == p["ProtectHome"] == "yes" and p["ProtectSystem"] == "strict"
+                    and not p.get("SupplementaryGroups") and not p.get("CapabilityBoundingSet"),
+                    "isolation "+name)
+    if second:
+        paths[FINAL] = (files[PREFIX+GIS+".d/"+FINAL.name], 0o644)
+    paths[CODE/"config.json"] = (encode(roles), 0o444)
+    paths[CODE/"git-home/.gitconfig"] = (spec["git_config"]["content"].encode(), 0o444)
+    paths[CODE/"release-allowed-signers"] = (files["signer"], 0o444)
+    for path, (content, mode) in paths.items():
+        checked(path, sha(content), mode)
+    pub = roles["publisher_uid"]
+    for entry in spec["public_files"]:
+        checked(PUBLIC/entry.get("storage_path", entry["path"]), entry["sha256"], 0o644, pub, pub)
+    checked(PRIVATE/"current.json", sha(encode(spec["baseline"])), 0o600, pub, pub)
+    for d in spec["directories"]:
+        path = Path(d["path"])
+        s = path.lstat()
+        no_acl(path)
+        require(stat.S_ISDIR(s.st_mode) and
+                (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
+                (pwd.getpwnam(d["owner"]).pw_uid, grp.getgrnam(d["group"]).gr_gid, int(d["mode"], 8)),
+                "directory "+path.name)
+    require(all(not os.path.lexists(x) for x in spec["not_initially_present"]), "release state")
+    return {str(k): [sha(v), mode] for k, (v, mode) in paths.items()}
+
+
+def bootstrap(spec, files, head, roles):
+    trusted_source(head)
+    check_users(roles)
+    ctl("daemon-reload", seconds=90)
+    effective(False)
+    installed(spec, files, roles, False)
+    inactive()
+    worker(PUBLISHER, "import release_entrypoint as e; e.recovery_quiescence()")
+    require(set(p.name for p in PRIVATE.iterdir()) == {"current.json"}, "unexpected publisher state")
+    require(not list((DATA/"decisions").iterdir()), "unexpected decision")
+    require(not os.path.lexists(CODE/"qualified-configuration.sha256"), "pre-existing qualification")
+
+
+def announce(label):
+    try:
+        print(label, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
+def empty_state(spec):
+    require(all(not os.path.lexists(x) for x in spec["not_initially_present"]), "live transaction or approval")
+
+
+def qualify(spec, files, head, roles, dest, baseline):
+    # No release decisions exist. Test a zero-byte channel closure through the
+    # actual proposer, after the socket has been verified. This is not a frame.
+    empty_state(spec)
+    canonical(head, PROPOSER)
+    ctl("start", SOCKET)
+    s = (RUN/"submit.sock").lstat()
+    require(stat.S_ISSOCK(s.st_mode) and (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
+            (0, 1002, 0o660), "activated socket")
+    require(ctl("is-active", SOCKET) == "active", "socket inactive")
+    check = execute(["/usr/bin/python3", "-EsSB", CODE/"release_entrypoint.py", "relay"],
+                    account=PROPOSER, codes=(2,), seconds=35)
+    require(check.stdout == b"REJECTED\n" and not check.stderr, "proposer identity/empty close")
+    p = props(CONSUMER, "ActiveState,MainPID")
+    require(p["ActiveState"] == "active" and int(p["MainPID"]) > 1 and
+            Path("/proc", p["MainPID"]).stat().st_uid == roles["publisher_uid"], "socket consumer")
+    empty_state(spec)
+    ctl("stop", SOCKET, CONSUMER)
+    inactive()
+    worker(PUBLISHER, "import release_entrypoint as e; e.recovery_quiescence()")
+    paths = installed(spec, files, roles, True)
+    conf = effective(True)
+    fixed = {name: conf[name] for name in ("FragmentPath", "DropInPaths", "User", "Group", "DynamicUser",
+             "NoNewPrivileges", "WorkingDirectory", "ProtectSystem", "ProtectHome", "ReadOnlyPaths",
+             "InaccessiblePaths")}
+    check_users(roles)
+    check_legacy(spec)
+    originals(spec)
+    parity(spec)
+    require(baseline == inventory(), "other service or listener changed")
+    material = encode(dict(manifest=MANIFEST, files=paths, roles=roles, gateway=NGINX, effective=fixed,
+                           unit=spec["legacy"]["unit_sha256"], inventory=INVENTORY))
+    write_new(dest/"configuration.json", material)
+    fingerprint = sha(material)
+    write_new(CODE/"qualified-configuration.sha256", (fingerprint+"\n").encode(), 0o444)
+    ctl("start", ISSUE, seconds=310)
+    status = props(ISSUE, "Result,ExecMainCode,ExecMainStatus,ExecMainExitTimestampMonotonic")
+    require(status["Result"] == "success" and status["ExecMainCode"] == "1"
+            and status["ExecMainStatus"] == "0" and int(status["ExecMainExitTimestampMonotonic"]) > 0,
+            "issuer run")
+    for user in (PUBLISHER, PROPOSER):
+        source_check(user, head)
+    empty_state(spec)
+    canonical(head, PROPOSER)
+    ctl("--no-reload", "enable", SOCKET, TIMER)
+    ctl("daemon-reload", seconds=90)
+    ctl("start", SOCKET, TIMER)
+    for name in (SOCKET, TIMER):
+        require(ctl("is-active", name) == "active" and ctl("is-enabled", name) == "enabled", "activation")
+    for _ in range(90):
+        job = props(ISSUE, "ActiveState,Result")
+        if job["ActiveState"] != "activating":
+            break
+        time.sleep(1)
+    require(job == {"ActiveState": "inactive", "Result": "success"}, "timer execution")
+    require(installed(spec, files, roles, True) == paths, "installed files changed")
+    effective(True)
+    parity(spec)
+    require(baseline == inventory(), "final service/listener comparison")
+    checked(CODE/"qualified-configuration.sha256", sha((fingerprint+"\n").encode()), 0o444)
+    return fingerprint
+
+
+def stop_ingress(spec):
+    # An unexpected live transaction must never be interrupted or cleared.
+    empty_state(spec)
+    for name in (TIMER, SOCKET):
+        if props(name, "ActiveState")["ActiveState"] == "active":
+            ctl("stop", name)
+    for name in (ISSUE, CONSUMER):
+        if props(name, "ActiveState")["ActiveState"] not in ("inactive", "failed"):
+            empty_state(spec)
+            ctl("stop", name)
+    for name, parent in ((TIMER, "timers.target.wants"), (SOCKET, "sockets.target.wants")):
+        path = UNITS/parent/name
+        if os.path.lexists(path):
+            require(path.is_symlink() and path.resolve(strict=True) == UNITS/name, "unexpected link")
+            ctl("--no-reload", "disable", name)
+    inactive()
+    empty_state(spec)
+
+
+def transition(spec, files, head, roles, dest, baseline):
+    old = checked(dest/"original.conf", HISTORICAL[INITIAL.name], 0o600)
+    new = files[PREFIX+GIS+".d/"+FINAL.name]
+    require(inventory() == baseline, "baseline changed during provisioning")
+    canonical(head, PROPOSER)
+    inactive()
+    try:
+        announce("GIS_SWITCH_337")
+        switch(spec, old, new, True)
+        require(inventory() == baseline, "first cutover comparison")
+        installed(spec, files, roles, True)
+        announce("GIS_REHEARSE_PHASE1")
+        switch(spec, old, new, False)
+        require(inventory() == baseline, "return comparison")
+        originals(spec)
+        announce("GIS_RETURN_VERIFIED")
+        switch(spec, old, new, True)
+        fingerprint = qualify(spec, files, head, roles, dest, baseline)
+        write_new(dest/"result.json", encode(dict(config=fingerprint, head=head,
+                  outcome="337_ONLY_OPERATOR_REVIEW_PENDING", restore_checked=True)))
+        return fingerprint
+    except BaseException:
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, signal.SIG_IGN)
+        try:
+            stop_ingress(spec)
+            prior = checked(dest/"original.conf", HISTORICAL[INITIAL.name], 0o600)
+            switch(spec, prior, new, False)
+            originals(spec)
+            announce("GIS_PHASE1_RESTORED_337")
+            require(baseline == inventory(), "restored with external drift")
+            announce("GIS_ROLLBACK_VERIFIED")
+        except BaseException:
+            announce("GIS_ADMIN_REVIEW_REQUIRED")
+            raise
+        raise
+
+
+def activate(head, spec, files):
+    require(sys.platform == "linux" and os.geteuid() == os.getegid() == 0, "root only")
+    os.umask(0o077)
+    root_path(DROP)
+    with contextlib.ExitStack() as stack:
+        lock = os.open(DROP, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        stack.callback(os.close, lock)
+        fcntl.flock(lock, fcntl.LOCK_NB | fcntl.LOCK_EX)
+        unit, drop, assets, conf, baseline = eligible(spec, head)
+        announce("GIS_ORIGINAL_VERIFIED")
+        dest = backup(spec, head, unit, drop, assets, conf, baseline)
+        announce("GIS_BACKUP="+str(dest))
+        roles = provision(spec, files, assets)
+        write_new(dest/"resolved-roles.json", encode(roles))
+        announce("GIS_STAGED_NO_RELEASE")
+        bootstrap(spec, files, head, roles)
+        announce("GIS_BOOTSTRAP_VERIFIED")
+        digest = transition(spec, files, head, roles, dest, baseline)
+        announce("GIS_CONFIG_SHA256="+digest)
+        announce("GIS_PHASE2_337_READY_FOR_INDEPENDENT_CHECK")
+
+
+def main(argv):
+    require(len(argv) == 3 and argv[1] in ("--bundle", "--inspect", "--activate-337")
+            and re.fullmatch("[0-9a-f]{40}", argv[2]), "arguments")
+    spec, files = unpack(sys.stdin.buffer.read(500001))
+    if argv[1] == "--bundle":
+        announce("GIS_BUNDLE_VALID")
+    elif argv[1] == "--inspect":
+        require(os.geteuid() != 0, "ordinary inspection")
+        eligible(spec, argv[2])
+        announce("GIS_PHASE1_INSPECTED")
+    else:
+        def interrupted(*args):
+            raise Stop("interrupted")
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, interrupted)
+        activate(argv[2], spec, files)
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv)
+    except Exception as exc:
+        # Keep host details and subprocess output out of the public record.
+        import traceback
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        reason = str(exc)[:100] if isinstance(exc, Stop) else type(exc).__name__
+        announce("GIS_STOP line="+str(line)+" "+reason)
+        raise SystemExit(1)

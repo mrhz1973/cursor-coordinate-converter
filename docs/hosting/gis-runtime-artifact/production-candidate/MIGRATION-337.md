@@ -1,0 +1,19 @@
+# Migrazione GIS della 337 in esercizio
+
+[Programma](phase2_337.py) una tantum per il solo VPS IONOS, successivo al [gateway verificato](../../../orchestrator/evidence/2026-12-20-gis-https-337/REPORT.md). La [procedura di fase 2](PHASE2-TRANSITION.md) e le verifiche di produzione rimangono applicabili. La presenza dei file e il superamento dei controlli locali non attestano un’installazione.
+
+## Prima dell’intervento
+
+Confrontare la revisione completa di main, i file del manifest, le 27 impronte e la sola chiave pubblica. Il programma riceve da stdin un oggetto JSON compresso con zlib. Le chiavi sono i percorsi interni dell’inventario e i tre nomi manifest, inventory e signer. I valori sono byte in base64. Il manifest ammesso è quello già registrato. Il comando esige il commit completo. La modalità `--bundle` verifica il contenuto offline. La modalità `--inspect` usa il ruolo ordinario sul VPS senza installare nulla.
+
+Il titolare avvia personalmente la connessione amministrativa dopo la verifica indipendente. La modalità `--activate-337` richiede la sua autenticazione e l’impronta del programma verificata anche sul server prima di eseguirlo. Non ci sono prompt per password nel codice. Non avviare altre operazioni sul VPS o push su main durante questa finestra. Non trasmettere chiavi private o dati di navigazione.
+
+## Effetti e arresto
+
+1. Verifica delle identità, dell’unità corrente, della dismissione R3, del vecchio checkout, della configurazione HTTPS e delle risposte dei due accessi. Controllo delle collisioni dei nuovi oggetti.
+2. Backup protetto della 337, della configurazione del servizio e della situazione precedente. Nuove identità di sistema senza login per servizio statico, emittente e publisher. Moduli e unità con impronte esatte, fonte Git senza checkout, separazione dei permessi e controlli di lettura tra gli account.
+3. Brevi riavvii del solo servizio GIS. Passaggio alla 337 sulla nuova infrastruttura, ritorno esplicito alla fase 1 e riattivazione. Ciascun passaggio mantiene un solo drop-in e ricontrolla contenuti, TLS, risorse non accessibili, routing, servizi e porte. La configurazione di Nginx rimane invariata.
+4. Con il socket locale verificato e nessuna decisione reale presente, chiusura del flusso senza inviare dati per provare l’identità del relay e il rifiuto prima della transazione. Nuova verifica di inattività. Controlli finali dell’emittente e del timer. La ricevuta del programma richiede riscontro indipendente prima di attestare la migrazione.
+5. In caso di errore durante il cambio, chiudere gli ingressi e ripristinare il solo drop-in originale dai byte verificati. Davanti a una transazione inattesa, a modifiche concorrenti o a un ripristino non confermato, arrestarsi e riconciliare i dati. Un’interruzione prima del cambio può lasciare oggetti nuovi non attivi. Non sovrascriverli, non ripetere l’installazione e conservare il backup. Mai riavviare la sola unità di base priva di drop-in.
+
+Per le verifiche indipendenti usare [il client Mac](../DELIVERY-MAC.md) solo dopo la firma di una decisione valida. Il programma di migrazione non firma decisioni e non pubblica la 345 o la 346. Per i casi di guasto simulati consultare [i test](test_phase2_337.py).
