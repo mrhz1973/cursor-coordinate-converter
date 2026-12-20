@@ -95,3 +95,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 20 dicembre 2026 · **337 ripristinata e verificata. Tre copie conservate.** [Timer 337 sul Mac](inbox/2026-12-20_1603_gis-timer-337-mac.md) · [Esito e prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Attendere la ricevuta locale prima di nuovi accessi.
 
 20 dicembre 2026 · **337 attiva in fase 2, canale verificato.** [Qualifica](evidence/2026-12-20-gis-migrazione-337/QUALIFICA.md) · [Firma personale della 345](inbox/2026-12-20_1611_gis-firma-345-mac.md). Nessuna ulteriore migrazione o intervento amministrativo previsto.
+
+20 dicembre 2026 · [Esito della richiesta 345 e preferenza dell'operatore](inbox/2026-12-20_1611_gis-firma-345-mac.md). 337 attiva, 345 e 346 non inviate. Nessuna finestra in attesa. Telefono alla 0.19.
