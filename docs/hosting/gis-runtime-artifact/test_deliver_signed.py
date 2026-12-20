@@ -71,6 +71,20 @@ class Delivery(unittest.TestCase):
             client.run(Path.cwd(), HEAD)
         send.assert_not_called()
 
+    def test_parent_sync_failure_prevents_first_send(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)/"attempts"
+            send = Mock()
+            actual = client.os.fsync
+            def interrupted(fd):
+                if client.os.fstat(fd).st_ino == Path(d).stat().st_ino:
+                    raise OSError("parent sync failed")
+                actual(fd)
+            with patch.object(client.os, "fsync", side_effect=interrupted), self.assertRaises(OSError):
+                client.deliver(folder, KEY, HEAD, b"opaque", send)
+            self.assertFalse((folder/KEY).exists())
+            send.assert_not_called()
+
     def test_private_directory(self):
         with tempfile.TemporaryDirectory() as d:
             folder = Path(d)/"bad"

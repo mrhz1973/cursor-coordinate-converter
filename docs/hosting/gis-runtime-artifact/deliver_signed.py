@@ -117,8 +117,18 @@ def wait_issuer(head, expected, expires, observe=probe, pause=time.sleep):
 
 def claim(directory, decision_id, head, request):
     require(model.hexid(decision_id, 32) and model.hexid(head, 40), "invalid claim identity")
-    directory.mkdir(mode=0o700, exist_ok=True)
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open(directory.parent, flags)
+    try:
+        try:
+            os.mkdir(directory.name, mode=0o700, dir_fd=parent)
+        except FileExistsError:
+            pass
+        # Persist the directory entry even if a concurrent process created it.
+        os.fsync(parent)
+        fd = os.open(directory.name, flags, dir_fd=parent)
+    finally:
+        os.close(parent)
     try:
         s = os.fstat(fd)
         require(s.st_uid == os.geteuid() and stat.S_IMODE(s.st_mode) == 0o700, "private claim directory")
