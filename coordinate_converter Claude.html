@@ -17028,7 +17028,7 @@ body.gis-profile-wait > :not(#gisProfileGate){ display:none !important; }
 </dialog>
 
 <footer>
-  <p data-i18n="footer.text">Applicazione 100% offline. Nessun dato lascia il browser. WGS84.</p>
+  <p data-i18n="footer.text">I fornitori delle mappe ricevono l’area visualizzata. Le mappe salvate restano disponibili offline. WGS84.</p>
   <div class="gis-footer-row">
     <p class="signature">
       <span data-i18n="footer.made">Realizzato da</span>
@@ -20028,9 +20028,10 @@ const I18N = {
     "net.online":"Online",
     "net.offline":"Offline",
     "net.forced":"Offline forzato",
-    "tip.netStatus":"Cambia modalità di rete. L’avvio è sempre offline.",
-    "net.allowTitle":"Attivare la rete fino alla chiusura o alla ricarica?",
-    "net.allowBody":"I servizi online possono ricevere coordinate e area visualizzata, anche durante il caricamento automatico di mappe e quote. OPSEC e i consensi dei singoli servizi restano validi. Puoi tornare offline da Impostazioni.",
+    "net.maps":"Mappe online",
+    "tip.netStatus":"Le mappe si collegano automaticamente. Qui puoi attivare o disattivare gli altri servizi per questa sessione.",
+    "net.allowTitle":"Attivare gli altri servizi online per questa sessione?",
+    "net.allowBody":"Le mappe funzionano già in automatico. I servizi aggiuntivi, come le quote e la ricerca di indirizzi, possono ricevere coordinate e area visualizzata. Puoi disattivarli da Impostazioni.",
     "sec.batch":"Batch — lista di coordinate",
     "sec.measure":"Misura — distanza e azimuth",
     "sec.history":"Cronologia sessione",
@@ -20203,7 +20204,7 @@ const I18N = {
     "notes.mgrs":"<b>MGRS</b> — Military Grid Reference System. Deriva da UTM. A precisione ridotta (es. 4 cifre = 10 m, 2 cifre = 1 km) identifica una <i>cella</i>: il punto restituito è il centro.",
     "notes.k":"<b>k</b> (fattore di scala) e <b>γ</b> (convergenza del meridiano): parametri di distorsione della proiezione nel punto.",
     "notes.datumExtra":"<b>Datum aggiuntivi</b> (NAD27/NAD83/OSGB36/CH1903/SK42): usali solo se la tua carta è in quel datum. Confondere WGS84↔SK42 può introdurre errori dell'ordine di <b>100–200 m</b>; OSGB36 senza griglia OSTN può essere fuori di <b>fino a ~10 m</b> in UK; NAD27 varia molto per area (senza NTv2).",
-    "footer.text":"Applicazione 100% offline. Nessun dato lascia il browser. WGS84.",
+    "footer.text":"I fornitori delle mappe ricevono l’area visualizzata. Le mappe salvate restano disponibili offline. WGS84.",
     "footer.made":"Realizzato da",
     "footer.appName":"TMAR GIS Tool",
     "about.title":"Informazioni",
@@ -22447,7 +22448,8 @@ const I18N = {
     "net.online":"Online",
     "net.offline":"Offline",
     "net.forced":"Forced offline",
-    "tip.netStatus":"Connection status — click to force offline mode",
+    "net.maps":"Maps online",
+    "tip.netStatus":"Maps connect automatically. Toggle other online services for this session.",
     "sec.batch":"Batch — list of coordinates",
     "sec.measure":"Measure — distance and bearing",
     "sec.history":"Session history",
@@ -22620,7 +22622,7 @@ const I18N = {
     "notes.mgrs":"<b>MGRS</b> — Military Grid Reference System. Derived from UTM. At reduced precision (e.g. 4 digits = 10 m, 2 digits = 1 km) it identifies a <i>cell</i>: the returned point is the center.",
     "notes.k":"<b>k</b> (scale factor) and <b>γ</b> (meridian convergence): projection distortion parameters at the point.",
     "notes.datumExtra":"<b>Extra datums</b> (NAD27/NAD83/OSGB36/CH1903/SK42): use only if your map is in that datum. Mixing WGS84↔SK42 can introduce <b>100–200 m</b> errors; OSGB36 without OSTN grid can be off by <b>up to ~10 m</b> in the UK; NAD27 varies widely (no NTv2 here).",
-    "footer.text":"100% offline app. No data leaves the browser. WGS84.",
+    "footer.text":"Map providers receive the area in view. Saved maps remain available offline. WGS84.",
     "footer.made":"Made by",
     "footer.appName":"TMAR GIS Tool",
     "about.title":"About",
@@ -24661,7 +24663,8 @@ const I18N = {
     "net.online":"En ligne",
     "net.offline":"Hors ligne",
     "net.forced":"Hors ligne forcé",
-    "tip.netStatus":"État de la connexion — cliquez pour forcer le mode hors ligne",
+    "net.maps":"Cartes en ligne",
+    "tip.netStatus":"Les cartes se connectent automatiquement. Activer ou désactiver les autres services en ligne pour cette session.",
     "sec.batch":"Batch — liste de coordonnées",
     "sec.measure":"Mesure — distance et azimut",
     "sec.history":"Historique de session",
@@ -24834,7 +24837,7 @@ const I18N = {
     "notes.mgrs":"<b>MGRS</b> — Military Grid Reference System. Dérivé de UTM. À précision réduite (ex. 4 chiffres = 10 m, 2 chiffres = 1 km) il identifie une <i>cellule</i> : le point renvoyé est son centre.",
     "notes.k":"<b>k</b> (facteur d'échelle) et <b>γ</b> (convergence du méridien) : paramètres de distorsion de la projection au point.",
     "notes.datumExtra":"<b>Datums supplémentaires</b> (NAD27/NAD83/OSGB36/CH1903/SK42) : à utiliser seulement si la carte est dans ce datum. Confondre WGS84↔SK42 peut donner <b>100–200 m</b> d'erreur ; OSGB36 sans grille OSTN peut dévier de <b>~10 m</b> au UK ; NAD27 varie beaucoup (pas de NTv2 ici).",
-    "footer.text":"Application 100% hors ligne. Aucune donnée ne quitte le navigateur. WGS84.",
+    "footer.text":"Les fournisseurs de cartes reçoivent la zone affichée. Les cartes enregistrées restent disponibles hors ligne. WGS84.",
     "footer.made":"Réalisé par",
     "footer.appName":"TMAR GIS Tool",
     "about.title":"À propos",
@@ -25738,7 +25741,8 @@ const state = {
   persist: true,
   batchClosed: false,
   // A stored false may be a legacy default. It is a preference, never consent.
-  forceOffline: true,
+  forceOffline: true, // Optional services only. Never infer consent from imported preferences.
+  mapCacheOnly: false, // Session-only control for map imagery.
   _savedForceOffline: true,
   mapZoom: 11,
   mapLayer: "osm",
@@ -27345,10 +27349,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-CARTO-WEB-A";
-const APP_BUILD_DETAIL = "Configurazione locale di CARTO Voyager nelle impostazioni.";
+const APP_BUILD_ID = "GIS-MAP-START-A";
+const APP_BUILD_DETAIL = "Mappe online automatiche e riapertura sull’ultimo punto GPS valido.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 346;
+const APP_BUILD_NUM = 347;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -29789,7 +29793,7 @@ function saveStore(){
         batchClosed: !!state.batchClosed,
         forceOffline: state._savedForceOffline,
         mapZoom: state.mapZoom || 11,
-        mapLayer: state.mapLayer || "osm",
+        mapLayer: preferredMapLayer(),
         mapSize: state.mapSize || "small",
         showGrid: !!state.showGrid,
         showSeamarks: !!state.showSeamarks,
@@ -37309,7 +37313,8 @@ function gisImportHubRefreshAfterMutation(){
     if (state.lastPoint && typeof renderMiniMap === "function"){
       renderMiniMap(state.lastPoint.lat, state.lastPoint.lon, false);
     } else if (typeof renderMiniMap === "function"){
-      renderMiniMap(DEFAULT_MAP_LAT, DEFAULT_MAP_LON, false);
+      const fallback = gisGpsStart.center() || {lat:DEFAULT_MAP_LAT, lon:DEFAULT_MAP_LON};
+      renderMiniMap(fallback.lat, fallback.lon, false);
     }
   } catch(_){}
   try {
@@ -44530,7 +44535,7 @@ function dflightAtm09OnNetworkGateOff(){
 }
 
 function dflightAtm09OverlayVisible(zoom){
-  if (!_dflightAtm09Preferred) return false;
+  if (!_dflightAtm09Preferred || !isMapOnline()) return false;
   if (!dflightClientNetworkAllowed()) return false;
   if (!dflightHelperBaseUrl()) return false;
   const z = Number(zoom);
@@ -55577,7 +55582,7 @@ function requestGisMapCurrentLocation(){
 }
 
 /** Only a fresh launch may restore an anchor. Clearing the converter still resets the map. */
-function initMiniMapOnStartup(anchor = null){
+function initMiniMapOnStartup(anchor = gisGpsStart.center()){
   if (state.lastResult) return;
   const {lat, lon} = anchor || {lat:DEFAULT_MAP_LAT, lon:DEFAULT_MAP_LON};
   renderMiniMap(lat, lon, true);
@@ -55624,6 +55629,12 @@ function renderMiniMap(lat, lon, resetView = true){
 /** True if the browser is online AND the user hasn't forced offline mode. */
 function isEffectivelyOnline(){
   return (typeof navigator !== "undefined" ? navigator.onLine : true) && !state.forceOffline;
+}
+
+// Only tiles can connect automatically. Other services retain their own gates.
+function isMapOnline(){
+  return !state.mapCacheOnly && !(state.opsecStrict && state.forceOffline) &&
+    (typeof navigator === "undefined" || navigator.onLine !== false);
 }
 
 /* --- Slippy-map tile math (Web Mercator, zoom 0..19). ------------------- */
@@ -55783,6 +55794,17 @@ function formatTilePath(z, x, y, tileScheme){
 }
 
 const CARTO_VOYAGER_KEY_STORAGE = "tmar.gis.cartoVoyagerKey";
+// Keep the user's choice across missing keys, offline use and reopens.
+// The displayed source (including its attribution and cache keys) is always explicit.
+let usingCartoFallback = false;
+function preferredMapLayer(){
+  return usingCartoFallback ? "osm" : state.mapLayer || "osm";
+}
+function applyMapSource(preference = preferredMapLayer()){
+  // Esri Topo is online-only. Offline, return to cached Voyager imagery.
+  usingCartoFallback = preference === "osm" && isMapOnline() && !readCartoVoyagerKey();
+  state.mapLayer = usingCartoFallback ? "esriTopo" : preference;
+}
 const CARTO_VOYAGER_TILE = /^https:\/\/(?:[abcd]\.)?basemaps\.cartocdn\.com\/rastertiles\/voyager\/\d+\/\d+\/\d+(?:@2x)?\.png(?:\?|$)/i;
 
 function readCartoVoyagerKey(){
@@ -55814,7 +55836,10 @@ function bindCartoVoyagerSettings(){
     }
     input.value = "";
     sync();
-    if (state.mapLayer === "osm") refreshTileMapForTrackUi();
+    if (preferredMapLayer() === "osm"){
+      applyMapSource();
+      refreshTileMapForTrackUi();
+    }
   };
   input.addEventListener("input", sync);
   document.getElementById("btnHeaderSettings").addEventListener("click", sync);
@@ -55824,6 +55849,7 @@ function bindCartoVoyagerSettings(){
 }
 
 async function fetchGisTile(url, options){
+  if (!isMapOnline()) throw new DOMException("Map offline", "AbortError");
   if (typeof url !== "string" || !CARTO_VOYAGER_TILE.test(url)) return fetch(url, options);
   const key = readCartoVoyagerKey();
   if (!key) throw Error("carto-key-required");
@@ -56068,7 +56094,7 @@ function tileLayerExternalKind(layerId){
 function tileFetchAllowed(layerId){
   const id = String(layerId || "");
   if (id === "eoxS2Cloudless" && !eoxLayerAllowedOnCurrentHost()) return false;
-  if (state.forceOffline) return false;
+  if (!isMapOnline()) return false;
   if (!state.opsecStrict) return true;
   if (_precacheStrictOpConfirmed || _exportJpgStrictOpConfirmed) return true;
   const ext = tileLayerExternalKind(layerId);
@@ -56225,7 +56251,7 @@ function hillshadeOverlayVisible(zoom){
 /** SonarChart overlay gate: no prompt here; UI click reuses Navionics consent. */
 function sonarChartFetchAllowed(){
   if (!state.showSonarChart) return false;
-  if (state.forceOffline) return false;
+  if (!isMapOnline()) return false;
   /* If proxy /status is later cached by the app, this gate may also require charts.sonarchart — no /status fetch here. */
   return tileFetchAllowed("sonarchart");
 }
@@ -56989,7 +57015,8 @@ function setMapLayer(layer){
   layer = sanitizeMapLayer(layer);
   state.mapBasemapMenuOpen = false;
   if (document.body.classList.contains("gis-mode")) setGisBasemapMenuUi(document.querySelector("#gisMapMount .tile-map"), false);
-  state.mapLayer = layer;
+  applyMapSource(layer);
+  if (usingCartoFallback) setBadge("info", t("settings.carto.missing"));
   const pcl = document.getElementById("pcLayer");
   if (pcl && OFFLINE_LAYER_IDS.includes(layer)) pcl.value = layer;
   saveStore();
@@ -57681,7 +57708,7 @@ function updateEsriImageryDate(root, lat, lon, zoom){
   const el = root && root.querySelector('[data-role="imagery-date"]');
   if (!el) return;
   if (state.mapLayer !== "sat"){ el.remove(); return; }
-  if (!isEffectivelyOnline()){
+  if (!isMapOnline() || !isEffectivelyOnline()){
     el.textContent = t("img.date.na") || "Imagery: data non disponibile";
     el.classList.add("na");
     return;
@@ -59230,7 +59257,7 @@ function countBboxTiles(n, s, e, w, z0, z1){
 const GIS_ZOOM_RASTER_LIMIT = 80;
 const GIS_ZOOM_RASTER_PX = 4000000;
 function gisZoomRasterSignature(){
-  return JSON.stringify([state.mapLayer || "osm",!!state.forceOffline,!!state.opsecStrict,
+  return JSON.stringify([state.mapLayer || "osm",!!state.forceOffline,!!state.mapCacheOnly,!!state.opsecStrict,
     !!state.showSeamarks,!!state.showHillshadeOverlay,!!state.showWaymarkedHiking,
     !!state.showStravaRunHeatmap,!!state.showSonarChart,
     typeof _dflightOverlayVisible !== "undefined" && !!_dflightOverlayVisible]);
@@ -59671,7 +59698,7 @@ function resumeOfflineDownload(){
 
 /** Mid-job gate (no prompts). Returns reason key or null if OK. */
 function offlineDownloadMidJobBlocked(layerId){
-  if (state.forceOffline) return "forceOffline";
+  if (state.mapCacheOnly || (state.opsecStrict && state.forceOffline)) return "forceOffline";
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   const id = String(layerId || "");
   if (!id) return null;
@@ -59940,7 +59967,7 @@ function classifyTileCacheError(e){
   if (msg === "opsec-blocked" || msg.indexOf("opsec") >= 0) return "opsec";
   if (msg === "no idb" || msg.indexOf("indexeddb") >= 0 || name === "InvalidStateError" || name === "NotFoundError") return "idb";
   if (msg === "http" || msg.indexOf("failed to fetch") >= 0 || msg.indexOf("networkerror") >= 0){
-    if (typeof isEffectivelyOnline === "function" && !isEffectivelyOnline()) return "offline";
+    if (!isMapOnline()) return "offline";
     return "http";
   }
   if (msg.indexOf("offline") >= 0) return "offline";
@@ -60316,7 +60343,7 @@ async function hydrateMapTiles(mapRoot, layerId, layer, zoom, lat, lon, tileGen,
    * in flight, load1() updates detached nodes and the live DOM stays all
    * .tile-pending — looks like "no src" forever. tileGen must match mapRoot._mapTileGen. */
   if (tileGen != null && mapRoot._mapTileGen !== tileGen) return;
-  const online  = isEffectivelyOnline();
+  const online  = isMapOnline();
   const hints   = state.tilePackHints !== false;
   const tm = mapRoot.querySelector(".tile-map");
   if (tm){
@@ -60357,7 +60384,7 @@ async function hydrateMapTiles(mapRoot, layerId, layer, zoom, lat, lon, tileGen,
         if (voidE) voidE.style.display = "none";
         return;
       }
-      if (online && !state.forceOffline){
+      if (online && isMapOnline()){
         let mayFetch = tileFetchAllowed(layerId);
         if (!mayFetch && state.opsecStrict && tileLayerExternalKind(layerId) === "tailnet-proxy"){
           mayFetch = await ensureProxyConsent(layerId);
@@ -60420,7 +60447,7 @@ async function hydrateCachedRasterOverlayTiles(mapRoot, tileGen, fetchSig, cfg){
   const layer = cfg.layer;
   const layerId = cfg.layerId;
   const imgs = [...mapRoot.querySelectorAll(cfg.imgSelector)];
-  const online = isEffectivelyOnline();
+  const online = isMapOnline();
   const load1 = async (img) => {
     if (tileGen != null && (mapRoot._mapTileGen !== tileGen || !img.isConnected)) return;
     const wrap = img.closest(".tile-wrap");
@@ -60444,7 +60471,7 @@ async function hydrateCachedRasterOverlayTiles(mapRoot, tileGen, fetchSig, cfg){
         img.style.display = "";
         return;
       }
-      if (online && !state.forceOffline){
+      if (online && isMapOnline()){
         let mayFetch = tileFetchAllowed(layerId);
         if (!mayFetch && state.opsecStrict && tileLayerExternalKind(layerId) === "tailnet-proxy"){
           mayFetch = await ensureProxyConsent(layerId);
@@ -60495,7 +60522,7 @@ async function hydrateSonarChartTiles(mapRoot, tileGen, fetchSig){
   const layer = SONARCHART_OVERLAY;
   const layerId = "sonarchart";
   const imgs = [...mapRoot.querySelectorAll("img.tile-sonarchart")];
-  const online = isEffectivelyOnline();
+  const online = isMapOnline();
   const load1 = async (img) => {
     if (tileGen != null && (mapRoot._mapTileGen !== tileGen || !img.isConnected)) return;
     const wrap = img.closest(".tile-wrap");
@@ -60519,7 +60546,7 @@ async function hydrateSonarChartTiles(mapRoot, tileGen, fetchSig){
         img.style.display = "";
         return;
       }
-      if (online && !state.forceOffline){
+      if (online && isMapOnline()){
         let mayFetch = tileFetchAllowed(layerId);
         if (!mayFetch && state.opsecStrict && tileLayerExternalKind(layerId) === "tailnet-proxy"){
           mayFetch = await ensureProxyConsent(layerId);
@@ -60597,7 +60624,7 @@ async function hydrateStravaRunHeatmapTiles(mapRoot, tileGen, fetchSig){
         const hit = await getTileBlobByKey(sourceKey);
         if (hit) return hit;
         /* Browse path: same gate as hydrateCachedRasterOverlayTiles — cache-first, then online. */
-        if (!isEffectivelyOnline()) return null;
+        if (!isMapOnline()) return null;
         if (fetchSig && fetchSig.aborted) return null;
         try {
           await fetchAndStoreTile(layerId, sourceZ, sourceX, sourceY, layer, fetchSig || undefined);
@@ -74432,7 +74459,7 @@ function renderTileMap(lat, lon, zoom){
   const mapLayerId = state.mapLayer || "osm";
   // OpenSeaMap seamark overlay: online-only transparent tiles on top of the
   // basemap. Hidden when offline-forced or below the useful zoom range.
-  const seamarksOn = !!state.showSeamarks && !state.forceOffline && !state.opsecStrict
+  const seamarksOn = !!state.showSeamarks && isMapOnline() && !state.opsecStrict
     && zoom >= SEAMARK_OVERLAY.minZoom && zoom <= SEAMARK_OVERLAY.maxZoom;
   if (seamarksOn) recordNetEvent("https://tiles.openseamap.org/", "seamarks", false);
   const hillshadeOn = hillshadeOverlayVisible(zoom);
@@ -76283,7 +76310,7 @@ function monitorTileLoading(root, lat, lon){
     if (!current()){cleanup();return;}
     if (decided){cleanup();return;}
     // Preserve the existing offline policy and 80% failure threshold.
-    if (!isEffectivelyOnline()){decided=true;cleanup();return;}
+    if (!isMapOnline()){decided=true;cleanup();return;}
     if (loaded===0 && errored>=Math.ceil(total*0.8)){
       decided=true;cleanup();
       renderOfflineMiniMap(lat,lon);
@@ -80337,7 +80364,7 @@ function getSessionExportObject(){
     settings: {
       persist: state.persist !== false, theme: state.theme, lang: state.lang, primary: state.primary,
       batchClosed: !!state.batchClosed, forceOffline: state._savedForceOffline, mapZoom: state.mapZoom || 11,
-      mapLayer: state.mapLayer || "osm", mapSize: "small", showGrid: !!state.showGrid,
+      mapLayer: preferredMapLayer(), mapSize: "small", showGrid: !!state.showGrid,
       compositeTab: state.compositeTab || { LATLON: "DD", GRID: "MGRS" }, tilePackHints: state.tilePackHints !== false,
       favNamePattern: !!state.favNamePattern, favExTag: String(state.favExTag || "").slice(0, 12),
       favCatTag: String(state.favCatTag || "").slice(0, 8),
@@ -80387,7 +80414,7 @@ function importSessionObject(data){
     if (["DD","DDM","DMS","UTM","MGRS"].includes(s.primary)) state.primary = s.primary;
     if (typeof s.batchClosed === "boolean") state.batchClosed = s.batchClosed;
     if (Number.isFinite(s.mapZoom)) state.mapZoom = s.mapZoom;
-    if (resolveCatalogLayerId(s.mapLayer, MAP_BASE_LAYER_IDS)) state.mapLayer = sanitizeMapLayer(s.mapLayer);
+    if (resolveCatalogLayerId(s.mapLayer, MAP_BASE_LAYER_IDS)) applyMapSource(sanitizeMapLayer(s.mapLayer));
     if (typeof s.showGrid === "boolean") state.showGrid = s.showGrid;
     if (typeof s.showSeamarks === "boolean") state.showSeamarks = s.showSeamarks;
     if (typeof s.showCoverage === "boolean") state.showCoverage = s.showCoverage;
@@ -83743,10 +83770,16 @@ function syncHdrChipValue(selectEl){
 function syncForceOfflineCheckbox(){
   const chk = document.getElementById("chkForceOffline");
   if (!chk) return;
-  chk.checked = !!state.forceOffline;
+  chk.checked = !!state.mapCacheOnly;
 }
 
-// One path for both controls. Do not persist a grant or change OPSEC.
+// Browsing never grants access to geocoding, routing or other APIs.
+function setMapCacheOnly(event){
+  if (event.isTrusted) state.mapCacheOnly = event.target.checked;
+  syncForceOfflineCheckbox();
+  if (event.isTrusted) updateNetStatus();
+}
+
 async function setSessionOffline(offline, event){
   syncForceOfflineCheckbox();
   if (!event.isTrusted || offline === state.forceOffline) return;
@@ -83765,18 +83798,19 @@ async function setSessionOffline(offline, event){
 }
 
 function updateNetStatus(){
+  applyMapSource();
   const el = document.getElementById("netStatus");
   if (!el) return;
   const browserOnline = (typeof navigator !== "undefined") ? navigator.onLine : true;
   const forced = !!state.forceOffline;
   try{tmarGpsIntegration.navigationPolicyChanged()}catch(_){}
-  el.classList.toggle("online",  browserOnline && !forced);
+  el.classList.toggle("online",  browserOnline && (!forced || isMapOnline()));
   el.classList.toggle("offline", !browserOnline);
-  el.classList.toggle("forced",  forced);
+  el.classList.toggle("forced",  forced && !isMapOnline() && browserOnline);
   const label = el.querySelector(".net-label");
   if (label){
-    label.textContent = forced ? t("net.forced")
-                       : browserOnline ? t("net.online") : t("net.offline");
+    label.textContent = !browserOnline ? t("net.offline") : forced ? t(isMapOnline() ? "net.maps" : "net.forced")
+                       : t("net.online");
   }
   el.setAttribute("data-tip", t("tip.netStatus"));
   // Re-apply the per-session "hosts contacted" annotation so the tooltip
@@ -84235,11 +84269,11 @@ function bindUI(){
       if (state.lastPoint) renderMiniMap(state.lastPoint.lat, state.lastPoint.lon, false);
     });
   }
-  // Offline panel: force-offline simulation (checkbox; state mirrors header badge).
+  // Saved maps only is local to this tab, independent of optional service consent.
   const chkOff = document.getElementById("chkForceOffline");
   if (chkOff){
     syncForceOfflineCheckbox();
-    chkOff.addEventListener("change", ev => setSessionOffline(!!ev.target.checked, ev));
+    chkOff.addEventListener("change", setMapCacheOnly);
   }
   // Offline coverage overlay (tiles tint + saved areas rectangles)
   const pcCov = document.getElementById("pcCoverage");
@@ -109538,7 +109572,7 @@ function init(){
     state.cartoArchiveRecords = [];
     try { cartoArchiveRebuildIndex(); } catch(__){}
   }
-  state.mapLayer = sanitizeMapLayer(state.mapLayer);
+  applyMapSource(sanitizeMapLayer(state.mapLayer));
 
   document.getElementById("languageSelect").value = initLang;
   document.getElementById("primarySelect").value  = initPrimary;
@@ -109599,7 +109633,7 @@ function init(){
   applyUiState();
 
   // A permalink takes precedence. Restoring the view never requests a fresh fix.
-  initMiniMapOnStartup(fromHash ? null : gisGpsStart.center());
+  initMiniMapOnStartup();
   refreshGeolocationBarriers();
 
   // Self-check (silent). Only runs if URL has ?debug
@@ -111444,7 +111478,7 @@ const tmarGpsIntegration=(()=>{
  title:["REGISTRA TRACCIA GPS","RECORD GPS TRACK","ENREGISTRER TRACE GPS"],settings:["Impostazioni","Settings","Réglages"],minimize:["Riduci","Minimize","Réduire"],close:["Chiudi","Close","Fermer"],
  initial:["GPS inattivo","GPS inactive","GPS inactif"],speed:["Velocità GPS","GPS speed","Vitesse GPS"],distance:["Distanza","Distance","Distance"],elapsed:["Tempo campioni","Sample duration","Durée des points"],count:["Punti salvati","Saved points","Points enregistrés"],altitude:["Quota GPS (ellissoide)","GPS elevation (ellipsoid)","Altitude GPS (ellipsoïde)"],accuracy:["Precisione orizzontale","Horizontal accuracy","Précision horizontale"],course:["Rotta GPS (N vero)","GPS course (true N)","Cap GPS (N vrai)"],compass:["Bussola","Compass","Boussole"],
  start:["Avvia","Start","Démarrer"],resume:["Riprendi","Resume","Reprendre"],pause:["Pausa","Pause","Pause"],stop:["Stop","Stop","Arrêt"],enableCompass:["Bussola","Compass","Boussole"],recenter:["Ricentra","Recenter","Recentrer"],recover:["Recupera","Recover","Récupérer"],retry:["Riprova salvataggio","Retry write","Réessayer"],format:["Formato","Format","Format"],save:["Salva","Save","Enregistrer"],export:["Esporta","Export","Exporter"],discard:["Cancella","Discard","Effacer"],name:["Nome","Name","Nom"],sampling:["Campionamento","Sampling","Échantillonnage"],timeOnly:["Tempo","Time","Temps"],distanceOnly:["Distanza","Distance","Distance"],both:["Tempo E distanza","Time AND distance","Temps ET distance"],either:["Tempo O distanza","Time OR distance","Temps OU distance"],seconds:["Intervallo (s)","Interval (s)","Intervalle (s)"],metres:["Intervallo (m)","Interval (m)","Intervalle (m)"],maxAccuracy:["Precisione max (m)","Max accuracy (m)","Précision max (m)"],color:["Colore","Color","Couleur"],line:["Tipo linea","Line type","Type de ligne"],solid:["Continua","Solid","Continue"],dashed:["Tratteggiata","Dashed","Tirets"],dotted:["Puntinata","Dotted","Pointillée"],width:["Spessore (px)","Width (px)","Épaisseur (px)"],opacity:["Opacità (%)","Opacity (%)","Opacité (%)"],cursor:["Cursore","Cursor","Curseur"],arrow:["Freccia","Arrow","Flèche"],triangle:["Triangolo","Triangle","Triangle"],circle:["Cerchio","Circle","Cercle"],cursorSize:["Dimensione (px)","Size (px)","Taille (px)"],follow:["Segui posizione (solo offline forzato)","Follow position (forced offline only)","Suivre position (hors ligne forcé)"],
- orientationNote:["Direzione in alto: sola consultazione. Nord in alto per modificare. Quota barometrica non qualificata.","Direction up: view only. North up to edit. Barometric altitude not qualified.","Cap en haut : consultation. Nord en haut pour modifier."],savePrefs:["Memorizza impostazioni","Save settings","Mémoriser réglages"],foregroundNote:["Solo in primo piano. Nessun invio automatico della posizione.","Foreground only. No automatic position transmission.","Premier plan uniquement. Aucun envoi automatique de position."],
+ orientationNote:["Direzione in alto: sola consultazione. Nord in alto per modificare. Quota barometrica non qualificata.","Direction up: view only. North up to edit. Barometric altitude not qualified.","Cap en haut : consultation. Nord en haut pour modifier."],savePrefs:["Memorizza impostazioni","Save settings","Mémoriser réglages"],foregroundNote:["Solo in primo piano. La traccia resta qui. I fornitori delle mappe online ricevono l’area visibile.","Foreground only. Tracks stay here. Online map providers receive the area in view.","Premier plan uniquement. La trace reste ici. Les fournisseurs de cartes en ligne reçoivent la zone affichée."],
  archiveTitle:["Registrazioni GPS e tracce estese","GPS recordings and extended tracks","Traces GPS et étendues"],importExtended:["Importa GPX/KML/KMZ · 50.000","Import GPX/KML/KMZ · 50,000","Importer GPX/KML/KMZ · 50 000"],showSelected:["Mostra selezionate","Show selected","Afficher sélection"],hideSelected:["Nascondi selezionate","Hide selected","Masquer sélection"],backup:["Backup JSON","JSON backup","Sauvegarde JSON"],pointIndex:["Punto (1-based)","Point (1-based)","Point (indice 1)"],loadPoint:["Carica punto","Load point","Charger point"],applyPoint:["Applica coordinate al punto","Apply point coordinates","Appliquer coordonnées"],cancel:["Annulla","Cancel","Annuler"],show:["Mostra","Show","Afficher"],hide:["Nascondi","Hide","Masquer"],center:["Centra","Center","Centrer"],edit:["Modifica","Edit","Modifier"],remove:["Elimina","Delete","Supprimer"],empty:["Nessuna registrazione salvata.","No saved recordings.","Aucun enregistrement."],
  waiting:["In attesa di posizione","Waiting for position","En attente de position"],recording:["Registrazione attiva","Recording","Enregistrement"],paused:["Registrazione in pausa","Recording paused","En pause"],stopped:["Registrazione terminata","Recording stopped","Enregistrement arrêté"],saved:["Registrazione salvata","Recording saved","Trace enregistrée"],imported:["Importazione completata","Import complete","Import terminé"],prefSaved:["Impostazioni memorizzate","Settings saved","Réglages enregistrés"],unavailable:["GPS non disponibile nel browser","GPS unavailable in browser","GPS indisponible"],hiddenPause:["Pausa: pagina non visibile","Paused: page hidden","Pause : page masquée"],closedPause:["Pausa: pannello chiuso","Paused: panel closed","Pause : panneau fermé"],permission:["Permesso GPS negato","GPS permission denied","Permission GPS refusée"],fixError:["Posizione non disponibile","Position unavailable","Position indisponible"],timeout:["Attesa GPS scaduta","GPS timeout","Délai GPS dépassé"],cap:["Limite registrazione raggiunto","Recording limit reached","Limite atteinte"],writeError:["Scrittura non confermata. Riprova senza chiudere il browser.","Write unconfirmed. Retry before closing the browser.","Écriture non confirmée. Réessayer avant fermeture."],recoverQuestion:["Confermi recupero della sessione interrotta?","Confirm interrupted session recovery?","Confirmer récupération de session ?"],deleteQuestion:["Eliminare definitivamente questa traccia?","Permanently delete this track?","Supprimer définitivement cette trace ?"],discardQuestion:["Cancellare questa registrazione non salvata?","Discard unsaved recording?","Effacer cet enregistrement ?"],mixed:["File misto o geometrie non supportate: nessuna importazione. Usa il percorso GIS classico.","Mixed file or unsupported geometry: nothing imported. Use classic GIS importer.","Fichier mixte ou géométries non prises en charge : rien importé."],selectFirst:["Seleziona almeno una traccia","Select at least one track","Sélectionner une trace"],noFix:["Nessuna posizione recente","No fresh position","Aucune position récente"],loading:["Caricamento archivio…","Loading archive…","Chargement…"],followDisabled:["Inseguimento sospeso: serve offline forzato","Follow paused: forced offline required","Suivi suspendu : hors ligne forcé requis"],resetBusy:["Interrompi e salva la registrazione prima del reset.","Stop and save recording before reset.","Arrêter et enregistrer avant réinitialisation."],error:["Errore","Error","Erreur"],pointApplied:["Punto modificato nella copia di lavoro; salva per confermare.","Point edited in working copy; save to commit.","Point modifié dans la copie ; enregistrer pour confirmer."],recMenu:["Registra traccia GPS","Record GPS track","Enregistrer trace GPS"],exportCoverage:["Il formato selezionato non conserva tutti i metadati. JSON TMAR li conserva.","Selected format omits some metadata. TMAR JSON preserves it.","Le format choisi omet certaines métadonnées. JSON TMAR les conserve."],foreign:["Sessione di un'altra scheda o interrotta. Recupero esplicito necessario.","Interrupted or other-tab session. Explicit recovery required.","Session interrompue ou autre onglet. Récupération requise."],draftName:["Traccia GPS","GPS track","Trace GPS"]
  };
@@ -112282,7 +112316,7 @@ document.addEventListener("DOMContentLoaded", gisProfile.start, {once:true});
   <div class="gps-note" data-gps-i="orientationNote">Solo consultazione in vista orientata. Quota barometrica non qualificata.</div>
   
   </div>
-  <div class="gps-note" data-gps-i="foregroundNote">Solo in primo piano. Nessun invio automatico della posizione.</div>
+  <div class="gps-note" data-gps-i="foregroundNote">Solo in primo piano. La traccia resta qui. I fornitori delle mappe online ricevono l’area visibile.</div>
  </div>
 </dialog>
 <dialog id="gpsStyleDialog" class="gps-style-dialog" aria-labelledby="gpsStyleTitle" aria-modal="false"><header><strong id="gpsStyleTitle" data-gps-i="styleTitle">Stile traccia e cursore</strong><button type="button" id="gpsCloseStyle" class="app-modal-close" data-gps-aria="closeStyle"></button></header><div class="gps-style-body"><svg viewBox="0 0 240 46" aria-hidden="true"><path id="gpsStylePreviewLine" d="M12 32 L70 12 L126 32 L228 14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><label><span data-gps-i="color">Colore</span><input id="gpsColor" type="color" value="#ef4444"></label>
