@@ -1,28 +1,28 @@
-# Consegna della versione firmata dal Mac
+# Consegna condivisa di TMAR GIS web
 
-Il client [deliver_signed.py](deliver_signed.py) è esterno ai 27 file del servizio. Si avvia dopo la firma personale di ogni decisione. L’operatore mantiene il controllo della firma. Il client non crea firme, non aggiorna main e non modifica i servizi. Non richiede privilegi amministrativi né GitHub Actions.
+Il mittente ordinario è unico, sull'host GIS. Mac e Windows inviano lo stesso programma verificato attraverso il profilo SSH GIS esistente. Nessun caricamento della chiave di firma sul computer chiamante. Il mittente non genera decisioni né firme. La prima versione consentita dopo la 337 resta la 345, seguita dalla 346 solo dopo aver verificato la 345 sul VPS.
 
-## Requisiti
+## Uso del coordinatore
 
-- Migrazione della 337 qualificata con ricevuta reale, impronta di configurazione verificata e chiave pubblica installata. Il [percorso di fase 2](production-candidate/PHASE2-TRANSITION.md) comprende la verifica del ripristino.
-- Timer dell’emittente e socket già qualificati e attivi. Sorgente senza checkout, aggiornabile soltanto in avanti. Il ruolo ordinario deve già poter leggere gli oggetti Git e lo stato pubblico delle unità. Nessuna lettura della directory privata delle approvazioni.
-- Mac dell’operatore con checkout verificato, file di configurazione SSH dedicato, account ordinario e host noto. Usare il checkout pulito di main con questi moduli disponibili. Il client confronta la chiave pubblica con l’impronta già registrata e usa curl di macOS per le verifiche di rete.
-- Una decisione firmata e la sua firma distaccata su main, con una sola candidata, versione attiva e prove esatte. Prima la 345 sulla 337, poi la 346 sulla 345 verificata. Non integrare la 346 in main prima della verifica della 345.
+Nel checkout pulito e aggiornato di main verificare la revisione e lo script. Usare Bash sul Mac e Git Bash su Windows. L'operatore prova la versione effettivamente pubblicata su /gis. Non deve eseguire questi comandi.
 
-## Procedura
-
-Dalla radice verificata eseguire il client con il commit completo della decisione già pubblicata. Verificare che coincida con main locale, origin/main e main remoto. Non aggiornare main durante l’operazione.
-
-```sh
-python3 -EsSB docs/hosting/gis-runtime-artifact/deliver_signed.py "$(git rev-parse HEAD)"
+```bash
+ref=$(git rev-parse --verify HEAD)
+bash docs/hosting/gis-runtime-artifact/deliver_signed.sh check "$ref"
 ```
 
-Il client convalida firma, ricevuta della migrazione, dati della candidata, prove, versione di partenza e scadenza. Attende che entrambi i riferimenti Git sul server raggiungano quel commit. Richiede poi un’intera esecuzione riuscita dell’emittente, iniziata dopo questa osservazione sullo stesso avvio Linux e con gli stessi riferimenti alla fine. L’esito precedente del timer non basta. L’emittente resta il solo soggetto che scrive i record protetti. Il publisher verifica direttamente quei record.
+Il controllo verifica il riferimento remoto, il programma, il canale, le impronte del servizio e la presenza della coppia firmata. `NO_SIGNED_DECISION` indica assenza di decisione. `SIGNATURE_PRESENT_NOT_AUTHORIZATION` indica soltanto che la firma è presente e verificabile. Nessuno dei due esiti pubblica o prenota un invio.
 
-Il client verifica di nuovo la versione di partenza e main. Prima del primo byte verso il relay riserva la decisione sul Mac in una directory privata. La riserva è locale a quel Mac. Non avviare due postazioni in parallelo. La consegna usa il solo relay fisso via SSH e un frame. Nessuna sonda di prova sul socket. Servono risposta esatta, stato zero e corrispondenza dei byte della nuova versione su HTTP e HTTPS.
+## Pubblicazione firmata
 
-## Arresto
+Dopo la verifica delle prove della versione, della decisione indipendente e della sua firma, fissare il commit che contiene la coppia. Non modificare main durante la consegna. L'operazione `deliver` dello stesso programma è riservata alla decisione valida al commit fissato. Il client richiede la cache dell'emittente sincronizzata, ripete la verifica della firma e delle evidenze, attende un giro nuovo dell'emittente e controlla su HTTP e HTTPS la versione di partenza. Il relay e il publisher mantengono le verifiche di produzione, la gestione del backup e il ritorno in caso di guasto. Verificare anche sul Mac o PC pagina, cinque file ausiliari, routing e dati sintetici.
 
-Se la connessione si interrompe, la risposta manca o la verifica finale fallisce, conservare la riserva. Non ripetere l’invio. Riconciliare la versione attiva, il registro della transazione e il blocco del publisher sul VPS prima di ogni altra operazione. Un recupero richiede la [procedura prevista](production-candidate/PROCEDURE.md) e una nuova decisione. Per pubblicazioni successive conservare le decisioni precedenti nella storia Git e sostituire i due file della decisione in modo atomico.
+## Interruzione
 
-Il client e le prove locali non attestano da soli il collaudo del canale Linux. Le prove sintetiche sono in [test_deliver_signed.py](test_deliver_signed.py).
+Prima di qualsiasi invio al relay, il mittente riserva la decisione sul filesystem del VPS sotto l'account ordinario in `.tmar-gis-signed-delivery`. Nome esclusivo, contenuto sincronizzato sul disco, nessuna cancellazione automatica. Entrambe le postazioni usano quella stessa riserva. Non usare simultaneamente client precedenti con riserve locali. Il relay non coordina da solo le riserve di client diversi.
+
+Se una risposta manca o la parità finale è incerta, non ritentare da nessuna postazione. Riconciliare la versione, lo stato della transazione e le registrazioni protette attraverso il canale autorizzato. La sola uscita positiva del client non sostituisce la verifica applicativa. Non modificare a mano i file di stato o la cache Git.
+
+## Perimetro della prova
+
+Il 20 dicembre entrambi i computer hanno ottenuto `GIS_HOST_CHECK` e `NO_SIGNED_DECISION` sullo stesso commit 0bce90b70386f9127c043da5f6122e7e5f75edde. Il test era di sola lettura. Superati 15 casi locali, inclusi esecuzione concorrente di due chiamanti, rifiuto di coppie incomplete, esito ambiguo, errore di sincronizzazione sul disco e nessun nuovo invio dopo una riserva. La prova non attesta un rilascio, l'abilitazione del firmatario automatico o il ripristino della connettività del browser Windows.
