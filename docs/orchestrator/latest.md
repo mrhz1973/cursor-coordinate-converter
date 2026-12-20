@@ -75,3 +75,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 20 dicembre 2026 · [R3 prenotata una sola volta](inbox/2026-12-20_gis-r3-prenotazione.md). Il proprietario ha autorizzato un secondo backup e il ripristino automatico. Solo la sessione che ha registrato la prenotazione può inviare la richiesta. Dopo l’invio o il cambio di sessione lo stato è consultabile in sola lettura. R2 chiusa.
 
 20 dicembre 2026 · **R3 chiusa, unico tentativo esaurito.** Connessione chiusa in attesa dell’autenticazione. Delega precedente attiva, backup R2 presente, destinazione R3 assente. 337 e proxy attivi, digest HTTPS esatto. Un nuovo invio richiede una decisione distinta del titolare. [Esito](evidence/2026-12-20-gis-r3/REPORT.md) · [Chiusura della prenotazione](inbox/2026-12-20_0421_gis-r3-chiusura.md).
+
+20 dicembre 2026 · [Nuova autorizzazione R3 riservata alla sessione corrente](inbox/2026-12-20_1128_gis-r3-invio-mac.md). Un solo ulteriore tentativo con secondo backup e ripristino automatico. L’avvio SSH richiede la pressione di Invio da parte del titolare sul Mac.
