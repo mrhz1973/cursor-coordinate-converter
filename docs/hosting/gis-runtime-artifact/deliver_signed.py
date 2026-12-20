@@ -1,4 +1,4 @@
-"""Mac client for a signed, immutable GIS release. No privileged operations.
+"""Shared delivery client for a signed, immutable GIS release. No privileged operations.
 
 Run from the canonical checkout after the signed decision is on main.
 The issuer timer only approves. Wait for a complete fresh issuer run with
@@ -10,6 +10,12 @@ import stat
 import subprocess
 import sys
 import time
+
+# Only the fixed, installed modules may be imported by the host worker.
+if __name__ == "__main__" and len(sys.argv) == 3:
+    if sys.platform != "linux" or not sys.flags.isolated or not sys.flags.no_site or os.getuid() == 0:
+        raise SystemExit("ordinary isolated VPS worker required")
+    sys.path.insert(0, "/opt/tmar-gis-artifact")
 
 import artifact_publisher as store
 import endpoint_readiness as readiness
@@ -194,26 +200,123 @@ def prepare(repo, head):
     return signed, expected, request, model.Snapshot(target, data), approval.baseline
 
 
-def run(repo, head):
-    require(os.geteuid() > 0, "ordinary operator only")
+def observe_host():
+    # Same observation as the remote SSH client. This child runs locally on
+    # the VPS, with the regular proposer UID, no secret or privileged command.
+    p = subprocess.run(["/usr/bin/python3", "-ISB", "-"], input=OBSERVE.encode("ascii"),
+                       capture_output=True, timeout=35)
+    require(p.returncode == 0 and len(p.stdout) <= 4096, "host observation failed")
+    return store.decoded(p.stdout)
+
+
+def submit_host(command, data, timeout):
+    require(command == RELAY, "fixed relay only")
+    return subprocess.run(["/usr/bin/python3", "-EsSB",
+                           "/opt/tmar-gis-artifact/release_entrypoint.py", "relay"],
+                          input=data, capture_output=True, check=False, timeout=timeout)
+
+
+def host_wait(repo, head, seconds=420):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        require(git_authority.GitAuthority(repo).fresh_main() == head, "remote moved")
+        current = observe_host()
+        require(current["trust"] == TRUST_SHA, "unknown host signer")
+        if current["head"] == current["tracking"] == head:
+            return current
+        time.sleep(8)
+    raise model.Stop("trusted source synchronization timeout")
+
+
+def host_context():
+    import pwd
+    import release_config as c
+    require(sys.platform == "linux" and sys.flags.isolated and sys.flags.no_site
+            and sys.dont_write_bytecode and os.geteuid() == os.getuid() > 0, "host only")
+    roles = c.load_config()
+    account = pwd.getpwuid(os.getuid())
+    require(roles.proposer_uid == os.getuid() and account.pw_name == "tmar-gis-deploy",
+            "expected ordinary proposer")
+    home = Path(account.pw_dir)
+    require(home == Path("/home/tmar-gis-deploy") and home.resolve(strict=True) == home, "proposer home")
+    with c.protected_directory(str(home), roles.proposer_uid, (0o700, 0o750)):
+        pass
+    os.umask(0o077)
+    c.configure_git_environment()
+    repo = Path(c.SOURCE)
+    with c.protected_directory(c.SOURCE, roles.issuer_uid, (0o755,)):
+        require(not os.access(repo, os.W_OK) and not os.access(repo/".git", os.W_OK), "read-only cache")
+    return repo, home/".tmar-gis-signed-delivery"
+
+
+def check_status(repo, head, current):
+    # No issuer request, socket write, claim or deployment in inspection.
+    require(current["trust"] == TRUST_SHA and current["head"] == current["tracking"] == head,
+            "cache or trust mismatch")
+    for key, path in (("unit", "production-candidate/units/tmar-gis-artifact-issuer.service"),
+                      ("issuer", "release_authority.py"), ("relay", "release_entrypoint.py")):
+        require(current[key] == model.sha(authority.blob(repo, head, ROOT+path, 128*1024)),
+                "installed files differ")
+    gate = store.decoded(authority.blob(repo, head, authority.records.GATE_PATH, store.MAX_JSON))
+    require(gate["configuration_sha256"] == current["config"] and model.hexid(current["config"], 64),
+            "configuration mismatch")
+    raw = authority.blob(repo, head, authority.DECISION, store.MAX_JSON, optional=True)
+    sig = authority.blob(repo, head, authority.SIGNATURE, authority.MAX_SIGNATURE, optional=True)
+    if raw is None and sig is None:
+        return "NO_SIGNED_DECISION"
+    require(raw is not None and sig is not None, "incomplete signed pair")
+    trust = authority.blob(repo, head, TRUST, 256)
+    require(model.sha(trust) == current["trust"], "unexpected signer")
+    authority.verify_signature(raw, sig, trust)
+    return "SIGNATURE_PRESENT_NOT_AUTHORIZATION"
+
+
+def dispatch(repo, head, directory, observe, transport):
     signed, expected, request, target, prior = prepare(repo, head)
-    directory = Path.home()/".tmar-gis-release-attempts"
     identity = signed["decision_id"]
     require(not os.path.lexists(directory/identity), "decision already attempted")
-    wait_issuer(head, expected, signed["expires_at"])
-    proof = parity
+    wait_issuer(head, expected, signed["expires_at"], observe=observe)
     original = authority.first.BASELINE if prior == authority.first.EMERGENCY else prior
     snap = model.Snapshot(original, prep.git(repo, "cat-file", "blob", original.git_blob_oid))
     if prior == authority.first.EMERGENCY:
         snap = authority.emergency.reconstruct(snap)
-    require(snap.identity == prior and proof(snap).matches(snap), "baseline changed")
+    require(snap.identity == prior and parity(snap).matches(snap), "baseline changed")
     require(git_authority.GitAuthority(repo).fresh_main() == head, "HEAD changed")
     require(int(time.time()) + 300 < signed["expires_at"], "decision near expiry")
-    deliver(directory, identity, head, request)
-    require(proof(target).matches(target), "delivery acknowledged but parity unconfirmed")
+    deliver(directory, identity, head, request, transport)
+    require(parity(target).matches(target), "delivery acknowledged but parity unconfirmed")
     print("GIS_CLIENT_VERIFIED", target.identity.build, target.identity.sha256, head)
 
 
+def host_main(mode, head):
+    require(mode in ("--host-check", "--host-deliver") and model.hexid(head, 40), "fixed host operation")
+    repo, directory = host_context()
+    current = host_wait(repo, head)
+    state = check_status(repo, head, current)
+    if mode == "--host-check":
+        print("GIS_HOST_CHECK", head, state)
+        return
+    require(state == "SIGNATURE_PRESENT_NOT_AUTHORIZATION", "signed decision required")
+    dispatch(repo, head, directory, observe_host, submit_host)
+
+
+def run(repo, head):
+    # The initiating Mac must not deliver independently of the Windows path.
+    require(os.geteuid() > 0 and model.hexid(head, 40), "ordinary operator, full main commit")
+    require(git_authority.GitAuthority(repo).fresh_main() == head, "remote moved")
+    raw = authority.blob(repo, head, ROOT+"deliver_signed.py", 128*1024)
+    require(Path(__file__).read_bytes() == raw, "client differs from canonical source")
+    result = ssh("/usr/bin/python3 -ISB - --host-deliver "+head, raw, 1750)
+    require(result.returncode == 0, "outcome unconfirmed, check host before any further action")
+    parts = result.stdout.decode("ascii").strip().split()
+    require(len(parts) == 4 and parts[0] == "GIS_CLIENT_VERIFIED" and parts[3] == head
+            and parts[1].isdigit() and model.hexid(parts[2], 64), "bad delivery response")
+    print(" ".join(parts))
+
+
 if __name__ == "__main__":
-    require(len(sys.argv) == 2, "one full main commit required")
-    run(Path.cwd(), sys.argv[1])
+    if len(sys.argv) == 3:
+        host_main(sys.argv[1], sys.argv[2])
+    else:
+        require(len(sys.argv) == 2, "one full main commit required")
+        run(Path.cwd(), sys.argv[1])

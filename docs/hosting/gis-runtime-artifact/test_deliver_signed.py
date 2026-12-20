@@ -68,7 +68,7 @@ class Delivery(unittest.TestCase):
     def test_no_submission_without_a_signed_decision(self):
         with patch.object(client, "prepare", side_effect=STOP("missing signature")), \
                 patch.object(client, "deliver") as send, self.assertRaises(STOP):
-            client.run(Path.cwd(), HEAD)
+            client.dispatch(Path.cwd(), HEAD, Path("does-not-exist"), Mock(), Mock())
         send.assert_not_called()
 
     def test_parent_sync_failure_prevents_first_send(self):
@@ -104,6 +104,82 @@ class Delivery(unittest.TestCase):
                 else:
                     with self.assertRaises(STOP):
                         client.observe_url(client.readiness.HTTPS_RUNTIME, identity)
+
+
+    def test_check_never_dispatches_even_when_signature_is_present(self):
+        for state in ("NO_SIGNED_DECISION", "SIGNATURE_PRESENT_NOT_AUTHORIZATION"):
+            with patch.object(client, "host_context", return_value=(Path("/repo"), Path("/claims"))), \
+                    patch.object(client, "host_wait", return_value=NOW), \
+                    patch.object(client, "check_status", return_value=state), \
+                    patch.object(client, "dispatch") as call:
+                client.host_main("--host-check", HEAD)
+                call.assert_not_called()
+
+    def test_host_refuses_unsigned_missing_and_wrong_arguments(self):
+        with patch.object(client, "host_context", return_value=(Path("/repo"), Path("/claims"))), \
+                patch.object(client, "host_wait", return_value=NOW), \
+                patch.object(client, "check_status", return_value="NO_SIGNED_DECISION"), \
+                patch.object(client, "dispatch") as call:
+            for mode, value in [("--host-deliver", HEAD), ("--host-check", "n"*40),
+                                ("--unknown", HEAD), ("--host-deliver", HEAD+";")]:
+                with self.assertRaises(STOP):
+                    client.host_main(mode, value)
+            call.assert_not_called()
+
+    def test_reject_unverified_signature_and_drift_before_claim(self):
+        pin = client.model.sha(b"code")
+        current = dict(NOW, trust=client.TRUST_SHA, issuer=pin, relay=pin, unit=pin)
+        gate = client.store.encoded({"configuration_sha256":NOW["config"]})
+        for altered in ({"relay":"0"*64}, {"tracking":"a"*39+"0"}, {"config":"0"*64}, {}):
+            with patch.object(client.authority, "blob", side_effect=[b"code"]*3+[gate,b"{}",b"bad",b"key"]), \
+                    patch.object(client.authority, "verify_signature", side_effect=STOP("invalid")), \
+                    patch.object(client, "deliver") as send, self.assertRaises(STOP):
+                client.check_status(Path("/repo"),HEAD,dict(current,**altered))
+            send.assert_not_called()
+        with patch.object(client.authority, "blob", side_effect=[b"code"]*3+[gate,b"{}",None]), \
+                self.assertRaisesRegex(STOP, "incomplete signed pair"):
+            client.check_status(Path("/repo"),HEAD,current)
+
+    def test_host_exactly_one_shared_claim_on_concurrent_calls(self):
+        import concurrent.futures
+        import threading
+        ready = threading.Barrier(2)
+        send = Mock(return_value=subprocess.CompletedProcess([], 0, stdout=client.SUCCESS))
+        def attempt(path):
+            ready.wait(timeout=5)
+            try:
+                client.deliver(path, KEY, HEAD, b"opaque", send)
+                return "submitted"
+            except FileExistsError:
+                return "already claimed"
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)/"shared"
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                self.assertCountEqual(pool.map(attempt, (folder, folder)), ["submitted", "already claimed"])
+            send.assert_called_once_with(client.RELAY, b"opaque", 415)
+            with self.assertRaises(FileExistsError):
+                client.deliver(folder, KEY, HEAD, b"opaque", send)
+            self.assertEqual(send.call_count,1)
+
+    def test_only_local_fixed_binary_relay(self):
+        with patch.object(client.subprocess, "run") as call:
+            with self.assertRaises(STOP):
+                client.submit_host("other", b"xx", 415)
+            call.assert_not_called()
+            client.submit_host(client.RELAY,b"\0\r\n\xff",415)
+            self.assertEqual(call.call_args.args[0],["/usr/bin/python3","-EsSB",
+                "/opt/tmar-gis-artifact/release_entrypoint.py","relay"])
+            self.assertEqual(call.call_args.kwargs["input"],b"\0\r\n\xff")
+
+    def test_reject_host_signer_or_main_change(self):
+        with patch.object(client.git_authority.GitAuthority, "fresh_main", return_value=HEAD), \
+                patch.object(client,"observe_host",return_value=dict(NOW,trust="x"*64)), \
+                self.assertRaisesRegex(STOP,"unknown host signer"):
+            client.host_wait(Path.cwd(), HEAD)
+        with patch.object(client.git_authority.GitAuthority, "fresh_main", return_value="b"*40), \
+                patch.object(client,"observe_host") as read, self.assertRaises(STOP):
+            client.host_wait(Path.cwd(), HEAD)
+        read.assert_not_called()
 
 
 if __name__ == "__main__":
