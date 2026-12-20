@@ -31,3 +31,7 @@ Primo accesso da Terminale dopo Invio locale rifiutato da OpenSSH, stato 255. Il
 ## Stato
 
 Rimangono la verifica dei cinque indirizzi corretti, inventario e backup amministrativo, ruoli e isolamento reali, migrazione e ritorno alla fase 1 sul VPS, prova del socket e dell’emittente, ricevuta della migrazione e firma dell’operatore per ciascuna versione. Prima la 345 su main. La 346 resta separata sul ramo `codex/web-carto-voyager` a `093cf10752cc738aa81c29a0350f2609734c4b30`. Conservare gli archivi dei profili. Configurare la chiave CARTO soltanto nel profilo Mac interessato dopo la 346 e verificare le immagini reali. iPhone 0.19 invariato. Nessuna GitHub Action.
+
+## Aggiornamento del 20 dicembre · Accesso dal Mac
+
+Anche il Terminale B ha concluso con accesso rifiutato da OpenSSH e codice 255. Verificati nuovamente la configurazione originale, l’assenza del frammento e i servizi attivi. Nessun reload o backup attestato per questi accessi. Su richiesta del titolare è stata predisposta la finestra C con le stesse tre impronte e conferma visibile dell’avvenuta autenticazione. Alla rilevazione era in attesa di Invio locale. Alla ripresa controllare per prima cosa i marcatori in Downloads/TMAR-GIS-HTTPS-Invio-78ff1d8-C e verificare sul server lo stato attuale. Non avviare connessioni duplicate. R3 resta conclusa.
