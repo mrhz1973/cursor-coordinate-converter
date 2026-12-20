@@ -13,7 +13,7 @@ head=$2
 [[ $head =~ ^[0-9a-f]{40}$ ]] || die 'Full commit required'
 client=docs/hosting/gis-runtime-artifact/deliver_signed.py
 canonical=https://github.com/mrhz1973/cursor-coordinate-converter.git
-pin=aacdc1ffc1f4404e16f1b5b154dd676947b1ff5aadf031e293087ec99cf1c76e
+pin=24e89efdd9547b1db4cf8d72330e000bd2c653200fbd9d8f3f938d7b50c946fb
 profile="$HOME/.ssh/tmar-gis-deploy.conf"
 [[ -f $profile && ! -L $profile ]] || die 'Missing dedicated profile'
 case "$(uname -s)" in

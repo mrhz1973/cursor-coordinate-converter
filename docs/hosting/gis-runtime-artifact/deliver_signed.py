@@ -27,7 +27,7 @@ import release_intake as intake
 
 ROOT = "docs/hosting/gis-runtime-artifact/"
 TRUST = ROOT + "production-candidate/release-allowed-signers.public-candidate"
-TRUST_SHA = "cfbdc7fe87e822f4c78e375524ff33b20e8aa25467cf283f3b52083a11b09450"
+TRUST_SHA = "330c1aa5053634563e4170d4baef55948904d8491bcbcce9600ef7e2aedb7017"
 RELAY = "/usr/bin/python3 -EsSB /opt/tmar-gis-artifact/release_entrypoint.py relay"
 SUCCESS = b"TECHNICAL_RELEASE_VERIFIED\n"
 require = model.require
