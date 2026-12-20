@@ -256,6 +256,19 @@ class Migration(unittest.TestCase):
             with patch.object(m, "inventory", return_value={**reference, **override}), self.assertRaises(m.Stop):
                 m.confirmed_baseline(reference)
 
+    def test_recheck_before_switch_rejects_drift_after_wait(self):
+        order = []
+        with patch.multiple(m, checked=lambda *a: b"old",
+                            wait_quiet=lambda: order.append("wait"),
+                            canonical=lambda *a: order.append("head"),
+                            inactive=lambda: order.append("inactive"),
+                            inventory=lambda: order.append("snapshot") or {"changed":True},
+                            switch=lambda *a: self.fail("service changed despite drift")), \
+                self.assertRaisesRegex(m.Stop, "baseline changed"):
+            m.transition({}, {m.PREFIX+m.GIS+".d/"+m.FINAL.name:b"new"},
+                         "d"*40, {}, self.root, {}, returned=True)
+        self.assertEqual(order, ["wait", "head", "inactive", "snapshot"])
+
     def test_existing_object_not_replaced(self):
         with self.assertRaises(FileExistsError):
             m.write_new(self.a, b"new", 0o644, self.uid, self.gid)

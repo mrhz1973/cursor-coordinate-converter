@@ -826,12 +826,14 @@ def invalidate(dest, uid=0, gid=0):
     announce("GIS_QUALIFICATION_WITHDRAWN")
 
 
-def transition(spec, files, head, roles, dest, baseline):
+def transition(spec, files, head, roles, dest, baseline, returned=False):
     old = checked(dest/"original.conf", HISTORICAL[INITIAL.name], 0o600)
     new = files[PREFIX+GIS+".d/"+FINAL.name]
-    require(inventory() == baseline, "baseline changed during provisioning")
+    if returned:
+        wait_quiet()
     canonical(head, PROPOSER)
     inactive()
+    require(inventory() == baseline, "baseline changed during provisioning")
     try:
         announce("GIS_SWITCH_337")
         switch(spec, old, new, True)
@@ -1156,7 +1158,7 @@ def activate(head, spec, files, resume=False, returned=False):
         announce("GIS_STAGED_NO_RELEASE")
         bootstrap(spec, files, head, roles, resume)
         announce("GIS_BOOTSTRAP_VERIFIED")
-        digest = transition(spec, files, head, roles, dest, baseline)
+        digest = transition(spec, files, head, roles, dest, baseline, returned)
         announce("GIS_CONFIG_SHA256="+digest)
         announce("GIS_PHASE2_337_READY_FOR_INDEPENDENT_CHECK")
 
