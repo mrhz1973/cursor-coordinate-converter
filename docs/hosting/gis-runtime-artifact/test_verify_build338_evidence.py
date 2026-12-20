@@ -8,6 +8,19 @@ class EvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.files={name:e.git("show",e.EVIDENCE_COMMIT+":"+e.PREFIX+name)
                    for name in e.PINNED}
+    def test_deployed_import_requires_explicit_source(self):
+        from pathlib import Path
+        import types
+        deployed=types.ModuleType("deployed_verifier")
+        deployed.__file__="/opt/tmar-gis-artifact/verify_build338_evidence.py"
+        raw=Path(e.__file__).read_bytes()
+        exec(compile(raw,deployed.__file__,"exec"),deployed.__dict__)
+        with self.assertRaises(m.Stop):
+            deployed.git("rev-parse","HEAD")
+        with self.assertRaises(m.Stop):
+            deployed.verify()
+        root=e.checkout_root(None)
+        self.assertEqual(deployed.git("rev-parse","HEAD",checkout=root),e.git("rev-parse","HEAD"))
     def test_original_evidence(self):
         receipt=e.verify_bytes(self.files)
         self.assertEqual(receipt["hud_cases_verified"],26)

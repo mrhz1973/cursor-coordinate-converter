@@ -179,6 +179,29 @@ class Migration(unittest.TestCase):
         with patch.object(m, "props", side_effect=[status, {"LastTriggerUSecMonotonic":"2w 1d 4h 33min"}]):
             m.timer_run(10, "1min")
 
+    def test_resume_only_known_staged_verifier(self):
+        target = self.root/m.VERIFIER
+        archive = self.root/"archive"
+        archive.mkdir()
+        old, new = b"staged", b"fixed"
+        m.write_new(target, old, 0o444, self.uid, self.gid)
+        with patch.object(m, "OLD_VERIFIER", m.sha(old)):
+            with self.assertRaises(m.Stop):
+                m.replace_verifier(self.root, archive, b"wrong", new, self.uid, self.gid)
+            self.assertEqual(list(archive.iterdir()), [])
+            m.replace_verifier(self.root, archive, old, new, self.uid, self.gid)
+            self.assertEqual(target.read_bytes(), new)
+            self.assertEqual((archive/"before-verifier.py.bak").read_bytes(), old)
+            with self.assertRaises(m.Stop):
+                m.replace_verifier(self.root, archive, old, new, self.uid, self.gid)
+
+    def test_resume_rejects_unexpected_objects(self):
+        m.exact_entries(self.drop, [self.a.name])
+        self.b.write_bytes(b"unknown")
+        with self.assertRaises(m.Stop):
+            m.exact_entries(self.drop, [self.a.name])
+        self.assertEqual(self.b.read_bytes(), b"unknown")
+
     def test_existing_object_not_replaced(self):
         with self.assertRaises(FileExistsError):
             m.write_new(self.a, b"new", 0o644, self.uid, self.gid)

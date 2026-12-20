@@ -1,7 +1,7 @@
 """One-time GIS 337 transition. No credential handling, signatures or releases.
 
 The caller supplies the pinned candidate bundle on stdin and the approved
-main commit. Only --activate-337 may change persistent state. --inspect is
+main commit. Only --activate-337 and --resume-337 may change persistent state. --inspect is
 the ordinary user's live read-only check. --bundle is completely offline.
 """
 import base64
@@ -24,7 +24,7 @@ import time
 import zlib
 
 MANIFEST = "cdf2e44cf3d70b3a5f6e6e4f13e538afa930260c5b1015714ded1e86d1e83b58"
-INVENTORY = "044318e50fae7f0395ab3b394da0dc440ba6588065efbeb54a7a81fe6ef5f890"
+INVENTORY = "28063d76f48a7202a7bb16709ff6d441026934ee89ae9b0592b7603a14ab5e85"
 TRUST = "cfbdc7fe87e822f4c78e375524ff33b20e8aa25467cf283f3b52083a11b09450"
 NGINX = {
     "/etc/nginx/sites-available/goi-ors-gateway":
@@ -124,6 +124,13 @@ def execute(args, *, data=None, codes=(0,), seconds=35, account=None, home=None,
     p = subprocess.run([str(s) for s in args], cwd="/", env=env, input=data or b"",
                        capture_output=True, timeout=seconds, umask=mask, **kwargs)
     label = str(args[2] if args[1] == "--no-pager" else args[1])
+    if p.returncode not in codes and account and str(args[0]) == "/usr/bin/python3":
+        # Report only module names, line numbers and a bounded exception type.
+        stack = re.findall(rb'File "(?:/opt/tmar-gis-artifact/([a-z0-9_]+[.]py)|(<string>))", line ([0-9]+)',
+                           p.stderr)
+        where = " ".join((a or b).decode()+":"+n.decode() for a, b, n in stack[-2:])
+        exc = re.findall(rb"^([A-Za-z.]{1,34}(?:Error|Stop|Exception)):", p.stderr, re.MULTILINE)
+        raise Stop("worker "+account+" "+where+" "+(exc[-1].decode() if exc else "failed"))
     require(p.returncode in codes, Path(args[0]).name+" "+label[:44]+" failed "+str(p.returncode))
     return p
 
@@ -409,8 +416,9 @@ def eligible(spec, head):
     return unit, drop, assets, config, inventory()
 
 
-def backup(spec, head, unit, drop, assets, config, services):
-    mkdir(ARCHIVE)
+def backup(spec, head, unit, drop, assets, config, services, resume=False):
+    if not resume:
+        mkdir(ARCHIVE)
     dest = Path(tempfile.mkdtemp(prefix="cutover-", dir=ARCHIVE))
     sync(ARCHIVE)
     root_path(dest)
@@ -540,7 +548,7 @@ print('SOURCE_READ_ONLY_OK')
     require(worker(account, code, head) == b"SOURCE_READ_ONLY_OK\n", "source reader "+account)
 
 
-def trusted_source(head):
+def seed_source(head):
     # Seed this *new, empty* Git cache at a known ancestor. No branch is
     # rewound. The real production updater must advance both refs itself.
     seed = "f5cba0c95a81bb94ae71620df14b0c332c002561"
@@ -564,6 +572,11 @@ def trusted_source(head):
                 (stat.S_ISDIR(s.st_mode) or stat.S_ISREG(s.st_mode) and s.st_nlink == 1),
                 "source mode or alias")
         no_acl(path)
+
+
+def trusted_source(head, resume=False):
+    if not resume:
+        seed_source(head)
     require(worker(ISSUER, """
 import source_lifecycle as life
 import verify_build345_evidence as v
@@ -664,8 +677,8 @@ def installed(spec, files, roles, second):
     return {str(k): [sha(v), mode] for k, (v, mode) in paths.items()}
 
 
-def bootstrap(spec, files, head, roles):
-    trusted_source(head)
+def bootstrap(spec, files, head, roles, resume=False):
+    trusted_source(head, resume)
     check_users(roles)
     ctl("daemon-reload", seconds=90)
     effective(False)
@@ -858,7 +871,147 @@ def transition(spec, files, head, roles, dest, baseline):
         raise
 
 
-def activate(head, spec, files):
+VERIFIER = "verify_build338_evidence.py"
+OLD_VERIFIER = "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb"
+STAGED_HEAD = "eac466dc80a74c7e37e02d4812dd5c2ef02f8d83"
+STAGED_SEED = "f5cba0c95a81bb94ae71620df14b0c332c002561"
+
+
+def exact_entries(path, names):
+    require({item.name for item in path.iterdir()} == set(names), "unexpected inventory "+path.name)
+
+
+def staged_roles():
+    roles = dict(schema="TMAR_GIS_SERVICE_ROLES_V1", issuer_uid=982, publisher_uid=983,
+                 static_uid=984, proposer_uid=1002)
+    for name in ROLES:
+        u, g = pwd.getpwnam(name), grp.getgrnam(name)
+        expected = roles[name.split("-")[-1]+"_uid"]
+        require(u.pw_uid == u.pw_gid == g.gr_gid == expected and not g.gr_mem and
+                u.pw_shell == "/usr/sbin/nologin" and u.pw_dir == "/nonexistent" and
+                set(os.getgrouplist(name, expected)) == {expected} and
+                [p.pw_name for p in pwd.getpwall() if p.pw_gid == expected] == [name], "staged account")
+    checked(CODE/"config.json", sha(encode(roles)), 0o444)
+    return roles
+
+
+def staged_before(spec, roles, unit, drop, assets):
+    root_path(ARCHIVE)
+    require(stat.S_IMODE(ARCHIVE.lstat().st_mode) == 0o700, "archive mode")
+    items = list(ARCHIVE.iterdir())
+    require(len(items) == 1 and re.fullmatch(r"cutover-[a-zA-Z0-9_-]+", items[0].name),
+            "expected one staged backup only")
+    old = items[0]
+    root_path(old)
+    require(stat.S_IMODE(old.lstat().st_mode) == 0o700, "prior backup permissions")
+    snapshots = {"snapshot-"+str(i): assets[item["path"]] for i, item in enumerate(spec["public_files"])}
+    entries = {"original.service": unit, "original.conf": drop, "resolved-roles.json": encode(roles),
+               **snapshots}
+    exact_entries(old, [*entries, "before.json"])
+    for name, raw in entries.items():
+        checked(old/name, sha(raw), 0o600)
+    path = old/"before.json"
+    s = path.lstat()
+    require(stat.S_ISREG(s.st_mode) and 0 < s.st_size < 500000, "prior backup type")
+    record = json.loads(checked(path, sha(path.read_bytes()), 0o600))
+    require(record["head"] == STAGED_HEAD and record["manifest"] == spec and record["gateway"] == NGINX
+            and record["retired_grant"] == "absent" and record["legacy_inventory"] == "verified"
+            and record["effective"]["DropInPaths"] == str(INITIAL), "prior backup identity")
+    return old
+
+
+def staged_source(roles):
+    # No writes or sync here. The first run failed on import, before the
+    # issuer lock, Git advancement, daemon reload, or any change to the app.
+    exact_entries(SOURCE, [".git"])
+    require((SOURCE/".git").is_dir() and not (SOURCE/".git").is_symlink(), "staged Git metadata")
+    for path in SOURCE.rglob("*"):
+        s = path.lstat()
+        require(s.st_uid == roles["issuer_uid"] and not s.st_mode & 0o022 and
+                (stat.S_ISDIR(s.st_mode) or stat.S_ISREG(s.st_mode) and s.st_nlink == 1), "staged cache")
+        no_acl(path)
+    def read(*args):
+        return execute(["/usr/bin/git", "-C", SOURCE, "-c", "core.hooksPath=/dev/null", "-c",
+                        "core.fsmonitor=false", *args], home=CODE/"git-home",
+                       account=PROPOSER if os.geteuid() == 0 else None).stdout.decode().strip()
+    require(read("remote", "get-url", "--all", "origin") == REPO and
+            read("rev-parse", "--is-shallow-repository") == "false" and
+            read("symbolic-ref", "HEAD") == "refs/heads/main", "staged Git identity")
+    refs = read("for-each-ref", "--format=%(refname) %(objectname)").splitlines()
+    require(sorted(refs) == [name+" "+STAGED_SEED for name in
+            ("refs/heads/main", "refs/remotes/origin/main")], "staged refs")
+
+
+def staged(spec, files, head):
+    admin = os.geteuid() == 0
+    require(sys.platform == "linux" and (admin or os.geteuid() == 1002), "inspection user")
+    require((not admin or head != STAGED_HEAD) and pwd.getpwnam(PROPOSER).pw_uid == pwd.getpwnam(PROPOSER).pw_gid ==
+            grp.getgrnam(PROPOSER).gr_gid == 1002 and not grp.getgrnam(PROPOSER).gr_mem and
+            [p.pw_name for p in pwd.getpwall() if p.pw_gid == 1002] == [PROPOSER], "staged proposer")
+    canonical(head, PROPOSER if admin else None)
+    for path in (DROP, ARCHIVE, CODE, DATA, RUN, UNITS/"sockets.target.wants", UNITS/"timers.target.wants"):
+        root_path(path)
+    for item in spec["directories"]:
+        path = Path(item["path"])
+        mount = execute(["/usr/bin/findmnt", "-n", "-o", "TARGET,FSTYPE", "--target", path]).stdout.split()
+        require(mount == ([b"/run", b"tmpfs"] if path == RUN else [b"/", b"ext4"]), "staged mount")
+        s = path.lstat()
+        require(stat.S_ISDIR(s.st_mode) and (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) ==
+                (pwd.getpwnam(item["owner"]).pw_uid, grp.getgrnam(item["group"]).gr_gid,
+                 int(item["mode"], 8)), "staged directory "+path.name)
+        no_acl(path)
+    require(shutil.disk_usage(DATA.parent).free > 2*1024**3, "resume free space")
+    exact_entries(DROP, [INITIAL.name])
+    exact_entries(CODE, [*spec["code_files"], "config.json", "release-allowed-signers", "git-home"])
+    exact_entries(CODE/"git-home", [".gitconfig"])
+    exact_entries(RUN, [])
+    exact_entries(DATA, ["authority", "decisions", "source", "state"])
+    exact_entries(DATA/"state", ["private", "public"])
+    exact_entries(PUBLIC, ["coordinate_converter Claude.html", "assets"])
+    exact_entries(PUBLIC/"assets", [Path(i.get("storage_path", i["path"])).name
+                                    for i in spec["public_files"] if not i["path"].endswith(".html")])
+    inactive()
+    for name, parent in ((TIMER, "timers.target.wants"), (SOCKET, "sockets.target.wants")):
+        require(not os.path.lexists(UNITS/parent/name) and
+                props(name, "UnitFileState")["UnitFileState"] == "disabled", "staged activation")
+    roles = staged_roles()
+    for name in spec["code_files"]:
+        checked(CODE/name, OLD_VERIFIER if name == VERIFIER else sha(files[name]), 0o444)
+    for name in AUX:
+        checked(UNITS/name, sha(files[PREFIX+name]), 0o644)
+    staged_source(roles)
+    unit, assets = originals(spec)
+    drop = checked(INITIAL, HISTORICAL[INITIAL.name], 0o644)
+    previous = checked(CODE/VERIFIER, OLD_VERIFIER, 0o444)
+    if admin:
+        check_legacy(spec)
+        exact_entries(PRIVATE, ["current.json"])
+        exact_entries(DATA/"authority", [])
+        exact_entries(DATA/"decisions", [])
+        installed(spec, {**files, VERIFIER: previous}, roles, False)
+        staged_before(spec, roles, unit, drop, assets)
+    config = effective(False)
+    parity(spec)
+    return unit, drop, assets, config, inventory(), roles, previous
+
+
+def replace_verifier(directory, dest, old, new, uid=0, gid=0):
+    path = directory/VERIFIER
+    require(sha(old) == OLD_VERIFIER and old != new, "unexpected verifier delta")
+    prior = path.lstat()
+    checked(path, OLD_VERIFIER, 0o444, uid, gid)
+    write_new(dest/"before-verifier.py.bak", old, 0o600, uid, gid)
+    with tempfile.TemporaryDirectory(prefix=".gis-verifier-", dir=directory) as tmp:
+        candidate = Path(tmp)/"candidate"
+        write_new(candidate, new, 0o444, uid, gid)
+        checked(path, OLD_VERIFIER, 0o444, uid, gid)
+        require(os.path.samestat(prior, path.lstat()), "verifier changed")
+        os.replace(candidate, path)
+        sync(directory)
+    checked(path, sha(new), 0o444, uid, gid)
+
+
+def activate(head, spec, files, resume=False):
     require(sys.platform == "linux" and os.geteuid() == os.getegid() == 0, "root only")
     os.umask(0o077)
     root_path(DROP)
@@ -866,14 +1019,23 @@ def activate(head, spec, files):
         lock = os.open(DROP, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         stack.callback(os.close, lock)
         fcntl.flock(lock, fcntl.LOCK_NB | fcntl.LOCK_EX)
-        unit, drop, assets, conf, baseline = eligible(spec, head)
+        if resume:
+            unit, drop, assets, conf, baseline, roles, previous = staged(spec, files, head)
+            announce("GIS_STAGED_BACKUP_VERIFIED")
+        else:
+            unit, drop, assets, conf, baseline = eligible(spec, head)
         announce("GIS_ORIGINAL_VERIFIED")
-        dest = backup(spec, head, unit, drop, assets, conf, baseline)
+        dest = backup(spec, head, unit, drop, assets, conf, baseline, resume)
         announce("GIS_BACKUP="+str(dest))
-        roles = provision(spec, files, assets)
+        if resume:
+            replace_verifier(CODE, dest, previous, files[VERIFIER])
+            installed(spec, files, roles, False)
+            announce("GIS_VERIFIER_REPAIRED")
+        else:
+            roles = provision(spec, files, assets)
         write_new(dest/"resolved-roles.json", encode(roles))
         announce("GIS_STAGED_NO_RELEASE")
-        bootstrap(spec, files, head, roles)
+        bootstrap(spec, files, head, roles, resume)
         announce("GIS_BOOTSTRAP_VERIFIED")
         digest = transition(spec, files, head, roles, dest, baseline)
         announce("GIS_CONFIG_SHA256="+digest)
@@ -881,7 +1043,8 @@ def activate(head, spec, files):
 
 
 def main(argv):
-    require(len(argv) == 3 and argv[1] in ("--bundle", "--inspect", "--activate-337")
+    require(len(argv) == 3 and argv[1] in ("--bundle", "--inspect", "--activate-337",
+            "--inspect-staged", "--resume-337")
             and re.fullmatch("[0-9a-f]{40}", argv[2]), "arguments")
     spec, files = unpack(sys.stdin.buffer.read(500001))
     if argv[1] == "--bundle":
@@ -890,12 +1053,16 @@ def main(argv):
         require(os.geteuid() != 0, "ordinary inspection")
         eligible(spec, argv[2])
         announce("GIS_PHASE1_INSPECTED")
+    elif argv[1] == "--inspect-staged":
+        require(os.geteuid() != 0, "ordinary inspection")
+        staged(spec, files, argv[2])
+        announce("GIS_STAGED_INSPECTED")
     else:
         def interrupted(*args):
             raise Stop("interrupted")
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
-        activate(argv[2], spec, files)
+        activate(argv[2], spec, files, argv[1] == "--resume-337")
 
 
 if __name__ == "__main__":

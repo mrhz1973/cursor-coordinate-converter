@@ -13,7 +13,17 @@ import artifact_publisher as p
 import publication_model as m
 import git_authority as a
 
-ROOT = Path(__file__).resolve().parents[3]
+def checkout_root(checkout):
+    """The deployed service supplies its trusted source explicitly."""
+    if checkout is None:
+        here = Path(__file__).resolve().parent
+        m.require(here.parts[-3:] == ("docs", "hosting", "gis-runtime-artifact"),
+                  "explicit canonical checkout required outside the repository")
+        checkout = here.parents[2]
+    return Path(checkout).resolve(strict=True)
+
+
+
 EVIDENCE_COMMIT = "de700aec286c96ac50c10f8ffaf5612f73a3e"
 SOURCE = "233ac011228d39ec6dfe1bf68bc461d5920d8ce8"
 BLOB = "a67f7f688f66fb585745c20ed01c4b02ac9acbe4"
@@ -92,14 +102,15 @@ def verify_bytes(files):
     }
 
 
-def git(*args, checkout=ROOT):
+def git(*args, checkout=None):
+    checkout=checkout_root(checkout)
     return subprocess.check_output(
         ["git","-C",str(checkout),*args],stdin=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,timeout=30)
 
 
-def verify(checkout=ROOT):
-    checkout=Path(checkout).resolve(strict=True)
+def verify(checkout=None):
+    checkout=checkout_root(checkout)
     authority=a.GitAuthority(checkout)
     def local_git(*args):
         return git(*args,checkout=checkout)

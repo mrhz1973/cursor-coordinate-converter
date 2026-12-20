@@ -10,7 +10,7 @@
     "endpoint_readiness.py": "b568fa02fb1123f8228a2a428bb5537de2bda1131aa9a4b13d7d37253b4126d2",
     "git_authority.py": "8e09eb0692cbcb2f99ef24004dba6852c90078b4d7976dec39deafad6cc95fbf",
     "prepare_artifact.py": "6445b5c28d28eab493a9d3f02f6a116094bf048aff12feafa75a02e97d75a5d1",
-    "verify_build338_evidence.py": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
+    "verify_build338_evidence.py": "70291d17975d7c4fac6ee0fc7824a8d95b19e7d3e518be341fac9d90eab755ba",
     "static_runtime.py": "4ea10627991071542be0ea696f4723f83b294820d3ecd27e541ef387dc39f248",
     "release_config.py": "9f3199841d4eae75b7ce88c338294686926227e40d95abe014974f734573473d",
     "approval_issuer.py": "4a8ed35c02ae2c4c08c0e4de2ed5a5c9dbf74e58f424d464182456aeb60b2466",
@@ -94,5 +94,13 @@
       "release_authority.py"
     ],
     "qualification": "Build345 first release and 337E private emergency copy. Local checks only. No installation, release or rearm authority."
+  },
+  "deployed_import_delta": {
+    "baseline_main": "eac466dc80a74c7e37e02d4812dd5c2ef02f8d83",
+    "files": [
+      "verify_build338_evidence.py"
+    ],
+    "prior_sha256": "584f7c496a62fee06b59fb5faaba3a1f03521d11cae81d51cd3671e0360b71fb",
+    "qualification": "Resolve repository defaults only for development. Deployed calls require an explicit source. No changes to historical evidence, release decisions or runtime identity."
   }
 }

@@ -24,3 +24,11 @@ Il titolare avvia personalmente la connessione amministrativa dopo la verifica i
 - Durante il ripristino, dopo la chiusura degli ingressi, conservare copia privata del digest di configurazione verificato e invalidarne la copia attiva. In caso di discordanza ripristinare comunque il drop-in noto quando gli ingressi sono chiusi e richiedere verifica amministrativa. Il ritorno non può risultare confermato con una qualifica residua.
 
 Per le verifiche indipendenti usare [il client Mac](../DELIVERY-MAC.md) solo dopo la firma di una decisione valida. Il programma di migrazione non firma decisioni e non pubblica la 345 o la 346. Per i casi di guasto simulati consultare [i test](test_phase2_337.py).
+
+## Ripresa dopo arresto prima dell'attivazione · 20 dicembre
+
+La prima esecuzione su `eac466dc80a74c7e37e02d4812dd5c2ef02f8d83` ha salvato la configurazione e predisposto i tre ruoli. Il verificatore storico della 338 deduceva la radice della repository al caricamento. Nel percorso installato il quarto antenato non esiste. Il processo si è fermato prima dell'avanzamento Git e di ogni cambio del servizio. Non rieseguire l'installazione iniziale.
+
+La modalità `--inspect-staged` effettua le verifiche di sola lettura consentite all'account ordinario. La modalità `--resume-337` è riservata all'amministratore per quello stato esatto. Richiede un unico backup precedente verificato, identità e file già predisposti, vecchio verificatore integro, fonte ancora al primo commit previsto, assenza di transazioni, timer e socket disattivati e 337 in fase 1. Rifiuta una seconda ripresa automatica. Prima della sostituzione atomica del singolo modulo crea una nuova copia della configurazione e dei byte precedenti. Il verificatore installato richiede ora una fonte esplicita, senza modifiche alle prove o alle regole di pubblicazione.
+
+Un errore prima del primo cambio lascia in esercizio la fase 1. Conservare file, copie e ricevute. Dopo l'avvio del cambio valgono i controlli di ripristino precedenti. Nessuna autorizzazione di rilascio deriva dal completamento della ripresa.
