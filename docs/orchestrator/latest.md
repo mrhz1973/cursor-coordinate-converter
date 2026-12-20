@@ -91,3 +91,5 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 20 dicembre 2026 · **337 ripristinata. Confronto amministrativo da verificare.** [Istruzioni](inbox/2026-12-20_1316_gis-verifica-337-mac.md) · [Prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Verificare la finestra Verifica 337 senza altri accessi SSH durante il confronto.
 
 20 dicembre 2026 · **337 attiva in fase 1. Verifica precedente chiusa prima delle modifiche.** [Confronto sul Mac](inbox/2026-12-20_1550_gis-confronto-337-mac.md) · [Prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Durante la procedura leggere solo i marcatori sul Mac.
+
+20 dicembre 2026 · **337 ripristinata e verificata. Tre copie conservate.** [Timer 337 sul Mac](inbox/2026-12-20_1603_gis-timer-337-mac.md) · [Esito e prove](evidence/2026-12-20-gis-migrazione-337/RIPRESA.md). Attendere la ricevuta locale prima di nuovi accessi.
