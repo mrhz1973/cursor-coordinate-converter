@@ -202,34 +202,51 @@ class Migration(unittest.TestCase):
             m.exact_entries(self.drop, [self.a.name])
         self.assertEqual(self.b.read_bytes(), b"unknown")
 
-    def test_only_the_observed_historical_timer_is_reconciled(self):
+    def test_historical_reconciliation_requires_all_services_and_listeners(self):
         def service(name, pid, when):
             return ["Id="+name, "MainPID="+pid, "ActiveState=active", "ActiveEnterTimestampMonotonic="+when]
         before = dict(services=[service("nginx.service", "3", "100"),
                                 service("goi-gis-https443-proxy.service", "4", "101")],
                       listeners=[["tcp", "100.99.54.93:8000"]])
-        after = dict(services=before["services"]+[service("fwupd.service", "3461474", "1348962571908")],
-                     listeners=[("tcp", "100.99.54.93:8000")])
-        timer = dict(LastTriggerUSec=m.REFRESH_TIME, Triggers="fwupd-refresh.service",
-                     ActiveState="active", Result="success")
-        refresh = dict(ExecMainStartTimestamp=m.REFRESH_TIME, ExecMainExitTimestamp=m.REFRESH_TIME,
-                       ActiveState="inactive", Result="success")
+        after = dict(services=[tuple(s) for s in before["services"]], listeners=[("tcp", "100.99.54.93:8000")])
         old_gis = dict(ActiveEnterTimestamp=m.RETURN_TIME, MainPID="3461753",
                        ActiveState="active", Result="success")
-        m.previous_inventory(before, after, timer, refresh, old_gis)
-        m.previous_inventory(before, before, timer, refresh, old_gis)
-        for override in (dict(listeners=[]),
+        m.previous_inventory(before, after, old_gis)
+        for override in (dict(listeners=[]), dict(listeners=after["listeners"]*2),
                          dict(services=after["services"]+[service("other.service", "7", "60")]),
-                         dict(services=before["services"]+[service("fwupd.service", "6", "1348962571908")]),
+                         dict(services=before["services"]+[service("fwupd.service", "3461474", "1348962571908")]),
                          dict(services=before["services"][:1]),
+                         dict(services=[service("nginx.service", "3", "101")]+after["services"][1:]),
                          dict(services=[service("nginx.service", "8", "100")]+after["services"][1:])):
             with self.assertRaises(m.Stop):
-                m.previous_inventory(before, {**after, **override}, timer, refresh, old_gis)
-        for index, key in ((0, "LastTriggerUSec"), (1, "ExecMainExitTimestamp"), (2, "MainPID")):
-            inputs = [dict(record) for record in (timer, refresh, old_gis)]
-            inputs[index][key] = "unknown"
-            with self.assertRaises(m.Stop):
-                m.previous_inventory(before, after, *inputs)
+                m.previous_inventory(before, {**after, **override}, old_gis)
+        with self.assertRaises(m.Stop):
+            m.previous_inventory(before, after, {**old_gis, "MainPID":"123"})
+
+    def test_subsequent_refresh_does_not_invalidate_matching_inventory(self):
+        import calendar
+        now = calendar.timegm((2026, 12, 20, 12, 54, 0))
+        timer = dict(LastTriggerUSec="Sun 2026-12-20 12:46:13 UTC", Triggers="fwupd-refresh.service",
+                     NextElapseUSecRealtime="Sun 2026-12-20 13:29:27 UTC", ActiveState="active", Result="success")
+        idle = dict(ActiveState="inactive", MainPID="0", Result="success")
+        active = dict(ActiveState="active", MainPID="1234", Result="success")
+        self.assertTrue(m.quiet_refresh(timer, idle, idle, now))
+        self.assertFalse(m.quiet_refresh(timer, idle, active, now))
+        self.assertFalse(m.quiet_refresh(timer, active, idle, now))
+        self.assertFalse(m.quiet_refresh(timer, idle, idle, now+2000))
+        with self.assertRaises(m.Stop):
+            m.quiet_refresh({**timer, "NextElapseUSecRealtime":"unknown"}, idle, idle, now)
+        with self.assertRaises(m.Stop):
+            m.quiet_refresh(timer, idle, {**idle, "Result":"failed"}, now)
+
+    def test_wait_is_bounded_and_never_acts_on_service(self):
+        with patch.object(m, "ctl") as controller, self.assertRaises(m.Stop):
+            m.wait_quiet(seconds=0)
+        controller.assert_not_called()
+        with patch.object(m, "props", return_value={}) as read, \
+                patch.object(m, "quiet_refresh", side_effect=[False, True]), patch.object(m.time, "sleep"):
+            m.wait_quiet()
+            self.assertEqual(read.call_count, 6)
 
     def test_baseline_cannot_change_after_reconciliation(self):
         reference = dict(services=[("MainPID=1",)], listeners=[("tcp", "host:80")])

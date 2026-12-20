@@ -898,37 +898,61 @@ def staged_roles():
 
 
 RETURNED_HEAD = "5353c1c774db827f55dd52e127f2b0c14595b44f"
-REFRESH_TIME = "Sun 2026-12-20 10:09:12 UTC"
 RETURN_TIME = "Sun 2026-12-20 10:09:14 UTC"
 
 
-def previous_inventory(saved, observed, timer, refresh, prior_gis):
-    # Reconciliation of ONE historical event only. Never used by a new
-    # cutover comparison. All new comparisons still require exact equality.
-    require(timer.get("LastTriggerUSec") == REFRESH_TIME and timer.get("Triggers") == "fwupd-refresh.service"
-            and timer.get("ActiveState") == "active" and timer.get("Result") == "success"
-            and refresh.get("ExecMainStartTimestamp") == refresh.get("ExecMainExitTimestamp") == REFRESH_TIME
-            and refresh.get("Result") == "success" and refresh.get("ActiveState") == "inactive",
-            "previous timer event not confirmed")
+def quiet_refresh(timer, job, daemon, now):
+    """Check current activity, never infer history from the most recent tick."""
+    require(timer.get("Triggers") == "fwupd-refresh.service" and
+            timer.get("ActiveState") == "active" and timer.get("Result") == "success",
+            "system timer status")
+    for p in (job, daemon):
+        require(p.get("ActiveState") in ("inactive", "activating", "active", "deactivating")
+                and p.get("Result") == "success", "refresh status")
+        if p["ActiveState"] != "inactive":
+            return False
+        require(p.get("MainPID") == "0", "refresh process")
+    scheduled = timer.get("NextElapseUSecRealtime", "")
+    if not scheduled or scheduled == "n/a":
+        return False
+    import calendar
+    try:
+        next_time = calendar.timegm(time.strptime(scheduled, "%a %Y-%m-%d %H:%M:%S UTC"))
+    except ValueError:
+        raise Stop("unexpected timer schedule") from None
+    return next_time - now > 240
+
+
+def wait_quiet(seconds=660):
+    # Read-only observation before maintenance. Never restart, stop or
+    # reschedule unrelated system units. No deploy request has been sent.
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        timer = props("fwupd-refresh.timer", "NextElapseUSecRealtime,Triggers,ActiveState,Result")
+        job = props("fwupd-refresh.service", "MainPID,ActiveState,Result")
+        daemon = props("fwupd.service", "MainPID,ActiveState,Result")
+        if quiet_refresh(timer, job, daemon, time.time()):
+            return
+        time.sleep(5)
+    raise Stop("refresh still running or due soon")
+
+
+def previous_inventory(saved, observed, prior_gis):
+    # The historic trigger is recorded in the incident evidence. No unit
+    # is subtracted here. Require every archived service and endpoint back.
     require(prior_gis.get("ActiveEnterTimestamp") == RETURN_TIME and prior_gis.get("MainPID") == "3461753"
             and prior_gis.get("ActiveState") == "active" and prior_gis.get("Result") == "success",
             "service changed since recovery")
-    def record(values):
-        rows = [dict(pair.split("=", 1) for pair in service) for service in values]
-        result = {row["Id"]:row for row in rows}
-        require(len(result) == len(rows) and "nginx.service" in result and
-                "goi-gis-https443-proxy.service" in result, "incomplete comparison")
-        return result
-    old = record(saved["services"])
-    now = record(observed["services"])
-    require("fwupd.service" not in old and "fwupd-refresh.service" not in old,
-            "refresh already present at prior baseline")
+    require(set(saved) == set(observed) == {"services", "listeners"}, "incomplete comparison")
+    for snapshot in (saved, observed):
+        rows = [dict(pair.split("=", 1) for pair in service) for service in snapshot["services"]]
+        names = {row["Id"] for row in rows}
+        require(len(names) == len(rows) and {"nginx.service", "goi-gis-https443-proxy.service"} <= names
+                and names.isdisjoint({"fwupd.service", "fwupd-refresh.service"}), "service inventory")
+    # JSON representation preserves ordering, repeated entries and all fields
+    # while normalizing tuples from the live query to lists in the archive.
     require(encode(saved["listeners"]) == encode(observed["listeners"]), "unresolved listener change")
-    if "fwupd.service" in now:
-        require(now["fwupd.service"] == {"Id":"fwupd.service", "MainPID":"3461474", "ActiveState":"active",
-                "ActiveEnterTimestampMonotonic":"1348962571908"}, "different firmware service instance")
-        del now["fwupd.service"]
-    require(old == now, "other prior service drift")
+    require(encode(saved["services"]) == encode(observed["services"]), "unresolved service change")
 
 
 def reconcile_archives(spec, roles, unit, drop, assets, observed):
@@ -947,8 +971,6 @@ def reconcile_archives(spec, roles, unit, drop, assets, observed):
     prior = records[RETURNED_HEAD]
     require(prior["effective"]["MainPID"] == "167821", "pre-switch PID")
     previous_inventory(prior["baseline"], observed,
-                       props("fwupd-refresh.timer", "LastTriggerUSec,Triggers,ActiveState,Result"),
-                       props("fwupd-refresh.service", "ExecMainStartTimestamp,ExecMainExitTimestamp,Result,ActiveState"),
                        props(GIS, "ActiveEnterTimestamp,MainPID,ActiveState,Result"))
     announce("GIS_PRIOR_INVENTORY_RECONCILED")
 
@@ -1106,6 +1128,8 @@ def activate(head, spec, files, resume=False, returned=False):
     require(not returned or resume, "reconciliation mode")
     require(sys.platform == "linux" and os.geteuid() == os.getegid() == 0, "root only")
     os.umask(0o077)
+    if returned:
+        wait_quiet()
     root_path(DROP)
     with contextlib.ExitStack() as stack:
         lock = os.open(DROP, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
