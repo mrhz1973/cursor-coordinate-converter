@@ -13999,6 +13999,13 @@ body.gis-profile-wait > :not(#gisProfileGate){ display:none !important; }
                   <span data-i18n="workbench.title">Oggetti GIS</span>
                 </button>
               </div>
+              <div>
+                <label for="gisCartoKey" data-i18n="settings.carto.key">Chiave CARTO Voyager</label>
+                <input id="gisCartoKey" type="password" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn btn-sm" id="gisSaveCartoKey" data-i18n="settings.carto.save">Salva</button>
+                <button type="button" class="btn btn-sm" id="gisRemoveCartoKey" data-i18n="settings.carto.remove">Rimuovi</button>
+                <div id="gisCartoKeyStatus" role="status"></div>
+              </div>
               <div class="hdr-settings-danger-zone">
                 <p class="hdr-settings-danger-title" data-i18n="settings.fullReset.sectionTitle">Zona pericolosa</p>
                 <p class="hdr-settings-danger-hint" data-i18n="settings.fullReset.sectionHint">Solo dati locali del browser.</p>
@@ -18666,6 +18673,12 @@ const I18N = {
     "settings.resetLayout":"Ripristina layout pannelli",
     "settings.resetLayoutConfirm":"Ripristinare posizioni e dimensioni dei pannelli GIS e le larghezze colonne della sessione? Tracce, waypoint, preferiti, aree offline, tile e cronologia non vengono cancellati.",
     "settings.resetLayoutTip":"Ripristina dimensioni/posizioni finestre (persistite) e larghezze colonne Nome (solo sessione)",
+    "settings.carto.key":"Chiave CARTO Voyager",
+    "settings.carto.save":"Salva",
+    "settings.carto.remove":"Rimuovi",
+    "settings.carto.configured":"Chiave configurata in questo browser.",
+    "settings.carto.missing":"Aggiungi una chiave per caricare Voyager online.",
+    "settings.carto.failed":"Impossibile aggiornare la chiave.",
     "settings.fullReset.sectionTitle":"Zona pericolosa — dati locali",
     "settings.fullReset.sectionHint":"Solo dati di questa app nel browser. Non invia nulla in rete.",
     "settings.fullReset.openBtn":"Cancella tutti i dati locali…",
@@ -21288,6 +21301,12 @@ const I18N = {
     "settings.resetLayout":"Reset panel layout",
     "settings.resetLayoutConfirm":"Restore GIS panel positions/sizes and session column widths? Tracks, waypoints, favorites, offline areas, tiles, and history will not be deleted.",
     "settings.resetLayoutTip":"Restore window sizes/positions (persisted) and Name column widths (session only)",
+    "settings.carto.key":"CARTO Voyager key",
+    "settings.carto.save":"Save",
+    "settings.carto.remove":"Remove",
+    "settings.carto.configured":"Key configured in this browser.",
+    "settings.carto.missing":"Add a key to load Voyager online.",
+    "settings.carto.failed":"Could not update the key.",
     "settings.fullReset.sectionTitle":"Danger zone — local data",
     "settings.fullReset.sectionHint":"Only this app’s data in the browser. Nothing is sent over the network.",
     "settings.fullReset.openBtn":"Delete all local data…",
@@ -23612,6 +23631,12 @@ const I18N = {
     "settings.resetLayout":"Réinitialiser la disposition des panneaux",
     "settings.resetLayoutConfirm":"Rétablir positions/tailles des panneaux SIG et largeurs de colonnes de session ? Traces, waypoints, favoris, zones hors ligne, tuiles et historique ne seront pas supprimés.",
     "settings.resetLayoutTip":"Rétablit tailles/positions des fenêtres (persistées) et largeurs colonne Nom (session)",
+    "settings.carto.key":"Clé CARTO Voyager",
+    "settings.carto.save":"Enregistrer",
+    "settings.carto.remove":"Supprimer",
+    "settings.carto.configured":"Clé configurée dans ce navigateur.",
+    "settings.carto.missing":"Ajoutez une clé pour charger Voyager en ligne.",
+    "settings.carto.failed":"Impossible de mettre à jour la clé.",
     "settings.fullReset.sectionTitle":"Zone sensible — données locales",
     "settings.fullReset.sectionHint":"Uniquement les données de cette application dans le navigateur. Aucun envoi réseau.",
     "settings.fullReset.openBtn":"Effacer toutes les données locales…",
@@ -27320,10 +27345,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-GPS-RECOVERY-A";
-const APP_BUILD_DETAIL = "Recupero delle tracce e nuovo tentativo di salvataggio dal pannello GPS compatto.";
+const APP_BUILD_ID = "GIS-CARTO-WEB-A";
+const APP_BUILD_DETAIL = "Configurazione locale di CARTO Voyager nelle impostazioni.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 345;
+const APP_BUILD_NUM = 346;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -35229,7 +35254,7 @@ async function loadTileImageForOfflineExport(layerId, z, x, y, layer){
     const nKind = offlineTileNetworkKind(layerId);
     let netRecorded = false;
     try {
-      const r = await fetch(url, { mode: "cors" });
+      const r = await fetchGisTile(url, { mode: "cors" });
       if (r.status === 404){ recordNetEvent(url, nKind, false); netRecorded = true; http404 = true; return { img: null, source: null, http404: true }; }
       if (!r.ok) { recordNetEvent(url, nKind, false); netRecorded = true; return { img: null, source: null, http404: false }; }
       blob = await r.blob();
@@ -53040,13 +53065,21 @@ function setHeaderSettingsMenuOpen(open){
   menu.hidden = !open;
   btn.setAttribute("aria-expanded", open ? "true" : "false");
 }
-function closeHeaderSettingsMenu(){ setHeaderSettingsMenuOpen(false); }
-function toggleHeaderSettingsMenu(){ setHeaderSettingsMenuOpen(!isHeaderSettingsMenuOpen()); }
+function closeHeaderSettingsMenu(){
+  const input = document.getElementById("gisCartoKey");
+  if (input) input.value = "";
+  setHeaderSettingsMenuOpen(false);
+}
+function toggleHeaderSettingsMenu(){
+  if (isHeaderSettingsMenuOpen()) closeHeaderSettingsMenu();
+  else setHeaderSettingsMenuOpen(true);
+}
 function bindHeaderSettingsMenu(){
   const btn = document.getElementById("btnHeaderSettings");
   const menu = document.getElementById("headerSettingsMenu");
   if (!btn || !menu || menu._hdrSettingsBound) return;
   menu._hdrSettingsBound = true;
+  bindCartoVoyagerSettings();
   btn.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -53249,8 +53282,10 @@ async function performAppFullLocalReset(){
       await tmarGpsIntegration.clearForFullReset();
       if (typeof clearStore === "function") clearStore();
       try { gisProfile.forWrite().removeItem("coordconv_v1"); } catch (e){ throw e; }
+      gisProfile.forWrite().removeItem(CARTO_VOYAGER_KEY_STORAGE);
       if (localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(UI_STORAGE_KEY) !== null ||
-          localStorage.getItem(GPS_START_KEY) !== null){
+          localStorage.getItem(GPS_START_KEY) !== null ||
+          localStorage.getItem(CARTO_VOYAGER_KEY_STORAGE) !== null){
         throw new Error("localStorage_clear_incomplete");
       }
     } catch (lsErr){
@@ -55745,6 +55780,64 @@ function normalizeTileScheme(scheme){
 function formatTilePath(z, x, y, tileScheme){
   return normalizeTileScheme(tileScheme) === "zyx"
     ? `${z}/${y}/${x}` : `${z}/${x}/${y}`;
+}
+
+const CARTO_VOYAGER_KEY_STORAGE = "tmar.gis.cartoVoyagerKey";
+const CARTO_VOYAGER_TILE = /^https:\/\/(?:[abcd]\.)?basemaps\.cartocdn\.com\/rastertiles\/voyager\/\d+\/\d+\/\d+(?:@2x)?\.png(?:\?|$)/i;
+
+function readCartoVoyagerKey(){
+  try { return localStorage.getItem(CARTO_VOYAGER_KEY_STORAGE) || ""; }
+  catch (_) { return ""; }
+}
+
+function bindCartoVoyagerSettings(){
+  const input = document.getElementById("gisCartoKey");
+  const save = document.getElementById("gisSaveCartoKey");
+  const remove = document.getElementById("gisRemoveCartoKey");
+  const status = document.getElementById("gisCartoKeyStatus");
+  if (!input || !save || !remove || !status) return;
+  const sync = () => {
+    const configured = !!readCartoVoyagerKey();
+    input.disabled = !gisProfile.writable();
+    save.disabled = input.disabled || !input.value.trim();
+    remove.disabled = input.disabled || !configured;
+    status.textContent = t(configured ? "settings.carto.configured" : "settings.carto.missing");
+  };
+  const write = key => {
+    try {
+      const storage = gisProfile.forWrite();
+      if (key) storage.setItem(CARTO_VOYAGER_KEY_STORAGE, key);
+      else storage.removeItem(CARTO_VOYAGER_KEY_STORAGE);
+    } catch (_) {
+      status.textContent = t("settings.carto.failed");
+      return;
+    }
+    input.value = "";
+    sync();
+    if (state.mapLayer === "osm") refreshTileMapForTrackUi();
+  };
+  input.addEventListener("input", sync);
+  document.getElementById("btnHeaderSettings").addEventListener("click", sync);
+  save.addEventListener("click", () => { if (!save.disabled) write(input.value.trim()); });
+  remove.addEventListener("click", () => { if (!remove.disabled) write(""); });
+  sync();
+}
+
+async function fetchGisTile(url, options){
+  if (typeof url !== "string" || !CARTO_VOYAGER_TILE.test(url)) return fetch(url, options);
+  const key = readCartoVoyagerKey();
+  if (!key) throw Error("carto-key-required");
+  const authenticated = new URL(url);
+  authenticated.searchParams.set("key", key);
+  // Keep the original URL at the call sites so GIS diagnostics need no key.
+  try {
+    return await fetch(authenticated.href, {
+      ...options, credentials:"omit", redirect:"error", cache:"no-store", referrerPolicy:"no-referrer"
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw new DOMException("Aborted", "AbortError");
+    throw Error("carto-network");
+  }
 }
 
 function buildTileUrl(layer, z, x, y){
@@ -59939,7 +60032,7 @@ async function fetchAndStoreTile(layerId, z, x, y, layer, signal){
   const nKind = offlineTileNetworkKind(layerId);
   let netRecorded = false;
   try {
-    const r = await fetch(url, { mode: "cors", signal });
+    const r = await fetchGisTile(url, { mode: "cors", signal });
     if (!r.ok) { recordNetEvent(url, nKind, false); netRecorded = true; throw new Error("http"); }
     const buf  = await r.arrayBuffer();
     const ct   = r.headers.get("content-type") || "image/png";
@@ -60276,7 +60369,7 @@ async function hydrateMapTiles(mapRoot, layerId, layer, zoom, lat, lon, tileGen,
         if (fetchSig) fetchOpts.signal = fetchSig;
         let netRecorded = false;
         try {
-          const r   = await fetch(url, fetchOpts);
+          const r   = await fetchGisTile(url, fetchOpts);
           if (tileGen != null && (mapRoot._mapTileGen !== tileGen || !wrap.isConnected)) return;
           if (!r.ok) { recordNetEvent(url, nKind, false); netRecorded = true; throw 0; }
           const b  = await r.blob();
@@ -60363,7 +60456,7 @@ async function hydrateCachedRasterOverlayTiles(mapRoot, tileGen, fetchSig, cfg){
           if (fetchSig) fetchOpts.signal = fetchSig;
           let netRecorded = false;
           try {
-            const r = await fetch(url, fetchOpts);
+            const r = await fetchGisTile(url, fetchOpts);
             if (tileGen != null && (mapRoot._mapTileGen !== tileGen || !img.isConnected)) return;
             if (!r.ok) { recordNetEvent(url, nKind, false); netRecorded = true; throw 0; }
             const b = await r.blob();
@@ -60438,7 +60531,7 @@ async function hydrateSonarChartTiles(mapRoot, tileGen, fetchSig){
           if (fetchSig) fetchOpts.signal = fetchSig;
           let netRecorded = false;
           try {
-            const r = await fetch(url, fetchOpts);
+            const r = await fetchGisTile(url, fetchOpts);
             if (tileGen != null && (mapRoot._mapTileGen !== tileGen || !img.isConnected)) return;
             if (!r.ok) { recordNetEvent(url, nKind, false); netRecorded = true; throw 0; }
             const b = await r.blob();
