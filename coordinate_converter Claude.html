@@ -13758,6 +13758,14 @@ html:not([data-theme="light"]) #gpsExtendedArchive .gps-time-dates input {color-
 #gpsExtendedArchive .gps-time-grid dd {margin:0;font-weight:600}
 #gpsExtendedArchive .gps-time-grid small {display:block;font-weight:400}
 #gpsExtendedArchive [data-time-note]:not(:empty) {margin-top:7px;font-weight:600}
+#gpsExtendedArchive [data-time-parts] {margin-top:9px;border-top:1px solid var(--border-strong)}
+#gpsExtendedArchive [data-time-parts] summary {padding:10px 0;cursor:pointer;font-weight:700;color:var(--text)}
+#gpsExtendedArchive [data-time-parts]:not([open]) > summary::before {transform:none}
+#gpsExtendedArchive [data-time-parts] .gps-time-tools {justify-content:space-between;margin:2px 0 8px}
+#gpsExtendedArchive [data-time-parts] .gps-time-tools[hidden] {display:none}
+#gpsExtendedArchive [data-time-part] {padding:8px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#gpsExtendedArchive [data-time-part] time {display:inline-block;max-width:100%}
+#gpsExtendedArchive [data-time-part] small {display:block;font-size:12px;color:var(--muted)}
 #gpsExtendedArchive .gps-time-hint {margin:5px 0;font-size:12px;color:var(--muted)}
 @media(pointer:coarse){#gpsExtendedArchive :is([data-gps-times],[data-time-panel] button,.gps-time-dates input){min-height:44px}}
 
@@ -27424,10 +27432,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-TRACK-TIMING-A";
-const APP_BUILD_DETAIL = "Orari e intervalli GPS per tracce salvate e file importati.";
+const APP_BUILD_ID = "GIS-TRACK-SEGMENTS-A";
+const APP_BUILD_DETAIL = "Dettaglio dei segmenti GPS per traccia e fascia oraria.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 350;
+const APP_BUILD_NUM = 351;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111490,6 +111498,12 @@ const tmarGpsIntegration=(()=>{
  gpsTimePending:["Premi Verifica fascia per aggiornare gli orari.","Choose Check time range to update the results.","Appuyez sur Vérifier la plage pour actualiser les horaires."],
  gpsTimeEmpty:["Nessun punto nella fascia selezionata.","No points in this time range.","Aucun point dans cette plage."],
  gpsTimeOutside:["La fascia si estende oltre gli orari registrati.","Range extends beyond recorded times.","La plage dépasse les horaires enregistrés."],
+ gpsPartsTitle:["Segmenti GPS","GPS segments","Segments GPS"],
+ gpsPartsRange:["Solo i punti nella fascia, con i numeri della traccia completa.","Only points in the time range, numbered by original segment.","Points de la plage uniquement, avec la numérotation des segments d’origine."],
+ gpsPartsSegment:["Segmento","Segment","Segment"],
+ gpsPartsSpan:["Dal primo all’ultimo","First to last","Du premier au dernier"],
+ gpsPartsGap:["Dal segmento precedente","Since previous segment","Depuis le segment précédent"],
+ gpsPartsPrev:["Indietro","Previous","Précédent"],gpsPartsNext:["Avanti","Next","Suivant"],
  gpsTimeHint:["Un intervallo può includere una pausa. Gli orari non indicano lo stato dello schermo.","A gap may include a pause. Times do not show screen status.","Un écart peut inclure une pause. Les horaires ne révèlent pas l’état de l’écran."],
  gpsTimeNone:["Nessun orario registrato per questa traccia.","This track has no recorded times.","Aucun horaire enregistré pour cette trace."],
  gpsTimeClose:["Chiudi orari","Close times","Fermer les horaires"],
@@ -112151,23 +112165,27 @@ const tmarGpsIntegration=(()=>{
    const samples=[];
    let total=0,unordered=false;
    const imported=doc.kind==="tmar-gis-spatial-track";
-   segments(doc).forEach((group,segment)=>{
-     for(const point of group){
-       total++;
-       let ms=point.ts;
-       if(imported){
-         if(!point.time)continue;
-         const raw=point.time;
-         ms=Date.parse(raw);
-         // Date.parse can normalize e.g. 30 February into the following month.
-         const day=Date.parse(raw.slice(0,10)+"T00:00:00Z");
-         if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==raw.slice(0,10)||raw.slice(11,13)==="24")continue;
-       }
-       if(!Number.isSafeInteger(ms)||ms < -62135596800000||ms>253402300799999)continue;
-       if(samples.length&&samples[samples.length-1].ms>ms)unordered=true;
-       samples.push({ms,segment});
+   function add(point,segment){
+     total++;
+     let ms=point.ts;
+     if(imported){
+       if(!point.time)return;
+       const raw=point.time;
+       ms=Date.parse(raw);
+       // Date.parse can normalize e.g. 30 February into the following month.
+       const day=Date.parse(raw.slice(0,10)+"T00:00:00Z");
+       if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==raw.slice(0,10)||raw.slice(11,13)==="24")return;
      }
-   });
+     if(!Number.isSafeInteger(ms)||ms < -62135596800000||ms>253402300799999)return;
+     if(samples.length&&samples[samples.length-1].ms>ms)unordered=true;
+     samples.push({ms,segment});
+   }
+   if(imported){
+     doc.segments.forEach((group,index)=>{for(const point of group.points)add(point,index)});
+   }else{
+     // A recording can resume and pause without a fix. Preserve its segment IDs.
+     for(const sample of doc.samples)add(sample.fix,sample.segment);
+   }
    return {samples,total,unordered};
  }
  function archiveClockScan(samples,from,to){
@@ -112243,7 +112261,65 @@ const tmarGpsIntegration=(()=>{
    const stamp=ms=>archiveClockStamp(ms,utc.checked);
    const minute=ms=>archiveClockISO(ms,utc.checked).slice(0,16);
    const spans=()=>range||[first,last];
+   const parts=flag(el("details"),"parts"),partTitle=el("summary",tr("gpsPartsTitle"));
+   const rangeInfo=area("gps-time-hint"),toolbar=area("gps-time-tools"),list=area("gps-time-list");
+   const indicator=el("span");indicator.setAttribute("role","status");
+   const prev=action("gpsPartsPrev","prev",()=>partPage(page-1));
+   const next=action("gpsPartsNext","next",()=>partPage(page+1));
+   toolbar.append(prev,indicator,next);
+   parts.append(partTitle,rangeInfo,toolbar,list);
+   const pageSize=5;
+   let page=0,starts=null;
+   // Index the first sample of each visible segment on demand. A sentinel
+   // after the last sample lets us display a page without re-scanning points.
+   function partPage(requested){
+     if(parts.hidden||!parts.open)return;
+     if(!starts){
+       starts=[];
+       const [a,b]=spans();
+       let end=0;
+       for(let i=0;i<samples.length;i++){
+         const s=samples[i];
+         if(s.ms<a)continue;
+         if(s.ms>b)break;
+         if(!starts.length||s.segment!==samples[i-1].segment)starts.push(i);
+         end=i+1;
+       }
+       starts.push(end);
+     }
+     const count=starts.length-1;
+     if(!count)return;
+     page=Math.max(0,Math.min(requested,Math.ceil(count/pageSize)-1));
+     const offset=page*pageSize,limit=Math.min(offset+pageSize,count);
+     toolbar.hidden=count<=pageSize;
+     prev.disabled=offset===0;next.disabled=limit===count;
+     indicator.textContent=fmt(offset+1,0)+"–"+fmt(limit,0)+" / "+fmt(count,0);
+     rangeInfo.hidden=!range;
+     rangeInfo.textContent=range?tr("gpsPartsRange"):"";
+     list.replaceChildren();
+     for(let n=offset;n<limit;n++){
+       const i=starts[n],j=starts[n+1],start=samples[i].ms,end=samples[j-1].ms;
+       const number=samples[i].segment+1,row=el("div");
+       Object.assign(row.dataset,{timePart:number,count:j-i,first:start,last:end,span:end-start});
+       row.append(el("strong",tr("gpsPartsSegment")+" "+fmt(number,0)+" · "+tr("gpsTimeCount")+" "+fmt(j-i,0)));
+       const times=el("div");
+       function instant(ms){
+         const t=el("time",stamp(ms));t.dateTime=new Date(ms).toISOString();return t;
+       }
+       times.append(instant(start));
+       if(j-i>1)times.append(" → ",instant(end));
+       let detail=tr("gpsPartsSpan")+" "+archiveClockDuration(end-start);
+       if(n>0){
+         const gap=start-samples[i-1].ms;
+         row.dataset.gap=String(gap);
+         detail+=" · "+tr("gpsPartsGap")+" "+archiveClockDuration(gap);
+       }
+       row.append(times,el("small",detail));list.appendChild(row);
+     }
+   }
+   parts.addEventListener("toggle",()=>{if(parts.open)partPage(page)});
    const clear=()=>{
+     page=0;starts=null;parts.hidden=true;list.replaceChildren();indicator.textContent="";
      revision++;summary="";stats.replaceChildren();copy.disabled=true;
      feedback.textContent="";note.textContent="";hintBottom.textContent="";
    };
@@ -112305,6 +112381,8 @@ const tmarGpsIntegration=(()=>{
        entry("endWait","gpsTimeWaitOut",after,archiveClockDuration(after));
        if(a<first||b>last)note.textContent=tr("gpsTimeOutside");
      }
+     parts.hidden=false;
+     if(parts.open)partPage(0);
      hintBottom.textContent=tr("gpsTimeHint");
      summary=[...lines,note.textContent,hintBottom.textContent].filter(Boolean).join("\n");
      copy.disabled=false;
@@ -112326,7 +112404,7 @@ const tmarGpsIntegration=(()=>{
    panel.replaceChildren(head);
    if(complete)panel.append(dates,hint,actions);
    if(!samples.length)zone.hidden=true;
-   panel.append(note,stats,hintBottom);
+   panel.append(note,stats,hintBottom,parts);
    draw();
  }
  let openClock=null;
