@@ -1,0 +1,13 @@
+[Unit]
+Description=TMAR GIS local web review input
+
+[Socket]
+ListenStream=/run/tmar-gis-review.sock
+SocketUser=tmar-gis-deploy
+SocketMode=0600
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -17,6 +17,20 @@ proprietario. La scelta si applica alle prossime versioni, senza
 ricostruire gli artefatti web già vincolati. La modalità Solo mappe
 salvate resta una funzione cartografica indipendente.
 
+## Rilascio ordinario GIS web · 21 dicembre 2026
+
+Il titolare ha autorizzato e attivato il [canale di revisione per Mac e Windows](docs/hosting/gis-runtime-artifact/review-channel/README.md).
+Usare il profilo GIS ordinario da una postazione abilitata. Il flusso ricorrente
+non richiede una password amministrativa. Non riaprire le vecchie finestre di
+registrazione né ripetere l'installazione. Il coordinatore raccoglie le prove e
+la revisione indipendente della pagina definitiva, verifica il client fidato,
+controlla il verbale e lo registra una volta. Per il client iniziale l'impronta
+SHA-256 verificata è `85d7d5ecd8a6075674a10881ce460ade6eb2dc7328043888389c5efc75e4a6ae`.
+Conservare firma del servizio, copia, ripristino e riscontro della pagina servita.
+Se l'esito è incerto rileggere il registro sul VPS prima di procedere.
+L’accesso Tailscale di chi usa la mappa non attribuisce poteri di rilascio.
+Gli aggiornamenti dell’iPhone rimangono separati.
+
 ## Inizio del lavoro
 
 Il coordinatore segue [AI BOOT](README.md#ai-boot-agenti--fermarsi-qui-per-lo-stato-operativo)
