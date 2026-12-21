@@ -13740,6 +13740,27 @@ body.gis-mode #gpsRecorderDialog > .gis-panel-resize-handle[data-handle="se"] {b
 #gpsExtendedArchive .gps-archive-row .btn {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(pointer:coarse){#gpsExtendedArchive :is(.gps-archive-filter,.gps-archive-framing) :is(button,input){min-height:44px}}
 
+/* GIS-TRACK-TIMING-A · on-demand, within the archive. */
+#gpsExtendedArchive #gpsArchiveRows:has([data-time-panel]:not([hidden])) {max-height:min(56vh,530px)}
+#gpsExtendedArchive [data-time-panel] {flex:1 0 100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-field);color:var(--text);font-size:13px;line-height:1.4;overflow-wrap:anywhere;text-align:left}
+#gpsExtendedArchive [data-time-panel] :is(.gps-time-head,.gps-time-tools) {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#gpsExtendedArchive .gps-time-head strong {flex:1 1 136px;min-width:0}
+#gpsExtendedArchive .gps-time-head label {display:flex;gap:5px;align-items:center}
+#gpsExtendedArchive .gps-time-head input {width:16px;height:16px;accent-color:var(--accent)}
+#gpsExtendedArchive :is(.gps-time-dates,.gps-time-grid) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:7px 12px;margin:8px 0}
+#gpsExtendedArchive .gps-time-dates label {font-weight:600;min-width:0}
+#gpsExtendedArchive .gps-time-dates input {display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:6px;border-radius:7px;background:var(--panel);border:1px solid var(--border-strong);font:inherit;color:inherit;color-scheme:light}
+html:not([data-theme="light"]) #gpsExtendedArchive .gps-time-dates input {color-scheme:dark}
+#gpsExtendedArchive [data-time-panel] :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+#gpsExtendedArchive .gps-time-grid {user-select:text;-webkit-user-select:text;font-variant-numeric:tabular-nums}
+#gpsExtendedArchive .gps-time-grid>div {min-width:0;padding:5px 0;border-top:1px solid var(--border)}
+#gpsExtendedArchive .gps-time-grid dt {color:var(--muted);font-size:12px}
+#gpsExtendedArchive .gps-time-grid dd {margin:0;font-weight:600}
+#gpsExtendedArchive .gps-time-grid small {display:block;font-weight:400}
+#gpsExtendedArchive [data-time-note]:not(:empty) {margin-top:7px;font-weight:600}
+#gpsExtendedArchive .gps-time-hint {margin:5px 0;font-size:12px;color:var(--muted)}
+@media(pointer:coarse){#gpsExtendedArchive :is([data-gps-times],[data-time-panel] button,.gps-time-dates input){min-height:44px}}
+
 /* GPS recorder controls: scoped to the existing panel and REC button. */
 #btnGpsRecorder {display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#273444;border-color:#586475}
 #btnGpsRecorder[data-gps-state="recording"] {background:#431e24;border-color:#e05252;box-shadow:0 0 0 2px rgba(224,82,82,.23)}
@@ -27403,10 +27424,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-TRACK-ARCHIVE-A";
-const APP_BUILD_DETAIL = "Ricerca delle tracce salvate e inquadratura del percorso, della partenza o dell’arrivo.";
+const APP_BUILD_ID = "GIS-TRACK-TIMING-A";
+const APP_BUILD_DETAIL = "Orari e intervalli GPS per tracce salvate e file importati.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 349;
+const APP_BUILD_NUM = 350;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111446,6 +111467,32 @@ const tmarGpsIntegration=(()=>{
  frameArchive:["Inquadra","Frame","Cadrer"],frameEntire:["Intera traccia","Entire track","Trace entière"],
  frameFirst:["Partenza","Start","Départ"],frameLast:["Arrivo","Finish","Arrivée"],
  archiveEditing:["Prima salva o annulla le modifiche alla traccia.","Save or cancel your track edits first.","Enregistrez ou annulez d’abord les modifications de la trace."],
+ gpsTimeTitle:["Orari GPS","GPS times","Horaires GPS"],
+ gpsTimeCount:["Punti","Points","Points"],gpsTimeSegments:["Segmenti","Segments","Segments"],
+ gpsTimeFirst:["Primo orario","First time","Premier horaire"],gpsTimeLast:["Ultimo orario","Last time","Dernier horaire"],
+ gpsTimeWithin:["Intervallo massimo nello stesso segmento","Longest gap within a segment","Écart maximal dans un segment"],
+ gpsTimeBetween:["Intervallo massimo tra segmenti","Longest gap between segments","Écart maximal entre segments"],
+ gpsTimeWaitIn:["Attesa iniziale","Initial wait","Attente initiale"],gpsTimeWaitOut:["Attesa finale","Final wait","Attente finale"],
+ gpsTimeStart:["Dalle","From","Du"],gpsTimeEnd:["Alle","To","Au"],
+ gpsTimeAll:["Tutta la traccia","Whole track","Toute la trace"],gpsTimeCheck:["Verifica fascia","Check time range","Vérifier la plage"],
+ gpsTimeCopy:["Copia orari","Copy times","Copier les horaires"],gpsTimeCopied:["Orari copiati","Times copied","Horaires copiés"],
+ gpsTimeFailed:["Copia non disponibile. Seleziona il testo degli orari.","Copy unavailable. Select the times to copy them.","Copie indisponible. Sélectionnez les horaires."],
+ gpsTimeLoading:["Lettura degli orari…","Reading times…","Lecture des horaires…"],
+ gpsTimeReadError:["Orari non disponibili. Riapri la scheda.","Times unavailable. Reopen the panel.","Horaires indisponibles. Rouvrez le panneau."],
+ gpsTimeLocal:["Ora locale","Local time","Heure locale"],
+ gpsTimeMinutes:["Entrambi i minuti sono inclusi.","Both minutes are included.","Les deux minutes sont incluses."],
+ gpsTimePartial:["Orari mancanti o non validi. Intervalli non calcolabili.","Missing or invalid times. Gaps cannot be computed.","Heures manquantes ou invalides. Écarts non calculables."],
+ gpsTimeAvailable:["Punti con orario","Points with times","Points horodatés"],
+ gpsTimeOrder:["Orari fuori sequenza. Intervalli non calcolabili.","Times out of order. Gaps cannot be computed.","Heures dans le désordre. Écarts non calculables."],
+ gpsTimeInvalid:["Controlla le date. La fine deve seguire o coincidere con l’inizio.","Check the dates. The end must be at or after the start.","Vérifiez les dates. La fin doit suivre le début ou coïncider avec lui."],
+ gpsTimeChange:["Ora locale ambigua o inesistente. Seleziona UTC e indica gli orari in UTC.","Local time is ambiguous or does not exist. Select UTC and enter UTC times.","Heure locale ambiguë ou inexistante. Sélectionnez UTC et saisissez les heures en UTC."],
+ gpsTimeReenter:["Reinserisci gli orari mancanti o ambigui nel fuso selezionato.","Enter missing or ambiguous times in the selected time zone.","Saisissez les heures manquantes ou ambiguës dans le fuseau sélectionné."],
+ gpsTimePending:["Premi Verifica fascia per aggiornare gli orari.","Choose Check time range to update the results.","Appuyez sur Vérifier la plage pour actualiser les horaires."],
+ gpsTimeEmpty:["Nessun punto nella fascia selezionata.","No points in this time range.","Aucun point dans cette plage."],
+ gpsTimeOutside:["La fascia si estende oltre gli orari registrati.","Range extends beyond recorded times.","La plage dépasse les horaires enregistrés."],
+ gpsTimeHint:["Un intervallo può includere una pausa. Gli orari non indicano lo stato dello schermo.","A gap may include a pause. Times do not show screen status.","Un écart peut inclure une pause. Les horaires ne révèlent pas l’état de l’écran."],
+ gpsTimeNone:["Nessun orario registrato per questa traccia.","This track has no recorded times.","Aucun horaire enregistré pour cette trace."],
+ gpsTimeClose:["Chiudi orari","Close times","Fermer les horaires"],
  frameBusy:["Termina lo strumento attivo o libera la mappa e riprova.","Finish the active tool or uncover the map and try again.","Terminez l’action en cours ou dégagez la carte et réessayez."],
  frameLimit:["Vista parziale. Lo spazio o lo zoom disponibile non bastano per mostrare tutto.","Partial view. Insufficient space or zoom to show the whole track.","Vue partielle. Espace ou zoom insuffisant pour toute la trace."],
  archiveTitle:["Registrazioni GPS e tracce estese","GPS recordings and extended tracks","Traces GPS et étendues"],importExtended:["Importa GPX/KML/KMZ · 50.000","Import GPX/KML/KMZ · 50,000","Importer GPX/KML/KMZ · 50 000"],showSelected:["Mostra selezionate","Show selected","Afficher sélection"],hideSelected:["Nascondi selezionate","Hide selected","Masquer sélection"],backup:["Backup JSON","JSON backup","Sauvegarde JSON"],pointIndex:["Punto (1-based)","Point (1-based)","Point (indice 1)"],loadPoint:["Carica punto","Load point","Charger point"],applyPoint:["Applica coordinate al punto","Apply point coordinates","Appliquer coordonnées"],cancel:["Annulla","Cancel","Annuler"],show:["Mostra","Show","Afficher"],hide:["Nascondi","Hide","Masquer"],center:["Centra","Center","Centrer"],edit:["Modifica","Edit","Modifier"],remove:["Elimina","Delete","Supprimer"],empty:["Nessuna registrazione salvata.","No saved recordings.","Aucun enregistrement."],
@@ -111921,7 +111968,23 @@ const tmarGpsIntegration=(()=>{
  async function refreshArchive(){
    const epoch=++refreshEpoch,next=await j.list(),docs=new Map();
    for(const r of next)if(r.status==="saved"&&r.visible===true)docs.set(r.id,await j.snapshot(r.id));
-   if(epoch!==refreshEpoch)return;rows=next;visibleDocs=docs;const ids=new Set(rows.filter(r=>r.status==="saved").map(r=>r.id));selected=new Set([...selected].filter(id=>ids.has(id)));renderList();drawSoon();update();
+   if(epoch!==refreshEpoch)return;
+   // Switching back from a field note triggers peer sync. Retain a draft range
+   // only if both the archive rows and the reviewed times are still identical.
+   const ticket=openClock;
+   let keep=false;
+   if(refreshingPeer&&ticket?.data&&JSON.stringify(rows)===JSON.stringify(next)){
+     const fresh=docs.get(ticket.id)||await j.snapshot(ticket.id);
+     if(epoch!==refreshEpoch)return;
+     const {samples,total}=archiveClockSamples(fresh),old=ticket.data;
+     keep=ticket===openClock&&total===old.total&&samples.length===old.samples.length&&
+       samples.every((p,i)=>p.ms===old.samples[i].ms&&p.segment===old.samples[i].segment);
+   }
+   rows=next;visibleDocs=docs;
+   const ids=new Set(rows.filter(r=>r.status==="saved").map(r=>r.id));
+   selected=new Set([...selected].filter(id=>ids.has(id)));
+   if(!keep)renderList();
+   drawSoon();update();
  }
  async function loadDraft(){const prior=current,r=await j.currentDraft();current=r;if(r){readDraft(await j.snapshot(r.id));applyConfig(r.config);msg(r.status==="recording"?"foreign":r.status==="stopped"?"stopped":"paused")}else{readDraft(null);if(prior){applyConfig(await j.readPreferences()||defaultConfig());msg("initial")}}update()}
  async function act(fn,archive=false,readOnly=false){
@@ -112065,6 +112128,7 @@ const tmarGpsIntegration=(()=>{
    for(const {id,line,name} of archiveEntries){
      line.hidden=!terms.every(term=>name.includes(term));
      if(!line.hidden)archiveMatches.add(id);
+     else if(openClock&&line.contains(openClock.panel))openClock.close(false);
    }
    $("gpsArchiveNoMatch").hidden=!archiveEntries.length||archiveMatches.size>0;
    $("gpsArchiveClear").disabled=!input.value;
@@ -112081,12 +112145,235 @@ const tmarGpsIntegration=(()=>{
    amsg("archiveEditing");
    return true;
  }
+ // The journal stays immutable. Work only with times and segment numbers,
+ // in recorded order. Never turn a partial or unordered file into a GPS gap.
+ function archiveClockSamples(doc){
+   const samples=[];
+   let total=0,unordered=false;
+   const imported=doc.kind==="tmar-gis-spatial-track";
+   segments(doc).forEach((group,segment)=>{
+     for(const point of group){
+       total++;
+       let ms=point.ts;
+       if(imported){
+         if(!point.time)continue;
+         const raw=point.time;
+         ms=Date.parse(raw);
+         // Date.parse can normalize e.g. 30 February into the following month.
+         const day=Date.parse(raw.slice(0,10)+"T00:00:00Z");
+         if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==raw.slice(0,10)||raw.slice(11,13)==="24")continue;
+       }
+       if(!Number.isSafeInteger(ms)||ms < -62135596800000||ms>253402300799999)continue;
+       if(samples.length&&samples[samples.length-1].ms>ms)unordered=true;
+       samples.push({ms,segment});
+     }
+   });
+   return {samples,total,unordered};
+ }
+ function archiveClockScan(samples,from,to){
+   let first=null,last=null,within=null,between=null,count=0,parts=0;
+   for(const p of samples){
+     if(p.ms<from||p.ms>to)continue;
+     count++;
+     if(!last||p.segment!==last.segment)parts++;
+     if(last){
+       const ms=p.ms-last.ms;
+       const pair={ms,start:last.ms,end:p.ms};
+       if(last.segment===p.segment){
+         if(!within||ms>within.ms)within=pair;
+       }else if(!between||ms>between.ms)between=pair;
+     }else first=p;
+     last=p;
+   }
+   return {first,last,count,parts,within,between};
+ }
+ function archiveClockOffset(ms,utc){return utc?0:-new Date(ms).getTimezoneOffset()}
+ function archiveClockISO(ms,utc){return new Date(ms+archiveClockOffset(ms,utc)*60000).toISOString()}
+ function archiveClockStamp(ms,utc){
+   const iso=archiveClockISO(ms,utc),z=archiveClockOffset(ms,utc);
+   const pad=n=>String(n).padStart(2,"0");
+   const suffix=z===0?"UTC":"UTC"+(z<0?"−":"+")+pad(Math.floor(Math.abs(z)/60))+":"+pad(Math.abs(z)%60);
+   return iso.slice(0,10)+" "+iso.slice(11,23)+" "+suffix;
+ }
+ function archiveClockDuration(ms){
+   const seconds=Math.floor(ms/1000),pad=n=>String(n).padStart(2,"0");
+   return pad(Math.floor(seconds/3600))+":"+pad(Math.floor(seconds/60)%60)+":"+pad(seconds%60)+"."+String(ms%1000).padStart(3,"0");
+ }
+ function archiveClockMinute(value,utc){
+   if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))return null;
+   const ms=Date.parse(value+":00"+(utc?"Z":""));
+   if(!Number.isFinite(ms)||ms < -62135596800000||ms>253402300740000)return null;
+   // Reject a missing wall-clock minute or one that maps to two instants.
+   // UTC remains an explicit way to choose either side of a clock change.
+   const minute=t=>archiveClockISO(t,utc).slice(0,16);
+   if(minute(ms)!==value)return "clock";
+   if(!utc){
+     for(const day of [-86400000,86400000]){
+       const other=ms+(archiveClockOffset(ms,false)-archiveClockOffset(ms+day,false))*60000;
+       if(other!==ms&&minute(other)===value)return "clock";
+     }
+   }
+   return ms;
+ }
+ function archiveClockView(panel,data,close){
+   const {samples,total,unordered}=data;
+   const complete=samples.length>0&&samples.length===total&&!unordered;
+   const first=samples[0]?.ms,last=samples.at(-1)?.ms;
+   const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+   const flag=(e,key)=>{e.setAttribute("data-time-"+key,"");return e};
+   const area=cls=>{const e=el("div");e.className=cls;return e};
+   const action=(key,tag,fn)=>{
+     const b=flag(el("button",tr(key)),tag);b.type="button";b.className="btn btn-sm";
+     b.addEventListener("click",fn);return b;
+   };
+   const head=area("gps-time-head"),zone=el("label"),utc=flag(el("input"),"utc");
+   utc.type="checkbox";zone.append(utc,"UTC");
+   head.append(el("strong",tr("gpsTimeTitle")),zone,action("gpsTimeClose","close",close));
+   const dates=area("gps-time-dates");
+   function picker(key,tag){
+     const l=el("label",tr(key)),i=flag(el("input"),tag);
+     i.type="datetime-local";i.step="60";l.appendChild(i);dates.appendChild(l);return i;
+   }
+   const from=picker("gpsTimeStart","start"),to=picker("gpsTimeEnd","end");
+   const hint=area("gps-time-hint"),actions=area("gps-time-tools");
+   const note=flag(el("div"),"note"),stats=flag(el("dl"),"results"),hintBottom=area("gps-time-hint");
+   stats.className="gps-time-grid";note.setAttribute("role","status");
+   const feedback=el("span");feedback.setAttribute("role","status");
+   let range=null,summary="",revision=0,editing=false;
+   const stamp=ms=>archiveClockStamp(ms,utc.checked);
+   const minute=ms=>archiveClockISO(ms,utc.checked).slice(0,16);
+   const spans=()=>range||[first,last];
+   const clear=()=>{
+     revision++;summary="";stats.replaceChildren();copy.disabled=true;
+     feedback.textContent="";note.textContent="";hintBottom.textContent="";
+   };
+   function check(){
+     const a=archiveClockMinute(from.value,utc.checked),b=archiveClockMinute(to.value,utc.checked);
+     if(a==="clock"||b==="clock"||a==null||b==null||a>b){
+       clear();note.textContent=tr(a==="clock"||b==="clock"?"gpsTimeChange":"gpsTimeInvalid");return;
+     }
+     range=[a,b+59999];draw();
+   }
+   const copy=action("gpsTimeCopy","copy",async()=>{
+     if(!summary)return;
+     const current=revision;
+     try{
+       await navigator.clipboard.writeText(summary);
+       if(current===revision)feedback.textContent=tr("gpsTimeCopied");
+     }catch(_){if(current===revision)feedback.textContent=tr("gpsTimeFailed")}
+   });
+   actions.append(action("gpsTimeCheck","apply",check),
+     action("gpsTimeAll","reset",()=>{range=null;draw()}),copy,feedback);
+   function draw(){
+     editing=false;clear();
+     const [a,b]=spans();
+     const lines=[tr("gpsTimeTitle"),range?stamp(a)+" — "+stamp(b):tr("gpsTimeAll")];
+     function entry(id,label,value,detail,extra=""){
+       const box=el("div"),field=el("dd",detail||"—");
+       field.dataset.timeStat=id;
+       if(value!=null)field.dataset.value=String(value);
+       if(extra)field.appendChild(el("small",extra));
+       box.append(el("dt",tr(label)),field);stats.appendChild(box);
+       lines.push(tr(label)+" · "+(detail||"—")+(extra?" · "+extra:""));
+     }
+     function ends(start,end){
+       entry("first","gpsTimeFirst",start,start==null?"":stamp(start));
+       entry("last","gpsTimeLast",end,end==null?"":stamp(end));
+     }
+     if(!complete){
+       entry("count","gpsTimeAvailable",samples.length,fmt(samples.length,0)+" / "+fmt(total,0));
+       if(samples.length)ends(first,last);
+       note.textContent=tr(!samples.length?"gpsTimeNone":unordered?"gpsTimeOrder":"gpsTimePartial");
+       return;
+     }
+     from.value=minute(a);to.value=minute(b);
+     hint.textContent=(utc.checked?"UTC":tr("gpsTimeLocal")+" · "+(Intl.DateTimeFormat().resolvedOptions().timeZone||""))+" · "+tr("gpsTimeMinutes");
+     const scan=archiveClockScan(samples,a,b);
+     entry("count","gpsTimeCount",scan.count,fmt(scan.count,0));
+     entry("segments","gpsTimeSegments",scan.parts,fmt(scan.parts,0));
+     if(!scan.count){note.textContent=tr("gpsTimeEmpty");return}
+     ends(scan.first.ms,scan.last.ms);
+     function interval(id,label,pair){
+       entry(id,label,pair?.ms,pair?archiveClockDuration(pair.ms):"",
+         pair?stamp(pair.start)+" → "+stamp(pair.end):"");
+     }
+     interval("within","gpsTimeWithin",scan.within);
+     interval("between","gpsTimeBetween",scan.between);
+     if(range){
+       const before=scan.first.ms-a,after=b-scan.last.ms;
+       entry("startWait","gpsTimeWaitIn",before,archiveClockDuration(before));
+       entry("endWait","gpsTimeWaitOut",after,archiveClockDuration(after));
+       if(a<first||b>last)note.textContent=tr("gpsTimeOutside");
+     }
+     hintBottom.textContent=tr("gpsTimeHint");
+     summary=[...lines,note.textContent,hintBottom.textContent].filter(Boolean).join("\n");
+     copy.disabled=false;
+   }
+   utc.addEventListener("change",()=>{
+     if(!editing){draw();return}
+     // Keep unconfirmed edits pending and convert only unambiguous instants.
+     const values=[from,to].map(i=>archiveClockMinute(i.value,!utc.checked));
+     draw();clear();editing=true;
+     [from,to].forEach((i,n)=>{i.value=Number.isFinite(values[n])?minute(values[n]):""});
+     note.textContent=tr(values.every(Number.isFinite)?"gpsTimePending":"gpsTimeReenter");
+   });
+   for(const input of [from,to]){
+     input.addEventListener("input",()=>{editing=true;clear();note.textContent=tr("gpsTimePending")});
+     input.addEventListener("keydown",e=>{
+       if(e.key==="Enter"){e.preventDefault();e.stopPropagation();check()}
+     });
+   }
+   panel.replaceChildren(head);
+   if(complete)panel.append(dates,hint,actions);
+   if(!samples.length)zone.hidden=true;
+   panel.append(note,stats,hintBottom);
+   draw();
+ }
+ let openClock=null;
+ function archiveClockButton(row){
+   const panel=document.createElement("div");
+   const toggle=button("gpsTimeTitle",()=>{
+     if(!panel.hidden){close();return}
+     if(openClock)openClock.close(false);
+     for(const other of $("gpsArchiveRows").querySelectorAll(".gps-archive-framing:not([hidden])")){
+       other.hidden=true;
+       other.closest(".gps-archive-row").querySelector("[data-gps-frame=menu]").setAttribute("aria-expanded","false");
+     }
+     const ticket={panel,close,id:row.id};openClock=ticket;
+     panel.hidden=false;panel.textContent=tr("gpsTimeLoading");toggle.setAttribute("aria-expanded","true");
+     // No recorder lock, writer transaction or map movement for a time check.
+     j.snapshot(row.id).then(doc=>{
+       if(openClock!==ticket||!panel.isConnected)return;
+       ticket.data=archiveClockSamples(doc);
+       archiveClockView(panel,ticket.data,close);
+       panel.scrollIntoView({block:"nearest"});
+     }).catch(()=>{
+       if(openClock===ticket)panel.textContent=tr("gpsTimeReadError");
+     });
+   });
+   function close(focus=true){
+     if(openClock?.panel===panel)openClock=null;
+     panel.hidden=true;panel.replaceChildren();toggle.setAttribute("aria-expanded","false");
+     if(focus)toggle.focus({preventScroll:false});
+   }
+   toggle.dataset.gpsTimes="";
+   panel.hidden=true;panel.id="gpsTimes-"+row.id;panel.dataset.timePanel="";
+   panel.setAttribute("role","group");
+   const label=tr("gpsTimeTitle")+" · "+row.config.name;
+   panel.setAttribute("aria-label",label);toggle.setAttribute("aria-label",label);
+   toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
+   panel.addEventListener("keydown",e=>{
+     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}
+   });
+   return {toggle,panel};
+ }
  function archiveFrameButton(row){
    const toggle=button("frameArchive",()=>{
+     if(openClock)openClock.close(false);
      const open=options.hidden;
      for(const el of $("gpsArchiveRows").querySelectorAll(".gps-archive-framing:not([hidden])")){
        el.hidden=true;
-       el.closest(".gps-archive-row").querySelector("[aria-expanded]").setAttribute("aria-expanded","false");
+       el.closest(".gps-archive-row").querySelector("[data-gps-frame=menu]").setAttribute("aria-expanded","false");
      }
      options.hidden=!open;
      toggle.setAttribute("aria-expanded",String(open));
@@ -112210,7 +112497,9 @@ const tmarGpsIntegration=(()=>{
    amsg(partial?"frameLimit":"");
  }
  function renderList(){
-   const host=$("gpsArchiveRows");if(!host)return;host.replaceChildren();
+   const host=$("gpsArchiveRows");if(!host)return;
+   if(openClock)openClock.close(false);
+   host.replaceChildren();
    archiveEntries=[];
    const saved=rows.filter(r=>r.status==="saved");
    if(!saved.length){filterArchive()}
@@ -112223,12 +112512,12 @@ const tmarGpsIntegration=(()=>{
      const n=document.createElement("span");n.className="gps-archive-count";n.textContent=fmt(r.pointCount,0)+" pt";
      const sel=document.createElement("select");sel.setAttribute("aria-label",tr("format"));
      for(const v of r.kind==="spatial-track"?["gpx","json","geojson"]:["gpx","json","csv","geojson"]){const o=document.createElement("option");o.value=v;o.textContent=v==="json"?"JSON TMAR":v.toUpperCase();sel.appendChild(o)}
-     const framing=archiveFrameButton(r);
+     const framing=archiveFrameButton(r),clock=archiveClockButton(r);
      line.append(cb,sw,name,n,button(r.visible?"hide":"show",()=>act(async()=>{if(changingEditedTrack([r.id]))return;await j.setVisibility([r.id],!r.visible);await refreshArchive();notify()},true)),
-       framing.toggle,
+       framing.toggle,clock.toggle,
        button("edit",()=>{if(editing){amsg("archiveEditing");return}void act(()=>openEdit(r),true,true)}),sel,button("export",()=>act(()=>exportDocument(r.id,sel.value),true,true)),
        button("remove",()=>{if(changingEditedTrack([r.id]))return;if(confirm(tr("deleteQuestion")))void act(async()=>{await j.removeSaved(r.id,r.rev,r.id);if(editing?.row.id===r.id)cancelEdit();await refreshArchive();notify()},true)}));
-     line.appendChild(framing.options);
+     line.append(framing.options,clock.panel);
      archiveEntries.push({id:r.id,line,name:searchText(r.config.name)});
      host.appendChild(line)
    }
