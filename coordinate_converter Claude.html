@@ -27432,10 +27432,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-TRACK-SEGMENTS-A";
-const APP_BUILD_DETAIL = "Dettaglio dei segmenti GPS per traccia e fascia oraria.";
+const APP_BUILD_ID = "GIS-TRACK-DISTANCE-A";
+const APP_BUILD_DETAIL = "Distanza GPS per segmento e fascia oraria.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 351;
+const APP_BUILD_NUM = 352;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111498,6 +111498,10 @@ const tmarGpsIntegration=(()=>{
  gpsTimePending:["Premi Verifica fascia per aggiornare gli orari.","Choose Check time range to update the results.","Appuyez sur Vérifier la plage pour actualiser les horaires."],
  gpsTimeEmpty:["Nessun punto nella fascia selezionata.","No points in this time range.","Aucun point dans cette plage."],
  gpsTimeOutside:["La fascia si estende oltre gli orari registrati.","Range extends beyond recorded times.","La plage dépasse les horaires enregistrés."],
+ gpsLength:["Distanza GPS","GPS distance","Distance GPS"],
+ gpsLengthRange:["Distanza nella fascia","Distance in range","Distance sur la plage"],
+ gpsLengthNote:["Solo tra punti dello stesso segmento.","Only between points of the same segment.","Entre les points du même segment uniquement."],
+ gpsLengthMissing:["Non disponibile","Unavailable","Indisponible"],
  gpsPartsTitle:["Segmenti GPS","GPS segments","Segments GPS"],
  gpsPartsRange:["Solo i punti nella fascia, con i numeri della traccia completa.","Only points in the time range, numbered by original segment.","Points de la plage uniquement, avec la numérotation des segments d’origine."],
  gpsPartsSegment:["Segmento","Segment","Segment"],
@@ -111984,7 +111988,7 @@ const tmarGpsIntegration=(()=>{
    for(const r of next)if(r.status==="saved"&&r.visible===true)docs.set(r.id,await j.snapshot(r.id));
    if(epoch!==refreshEpoch)return;
    // Switching back from a field note triggers peer sync. Retain a draft range
-   // only if both the archive rows and the reviewed times are still identical.
+   // only if the archive rows, times, segments and step lengths still agree.
    const ticket=openClock;
    let keep=false;
    if(refreshingPeer&&ticket?.data&&JSON.stringify(rows)===JSON.stringify(next)){
@@ -111992,7 +111996,7 @@ const tmarGpsIntegration=(()=>{
      if(epoch!==refreshEpoch)return;
      const {samples,total}=archiveClockSamples(fresh),old=ticket.data;
      keep=ticket===openClock&&total===old.total&&samples.length===old.samples.length&&
-       samples.every((p,i)=>p.ms===old.samples[i].ms&&p.segment===old.samples[i].segment);
+       samples.every((p,i)=>p.ms===old.samples[i].ms&&p.segment===old.samples[i].segment&&p.step===old.samples[i].step);
    }
    rows=next;visibleDocs=docs;
    const ids=new Set(rows.filter(r=>r.status==="saved").map(r=>r.id));
@@ -112159,11 +112163,11 @@ const tmarGpsIntegration=(()=>{
    amsg("archiveEditing");
    return true;
  }
- // The journal stays immutable. Work only with times and segment numbers,
- // in recorded order. Never turn a partial or unordered file into a GPS gap.
+ // Only times, segment IDs and step lengths survive the snapshot.
+ // Never turn a partial or unordered file into a GPS gap.
  function archiveClockSamples(doc){
    const samples=[];
-   let total=0,unordered=false;
+   let total=0,unordered=false,previous=null;
    const imported=doc.kind==="tmar-gis-spatial-track";
    function add(point,segment){
      total++;
@@ -112177,8 +112181,13 @@ const tmarGpsIntegration=(()=>{
        if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==raw.slice(0,10)||raw.slice(11,13)==="24")return;
      }
      if(!Number.isSafeInteger(ms)||ms < -62135596800000||ms>253402300799999)return;
-     if(samples.length&&samples[samples.length-1].ms>ms)unordered=true;
-     samples.push({ms,segment});
+     const last=samples[samples.length-1];
+     if(last&&last.ms>ms)unordered=true;
+     const valid=Number.isFinite(point.lat)&&Math.abs(point.lat)<=90&&
+       Number.isFinite(point.lon)&&Math.abs(point.lon)<=180;
+     const step=!valid?null:previous&&last?.segment===segment?dist(previous,point):0;
+     samples.push({ms,segment,step});
+     previous=valid?point:null;
    }
    if(imported){
      doc.segments.forEach((group,index)=>{for(const point of group.points)add(point,index)});
@@ -112188,10 +112197,21 @@ const tmarGpsIntegration=(()=>{
    }
    return {samples,total,unordered};
  }
+ // The first point in a selection contributes no incoming leg. Segment
+ // changes already have a zero step. Never round individual steps.
+ function archiveDistanceAdd(total,p,first){
+   if(total==null||p.step==null)return null;
+   return first?total:total+p.step;
+ }
+ function archiveDistanceText(m){
+   if(m==null)return tr("gpsLengthMissing");
+   return m>=1000?fmt(m/1000,2)+" km":fmt(m,0)+" m";
+ }
  function archiveClockScan(samples,from,to){
-   let first=null,last=null,within=null,between=null,count=0,parts=0;
+   let first=null,last=null,within=null,between=null,count=0,parts=0,meters=0;
    for(const p of samples){
      if(p.ms<from||p.ms>to)continue;
+     meters=archiveDistanceAdd(meters,p,!last);
      count++;
      if(!last||p.segment!==last.segment)parts++;
      if(last){
@@ -112203,7 +112223,7 @@ const tmarGpsIntegration=(()=>{
      }else first=p;
      last=p;
    }
-   return {first,last,count,parts,within,between};
+   return {first,last,count,parts,within,between,meters};
  }
  function archiveClockOffset(ms,utc){return utc?0:-new Date(ms).getTimezoneOffset()}
  function archiveClockISO(ms,utc){return new Date(ms+archiveClockOffset(ms,utc)*60000).toISOString()}
@@ -112302,6 +112322,10 @@ const tmarGpsIntegration=(()=>{
        const number=samples[i].segment+1,row=el("div");
        Object.assign(row.dataset,{timePart:number,count:j-i,first:start,last:end,span:end-start});
        row.append(el("strong",tr("gpsPartsSegment")+" "+fmt(number,0)+" · "+tr("gpsTimeCount")+" "+fmt(j-i,0)));
+       let meters=0;
+       for(let k=i;k<j;k++)meters=archiveDistanceAdd(meters,samples[k],k===i);
+       if(meters!=null)row.dataset.meters=String(meters);
+       row.append(el("span"," · "+tr("gpsLength")+" "+archiveDistanceText(meters)));
        const times=el("div");
        function instant(ms){
          const t=el("time",stamp(ms));t.dateTime=new Date(ms).toISOString();return t;
@@ -112350,7 +112374,8 @@ const tmarGpsIntegration=(()=>{
        if(value!=null)field.dataset.value=String(value);
        if(extra)field.appendChild(el("small",extra));
        box.append(el("dt",tr(label)),field);stats.appendChild(box);
-       lines.push(tr(label)+" · "+(detail||"—")+(extra?" · "+extra:""));
+       // Copy times remains a time-only export.
+       if(id!=="distance")lines.push(tr(label)+" · "+(detail||"—")+(extra?" · "+extra:""));
      }
      function ends(start,end){
        entry("first","gpsTimeFirst",start,start==null?"":stamp(start));
@@ -112368,6 +112393,7 @@ const tmarGpsIntegration=(()=>{
      entry("count","gpsTimeCount",scan.count,fmt(scan.count,0));
      entry("segments","gpsTimeSegments",scan.parts,fmt(scan.parts,0));
      if(!scan.count){note.textContent=tr("gpsTimeEmpty");return}
+     entry("distance",range?"gpsLengthRange":"gpsLength",scan.meters,archiveDistanceText(scan.meters),tr("gpsLengthNote"));
      ends(scan.first.ms,scan.last.ms);
      function interval(id,label,pair){
        entry(id,label,pair?.ms,pair?archiveClockDuration(pair.ms):"",
