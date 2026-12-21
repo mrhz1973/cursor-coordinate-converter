@@ -129,3 +129,7 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 ## 21 dicembre 2026 · Segmenti GPS
 
 [Web 351 verificata](../hosting/gis-runtime-artifact/production/history/351/VERIFIED.json), singola registrazione ordinaria da Windows con controllo anche da Mac. [Prove](evidence/2026-12-21-gis-segmenti-351/REPORT.md) e [ripresa](inbox/2026-12-21_gis-351-iphone021.md). [iPhone 0.21](https://github.com/mrhz1973/cursor-coordinate-converter/commit/729ec62fd655632685c70813018ceeefba3be8c9) in sviluppo. Tenere la 0.19 sul telefono fino alla prova sul campo e alla verifica degli orari.
+
+## 21 dicembre 2026 · Distanza GPS per segmento e fascia
+
+[352 verificata](../hosting/gis-runtime-artifact/production/history/352/VERIFIED.json). Prova incrociata con la [0.21 in sviluppo](https://github.com/mrhz1973/cursor-coordinate-converter/commit/2e9801c27fbe7d35b4865dbd77eac1b1454611eb), otto punti su due segmenti. [Verifiche](evidence/2026-12-21-gis-distanze-352/REPORT.md) e [ripresa](inbox/2026-12-21_gis-352-iphone021.md). Tenere la 0.19 sull’iPhone fino alla prova e alla lettura degli orari.
