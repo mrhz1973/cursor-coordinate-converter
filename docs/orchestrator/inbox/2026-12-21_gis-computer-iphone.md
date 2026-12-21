@@ -1,0 +1,6 @@
+# Ripresa GIS · 21 dicembre 2026
+
+- [Web 348](../evidence/2026-12-21-gis-computer/REPORT.md) verificata dal VPS con Windows e Mac in contemporanea. Il PC della prova risulta già connesso e autorizzato. Mantenere Tailscale attivo e NordVPN disconnessa sul PC, come richiesto. Nessun invito, nessuna modifica alle regole di rete.
+- I tester già autorizzati a raggiungere il VPS aprono lo stesso indirizzo privato. Un archivio per profilo del browser, senza sincronizzazione automatica. La seconda scheda nello stesso profilo attende la chiusura della prima.
+- [iPhone 0.21 build 21](https://github.com/mrhz1973/cursor-coordinate-converter/commit/b4d35b5671a5f3c52acd3247fc6c9ea34735bb61) sul ramo `codex/ios-021-gps-summary`. La mappa con cronologia attiva ricorda l’ultima posizione GPS valida ricevuta in diretta. Livello al decimo. Ricentra, Nuovo punto e R/B solo nella scheda Traccia. Nuovo punto seleziona le coordinate e Salva waypoint registra la posizione GPS.
+- Conservare la 0.19 sul telefono fino all’uscita. Con gli orari forniti dall’operatore controllare sul Mac i punti con schermo bloccato e altra app, l’intervallo di pausa e i waypoint. Aggiornare direttamente alla 0.21 conservando tracce e waypoint dopo la prova. Nessun intervento sul telefono in questo passaggio.
