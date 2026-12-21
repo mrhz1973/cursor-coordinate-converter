@@ -279,6 +279,14 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         }
         return value
     }
+    func timing(_ track: Track, in minutes: ClosedRange<Int64>) async throws -> TrackWindow {
+        guard let journal, !problem else { throw Journal.Failure.storage }
+        let value = try await journal.timing(track, startMS: minutes.lowerBound, endMS: minutes.upperBound)
+        guard self.journal === journal, !problem, archive.contains(where: { $0.id == track.id }) else {
+            throw Journal.Failure.state
+        }
+        return value
+    }
     func export(_ track: Track, part: Int) throws -> Data {
         guard let journal, !problem else { throw Journal.Failure.storage }
         return try journal.gpx(track, part: part)

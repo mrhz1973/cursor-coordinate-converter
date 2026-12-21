@@ -32,6 +32,34 @@ struct TrackGap: Identifiable {
     var id: Int64 { interval.startMS }
 }
 
+private struct TimingText {
+    private let formatter = ISO8601DateFormatter()
+
+    init(_ timeZone: TimeZone) {
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.timeZone = timeZone
+    }
+
+    func stamp(_ ms: Int64) -> String {
+        formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+    }
+
+    func seconds(_ ms: Int64) -> String {
+        String(format: "%.3f", locale: Locale(identifier: "it_IT"), Double(ms) / 1000) + " s"
+    }
+
+    func line(_ title: String, _ interval: SampleInterval) -> String {
+        "\(title) · \(seconds(interval.durationMS)) · \(stamp(interval.startMS)) → \(stamp(interval.endMS))"
+    }
+
+    func maxima(within: SampleInterval?, between: SampleInterval?) -> [String] {
+        var lines = [String]()
+        if let within { lines.append(line("Massimo nello stesso segmento", within)) }
+        if let between { lines.append(line("Massimo tra segmenti", between)) }
+        return lines
+    }
+}
+
 struct TrackTiming {
     let firstMS, lastMS: Int64
     let segments: Int
@@ -42,32 +70,63 @@ struct TrackTiming {
     static let gapListLimit = 5
 
     func summaryText(for track: Track, timeZone: TimeZone = .current) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        formatter.timeZone = timeZone
-        func stamp(_ ms: Int64) -> String {
-            formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
-        }
-        func line(_ title: String, _ interval: SampleInterval) -> String {
-            let seconds = String(format: "%.3f", locale: Locale(identifier: "it_IT"),
-                                 Double(interval.durationMS) / 1000)
-            return "\(title) · \(seconds) s · \(stamp(interval.startMS)) → \(stamp(interval.endMS))"
-        }
-
+        let text = TimingText(timeZone)
         var lines = [
             "\(track.label) · Intervalli GPS",
             "Punti \(track.count) · Segmenti con punti \(segments)",
-            "Primo punto \(stamp(firstMS))",
-            "Ultimo punto \(stamp(lastMS))"
+            "Primo punto \(text.stamp(firstMS))",
+            "Ultimo punto \(text.stamp(lastMS))"
         ]
-        if let longestWithin { lines.append(line("Massimo nello stesso segmento", longestWithin)) }
-        if let longestBreak { lines.append(line("Massimo tra segmenti", longestBreak)) }
+        lines += text.maxima(within: longestWithin, between: longestBreak)
         if !gaps.isEmpty {
             let threshold = Self.gapThresholdMS / 1000
             lines.append("Intervalli da \(threshold) s · \(gaps.count) di \(gapCount) mostrati")
             lines += gaps.map { gap in
-                line(gap.crossesSegment ? "Tra segmenti" : "Nello stesso segmento", gap.interval)
+                text.line(gap.crossesSegment ? "Tra segmenti" : "Nello stesso segmento", gap.interval)
             }
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
+struct TrackWindow {
+    static let validMS: ClosedRange<Int64> = 0...253_402_300_799_999 // 1970–9999 UTC
+    let startMS, endMS: Int64
+    let count: Int
+    let firstMS, lastMS: Int64?
+    let longestWithin, longestBreak: SampleInterval?
+    var initialWaitMS: Int64? { firstMS.map { $0 - startMS } }
+    var finalWaitMS: Int64? { lastMS.map { endMS - $0 } }
+
+    // Discard fractional seconds before converting to avoid rounding an
+    // instant just before a minute boundary into the next minute.
+    static func minuteRange(from start: Date, through end: Date) -> ClosedRange<Int64>? {
+        func minuteStart(_ date: Date) -> Int64? {
+            let seconds = date.timeIntervalSince1970
+            guard seconds.isFinite, seconds >= 0, seconds < Double(validMS.upperBound + 1) / 1000 else {
+                return nil
+            }
+            return Int64(seconds) / 60 * 60_000
+        }
+        guard let first = minuteStart(start), let last = minuteStart(end), first <= last else { return nil }
+        return first...(last + 59_999)
+    }
+
+    func summaryText(for track: Track, timeZone: TimeZone = .current) -> String {
+        let text = TimingText(timeZone)
+        var lines = [
+            "\(track.label) · Verifica intervallo GPS",
+            "Estremi inclusi · \(text.stamp(startMS)) → \(text.stamp(endMS))",
+            "Punti nell’intervallo \(count)"
+        ]
+        if let firstMS, let lastMS, let initialWaitMS, let finalWaitMS {
+            lines.append("Primo punto \(text.stamp(firstMS))")
+            lines.append("Ultimo punto \(text.stamp(lastMS))")
+            lines.append("Dall’inizio al primo punto · \(text.seconds(initialWaitMS))")
+            lines.append("Dall’ultimo punto alla fine · \(text.seconds(finalWaitMS))")
+            lines += text.maxima(within: longestWithin, between: longestBreak)
+        } else {
+            lines.append("Nessun punto salvato nell’intervallo.")
         }
         return lines.joined(separator: "\n")
     }
@@ -195,35 +254,64 @@ final class Journal {
         }
         return result
     }
-    // Read only the two fields needed for the saved track. Release each SQLite
-    // statement before yielding so a recording can commit between pages.
     @MainActor
     func timing(_ track: Track) async throws -> TrackTiming {
+        let scan = try await scanTiming(track, in: nil)
+        guard let timing = scan.timing else { throw Failure.state }
+        return timing
+    }
+
+    @MainActor
+    func timing(_ track: Track, startMS: Int64, endMS: Int64) async throws -> TrackWindow {
+        guard TrackWindow.validMS.contains(startMS), TrackWindow.validMS.contains(endMS),
+              startMS <= endMS else { throw Failure.state }
+        let scan = try await scanTiming(track, in: startMS...endMS)
+        return TrackWindow(startMS: startMS, endMS: endMS, count: scan.count,
+                           firstMS: scan.timing?.firstMS, lastMS: scan.timing?.lastMS,
+                           longestWithin: scan.timing?.longestWithin, longestBreak: scan.timing?.longestBreak)
+    }
+
+    // Validate the whole saved track even when no samples match. Keep the page
+    // cursor independent of the last selected point. Release each statement
+    // before yielding so a recording can commit between pages.
+    @MainActor
+    private func scanTiming(_ track: Track, in range: ClosedRange<Int64>?) async throws
+        -> (timing: TrackTiming?, count: Int) {
         guard track.saved, track.count > 0 else { throw Failure.state }
+        var cursor: Int64 = -1
+        var scanned = 0
         var first: Int64?
         var previous: (ms: Int64, segment: Int64)?
         var within, between: SampleInterval?
         var gaps = [TrackGap]()
         var gapCount = 0
         var count = 0, segments = 0
-        while count < track.count {
+        while scanned < track.count {
             try Task.checkCancellation()
-            let before = count
+            let before = scanned
             // Probe one extra row on the final page, even at an exact page
             // boundary. An understated count must not produce a partial result.
-            let remaining = track.count - count
+            let remaining = track.count - scanned
             let limit = remaining <= 2048 ? remaining + 1 : 2048
+            var validPage = true
             try sql("""
                 SELECT ts,segment FROM points WHERE track=? AND ts>? AND ts>=0
                 AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1 AND n=?)
                 ORDER BY ts LIMIT ?
-                """, [.i(track.id), .i(previous?.ms ?? -1), .i(track.id), .i(Int64(track.count)), .i(Int64(limit))]) { row in
+                """, [.i(track.id), .i(cursor), .i(track.id), .i(Int64(track.count)), .i(Int64(limit))]) { row in
+                // SQLite can coerce text to zero. Reject damaged rows before
+                // conversion, including those outside the requested window.
+                guard sqlite3_column_type(row, 0) == SQLITE_INTEGER,
+                      sqlite3_column_type(row, 1) == SQLITE_INTEGER else { validPage = false; return }
                 let ms = sqlite3_column_int64(row, 0)
+                scanned += 1
+                cursor = ms
+                if let range, !range.contains(ms) { return }
                 let segment = sqlite3_column_int64(row, 1)
                 if let last = previous {
                     let interval = SampleInterval(startMS: last.ms, endMS: ms)
                     let crossesSegment = segment != last.segment
-                    if interval.durationMS >= TrackTiming.gapThresholdMS {
+                    if range == nil && interval.durationMS >= TrackTiming.gapThresholdMS {
                         gapCount += 1
                         // Scan chronologically. Insert after equal durations so
                         // ties keep their original order across read pages.
@@ -246,13 +334,17 @@ final class Journal {
                 previous = (ms, segment)
                 count += 1
             }
-            guard count > before, count <= track.count else { throw Failure.state }
-            if count < track.count { await Task.yield() }
+            guard validPage, scanned > before, scanned <= track.count else { throw Failure.state }
+            // Rows are ordered and nonnegative. Reject an out-of-calendar
+            // timestamp even when it fell outside the requested window.
+            if range != nil && !TrackWindow.validMS.contains(cursor) { throw Failure.state }
+            if scanned < track.count { await Task.yield() }
         }
         try Task.checkCancellation()
-        guard let first, let last = previous else { throw Failure.state }
-        return TrackTiming(firstMS: first, lastMS: last.ms, segments: segments,
-                           longestWithin: within, longestBreak: between, gaps: gaps, gapCount: gapCount)
+        guard let first, let last = previous else { return (nil, 0) }
+        let timing = TrackTiming(firstMS: first, lastMS: last.ms, segments: segments,
+                                 longestWithin: within, longestBreak: between, gaps: gaps, gapCount: gapCount)
+        return (timing, count)
     }
 
     // Sum only intervals between consecutive samples within a segment.

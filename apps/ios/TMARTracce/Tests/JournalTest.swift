@@ -6,6 +6,105 @@ struct JournalTest {
     static func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
         if try !value() { fatalError(message) }
     }
+
+    @MainActor
+    static func testWindow(in dir: URL) async throws {
+        let j = try Journal(directory: dir)
+        let midnight: Int64 = 1_699_999_200_000 // 2023-11-15 00:00:00 +02:00
+        let zone = TimeZone(secondsFromGMT: 7200)!
+        let day = Date(timeIntervalSince1970: Double(midnight) / 1000)
+        let previous = day.addingTimeInterval(-0.0001)
+        let start = midnight - 60_000, end = midnight + 59_999
+        try check(TrackWindow.minuteRange(from: previous, through: day) == (start...end),
+                  "minute selection across midnight includes the entire final minute")
+        try check(TrackWindow.minuteRange(from: day.addingTimeInterval(59.9999), through: day) == (midnight...end),
+                  "seconds within the same selected minute are ignored")
+        try check(TrackWindow.minuteRange(from: day, through: previous) == nil, "inverted selected minutes")
+        for seconds in [-1.0, Double.infinity, Double.nan, 253_402_300_800.0] {
+            let invalid = Date(timeIntervalSince1970: seconds)
+            try check(TrackWindow.minuteRange(from: invalid, through: invalid) == nil, "invalid date rejected")
+        }
+        let lastDate = Date(timeIntervalSince1970: 253_402_300_799)
+        try check(TrackWindow.minuteRange(from: Date(timeIntervalSince1970: 0), through: lastDate) == TrackWindow.validMS,
+                  "complete supported minutes at date limits")
+
+        func point(_ offset: Int64) -> Fix {
+            Fix(ms: midnight + offset, lat: 44.123456, lon: 8.765432, accuracy: 4, altitude: nil)
+        }
+        try j.start(midnight - 70_000)
+        try j.append([point(-65_000), point(-25_000), point(-21_000)], now: midnight - 20_000)
+        try j.end(midnight - 18_000, save: false)
+        try j.start(midnight + 1000)
+        try j.append([point(6000), point(12_000), point(70_000)], now: midnight + 70_000)
+        try j.end(midnight + 71_000, save: true)
+        let saved = try j.tracks(saved: true)[0]
+        let gpx = try j.gpx(saved, part: 0)
+        let window = try await j.timing(saved, startMS: start, endMS: end)
+        try check(window.startMS == start && window.endMS == end && window.count == 4 &&
+                  window.firstMS == midnight - 25_000 && window.lastMS == midnight + 12_000 &&
+                  window.initialWaitMS == 35_000 && window.finalWaitMS == 47_999,
+                  "requested minutes cross midnight and retain both margins")
+        try check(window.longestWithin?.startMS == midnight + 6000 && window.longestWithin?.durationMS == 6000 &&
+                  window.longestBreak?.startMS == midnight - 21_000 && window.longestBreak?.durationMS == 27_000,
+                  "only compare selected pairs, including short changes of segment")
+        let text = window.summaryText(for: saved, timeZone: zone)
+        try check(text.contains("2023-11-14T23:59:00.000+02:00") && text.contains("2023-11-15T00:00:59.999+02:00") &&
+                  text.contains("Punti nell’intervallo 4") && text.contains("35,000 s") && text.contains("47,999 s") &&
+                  text.contains("Massimo nello stesso segmento") && text.contains("Massimo tra segmenti") &&
+                  !text.contains("123456") && !text.contains("765432") && !text.contains("<trkpt"),
+                  "window text includes time zone and waits without coordinates")
+
+        let exact = try await j.timing(saved, startMS: midnight - 21_000, endMS: midnight + 6000)
+        try check(exact.count == 2 && exact.initialWaitMS == 0 && exact.finalWaitMS == 0 &&
+                  exact.longestWithin == nil && exact.longestBreak?.durationMS == 27_000,
+                  "both endpoints included without borrowing adjacent points")
+        let single = try await j.timing(saved, startMS: midnight + 6000, endMS: midnight + 6000)
+        try check(single.count == 1 && single.firstMS == single.lastMS && single.initialWaitMS == 0 &&
+                  single.finalWaitMS == 0 && single.longestWithin == nil && single.longestBreak == nil,
+                  "single instant includes a sample without inventing an interval")
+        for (lower, upper) in [(Int64(0), midnight - 65_001), (midnight - 20_999, midnight + 5999),
+                               (midnight + 70_001, TrackWindow.validMS.upperBound)] {
+            let empty = try await j.timing(saved, startMS: lower, endMS: upper)
+            try check(empty.startMS == lower && empty.endMS == upper && empty.count == 0 &&
+                      empty.firstMS == nil && empty.lastMS == nil && empty.initialWaitMS == nil &&
+                      empty.finalWaitMS == nil && empty.longestWithin == nil && empty.longestBreak == nil,
+                      "empty window before, between or after samples")
+        }
+        let empty = try await j.timing(saved, startMS: midnight, endMS: midnight)
+        let emptyText = empty.summaryText(for: saved, timeZone: zone)
+        try check(emptyText.contains("Nessun punto") && !emptyText.contains("Primo punto") &&
+                  !emptyText.contains("Massimo"), "empty report has no invented sample times")
+        for (lower, upper) in [(end, start), (Int64.min, end), (start, TrackWindow.validMS.upperBound + 1)] {
+            do {
+                _ = try await j.timing(saved, startMS: lower, endMS: upper)
+                fatalError("invalid window accepted")
+            } catch Journal.Failure.state {}
+        }
+        try check(try j.gpx(saved, part: 0) == gpx && j.current() == nil &&
+                  j.tracks(saved: true)[0].count == 6, "window analysis leaves saved samples and state intact")
+
+        // Simulate a damaged timestamp outside the requested minutes.
+        var db: OpaquePointer?
+        try check(sqlite3_open(dir.appendingPathComponent("tracce.sqlite").path, &db) == SQLITE_OK, "window fixture")
+        let sql = "UPDATE points SET ts=\(Int64.max) WHERE track=\(saved.id) AND ts=\(midnight + 70_000)"
+        let rc = sqlite3_exec(db, sql, nil, nil, nil)
+        sqlite3_close(db)
+        try check(rc == SQLITE_OK, "simulate invalid saved date")
+        do {
+            _ = try await j.timing(saved, startMS: start, endMS: end)
+            fatalError("window accepted invalid saved date")
+        } catch Journal.Failure.state {}
+        try check(sqlite3_open(dir.appendingPathComponent("tracce.sqlite").path, &db) == SQLITE_OK, "type fixture")
+        let change = "UPDATE points SET ts='bad' WHERE track=\(saved.id) AND ts=\(Int64.max)"
+        let changed = sqlite3_exec(db, change, nil, nil, nil) == SQLITE_OK && sqlite3_changes(db) == 1
+        sqlite3_close(db)
+        try check(changed, "simulate nonnumeric timestamp")
+        do {
+            _ = try await j.timing(saved, startMS: start, endMS: end)
+            fatalError("window silently converted invalid text to zero")
+        } catch Journal.Failure.state {}
+    }
+
     @MainActor
     static func testTiming(in dir: URL, start: Int64) async throws {
         func point(_ offset: Int64) -> Fix {
@@ -57,6 +156,20 @@ struct JournalTest {
         try check(timing.gaps.map(\.crossesSegment) == [true, true, true, false, false] &&
                   timing.gaps[0].id == start + 242_047, "segment labels and chronological ties")
 
+        let paged = try await j.timing(saved, startMS: start + 62_046, endMS: start + 182_046)
+        try check(paged.count == 3 && paged.longestWithin?.startMS == start + 62_046 &&
+                  paged.longestWithin?.durationMS == 60_000 && paged.longestBreak == nil,
+                  "window preserves first tied maximum across page boundary")
+        let tail = try await j.timing(saved, startMS: start + 242_047, endMS: start + 842_047)
+        try check(tail.count == 3 && tail.longestWithin == nil && tail.longestBreak?.startMS == start + 242_047 &&
+                  tail.longestBreak?.durationMS == 300_000, "window after a fully excluded page")
+        let cancelledWindow = Task { @MainActor in try await j.timing(saved, startMS: start, endMS: start) }
+        cancelledWindow.cancel()
+        do {
+            _ = try await cancelledWindow.value
+            fatalError("cancelled window returned a result")
+        } catch is CancellationError {}
+
         let next: Int64 = 900_000
         try j.start(start + next)
         try j.append([point(next + 1)], now: start + next + 1)
@@ -64,6 +177,10 @@ struct JournalTest {
         do {
             _ = try await j.timing(open)
             fatalError("timing accepted open track")
+        } catch Journal.Failure.state {}
+        do {
+            _ = try await j.timing(open, startMS: start, endMS: start)
+            fatalError("window accepted open track")
         } catch Journal.Failure.state {}
         try j.end(start + next + 2, save: true)
         let singleTrack = try j.tracks(saved: true)[0]
@@ -75,6 +192,10 @@ struct JournalTest {
         do {
             _ = try await j.timing(singleTrack)
             fatalError("timing accepted deleted track")
+        } catch Journal.Failure.state {}
+        do {
+            _ = try await j.timing(singleTrack, startMS: start, endMS: start)
+            fatalError("deleted track treated as empty window")
         } catch Journal.Failure.state {}
 
         try j.start(start + next + 1000)
@@ -113,6 +234,12 @@ struct JournalTest {
             _ = try await j.timing(short)
             fatalError("partial timing accepted")
         } catch Journal.Failure.state {}
+        for track in [saved, short] {
+            do {
+                _ = try await j.timing(track, startMS: start, endMS: start)
+                fatalError("stale or understated count accepted for empty window")
+            } catch Journal.Failure.state {}
+        }
     }
 
     @MainActor
@@ -196,6 +323,7 @@ struct JournalTest {
         try check(try j.samples(saved.id).isEmpty && j.current()?.count == 1, "delete isolation")
         try check(try j.tracks(saved: true).map(\.id) == [large.id], "other track")
         try await testTiming(in: root.appendingPathComponent("timingdb"), start: start)
+        try await testWindow(in: root.appendingPathComponent("windowdb"))
         print("JOURNAL_PASS")
     }
 }

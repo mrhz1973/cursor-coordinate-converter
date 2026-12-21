@@ -78,6 +78,10 @@ Dalla 0.21, **Copia riepilogo GPS** salva negli appunti numero di punti, primo e
 e gli intervalli del riepilogo. Gli orari includono il fuso e i millisecondi. Il testo omette
 le coordinate.
 
+Nella 0.21, in **Intervalli GPS**, tocca **Verifica fascia oraria**, scegli data e ora di inizio e fine e premi **Verifica fascia**. Puoi selezionare anche un solo minuto o una fascia che attraversa la mezzanotte. I due minuti estremi sono inclusi per intero. Controlla lo scarto da UTC mostrato accanto agli orari, soprattutto al cambio dell’ora.
+
+La verifica legge i punti salvati nella fascia, segnala eventuali attese ai bordi e distingue gli intervalli nello stesso segmento da quelli tra segmenti. Puoi copiare il riepilogo degli orari senza coordinate. Per interpretarlo, annota quando hai bloccato lo schermo, usato un’altra app o messo in pausa la registrazione. Gli orari dei campioni da soli non identificano la causa di una pausa.
+
 ## Progetto e isolamento
 
 Aprire [TMARTracce.xcodeproj](TMARTracce.xcodeproj/project.pbxproj) dentro il checkout o nella cartella completa estratta dallo ZIP. Mantenere la struttura delle directory e il file HTML alla radice. Componenti iOS di sistema, senza nuovi pacchetti. Usare Xcode 27.2 per riprodurre il collaudo. Il progetto non contiene un team o credenziali. Per l’uso fisico servono consenso, [firma e profilo Xcode](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices). Non includere profili, database, GPX personali o coordinate nei commit.

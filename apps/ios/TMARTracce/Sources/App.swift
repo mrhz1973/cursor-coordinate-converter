@@ -688,12 +688,136 @@ private struct GPXFile: FileDocument {
     init(configuration: ReadConfiguration) throws { throw CocoaError(.fileReadUnsupportedScheme) }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
+private struct TrackWindowView: View {
+    let track: Track
+    let rec: Recorder
+    let timing: TrackTiming
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.timeZone) private var timeZone
+    @State private var start: Date
+    @State private var end: Date
+    @State private var request: ClosedRange<Int64>?
+    @State private var result: TrackWindow?
+    @State private var unavailable = false
+    @State private var copied = false
+
+    init(track: Track, rec: Recorder, timing: TrackTiming) {
+        self.track = track
+        self.rec = rec
+        self.timing = timing
+        _start = State(initialValue: Date(timeIntervalSince1970: Double(timing.firstMS) / 1000))
+        _end = State(initialValue: Date(timeIntervalSince1970: Double(timing.lastMS) / 1000))
+    }
+
+    private var minutes: ClosedRange<Int64>? { TrackWindow.minuteRange(from: start, through: end) }
+
+    private func stamp(_ ms: Int64) -> String {
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "dd MMM yyyy HH:mm:ss.SSS xxx"
+        return formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+    }
+
+    private func waitTime(_ ms: Int64) -> String {
+        duration(ms) + (ms % 1000 == 0 ? "" : String(format: ",%03lld", ms % 1000))
+    }
+
+    private func gap(_ label: String, _ interval: SampleInterval) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+            Text(waitTime(interval.durationMS)).bold().monospacedDigit()
+            Text("Da \(stamp(interval.startMS))\na \(stamp(interval.endMS))")
+                .font(.footnote).foregroundStyle(.secondary)
+        }.accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func details(_ value: TrackWindow) -> some View {
+        Section("Risultato") {
+            LabeledContent("Punti salvati", value: value.count.formatted())
+            if let first = value.firstMS, let last = value.lastMS,
+               let initial = value.initialWaitMS, let final = value.finalWaitMS {
+                LabeledContent("Primo punto", value: stamp(first))
+                if value.count > 1 { LabeledContent("Ultimo punto", value: stamp(last)) }
+                LabeledContent("Dall’inizio al primo punto", value: waitTime(initial))
+                LabeledContent("Dall’ultimo punto alla fine", value: waitTime(final))
+                if let within = value.longestWithin { gap("Attesa massima nello stesso segmento", within) }
+                if let change = value.longestBreak { gap("Intervallo massimo tra segmenti", change) }
+            } else {
+                Text("Nessun punto salvato in questa fascia oraria.")
+            }
+            if value.startMS < timing.firstMS || value.endMS > timing.lastMS {
+                Text("La fascia comprende anche tempo prima del primo punto o dopo l’ultimo.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Text("Gli orari non indicano se lo schermo era bloccato o il motivo di un’interruzione.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Button {
+                UIPasteboard.general.string = value.summaryText(for: track, timeZone: timeZone)
+                copied = true
+            } label: {
+                Label(copied ? "Risultato copiato" : "Copia risultato senza coordinate", systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(track.label) {
+                    DatePicker("Dalle", selection: $start, displayedComponents: [.date, .hourAndMinute])
+                    DatePicker("Alle", selection: $end, displayedComponents: [.date, .hourAndMinute])
+                    Text("Sono inclusi entrambi i minuti selezionati. Fuso orario del telefono · \(timeZone.identifier)")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if let minutes {
+                        Text("Da \(stamp(minutes.lowerBound))\na \(stamp(minutes.upperBound))")
+                            .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    if minutes == nil {
+                        Text("Verifica le date e gli orari. La fine deve seguire o coincidere con l’inizio.")
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
+                    Button("Verifica fascia") { request = minutes }
+                        .disabled(minutes == nil || request != nil)
+                }
+                if let request, request == minutes {
+                    if let result { details(result) }
+                    else { ProgressView("Verifica in corso…") }
+                } else if unavailable {
+                    Text("Fascia non disponibile. Riprova o riapri la traccia.")
+                }
+            }
+            .navigationTitle("Fascia oraria GPS").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { dismiss() } } }
+            .onChange(of: minutes) { _, _ in
+                request = nil
+                result = nil
+                unavailable = false
+                copied = false
+            }
+            .task(id: request) {
+                guard let pending = request else { return }
+                unavailable = false
+                do {
+                    let value = try await rec.timing(track, in: pending)
+                    guard !Task.isCancelled, request == pending, minutes == pending else { return }
+                    result = value
+                } catch {
+                    guard !Task.isCancelled, request == pending else { return }
+                    unavailable = true
+                    request = nil
+                }
+            }
+        }
+    }
+}
+
 private struct TrackTimingView: View {
     let track: Track
     let rec: Recorder
     @State private var timing: TrackTiming?
     @State private var unavailable = false
     @State private var showGaps = false
+    @State private var showWindow = false
     @State private var copied = false
 
     private func stamp(_ ms: Int64) -> String {
@@ -718,6 +842,15 @@ private struct TrackTimingView: View {
             if let timing {
                 LabeledContent("Segmenti con punti", value: timing.segments.formatted())
                 LabeledContent("Primo punto", value: stamp(timing.firstMS))
+                if TrackWindow.validMS.contains(timing.firstMS), TrackWindow.validMS.contains(timing.lastMS) {
+                    Button {
+                        showWindow = true
+                    } label: {
+                        Label("Verifica fascia oraria", systemImage: "clock.badge.checkmark")
+                    }
+                    .buttonStyle(.borderless)
+                    .sheet(isPresented: $showWindow) { TrackWindowView(track: track, rec: rec, timing: timing) }
+                }
                 if track.count == 1 {
                     Text("Un solo punto salvato. Per misurare un intervallo servono almeno due punti.")
                 } else {
