@@ -13720,14 +13720,25 @@ body.gis-mode #gpsRecorderDialog > .gis-panel-resize-handle[data-handle="se"] {b
 #gpsExtendedArchive {margin-top:12px;padding:8px;border:1px solid var(--border,#9ca3af);border-radius:6px;min-width:0}
 #gpsExtendedArchive .gps-archive-actions {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
 #gpsExtendedArchive .gps-archive-row {display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--border,#9ca3af);padding:5px 0;min-width:0}
-#gpsExtendedArchive .gps-archive-name {flex:1 1 110px;min-width:0;overflow-wrap:anywhere}
-#gpsExtendedArchive .gps-archive-count {font-size:11px;opacity:.8}
+#gpsExtendedArchive .gps-archive-name {flex:1 0 50%;min-width:0;max-width:calc(100% - 98px);overflow-wrap:anywhere}
+#gpsExtendedArchive .gps-archive-count {font-size:11px;opacity:.8;min-width:42px;text-align:right}
 #gpsExtendedArchive .gps-swatch {width:12px;height:12px;border:1px solid #999;border-radius:3px;flex:0 0 12px}
 #gpsExtendedArchive .gps-edit-grid {display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #gpsExtendedArchive .gps-edit-grid label {display:flex;flex-direction:column;min-width:0;font-size:12px}
 #gpsExtendedArchive .gps-edit-grid input,#gpsExtendedArchive .gps-edit-grid select {width:100%;box-sizing:border-box;min-width:0}
 #gpsExtendedArchive #gpsArchiveStatus {font-size:12px;overflow-wrap:anywhere}
 #gpsExtendedArchive #gpsArchiveRows {max-height:340px;overflow:auto}
+#gpsExtendedArchive .gps-archive-filter {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.6em 0 .2em}
+#gpsExtendedArchive .gps-archive-filter label {font-weight:600;font-size:.9em}
+#gpsExtendedArchive #gpsArchiveSearch {flex:1 1 132px;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:var(--text);background:var(--surface-field);border:1px solid var(--border-strong);padding:7px 10px;border-radius:9px}
+#gpsExtendedArchive #gpsArchiveSearch:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+#gpsExtendedArchive .gps-archive-row>select {width:auto;min-width:0;max-width:100%;min-height:30px;padding:4px 6px;font-size:12px}
+@media(min-width:700px){#gpsExtendedArchive .gps-archive-row .gps-archive-name {flex-basis:calc(100% - 98px)}}
+#gpsExtendedArchive #gpsArchiveCount {font-size:.86em;overflow-wrap:anywhere}
+#gpsExtendedArchive .gps-archive-framing {display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex:1 0 100%;padding:3px 0}
+#gpsExtendedArchive .gps-archive-row [aria-expanded=true] {border-color:var(--accent);background:var(--accent-soft)}
+#gpsExtendedArchive .gps-archive-row .btn {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(pointer:coarse){#gpsExtendedArchive :is(.gps-archive-filter,.gps-archive-framing) :is(button,input){min-height:44px}}
 
 /* GPS recorder controls: scoped to the existing panel and REC button. */
 #btnGpsRecorder {display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#273444;border-color:#586475}
@@ -15117,7 +15128,14 @@ body.gis-profile-wait > :not(#gisProfileGate){ display:none !important; }
   <button type="button" class="btn btn-sm" id="gpsArchiveHide" data-gps-i="hideSelected">Nascondi selezionate</button>
   <button type="button" class="btn btn-sm" id="gpsArchiveBackup" data-gps-i="backup">Backup JSON</button>
  </div>
+ <div class="gps-archive-filter">
+  <label for="gpsArchiveSearch" data-gps-i="archiveSearch">Cerca tracce</label>
+  <input id="gpsArchiveSearch" type="search" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="gpsArchiveRows" aria-describedby="gpsArchiveCount">
+  <button type="button" class="btn btn-sm" id="gpsArchiveClear" data-gps-i="clearSearch" disabled>Azzera ricerca</button>
+ </div>
+ <div id="gpsArchiveCount" role="status" aria-atomic="true"></div>
  <div id="gpsArchiveStatus" role="status" aria-live="polite"></div>
+ <p id="gpsArchiveNoMatch" class="hint" hidden data-gps-i="noTracksFound">Nessuna traccia trovata.</p>
  <div id="gpsArchiveRows"></div>
  <div id="gpsArchiveEdit" hidden>
   <div class="gps-edit-grid">
@@ -27385,10 +27403,10 @@ const gisProfile = (function(){
 /** Strong-confirm word for full local wipe (same in IT/EN/FR UI). */
 const APP_FULL_RESET_CONFIRM_WORD = "CANCELLA";
 /** Visible runtime build label — update before each runtime `finito`. */
-const APP_BUILD_ID = "GIS-RECORDER-MAP-A";
-const APP_BUILD_DETAIL = "Strumenti nella scheda REC, zoom al decimo, pulsanti adattivi e disegno continuo dei poligoni.";
+const APP_BUILD_ID = "GIS-TRACK-ARCHIVE-A";
+const APP_BUILD_DETAIL = "Ricerca delle tracce salvate e inquadratura del percorso, della partenza o dell’arrivo.";
 /** Monotonic runtime build counter — increment on each runtime patch (not persisted). */
-const APP_BUILD_NUM = 348;
+const APP_BUILD_NUM = 349;
 const APP_BUILD_LABEL = APP_BUILD_ID + " · build " + APP_BUILD_NUM + " — " + APP_BUILD_DETAIL;
 function applyAppBuildLabel(){
   try {
@@ -111421,6 +111439,15 @@ const tmarGpsIntegration=(()=>{
  initial:["GPS inattivo","GPS inactive","GPS inactif"],speed:["Velocità GPS","GPS speed","Vitesse GPS"],distance:["Distanza","Distance","Distance"],elapsed:["Tempo campioni","Sample duration","Durée des points"],count:["Punti salvati","Saved points","Points enregistrés"],altitude:["Quota GPS (ellissoide)","GPS elevation (ellipsoid)","Altitude GPS (ellipsoïde)"],accuracy:["Precisione orizzontale","Horizontal accuracy","Précision horizontale"],course:["Rotta GPS (N vero)","GPS course (true N)","Cap GPS (N vrai)"],compass:["Bussola","Compass","Boussole"],
  start:["Avvia","Start","Démarrer"],resume:["Riprendi","Resume","Reprendre"],pause:["Pausa","Pause","Pause"],stop:["Stop","Stop","Arrêt"],enableCompass:["Bussola","Compass","Boussole"],recenter:["Ricentra","Recenter","Recentrer"],recover:["Recupera","Recover","Récupérer"],retry:["Riprova salvataggio","Retry write","Réessayer"],format:["Formato","Format","Format"],save:["Salva","Save","Enregistrer"],export:["Esporta","Export","Exporter"],discard:["Cancella","Discard","Effacer"],name:["Nome","Name","Nom"],sampling:["Campionamento","Sampling","Échantillonnage"],timeOnly:["Tempo","Time","Temps"],distanceOnly:["Distanza","Distance","Distance"],both:["Tempo E distanza","Time AND distance","Temps ET distance"],either:["Tempo O distanza","Time OR distance","Temps OU distance"],seconds:["Intervallo (s)","Interval (s)","Intervalle (s)"],metres:["Intervallo (m)","Interval (m)","Intervalle (m)"],maxAccuracy:["Precisione max (m)","Max accuracy (m)","Précision max (m)"],color:["Colore","Color","Couleur"],line:["Tipo linea","Line type","Type de ligne"],solid:["Continua","Solid","Continue"],dashed:["Tratteggiata","Dashed","Tirets"],dotted:["Puntinata","Dotted","Pointillée"],width:["Spessore (px)","Width (px)","Épaisseur (px)"],opacity:["Opacità (%)","Opacity (%)","Opacité (%)"],cursor:["Cursore","Cursor","Curseur"],arrow:["Freccia","Arrow","Flèche"],triangle:["Triangolo","Triangle","Triangle"],circle:["Cerchio","Circle","Cercle"],cursorSize:["Dimensione (px)","Size (px)","Taille (px)"],follow:["Segui posizione (solo offline forzato)","Follow position (forced offline only)","Suivre position (hors ligne forcé)"],
  orientationNote:["Direzione in alto: sola consultazione. Nord in alto per modificare. Quota barometrica non qualificata.","Direction up: view only. North up to edit. Barometric altitude not qualified.","Cap en haut : consultation. Nord en haut pour modifier."],savePrefs:["Memorizza impostazioni","Save settings","Mémoriser réglages"],foregroundNote:["Solo in primo piano. La traccia resta qui. I fornitori delle mappe online ricevono l’area visibile.","Foreground only. Tracks stay here. Online map providers receive the area in view.","Premier plan uniquement. La trace reste ici. Les fournisseurs de cartes en ligne reçoivent la zone affichée."],
+ archiveSearch:["Cerca tracce","Search tracks","Rechercher des traces"],clearSearch:["Azzera ricerca","Clear search","Effacer la recherche"],
+ searchOf:["di","of","sur"],foundSelected:["selezionate nei risultati","selected in results","sélectionnées dans les résultats"],
+ hiddenSelected:["selezionate fuori filtro","selected outside results","sélectionnées hors filtre"],
+ noTracksFound:["Nessuna traccia trovata.","No matching tracks.","Aucune trace trouvée."],
+ frameArchive:["Inquadra","Frame","Cadrer"],frameEntire:["Intera traccia","Entire track","Trace entière"],
+ frameFirst:["Partenza","Start","Départ"],frameLast:["Arrivo","Finish","Arrivée"],
+ archiveEditing:["Prima salva o annulla le modifiche alla traccia.","Save or cancel your track edits first.","Enregistrez ou annulez d’abord les modifications de la trace."],
+ frameBusy:["Termina lo strumento attivo o libera la mappa e riprova.","Finish the active tool or uncover the map and try again.","Terminez l’action en cours ou dégagez la carte et réessayez."],
+ frameLimit:["Vista parziale. Lo spazio o lo zoom disponibile non bastano per mostrare tutto.","Partial view. Insufficient space or zoom to show the whole track.","Vue partielle. Espace ou zoom insuffisant pour toute la trace."],
  archiveTitle:["Registrazioni GPS e tracce estese","GPS recordings and extended tracks","Traces GPS et étendues"],importExtended:["Importa GPX/KML/KMZ · 50.000","Import GPX/KML/KMZ · 50,000","Importer GPX/KML/KMZ · 50 000"],showSelected:["Mostra selezionate","Show selected","Afficher sélection"],hideSelected:["Nascondi selezionate","Hide selected","Masquer sélection"],backup:["Backup JSON","JSON backup","Sauvegarde JSON"],pointIndex:["Punto (1-based)","Point (1-based)","Point (indice 1)"],loadPoint:["Carica punto","Load point","Charger point"],applyPoint:["Applica coordinate al punto","Apply point coordinates","Appliquer coordonnées"],cancel:["Annulla","Cancel","Annuler"],show:["Mostra","Show","Afficher"],hide:["Nascondi","Hide","Masquer"],center:["Centra","Center","Centrer"],edit:["Modifica","Edit","Modifier"],remove:["Elimina","Delete","Supprimer"],empty:["Nessuna registrazione salvata.","No saved recordings.","Aucun enregistrement."],
  waiting:["In attesa di posizione","Waiting for position","En attente de position"],recording:["Registrazione attiva","Recording","Enregistrement"],paused:["Registrazione in pausa","Recording paused","En pause"],stopped:["Registrazione terminata","Recording stopped","Enregistrement arrêté"],saved:["Registrazione salvata","Recording saved","Trace enregistrée"],imported:["Importazione completata","Import complete","Import terminé"],prefSaved:["Impostazioni memorizzate","Settings saved","Réglages enregistrés"],unavailable:["GPS non disponibile nel browser","GPS unavailable in browser","GPS indisponible"],hiddenPause:["Pausa: pagina non visibile","Paused: page hidden","Pause : page masquée"],closedPause:["Pausa: pannello chiuso","Paused: panel closed","Pause : panneau fermé"],permission:["Permesso GPS negato","GPS permission denied","Permission GPS refusée"],fixError:["Posizione non disponibile","Position unavailable","Position indisponible"],timeout:["Attesa GPS scaduta","GPS timeout","Délai GPS dépassé"],cap:["Limite registrazione raggiunto","Recording limit reached","Limite atteinte"],writeError:["Scrittura non confermata. Riprova senza chiudere il browser.","Write unconfirmed. Retry before closing the browser.","Écriture non confirmée. Réessayer avant fermeture."],recoverQuestion:["Confermi recupero della sessione interrotta?","Confirm interrupted session recovery?","Confirmer récupération de session ?"],deleteQuestion:["Eliminare definitivamente questa traccia?","Permanently delete this track?","Supprimer définitivement cette trace ?"],discardQuestion:["Cancellare questa registrazione non salvata?","Discard unsaved recording?","Effacer cet enregistrement ?"],mixed:["File misto o geometrie non supportate: nessuna importazione. Usa il percorso GIS classico.","Mixed file or unsupported geometry: nothing imported. Use classic GIS importer.","Fichier mixte ou géométries non prises en charge : rien importé."],selectFirst:["Seleziona almeno una traccia","Select at least one track","Sélectionner une trace"],noFix:["Nessuna posizione recente","No fresh position","Aucune position récente"],loading:["Caricamento archivio…","Loading archive…","Chargement…"],followDisabled:["Inseguimento sospeso: serve offline forzato","Follow paused: forced offline required","Suivi suspendu : hors ligne forcé requis"],resetBusy:["Interrompi e salva la registrazione prima del reset.","Stop and save recording before reset.","Arrêter et enregistrer avant réinitialisation."],error:["Errore","Error","Erreur"],pointApplied:["Punto modificato nella copia di lavoro; salva per confermare.","Point edited in working copy; save to commit.","Point modifié dans la copie ; enregistrer pour confirmer."],recMenu:["Registra traccia GPS","Record GPS track","Enregistrer trace GPS"],exportCoverage:["Il formato selezionato non conserva tutti i metadati. JSON TMAR li conserva.","Selected format omits some metadata. TMAR JSON preserves it.","Le format choisi omet certaines métadonnées. JSON TMAR les conserve."],foreign:["Sessione di un'altra scheda o interrotta. Recupero esplicito necessario.","Interrupted or other-tab session. Explicit recovery required.","Session interrompue ou autre onglet. Récupération requise."],draftName:["Traccia GPS","GPS track","Trace GPS"]
  };
@@ -111620,6 +111647,7 @@ const tmarGpsIntegration=(()=>{
    return {lat:lat2/k,lon:normalizeLon(lon2/k)};
  }
 
+ let archiveMatches=new Set(),archiveEntries=[];
  function syncLanguage(){
    document.querySelectorAll("[data-gps-i]").forEach(e=>e.textContent=tr(e.dataset.gpsI));
    document.querySelectorAll("[data-gps-aria]").forEach(e=>{const s=tr(e.dataset.gpsAria);e.setAttribute("aria-label",s);e.title=s});
@@ -111887,7 +111915,7 @@ const tmarGpsIntegration=(()=>{
    $("gpsStatAltitude").textContent=p&&finite(p.altitude)?fmt(p.altitude)+" m"+(finite(p.altitudeAccuracy)?" ±"+fmt(p.altitudeAccuracy):""):"—";
    $("gpsStatAccuracy").textContent=p?"±"+fmt(p.accuracy)+" m":"—";$("gpsStatCourse").textContent=p&&finite(p.heading)?fmt(p.heading,0)+"° T":"—";$("gpsStatCompass").textContent=finite(c.degrees)?fmt(c.degrees,0)+"° "+(c.reference==="magnetic"?"M":"E"):"—";
    msg(statusKey,statusExtra);amsg(archiveKey,archiveExtra);updateMobileHud(rec,m);
-   $("gpsArchiveImport").disabled=!ready||busy||resetting||refreshingPeer||!lockAvailable();$("gpsArchiveShow").disabled=!ready||busy||!selected.size;$("gpsArchiveHide").disabled=!ready||busy||!selected.size;$("gpsArchiveBackup").disabled=!ready||busy||!rows.length;
+   $("gpsArchiveImport").disabled=!ready||busy||resetting||refreshingPeer||!lockAvailable();updateArchiveActions();$("gpsArchiveBackup").disabled=!ready||busy||!rows.length;
  }
  function notify(){try{channel?.postMessage({kind:"changed"})}catch(_){}}
  async function refreshArchive(){
@@ -112018,24 +112046,193 @@ const tmarGpsIntegration=(()=>{
    if(format!=="json"&&!confirm(tr("exportCoverage")))return;download(e)
  }
  function button(key,fn){const b=document.createElement("button");b.type="button";b.className="btn btn-sm";b.textContent=tr(key);b.addEventListener("click",()=>{if(ready&&!busy&&!resetting)fn()});return b}
+ function searchText(value){
+   return String(value).normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+ }
+ function selectedResults(){return [...selected].filter(id=>archiveMatches.has(id))}
+ function updateArchiveActions(){
+   const count=selectedResults().length, outside=selected.size-count;
+   $("gpsArchiveShow").disabled=$("gpsArchiveHide").disabled=!ready||busy||!count;
+   const parts=[fmt(archiveMatches.size,0)+" "+tr("searchOf")+" "+fmt(archiveEntries.length,0)];
+   if(count)parts.push(fmt(count,0)+" "+tr("foundSelected"));
+   if(outside)parts.push(fmt(outside,0)+" "+tr("hiddenSelected"));
+   const label=parts.join(" · "),node=$("gpsArchiveCount");
+   if(node.textContent!==label)node.textContent=label;
+ }
+ function filterArchive(){
+   const input=$("gpsArchiveSearch"),terms=searchText(input.value).trim().split(/\s+/).filter(Boolean);
+   archiveMatches.clear();
+   for(const {id,line,name} of archiveEntries){
+     line.hidden=!terms.every(term=>name.includes(term));
+     if(!line.hidden)archiveMatches.add(id);
+   }
+   $("gpsArchiveNoMatch").hidden=!archiveEntries.length||archiveMatches.size>0;
+   $("gpsArchiveClear").disabled=!input.value;
+   $("gpsArchiveRows").scrollTop=0;
+   updateArchiveActions();
+ }
+ function suspendArchiveFollow(){
+   if($("gpsFollow").checked||centerPending){
+     $("gpsFollow").checked=false;centerPending=false;followSuspended=true;updateFollowUI();
+   }
+ }
+ function changingEditedTrack(ids){
+   if(!editing||!ids.includes(editing.row.id))return false;
+   amsg("archiveEditing");
+   return true;
+ }
+ function archiveFrameButton(row){
+   const toggle=button("frameArchive",()=>{
+     const open=options.hidden;
+     for(const el of $("gpsArchiveRows").querySelectorAll(".gps-archive-framing:not([hidden])")){
+       el.hidden=true;
+       el.closest(".gps-archive-row").querySelector("[aria-expanded]").setAttribute("aria-expanded","false");
+     }
+     options.hidden=!open;
+     toggle.setAttribute("aria-expanded",String(open));
+     if(open)options.querySelector("button").focus({preventScroll:false});
+   });
+   toggle.dataset.gpsFrame="menu";
+   toggle.setAttribute("aria-expanded","false");
+   toggle.setAttribute("aria-label",tr("frameArchive")+" · "+row.config.name);
+   const options=document.createElement("div");
+   options.className="gps-archive-framing";options.hidden=true;
+   options.setAttribute("role","group");options.setAttribute("aria-label",toggle.getAttribute("aria-label"));
+   const close=()=>{options.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.focus({preventScroll:true})};
+   options.addEventListener("keydown",e=>{
+     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}
+   });
+   for(const [mode,label] of [["all","frameEntire"],["first","frameFirst"],["last","frameLast"]]){
+     const choose=button(label,()=>{
+       close();
+       void act(()=>frameArchivedTrack(row,mode),true);
+     });
+     choose.dataset.gpsFrame=mode;
+     options.appendChild(choose);
+   }
+   return {toggle,options};
+ }
+ // Each recorded segment is unwrapped independently by the overlay. Find the
+ // largest uncovered longitude gap, keeping the full path of each segment.
+ function archiveBounds(groups){
+   let south=85.05,north=-85.05,world=false;
+   const arcs=[];
+   for(const group of groups){
+     const xs=trackLonsUnwrapTransient(group.map(p=>p.lon));
+     let a=Infinity,b=-Infinity;
+     for(let i=0;i<group.length;i++){
+       const lat=Math.max(-85.05,Math.min(85.05,group[i].lat));
+       south=Math.min(south,lat);north=Math.max(north,lat);
+       a=Math.min(a,xs[i]);b=Math.max(b,xs[i]);
+     }
+     const span=b-a;
+     if(span>=360){world=true;continue}
+     const start=(a%360+360)%360,end=start+span;
+     arcs.push([start,Math.min(360,end)]);
+     if(end>360)arcs.push([0,end-360]);
+   }
+   let west=-180,east=180;
+   if(!world&&arcs.length){
+     arcs.sort((a,b)=>a[0]-b[0]);
+     let edge=arcs[0][1],gap=-1;
+     for(let i=1;i<=arcs.length;i++){
+       const next=i===arcs.length?arcs[0][0]+360:arcs[i][0];
+       if(next-edge>gap){gap=next-edge;west=normalizeLon(next);east=west+360-gap}
+       if(i<arcs.length)edge=Math.max(edge,arcs[i][1]);
+     }
+   }
+   if(south===north){south=Math.max(-85.05,south-.0001);north=Math.min(85.05,north+.0001)}
+   // A full gap can round just above 360° for a constant longitude.
+   if(east-west<1e-10){west-=.0001;east=west+.0002}
+   return {south,north,west,east};
+ }
+ function archiveViewport(root){
+   let u=gisMapUsableRect(root);
+   if(!u)return null;
+   const rail=root.querySelector(".tile-ctrls")?.getBoundingClientRect();
+   if(rail?.width>0){
+     const right=Math.min(u.right,rail.left-root.getBoundingClientRect().left),w=right-u.left;
+     if(w>=64)u={...u,right,w,cx:u.left+w/2,fallback:false};
+   }
+   return u;
+ }
+ function frameAreaFree(root){
+   return root&&root.clientWidth&&root.clientHeight&&!document.hidden&&
+     !root.querySelector(".tile-map.dragging")&&!trackBrushBlocksTrackMutation()&&
+     !boxZoomConflictActive()&&!state._savedTrackStyleEdit&&!state.trackWaypointDraft&&
+     !state._trackNewPromptOpen&&!state._trackPickPending&&!state._trackPickPendingTimer;
+ }
+ function canFrame(root){
+   return frameAreaFree(root)&&!mapToolsBusy();
+ }
+ async function frameArchivedTrack(row,mode){
+   const root=$("miniMap");
+   if(!row.visible&&changingEditedTrack([row.id]))return;
+   // Opening Traccia arms an empty drawing by default. Leave actual edits alone.
+   if(frameAreaFree(root)&&mapToolActiveId()==="track-pick"&&state.track?.pickMode&&
+      !state.track.points?.length)trackExitPickMode();
+   if(!canFrame(root)){amsg("frameBusy");return}
+   const doc=await j.snapshot(row.id),groups=segments(doc).filter(s=>s.length);
+   if(!groups.length||!canFrame(root)){amsg("frameBusy");return}
+   const scroll=$("gpsArchiveRows").scrollTop;
+   if(!row.visible){
+     await j.setVisibility([row.id],true);
+     await refreshArchive();notify();
+     const target=archiveEntries.find(e=>e.id===row.id);
+     if(target&&!target.line.hidden)target.line.querySelector("[data-gps-frame=menu]")?.focus({preventScroll:true});
+     $("gpsArchiveRows").scrollTop=scroll;
+   }
+   if(!canFrame(root)){amsg("frameBusy");return}
+   if(gisMapUsableRect(root)?.fallback&&$("trackModal").open){
+     gisMinimizePanel("trackModal","gis.minimized.track");
+     if(!gisPanelIsMinimized("trackModal")){amsg("frameBusy");return}
+   }
+   suspendArchiveFollow();
+   if(nav.mode()!=="north")nav.north();
+   const usable=archiveViewport(root);
+   if(!usable){amsg("frameBusy");return}
+   let center,zoom=state.mapZoom||11,partial=false;
+   if(mode==="all"&&(groups.length>1||groups[0].length>1)){
+     const box=archiveBounds(groups),fit=gisFitBboxPanelAware(root,box,{usable});
+     if(!fit){amsg("frameBusy");return}
+     center=fit.center;zoom=fit.zoom;
+     const pixels=256*2**zoom;
+     partial=pixels*(box.east-box.west)/360>usable.w||
+       (latToTileY(box.south,zoom)-latToTileY(box.north,zoom))*256>usable.h;
+   }else{
+     const p=mode==="last"?groups.at(-1).at(-1):groups[0][0];
+     center=gisMapOffsetVC(root,Math.max(-85.05,Math.min(85.05,p.lat)),p.lon,zoom,usable);
+   }
+   mapZoomFocusClear();
+   state.viewCenter=center;
+   const anchor=anchorLatLonForTileMapRender()||center;
+   renderTileMap(anchor.lat,anchor.lon,zoom);
+   amsg(partial?"frameLimit":"");
+ }
  function renderList(){
    const host=$("gpsArchiveRows");if(!host)return;host.replaceChildren();
+   archiveEntries=[];
    const saved=rows.filter(r=>r.status==="saved");
+   if(!saved.length){filterArchive()}
    if(!saved.length){const p=document.createElement("p");p.className="hint";p.textContent=tr("empty");host.appendChild(p);return}
    for(const r of saved){
      const line=document.createElement("div");line.className="gps-archive-row";line.dataset.gpsId=r.id;
-     const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(r.id);cb.setAttribute("aria-label",r.config.name);cb.addEventListener("change",()=>{if(cb.checked)selected.add(r.id);else selected.delete(r.id);update()});
+     const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(r.id);cb.setAttribute("aria-label",r.config.name);cb.addEventListener("change",()=>{if(cb.checked)selected.add(r.id);else selected.delete(r.id);updateArchiveActions()});
      const sw=document.createElement("span");sw.className="gps-swatch";sw.style.backgroundColor=r.config.style.color;
      const name=document.createElement("span");name.className="gps-archive-name";name.textContent=r.config.name;
      const n=document.createElement("span");n.className="gps-archive-count";n.textContent=fmt(r.pointCount,0)+" pt";
      const sel=document.createElement("select");sel.setAttribute("aria-label",tr("format"));
      for(const v of r.kind==="spatial-track"?["gpx","json","geojson"]:["gpx","json","csv","geojson"]){const o=document.createElement("option");o.value=v;o.textContent=v==="json"?"JSON TMAR":v.toUpperCase();sel.appendChild(o)}
-     line.append(cb,sw,name,n,button(r.visible?"hide":"show",()=>act(async()=>{await j.setVisibility([r.id],!r.visible);await refreshArchive();notify()},true)),
-       button("center",()=>act(async()=>{const d=await j.snapshot(r.id),pts=segments(d).flat();if(!pts.length)return;const p=pts[Math.floor(pts.length/2)];await j.setVisibility([r.id],true);await refreshArchive();gisMapCenterOnLatLon(p.lat,p.lon,{skipZoomBump:true});notify()},true)),
-       button("edit",()=>act(()=>openEdit(r),true,true)),sel,button("export",()=>act(()=>exportDocument(r.id,sel.value),true,true)),
-       button("remove",()=>{if(confirm(tr("deleteQuestion")))void act(async()=>{await j.removeSaved(r.id,r.rev,r.id);if(editing?.row.id===r.id)cancelEdit();await refreshArchive();notify()},true)}));
+     const framing=archiveFrameButton(r);
+     line.append(cb,sw,name,n,button(r.visible?"hide":"show",()=>act(async()=>{if(changingEditedTrack([r.id]))return;await j.setVisibility([r.id],!r.visible);await refreshArchive();notify()},true)),
+       framing.toggle,
+       button("edit",()=>{if(editing){amsg("archiveEditing");return}void act(()=>openEdit(r),true,true)}),sel,button("export",()=>act(()=>exportDocument(r.id,sel.value),true,true)),
+       button("remove",()=>{if(changingEditedTrack([r.id]))return;if(confirm(tr("deleteQuestion")))void act(async()=>{await j.removeSaved(r.id,r.rev,r.id);if(editing?.row.id===r.id)cancelEdit();await refreshArchive();notify()},true)}));
+     line.appendChild(framing.options);
+     archiveEntries.push({id:r.id,line,name:searchText(r.config.name)});
      host.appendChild(line)
    }
+   filterArchive();
  }
  async function openEdit(r){
    editing={row:r,doc:await j.snapshot(r.id),point:null};const d=editing.doc,s=styleOf(d);
@@ -112140,7 +112337,7 @@ const tmarGpsIntegration=(()=>{
  }
  async function clearForFullReset(){
    if(!resetting)await beginFullReset();
-   try{await j.clearJournalForFullReset();current=null;readDraft(null);rows=[];visibleDocs.clear();selected.clear();cancelEdit();notify();drawSoon();renderList()}
+   try{await j.clearJournalForFullReset();current=null;readDraft(null);rows=[];visibleDocs.clear();selected.clear();$("gpsArchiveSearch").value="";cancelEdit();notify();drawSoon();renderList()}
    catch(e){resetting=false;await unlock();update();throw e}
  }
  async function resetAborted(){await unlock();resetting=false;update();if(peerDirty)void syncPeer()}
@@ -112200,7 +112397,14 @@ const tmarGpsIntegration=(()=>{
    });
    on("gpsArchiveImport",()=>$("gpsArchiveFile").click());
    $("gpsArchiveFile").addEventListener("change",e=>{const a=Array.from(e.target.files||[]);e.target.value="";void importFiles(a)});
-   for(const [id,v] of [["gpsArchiveShow",true],["gpsArchiveHide",false]])on(id,()=>void act(async()=>{if(!selected.size){amsg("selectFirst");return}await j.setVisibility([...selected],v);await refreshArchive();notify()},true));
+   $("gpsArchiveSearch").addEventListener("input",filterArchive);
+   on("gpsArchiveClear",()=>{$("gpsArchiveSearch").value="";filterArchive();$("gpsArchiveSearch").focus()});
+   for(const [id,v] of [["gpsArchiveShow",true],["gpsArchiveHide",false]])on(id,()=>{
+     const ids=selectedResults();
+     if(!ids.length){amsg("selectFirst");return}
+     if(changingEditedTrack(ids))return;
+     void act(async()=>{await j.setVisibility(ids,v);await refreshArchive();notify()},true);
+   });
    on("gpsArchiveBackup",()=>void backup());on("gpsEditCancel",cancelEdit);
    on("gpsEditLoadPoint",()=>{try{loadEditPoint()}catch(e){error(e,true)}});on("gpsEditApplyPoint",()=>{try{applyEditPoint()}catch(e){error(e,true)}});on("gpsEditCommit",()=>void commitEdit());
    document.addEventListener("visibilitychange",()=>{if(document.hidden){if(watch!==null||current?.status==="recording"&&current.ownedByCaller||busy)interrupt("hiddenPause");else sensors.stop("hiddenPause")}});
@@ -112208,7 +112412,7 @@ const tmarGpsIntegration=(()=>{
    document.addEventListener("pointerdown",e=>{
      const map=e.target?.closest?.("#miniMap .tile-map");
      if(!map||!mapZoomFocusIsNeutralMapTarget(e.target,map,map.querySelector(".tile-layer")))return;
-     if($("gpsFollow").checked||centerPending){$("gpsFollow").checked=false;centerPending=false;followSuspended=true;updateFollowUI()}
+     suspendArchiveFollow();
    },true);
     window.addEventListener("focus",()=>{peerDirty=true;void syncPeer()});
     window.addEventListener("resize",()=>{
