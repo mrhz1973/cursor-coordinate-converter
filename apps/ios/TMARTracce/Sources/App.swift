@@ -695,6 +695,120 @@ private struct GPXFile: FileDocument {
     init(configuration: ReadConfiguration) throws { throw CocoaError(.fileReadUnsupportedScheme) }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
+private func waitTime(_ ms: Int64) -> String {
+    duration(ms) + (ms % 1000 == 0 ? "" : String(format: ",%03lld", ms % 1000))
+}
+
+private struct GPSClock {
+    private let formatter = DateFormatter()
+
+    init(_ timeZone: TimeZone) {
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "dd MMM yyyy HH:mm:ss.SSS xxx"
+    }
+
+    func stamp(_ ms: Int64) -> String {
+        formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+    }
+}
+
+private struct SegmentPageView: View {
+    let rec: Recorder
+    let index: SegmentIndex
+    let page: Int
+    @Environment(\.timeZone) private var timeZone
+    @State private var rows: [TrackSegment]?
+    @State private var unavailable = false
+
+    var body: some View {
+        let clock = GPSClock(timeZone)
+        List {
+            Section {
+                Text(verbatim: "Traccia \(index.trackID) · Segmenti con punti \(index.count)").bold()
+                if let range = index.range {
+                    Text("Solo i punti nella fascia\nda \(clock.stamp(range.lowerBound))\na \(clock.stamp(range.upperBound))")
+                } else {
+                    Text("Intera traccia · \(timeZone.identifier)")
+                }
+                Text("Sono indicati i numeri originali dei segmenti con punti. Il tempo tra l’ultimo punto di un segmento e il primo del successivo non rivela la causa dell’interruzione.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            if let rows {
+                ForEach(rows) { row in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: "Segmento \(row.number)").font(.headline)
+                        if row.count == 1 {
+                            Text("Unico punto · \(clock.stamp(row.firstMS))")
+                        } else {
+                            Text("\(row.count) punti")
+                            Text("Primo · \(clock.stamp(row.firstMS))")
+                            Text("Ultimo · \(clock.stamp(row.lastMS))")
+                            Text("Dal primo all’ultimo · \(waitTime(row.lastMS - row.firstMS))")
+                        }
+                        if let gap = row.gapMS {
+                            Text("Dal segmento precedente · \(waitTime(gap))").bold()
+                        }
+                    }.font(.subheadline).monospacedDigit().accessibilityElement(children: .combine)
+                }
+            } else if unavailable {
+                Text("Segmenti non disponibili. Riapri la traccia per riprovare.")
+            } else {
+                ProgressView("Lettura dei segmenti…")
+            }
+        }
+        .task {
+            do {
+                let result = try await rec.segmentPage(index, page: page)
+                if !Task.isCancelled { rows = result }
+            } catch {
+                if !Task.isCancelled { unavailable = true }
+            }
+        }
+    }
+}
+
+private struct SegmentButton: View {
+    let rec: Recorder
+    let index: SegmentIndex
+    @State private var presented = false
+    @State private var page = 0
+
+    var body: some View {
+        Button {
+            page = 0
+            presented = true
+        } label: {
+            Label("Segmenti GPS", systemImage: "list.number")
+        }
+        .buttonStyle(.borderless)
+        .sheet(isPresented: $presented) {
+            NavigationStack {
+                SegmentPageView(rec: rec, index: index, page: page)
+                    .id(page)
+                    .navigationTitle("Segmenti GPS").navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Fine") { presented = false } }
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        if index.pages > 1 {
+                            HStack {
+                                Button("Pagina precedente", systemImage: "chevron.left") { page = max(0, page - 1) }
+                                    .disabled(page == 0)
+                                Spacer()
+                                Text("Pagina \(page + 1) di \(index.pages)").monospacedDigit()
+                                Spacer()
+                                Button("Pagina successiva", systemImage: "chevron.right") { page = min(index.pages - 1, page + 1) }
+                                    .disabled(page + 1 == index.pages)
+                            }
+                            .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.large)
+                            .padding(.horizontal).padding(.vertical, 6).background(.bar)
+                        }
+                    }
+            }
+        }
+    }
+}
+
 private struct TrackWindowView: View {
     let track: Track
     let rec: Recorder
@@ -719,14 +833,7 @@ private struct TrackWindowView: View {
     private var minutes: ClosedRange<Int64>? { TrackWindow.minuteRange(from: start, through: end) }
 
     private func stamp(_ ms: Int64) -> String {
-        let formatter = DateFormatter()
-        formatter.timeZone = timeZone
-        formatter.dateFormat = "dd MMM yyyy HH:mm:ss.SSS xxx"
-        return formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
-    }
-
-    private func waitTime(_ ms: Int64) -> String {
-        duration(ms) + (ms % 1000 == 0 ? "" : String(format: ",%03lld", ms % 1000))
+        GPSClock(timeZone).stamp(ms)
     }
 
     private func gap(_ label: String, _ interval: SampleInterval) -> some View {
@@ -749,6 +856,7 @@ private struct TrackWindowView: View {
                 LabeledContent("Dall’ultimo punto alla fine", value: waitTime(final))
                 if let within = value.longestWithin { gap("Attesa massima nello stesso segmento", within) }
                 if let change = value.longestBreak { gap("Intervallo massimo tra segmenti", change) }
+                if let index = value.segmentIndex { SegmentButton(rec: rec, index: index) }
             } else {
                 Text("Nessun punto salvato in questa fascia oraria.")
             }
@@ -850,6 +958,7 @@ private struct TrackTimingView: View {
                 LabeledContent("Segmenti con punti", value: timing.segments.formatted())
                 LabeledContent("Primo punto", value: stamp(timing.firstMS))
                 if TrackWindow.validMS.contains(timing.firstMS), TrackWindow.validMS.contains(timing.lastMS) {
+                    SegmentButton(rec: rec, index: timing.segmentIndex)
                     Button {
                         showWindow = true
                     } label: {

@@ -296,6 +296,14 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         }
         return value
     }
+    func segmentPage(_ index: SegmentIndex, page: Int) async throws -> [TrackSegment] {
+        guard let journal, !problem else { throw Journal.Failure.storage }
+        let rows = try await journal.segmentPage(index, page: page)
+        guard self.journal === journal, !problem, archive.contains(where: { $0.id == index.trackID }) else {
+            throw Journal.Failure.state
+        }
+        return rows
+    }
     func export(_ track: Track, part: Int) throws -> Data {
         guard let journal, !problem else { throw Journal.Failure.storage }
         return try journal.gpx(track, part: part)

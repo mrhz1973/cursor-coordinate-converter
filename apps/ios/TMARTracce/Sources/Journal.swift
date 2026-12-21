@@ -32,6 +32,31 @@ struct TrackGap: Identifiable {
     var id: Int64 { interval.startMS }
 }
 
+struct TrackSegment: Identifiable {
+    let number, firstMS: Int64
+    let gapMS: Int64?
+    var lastMS: Int64
+    var count: Int
+    var id: Int64 { firstMS }
+}
+
+// Keep one bookmark per display page, not every point or segment.
+struct SegmentIndex {
+    static let pageSize = 25
+    fileprivate struct Bookmark {
+        let firstMS: Int64
+        let previousMS: Int64?
+        let pointOffset: Int
+    }
+    fileprivate let bookmarks: [Bookmark]
+    fileprivate let trackCount, pointCount: Int
+    fileprivate let lastMS: Int64
+    let trackID: Int64
+    let count: Int
+    let range: ClosedRange<Int64>?
+    var pages: Int { bookmarks.count }
+}
+
 private struct TimingText {
     private let formatter = ISO8601DateFormatter()
 
@@ -62,7 +87,8 @@ private struct TimingText {
 
 struct TrackTiming {
     let firstMS, lastMS: Int64
-    let segments: Int
+    let segmentIndex: SegmentIndex
+    var segments: Int { segmentIndex.count }
     let longestWithin, longestBreak: SampleInterval?
     let gaps: [TrackGap]
     let gapCount: Int
@@ -94,6 +120,7 @@ struct TrackWindow {
     let startMS, endMS: Int64
     let count: Int
     let firstMS, lastMS: Int64?
+    let segmentIndex: SegmentIndex?
     let longestWithin, longestBreak: SampleInterval?
     var initialWaitMS: Int64? { firstMS.map { $0 - startMS } }
     var finalWaitMS: Int64? { lastMS.map { endMS - $0 } }
@@ -348,83 +375,131 @@ final class Journal {
         let scan = try await scanTiming(track, in: startMS...endMS)
         return TrackWindow(startMS: startMS, endMS: endMS, count: scan.count,
                            firstMS: scan.timing?.firstMS, lastMS: scan.timing?.lastMS,
+                           segmentIndex: scan.timing?.segmentIndex,
                            longestWithin: scan.timing?.longestWithin, longestBreak: scan.timing?.longestBreak)
     }
 
-    // Validate the whole saved track even when no samples match. Keep the page
-    // cursor independent of the last selected point. Release each statement
-    // before yielding so a recording can commit between pages.
+    // Release each statement before yielding so an ongoing recording can commit.
+    // A page has inclusive bounds. A summary still validates the entire track,
+    // including rows outside the selected minutes.
+    @MainActor
+    private func scanTimes(trackID: Int64, trackCount: Int, expected: Int,
+                           bounds: ClosedRange<Int64>? = nil, visit: (Int64, Int64) -> Void) async throws {
+        var cursor = (bounds?.lowerBound ?? 0) - 1
+        var previousSegment: Int64 = 0
+        var scanned = 0
+        while scanned < expected {
+            try Task.checkCancellation()
+            let before = scanned
+            // Probe one extra row on the final batch, including at an exact boundary.
+            let remaining = expected - scanned
+            let limit = remaining <= 2048 ? remaining + 1 : 2048
+            var valid = true
+            var args = [Value.i(trackID), .i(cursor)]
+            if let bounds { args.append(.i(bounds.upperBound)) }
+            args += [.i(trackID), .i(Int64(trackCount)), .i(Int64(limit))]
+            try sql("""
+                SELECT ts,segment FROM points WHERE track=? AND ts>? AND ts>=0
+                \(bounds == nil ? "" : "AND ts<=?")
+                AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1 AND n=?)
+                ORDER BY ts LIMIT ?
+                """, args) { row in
+                // SQLite can coerce text to zero. Validate before conversion.
+                guard sqlite3_column_type(row, 0) == SQLITE_INTEGER,
+                      sqlite3_column_type(row, 1) == SQLITE_INTEGER else { valid = false; return }
+                let ms = sqlite3_column_int64(row, 0)
+                let segment = sqlite3_column_int64(row, 1)
+                guard segment > 0, segment >= previousSegment else { valid = false; return }
+                previousSegment = segment
+                scanned += 1
+                cursor = ms
+                visit(ms, segment)
+            }
+            guard valid, scanned > before, scanned <= expected else { throw Failure.state }
+            if scanned < expected { await Task.yield() }
+        }
+        try Task.checkCancellation()
+    }
+
     @MainActor
     private func scanTiming(_ track: Track, in range: ClosedRange<Int64>?) async throws
         -> (timing: TrackTiming?, count: Int) {
         guard track.saved, track.count > 0 else { throw Failure.state }
-        var cursor: Int64 = -1
-        var scanned = 0
         var first: Int64?
         var previous: (ms: Int64, segment: Int64)?
         var within, between: SampleInterval?
         var gaps = [TrackGap]()
+        var bookmarks = [SegmentIndex.Bookmark]()
         var gapCount = 0
         var count = 0, segments = 0
-        while scanned < track.count {
-            try Task.checkCancellation()
-            let before = scanned
-            // Probe one extra row on the final page, even at an exact page
-            // boundary. An understated count must not produce a partial result.
-            let remaining = track.count - scanned
-            let limit = remaining <= 2048 ? remaining + 1 : 2048
-            var validPage = true
-            try sql("""
-                SELECT ts,segment FROM points WHERE track=? AND ts>? AND ts>=0
-                AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1 AND n=?)
-                ORDER BY ts LIMIT ?
-                """, [.i(track.id), .i(cursor), .i(track.id), .i(Int64(track.count)), .i(Int64(limit))]) { row in
-                // SQLite can coerce text to zero. Reject damaged rows before
-                // conversion, including those outside the requested window.
-                guard sqlite3_column_type(row, 0) == SQLITE_INTEGER,
-                      sqlite3_column_type(row, 1) == SQLITE_INTEGER else { validPage = false; return }
-                let ms = sqlite3_column_int64(row, 0)
-                scanned += 1
-                cursor = ms
-                if let range, !range.contains(ms) { return }
-                let segment = sqlite3_column_int64(row, 1)
-                if let last = previous {
-                    let interval = SampleInterval(startMS: last.ms, endMS: ms)
-                    let crossesSegment = segment != last.segment
-                    if range == nil && interval.durationMS >= TrackTiming.gapThresholdMS {
-                        gapCount += 1
-                        // Scan chronologically. Insert after equal durations so
-                        // ties keep their original order across read pages.
-                        let index = gaps.firstIndex { $0.interval.durationMS < interval.durationMS } ?? gaps.endIndex
-                        if index < TrackTiming.gapListLimit {
-                            gaps.insert(TrackGap(interval: interval, crossesSegment: crossesSegment), at: index)
-                            if gaps.count > TrackTiming.gapListLimit { gaps.removeLast() }
-                        }
-                    }
-                    if !crossesSegment {
-                        if interval.durationMS > (within?.durationMS ?? 0) { within = interval }
-                    } else {
-                        segments += 1
-                        if interval.durationMS > (between?.durationMS ?? 0) { between = interval }
-                    }
-                } else {
-                    first = ms
-                    segments = 1
+        var lastScanned: Int64 = 0
+        try await scanTimes(trackID: track.id, trackCount: track.count, expected: track.count) { ms, segment in
+            lastScanned = ms
+            if let range, !range.contains(ms) { return }
+            if previous?.segment != segment {
+                if segments.isMultiple(of: SegmentIndex.pageSize) {
+                    bookmarks.append(.init(firstMS: ms, previousMS: previous?.ms, pointOffset: count))
                 }
-                previous = (ms, segment)
-                count += 1
+                segments += 1
             }
-            guard validPage, scanned > before, scanned <= track.count else { throw Failure.state }
-            // Rows are ordered and nonnegative. Reject an out-of-calendar
-            // timestamp even when it fell outside the requested window.
-            if range != nil && !TrackWindow.validMS.contains(cursor) { throw Failure.state }
-            if scanned < track.count { await Task.yield() }
+            if let last = previous {
+                let interval = SampleInterval(startMS: last.ms, endMS: ms)
+                let crossesSegment = segment != last.segment
+                if range == nil && interval.durationMS >= TrackTiming.gapThresholdMS {
+                    gapCount += 1
+                    // Scan chronologically. Insert after equal durations so
+                    // ties keep their original order across read pages.
+                    let index = gaps.firstIndex { $0.interval.durationMS < interval.durationMS } ?? gaps.endIndex
+                    if index < TrackTiming.gapListLimit {
+                        gaps.insert(TrackGap(interval: interval, crossesSegment: crossesSegment), at: index)
+                        if gaps.count > TrackTiming.gapListLimit { gaps.removeLast() }
+                    }
+                }
+                if !crossesSegment {
+                    if interval.durationMS > (within?.durationMS ?? 0) { within = interval }
+                } else {
+                    if interval.durationMS > (between?.durationMS ?? 0) { between = interval }
+                }
+            } else {
+                first = ms
+            }
+            previous = (ms, segment)
+            count += 1
         }
-        try Task.checkCancellation()
+        if range != nil && !TrackWindow.validMS.contains(lastScanned) { throw Failure.state }
         guard let first, let last = previous else { return (nil, 0) }
-        let timing = TrackTiming(firstMS: first, lastMS: last.ms, segments: segments,
+        let index = SegmentIndex(bookmarks: bookmarks, trackCount: track.count, pointCount: count,
+                                 lastMS: last.ms, trackID: track.id, count: segments, range: range)
+        let timing = TrackTiming(firstMS: first, lastMS: last.ms, segmentIndex: index,
                                  longestWithin: within, longestBreak: between, gaps: gaps, gapCount: gapCount)
         return (timing, count)
+    }
+
+    @MainActor
+    func segmentPage(_ index: SegmentIndex, page: Int) async throws -> [TrackSegment] {
+        guard index.bookmarks.indices.contains(page) else { throw Failure.state }
+        let start = index.bookmarks[page]
+        let next = page + 1 < index.pages ? index.bookmarks[page + 1] : nil
+        let endMS = next?.previousMS ?? index.lastMS
+        let expected = (next?.pointOffset ?? index.pointCount) - start.pointOffset
+        guard TrackWindow.validMS.contains(endMS) else { throw Failure.state }
+        var rows = [TrackSegment]()
+        try await scanTimes(trackID: index.trackID, trackCount: index.trackCount, expected: expected,
+                            bounds: start.firstMS...endMS) { ms, number in
+            if rows.last?.number == number {
+                let i = rows.count - 1
+                rows[i].lastMS = ms
+                rows[i].count += 1
+            } else {
+                let prior = rows.last?.lastMS ?? start.previousMS
+                rows.append(TrackSegment(number: number, firstMS: ms, gapMS: prior.map { ms - $0 },
+                                         lastMS: ms, count: 1))
+            }
+        }
+        let expectedRows = min(SegmentIndex.pageSize, index.count - page * SegmentIndex.pageSize)
+        guard rows.count == expectedRows, rows.first?.firstMS == start.firstMS,
+              rows.last?.lastMS == endMS else { throw Failure.state }
+        return rows
     }
 
     // Sum only intervals between consecutive samples within a segment.

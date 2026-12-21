@@ -56,6 +56,10 @@ Se l’archivio waypoint è pieno o in sola lettura, il messaggio compare subito
 
 ## Controllare gli intervalli di una traccia salvata
 
+Nella 0.21, da **Tracce → traccia salvata → Intervalli GPS**, apri **Segmenti GPS**. Puoi farlo anche dopo **Verifica fascia** per vedere solo i punti dei minuti scelti. Sfoglia 25 segmenti alla volta con le frecce e tocca **Fine** per tornare al riepilogo.
+
+Per ciascun segmento leggi il numero originale, i punti e gli orari locali. Con più punti vedi anche il tempo dal primo all’ultimo. I segmenti senza punti vengono saltati e i successivi conservano il loro numero. Il distacco dal segmento precedente riguarda solo i punti della selezione e continua da una pagina all’altra. Gli orari da soli non spiegano il motivo di un’interruzione.
+
 Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.
 
 - **Attesa più lunga nello stesso segmento** mostra il tempo fra due punti consecutivi dello stesso segmento. Può evidenziare un intervallo anche dove la linea appare continua.

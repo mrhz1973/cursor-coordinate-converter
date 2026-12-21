@@ -122,6 +122,70 @@ struct JournalTest {
     }
 
     @MainActor
+    static func testSegments(in dir: URL, start: Int64) async throws {
+        let j = try Journal(directory: dir)
+        let size = SegmentIndex.pageSize
+        let total = size * 2 + 1
+        func stamp(_ i: Int) -> Int64 { start + Int64(i) * 67_000 }
+        func point(_ ms: Int64) -> Fix { Fix(ms: ms, lat: 0, lon: 0, accuracy: 4, altitude: nil) }
+        var fixes = [Fix]()
+        for i in 0..<total {
+            for k in 0...(i % 3) { fixes.append(point(stamp(i) + Int64(k))) }
+        }
+        try j.start(start)
+        try j.append(fixes, now: stamp(total))
+        try j.end(stamp(total), save: true)
+        let saved = try j.tracks(saved: true)[0]
+        let db = dir.appendingPathComponent("tracce.sqlite")
+        let before = try Data(contentsOf: db)
+        let index = try await j.timing(saved).segmentIndex
+        try check(index.count == total && index.pages == 3 && index.range == nil, "three pages of segments")
+        // Read out of order to exercise both directions without relying on a previous page in memory.
+        for page in [2, 0, 1] {
+            let rows = try await j.segmentPage(index, page: page)
+            try check(rows.count == (page == 2 ? 1 : size), "last segment page not padded")
+            for (offset, row) in rows.enumerated() {
+                let i = page * size + offset
+                let gap: Int64? = i == 0 ? nil : 67_000 - Int64((i - 1) % 3)
+                try check(row.number == Int64(i + 1) && row.count == i % 3 + 1 &&
+                          row.firstMS == stamp(i) && row.lastMS == stamp(i) + Int64(i % 3) &&
+                          row.gapMS == gap, "stable order, counts, timestamps and gaps across page boundaries")
+            }
+        }
+        let window = try await j.timing(saved, startMS: stamp(1) + 1, endMS: stamp(total - 1))
+        let subset = window.segmentIndex!
+        let first = try await j.segmentPage(subset, page: 0)
+        let last = try await j.segmentPage(subset, page: 1)
+        try check(subset.pages == 2 && subset.count == 2 * size && subset.range == (stamp(1) + 1)...stamp(total - 1) &&
+                  first.first?.number == 2 && first.first?.count == 1 && first.first?.gapMS == nil &&
+                  last.count == size && last.first?.gapMS == 67_000 - Int64(size % 3) && last.last?.count == 1,
+                  "exact page multiple, clipped endpoints and no borrowed predecessor outside the window")
+        for page in [-1, index.pages] {
+            do {
+                _ = try await j.segmentPage(index, page: page)
+                fatalError("invalid page accepted")
+            } catch Journal.Failure.state {}
+        }
+        let cancelled = Task { @MainActor in try await j.segmentPage(index, page: 0) }
+        cancelled.cancel()
+        do {
+            _ = try await cancelled.value
+            fatalError("cancelled page returned a result")
+        } catch is CancellationError {}
+        try check(try Data(contentsOf: db) == before, "summary and segment pages leave the database byte-identical")
+        try j.start(stamp(total + 1))
+        try j.append([point(stamp(total + 1))], now: stamp(total + 1))
+        let duringRecording = try await j.segmentPage(index, page: 1)
+        try check(try duringRecording.count == size && j.current()?.recording == true && j.current()?.count == 1,
+                  "reading a saved page leaves the recording untouched")
+        try j.removeSaved(saved.id)
+        do {
+            _ = try await j.segmentPage(index, page: 0)
+            fatalError("page returned for deleted track")
+        } catch Journal.Failure.state {}
+    }
+
+    @MainActor
     static func testWindow(in dir: URL) async throws {
         let j = try Journal(directory: dir)
         let midnight: Int64 = 1_699_999_200_000 // 2023-11-15 00:00:00 +02:00
@@ -173,13 +237,16 @@ struct JournalTest {
                   exact.longestWithin == nil && exact.longestBreak?.durationMS == 27_000,
                   "both endpoints included without borrowing adjacent points")
         let single = try await j.timing(saved, startMS: midnight + 6000, endMS: midnight + 6000)
+        let rows = try await j.segmentPage(single.segmentIndex!, page: 0)
+        try check(rows.count == 1 && rows[0].number == 2 && rows[0].count == 1 &&
+                  rows[0].gapMS == nil && rows[0].firstMS == rows[0].lastMS, "one instant starts a fresh page")
         try check(single.count == 1 && single.firstMS == single.lastMS && single.initialWaitMS == 0 &&
                   single.finalWaitMS == 0 && single.longestWithin == nil && single.longestBreak == nil,
                   "single instant includes a sample without inventing an interval")
         for (lower, upper) in [(Int64(0), midnight - 65_001), (midnight - 20_999, midnight + 5999),
                                (midnight + 70_001, TrackWindow.validMS.upperBound)] {
             let empty = try await j.timing(saved, startMS: lower, endMS: upper)
-            try check(empty.startMS == lower && empty.endMS == upper && empty.count == 0 &&
+            try check(empty.startMS == lower && empty.endMS == upper && empty.count == 0 && empty.segmentIndex == nil &&
                       empty.firstMS == nil && empty.lastMS == nil && empty.initialWaitMS == nil &&
                       empty.finalWaitMS == nil && empty.longestWithin == nil && empty.longestBreak == nil,
                       "empty window before, between or after samples")
@@ -200,6 +267,19 @@ struct JournalTest {
         // Simulate a damaged timestamp outside the requested minutes.
         var db: OpaquePointer?
         try check(sqlite3_open(dir.appendingPathComponent("tracce.sqlite").path, &db) == SQLITE_OK, "window fixture")
+        for invalid in [0, -1, 99] {
+            // A first segment of 99 followed by a smaller ID is also invalid.
+            let update = "UPDATE points SET segment=\(invalid) WHERE track=\(saved.id) AND ts=(SELECT MIN(ts) FROM points WHERE track=\(saved.id))"
+            try check(sqlite3_exec(db, update, nil, nil, nil) == SQLITE_OK &&
+                      sqlite3_changes(db) == 1, "prepare invalid segment")
+            do {
+                _ = try await j.timing(saved, startMS: start, endMS: end)
+                fatalError("window accepted a damaged segment number")
+            } catch Journal.Failure.state {}
+        }
+        let restore = "UPDATE points SET segment=1 WHERE track=\(saved.id) AND ts=(SELECT MIN(ts) FROM points WHERE track=\(saved.id))"
+        try check(sqlite3_exec(db, restore, nil, nil, nil) == SQLITE_OK, "restore first synthetic segment")
+        try check(try j.gpx(saved, part: 0) == gpx, "original synthetic segments restored")
         let sql = "UPDATE points SET ts=\(Int64.max) WHERE track=\(saved.id) AND ts=\(midnight + 70_000)"
         let rc = sqlite3_exec(db, sql, nil, nil, nil)
         sqlite3_close(db)
@@ -321,6 +401,9 @@ struct JournalTest {
         try j.append([point(next + 1500)], now: start + next + 1500)
         try j.end(start + next + 1500, save: true)
         let paused = try await j.timing(j.tracks(saved: true)[0])
+        let segments = try await j.segmentPage(paused.segmentIndex, page: 0)
+        try check(segments.map(\.number) == [1, 3] && segments.last?.gapMS == 500,
+                  "original segment numbers skip an empty resume")
         try check(paused.segments == 2 && paused.longestWithin == nil && paused.longestBreak?.durationMS == 500,
                   "brief pause separates nonempty segments")
         try check(paused.gapCount == 0 && paused.gaps.isEmpty, "short pause omitted from long intervals")
@@ -418,6 +501,10 @@ struct JournalTest {
         let large = try j.tracks(saved: true)[0]
         try check(large.count == Journal.limit + 1 && large.parts == 2, "pagination")
         let largeTiming = try await j.timing(large)
+        let largePage = try await j.segmentPage(largeTiming.segmentIndex, page: 0)
+        try check(largePage.count == 1 && largePage[0].count == series.count &&
+                  largePage[0].firstMS == series.first?.ms && largePage[0].lastMS == series.last?.ms &&
+                  largePage[0].gapMS == nil, "one segment spans many SQLite reads and both GPX parts")
         try check(largeTiming.segments == 1 && largeTiming.lastMS == series.last!.ms, "timing spans both GPX parts")
         for i in 0..<large.parts {
             try j.gpx(large, part: i).write(to: root.appendingPathComponent("large\(i).gpx"))
@@ -446,6 +533,7 @@ struct JournalTest {
         try check(try j.samples(saved.id).isEmpty && j.current()?.count == 1, "delete isolation")
         try check(try j.tracks(saved: true).map(\.id) == [large.id], "other track")
         try await testNames(in: root.appendingPathComponent("namesdb"))
+        try await testSegments(in: root.appendingPathComponent("segmentsdb"), start: start)
         try await testTiming(in: root.appendingPathComponent("timingdb"), start: start)
         try await testWindow(in: root.appendingPathComponent("windowdb"))
         print("JOURNAL_PASS")
