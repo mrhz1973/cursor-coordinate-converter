@@ -10,6 +10,8 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
     private let store = WKWebsiteDataStore.nonPersistent()
     private var rules: WKContentRuleList?
     private var previousWaypoints: String?
+    private var savedWaypoints: String?
+    private var clearedFixTime: Double?
     private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
     private var web: WKWebView?
     var result: Int32?
@@ -100,6 +102,14 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard let previousWaypoints else { seedWaypoints(on: webView); return }
+        if let savedWaypoints {
+            if let clearedFixTime {
+                verifyAfterClear(on: webView, time: clearedFixTime, waypoints: savedWaypoints)
+            } else {
+                verifyReopening(on: webView, waypoints: savedWaypoints)
+            }
+            return
+        }
         let probe = """
         const valid = (width, height) => {
           const map = document.querySelector("#miniMap");
@@ -116,6 +126,19 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
           if (railGPS.getBoundingClientRect().height<44) return false;
 
           const display=window.tmarDisplay;
+          const shortcuts=map.querySelectorAll('.tile-ctrls :is([data-role="track-map-rangerings"],[data-role="waypoint-map-menu-toggle"],[data-role="waypoint-map-pick"],[data-role="waypoint-map-recenter"])');
+          if ([...shortcuts].some(el=>el.getClientRects().length) ||
+              !map.querySelector(".tile-ctrls .twpt-btn")?.offsetHeight) return false;
+          const pick=id=>display.frame({rows:[],edges:{},live:false,panelOpen:true,trackActions:[{id,kind:"pick"}]});
+          const armedPoint=pick(width-6);
+          if (!armedPoint?.pointPicking || !map.classList.contains("map-pick-mode") ||
+              armedPoint.locate || armedPoint.waypointLocate || armedPoint.rangeLocate) return false;
+          if (!pick(width-6).pointPicking || pick(width-5).pointPicking || state.mapPickMode) return false;
+          if (!pick(width-4).pointPicking) return false;
+          measure.click();
+          if (state.mapPickMode || map.classList.contains("map-pick-mode") || !state.mapMeasureMode) return false;
+          if (pick(width-2).pointPicking || !state.mapMeasureMode) return false;
+          closeMeasureFloatingPanelGis();
           const rangePin=[44,10,4,Date.now()];
           const rangeFrame={rows:[],edges:{},live:true,panelOpen:false,pin:rangePin};
           const before=state.mapMeasurePts;
@@ -221,6 +244,7 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
         if (waiting?.n!==2 || !waiting.waypointPending || !waiting.waypointLocate ||
             waiting.trackAction!==action.id || JSON.stringify(read())!==previousWaypoints) return false;
 
+        await new Promise(resolve=>setTimeout(resolve,10));
         const fix = [44.03,10.03,4,Date.now()];
         const saved = display.frame({...base, rows:[], pin:fix, live:true});
         const points = read();
@@ -230,18 +254,122 @@ final class WebMapCheck: NSObject, WKNavigationDelegate {
             point?.lat!==fix[0] || point.lon!==fix[1] || point.meta?.from!=="ios-gps") return false;
 
         const retry = display.frame({...base, rows:[], pin:fix, live:true, trackActions:[action]});
-        return retry?.n===2 && !retry.waypointPending && JSON.stringify(read())===JSON.stringify(points);
+        if (retry?.n!==2 || retry.waypointPending || JSON.stringify(read())!==JSON.stringify(points)) return null;
+        // Reopen after a fresh native fix, then manual framing and stale samples.
+        const anchor=()=>JSON.parse(localStorage.getItem(STORAGE_KEY))?.gpsReopen;
+        if (anchor()?.lat!==fix[0] || anchor()?.lon!==fix[1] || anchor()?.ts!==fix[3]) return null;
+        const savedAnchor=JSON.stringify(anchor());
+        display.frame({...base, reset:true, rows:[[32,9,1]], savedTrackFraming:"end", live:false});
+        display.frame({...base, rows:[], pin:stale, live:true});
+        display.frame({...base, rows:[], pin:[32,8,5,Date.now()+60000], live:true});
+        display.frame({...base, rows:[], pin:[32,8,5,Date.now()], live:false});
+        if (JSON.stringify(anchor())!==savedAnchor) return null;
+        return JSON.stringify(read());
         """
         page.callAsyncJavaScript(probe, arguments: ["previousWaypoints": previousWaypoints],
                                  in: nil, in: .page) { [weak self] answer in
             guard let self else { return }
-            if case .success(let value) = answer, value as? Bool == true {
-                self.result = 0
-                print("MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint")
+            if case .success(let value) = answer, let points = value as? String {
+                self.savedWaypoints = points
+                self.open(legacy: false)
             } else {
-                print("MAP_WEBKIT_FAIL paused waypoint after upgrade")
+                print("MAP_WEBKIT_FAIL paused waypoint or GPS anchor after upgrade")
                 self.result = 4
             }
+        }
+    }
+
+    private func verifyReopening(on page: WKWebView, waypoints: String) {
+        let probe = """
+        const idle = {edges:{}, rows:[], live:false, panelOpen:false};
+        const read = () => JSON.parse(localStorage.getItem(STORAGE_KEY));
+        for (let i=0; i<25; i++) {
+          const ack=window.tmarDisplay?.frame(idle);
+          if (!ack?.painted) { await new Promise(resolve=>setTimeout(resolve,80)); continue; }
+          if (Math.abs(state.viewCenter.lat-44.03)>.00001 || Math.abs(state.viewCenter.lon-10.03)>.00001 ||
+              window.tmarDisplay.status().live || ack.locate || ack.rangeLocate || ack.waypointLocate) return "center";
+          if (JSON.stringify(read()?.mapWaypoints)!==waypoints || JSON.stringify(state.mapWaypoints)!==waypoints)
+            return "waypoints";
+          const origin=state.lastPoint || gisGpsStart.center();
+          state.viewCenter={lat:1,lon:1};
+          const centered=window.tmarDisplay.frame({...idle,trackActions:[{id:1,kind:"recenter"}]});
+          if (centered.locate || centered.waypointLocate || centered.rangeLocate ||
+              Math.abs(state.viewCenter.lat-origin.lat)>.2 || Math.abs(state.viewCenter.lon-origin.lon)>.2)
+            return "recenter";
+          const toggle=document.getElementById("gpsStartToggle");
+          if (!toggle.checked || toggle.disabled || getComputedStyle(toggle).display==="none") return "settings";
+          await new Promise(resolve=>setTimeout(resolve,10));
+          const fix={...idle,live:true,pin:[45,11,3,Date.now()]};
+          window.tmarDisplay.frame(fix);
+          if (read()?.gpsReopen?.lat!==45) return "new fix";
+          toggle.click();
+          window.tmarDisplay.frame(fix);
+          if (toggle.checked || read()?.gpsReopen || gisGpsStart.center()) return "disabled";
+          toggle.click();
+          window.tmarDisplay.frame(fix);
+          if (!toggle.checked || read()?.gpsReopen) return "replay";
+          await new Promise(resolve=>setTimeout(resolve,10));
+          const next={...idle,live:true,pin:[46,12,3,Date.now()]};
+          window.tmarDisplay.frame(next);
+          if (read()?.gpsReopen?.lat!==46) return "newer";
+          const delayed=Date.now();
+          document.getElementById("btnHistoryClear").click();
+          window.tmarDisplay.frame(next);
+          window.tmarDisplay.frame({...idle,live:true,pin:[44,8,3,delayed]});
+          if (read()?.gpsReopen || gisGpsStart.center() || JSON.stringify(read()?.mapWaypoints)!==waypoints)
+            return "clear";
+          const persist=document.getElementById("persistToggle");
+          persist.click();
+          if (state.persist || !toggle.disabled) return "history off";
+          await new Promise(resolve=>setTimeout(resolve,10));
+          const cached=Date.now();
+          persist.click();
+          window.tmarDisplay.frame({...idle,live:true,pin:[43,8,3,cached]});
+          if (!state.persist || read()?.gpsReopen) return "history on";
+          state.mapLayer="osmStandard";
+          renderTileMap(44,10,13.09166);
+          window.tmarDisplay.frame(idle);
+          const level=document.querySelector("#miniMap .tile-ctrls .tz-level");
+          const expected=state.lang==="en" ? "z13.1" : "z13,1";
+          if (level?.firstChild?.data!==expected || !level.title.endsWith(expected) ||
+              level.getAttribute("aria-label")!==level.title || Math.abs(state.mapZoom-13.09166)>.000001) return "zoom";
+          return cached;
+        }
+        return "timeout";
+        """
+        page.callAsyncJavaScript(probe, arguments: ["waypoints": waypoints], in: nil, in: .page) { [weak self] answer in
+            guard let self else { return }
+            guard case .success(let value) = answer, let timestamp = value as? NSNumber else {
+                print("MAP_WEBKIT_FAIL reopening", answer)
+                self.result = 4
+                return
+            }
+            self.clearedFixTime = timestamp.doubleValue
+            self.open(legacy: false)
+        }
+    }
+
+    private func verifyAfterClear(on page: WKWebView, time: Double, waypoints: String) {
+        let probe = """
+        for (let i=0; i<25; i++) {
+          const frame=window.tmarDisplay?.frame({rows:[],edges:{},panelOpen:false,live:true,pin:[43,8,3,time]});
+          if (!frame?.painted) { await new Promise(resolve=>setTimeout(resolve,80)); continue; }
+          const stored=JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return !stored?.gpsReopen && !gisGpsStart.center() &&
+            JSON.stringify(stored?.mapWaypoints)===waypoints && JSON.stringify(state.mapWaypoints)===waypoints;
+        }
+        return false;
+        """
+        page.callAsyncJavaScript(probe, arguments: ["time": time, "waypoints": waypoints],
+                                 in: nil, in: .page) { [weak self] answer in
+            guard let self else { return }
+            guard case .success(let value) = answer, value as? Bool == true else {
+                print("MAP_WEBKIT_FAIL old fix after clear")
+                self.result = 4
+                return
+            }
+            self.result = 0
+            print("MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint reopen clear zoom")
         }
     }
 

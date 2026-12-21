@@ -10,6 +10,10 @@ Lascia connesso Tailscale per visualizzare zone nuove. Per limitare il satellite
 
 ## Orientarsi e registrare
 
+Dalla 0.21, con la cronologia attiva, **Riapri sull’ultimo punto GPS** conserva sul telefono l’ultima posizione valida ricevuta in diretta dalla mappa. Alla riapertura ritrovi quella zona anche senza avviare il GPS. Per vedere la posizione attuale usa **GPS**. Un waypoint, il bersaglio R/B o lo spostamento manuale della mappa lasciano invariato il punto salvato. La registrazione della traccia in background è indipendente.
+
+Per dimenticare il punto disattiva **Riapri sull’ultimo punto GPS** nelle impostazioni. Dopo la riattivazione serve una nuova posizione. Anche la cancellazione della cronologia rimuove il punto. Il livello di zoom mostra un decimale e mantiene la precisione usata dalla mappa.
+
 Il pulsante con quattro angoli in alto a sinistra sulla mappa attiva **Tutto schermo**. Il titolo, le barre GIS e gli indicatori di stato si nascondono. Durante REC scorri in orizzontale la riga dei dati GPS per vedere i campi selezionati. Tocca di nuovo i quattro angoli per ritrovare i comandi, compresi Pausa e Termina. La registrazione continua durante il cambio di vista.
 
 La freccia in alto a destra sulla mappa nasconde o mostra i comandi laterali, da **Livelli** a **GPS**. La scelta resta su questo dispositivo. Puoi spostare la mappa anche con la barra chiusa. La registrazione continua.
@@ -33,8 +37,11 @@ GPS e mappe → CARTO Voyager**, incolla la chiave e tocca **Salva chiave**. La 
 si conserva nel Portachiavi dell’iPhone. I riquadri già salvati restano disponibili
 anche in modalità **Solo mappe salvate**. La chiave si richiede dal [sito CARTO](https://www.carto.com/basemaps/apikey/).
 
-Nel pannello **Traccia**, **Salva waypoint** salva un punto
-sulla posizione recente. **R/B** usa sulla mappa la linea, la freccia e la
+Nella 0.21 apri **Traccia** anche a registrazione ferma. **Ricentra** riporta la vista al punto di riferimento. Durante la navigazione, dopo aver trascinato la mappa, usa **Segui** per tornare alla posizione GPS.
+
+**Nuovo punto** ti consente di scegliere un punto toccando la mappa per leggerne le coordinate. Puoi annullare la scelta. Per memorizzare la posizione GPS usa **Salva waypoint**. Il comando **Waypoint** sulla barra laterale rimane disponibile per l’archivio.
+
+**R/B** usa sulla mappa la linea, la freccia e la
 distanza di **Misura distanza**. La partenza segue il GPS e il bersaglio si
 sceglie con un tocco oppure si sposta trascinando il punto finale. Per salvarlo,
 apri il menu di **Salva waypoint** e scegli **Salva bersaglio R/B**, oppure tieni premuto sul punto finale
@@ -43,7 +50,7 @@ due punti scelti liberamente.
 
 Dalla 0.14 i pulsanti GPS della mappa possono richiedere una posizione anche con la traccia in pausa. Dopo il fix puoi salvare il waypoint. Per tornare ai comandi della traccia premi **Ferma GPS**, quindi **Riprendi** quando vuoi ricominciare a registrare.
 
-Dalla 0.15, se manca un fix recente, **Salva GPS** attende fino a 20 secondi e salva il punto al primo fix valido. Tocca di nuovo lo stesso pulsante per annullare la richiesta. Passare in background annulla l’attesa. Il GPS avviato dal waypoint si ferma alla fine della richiesta, così dopo un waypoint in pausa puoi usare subito **Riprendi**. Il GPS già acceso per orientarti o registrare continua a funzionare.
+Se manca una posizione recente, **Salva waypoint** attende fino a 20 secondi e salva il punto alla prima posizione valida. Tocca di nuovo lo stesso pulsante per annullare la richiesta. Passare in background annulla l’attesa. Il GPS avviato dal waypoint si ferma alla fine della richiesta, così dopo un waypoint in pausa puoi usare subito **Riprendi**. Il GPS già acceso per orientarti o registrare continua a funzionare.
 
 Se l’archivio waypoint è pieno o in sola lettura, il messaggio compare subito, prima dell’attesa del GPS. L’app conferma il salvataggio dopo aver riletto le coordinate e il nome del punto dall’archivio locale.
 
@@ -106,7 +113,7 @@ attribuirla alla perdita di dati.
 
 Da Mac o Windows, `node apps/ios/TMARTracce/Tests/map_actions.cjs` verifica con dati sintetici il caricamento dei livelli, il salvataggio dei waypoint e il calcolo R/B. La prova usa il JavaScript dell’app con rete, interfaccia e archivio simulati. La visualizzazione e i tocchi su iPhone richiedono una prova sul dispositivo.
 
-Sul Mac, `python3 -E -s -S -B apps/ios/TMARTracce/Tests/check.py --web-map` carica la pagina GIS incorporata in una WebView temporanea. Verifica che la mappa e i due pulsanti waypoint siano presenti a larghezza iPhone in verticale e in orizzontale, con bersagli di almeno 44 punti. Il test blocca i servizi esterni, disabilita la geolocalizzazione e simula la cadenza di rendering per la WebView fuori schermo.
+Sul Mac, `python3 -E -s -S -B apps/ios/TMARTracce/Tests/check.py --web-map` carica la pagina GIS incorporata in viste WebKit temporanee. Verifica la mappa in verticale e in orizzontale, i comandi spostati nella scheda Traccia, i waypoint della 0.19, il salvataggio in pausa, lo zoom e la riapertura prima e dopo la cancellazione del punto. Il test blocca i servizi esterni, disabilita la geolocalizzazione e usa posizioni simulate.
 
 Il dispositivo di riferimento è **iPhone 12 Pro Max**. Dalla radice del checkout Git, con le due versioni storiche del documento HTML già presenti nella cronologia locale, eseguire
 

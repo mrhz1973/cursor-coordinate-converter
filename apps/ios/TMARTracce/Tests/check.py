@@ -250,6 +250,11 @@ def trial(uid, app, tmp, data, map_only):
     if map_only:
         wait_panel(False)
         wait_for(lambda: command("map",None).get("railButton"))
+        command("reload-local", "reloaded")
+        wait_panel(False)
+        wait_for(lambda: command("map",None).get("railButton"))
+        require(count() == 0, "local reload must not start REC")
+        data["localReload"] = True
         check_rail(command("map",None),True)
         require(command("layers", None)["layersOpen"], "layers menu")
         check_rail(command("rail",None),False)
@@ -291,7 +296,8 @@ def trial(uid, app, tmp, data, map_only):
     sim("io", uid, "screenshot", tmp / "recording.png")
     require(all(probe.get(k) for k in ("compact","icon","gps","singleZoom")), "touch controls")
     require({"Livelli","Zoom +","Zoom −","Zoom area","Livello","Misura","Traccia","Poligoni",
-             "R&B","Waypoint","Nuovo punto","GPS"}.issubset(probe["labels"]), "desktop captions")
+             "Waypoint","GPS"}.issubset(probe["labels"]), "desktop captions")
+    require({"R&B","R/B","Nuovo punto","Ricentra"}.isdisjoint(probe["labels"]), "REC shortcuts on rail")
     if map_only:
         require(probe.get("trackOpen") and not probe["toolsEnabled"] and probe["mapTop"] <= 5, "rec panel slot")
         initial = count()
@@ -611,8 +617,8 @@ def main():
                  "f49c04d681aa68cb670603b836abd463124b7081:apps/ios/TMARTracce/Live.js"],
                 cwd=ROOT.parents[2], timeout=20))
             result = run(tmp / "map", html, ROOT / "Live.js", old_script, timeout=40)
-            require(result == "MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint",
-                    "map viewport, persisted waypoints from iOS 0.19 and paused GPS save")
+            require(result == "MAP_WEBKIT_PASS portrait landscape legacy-waypoints paused-waypoint reopen clear zoom",
+                    "map viewport, iOS 0.19 waypoints, paused GPS save, reopening, reset and zoom")
             print(result)
         return
     local = sys.argv[1:] == ["--local"]

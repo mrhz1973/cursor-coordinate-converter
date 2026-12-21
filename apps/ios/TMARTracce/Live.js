@@ -7,7 +7,7 @@
   const style = document.createElement("style");
   style.textContent = [
     "label:has(#setOpsecStrict),.geo-opsec-help{display:none!important}",
-    "#btnGpsRecorder,#btnMyLocation,#btnGisMapMyLocation,#gpsStartToggle{display:none!important}",
+    "#btnGpsRecorder,#btnMyLocation,#btnGisMapMyLocation{display:none!important}",
     "#miniMap.tmar-no-anchor .tile-marker:not(.tile-marker-draft){display:none!important}",
     "#miniMap.tmar-follow .tile-readout .trp-point,#miniMap.tmar-follow .tile-readout .trp-cursor{display:none!important}",
     ".tmar-navigation{position:absolute;top:10px;left:10px;right:60px;display:grid;justify-items:start;gap:5px;z-index:8;pointer-events:none}",
@@ -95,6 +95,9 @@
       padding:0;align-self:center;height:44px;min-height:44px;
     }
     body.gis-mode #gisMapMount .tile-map .tile-ctrls button {touch-action:manipulation;}
+    /* The embedded 345 still carries the desktop shortcuts moved to Traccia. */
+    body.gis-mode #gisMapMount #miniMap .tile-ctrls :is([data-role="waypoint-map-menu-toggle"],
+      [data-role="waypoint-map-menu"],[data-role="track-map-rangerings"]) {display:none!important;}
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .tz-level {font-size:15px;white-space:nowrap;height:30px!important;min-height:30px!important;max-height:30px!important;}
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-ctrl-caption,
     body.gis-mode #gisMapMount .tile-map .tile-ctrls .gis-desktop-caption {font-size:10px;}
@@ -174,6 +177,7 @@
       return;
     }
     if (button.disabled) return;
+    if (state.mapPickMode && button.matches?.(".tmeas-btn,.twpt-btn,.ttrk-btn,.tz-box-zoom,[data-role=track-map-polygons]")) togglePointPick();
     if (rangeActive && button.matches?.(".tmeas-btn,.twpt-btn,.ttrk-btn")) toggleRangeBearing();
     if (button.dataset.nativeGps) {
       e.stopImmediatePropagation();
@@ -200,7 +204,13 @@
       const pinIcon=rail.querySelector(".twpt-btn img");
       if (pinIcon) pinIcon.outerHTML='<svg class="twpt-ico-img" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5C3.5 15.3 12 23 12 23s8.5-7.7 8.5-13A8.5 8.5 0 0 0 12 1.5Z" fill="#2563eb" stroke="#1e40af" stroke-width="1.3"/><circle cx="12" cy="10" r="3.4" fill="#fff"/></svg>';
       const level=rail.querySelector(".tz-level");
-      if (level?.firstChild?.nodeType===Node.TEXT_NODE) level.firstChild.data="z"+Number(state.mapZoom.toFixed(2));
+      if (level?.firstChild?.nodeType===Node.TEXT_NODE) {
+        const locale=state.lang==="en" ? "en" : state.lang==="fr" ? "fr" : "it";
+        const text="z"+state.mapZoom.toLocaleString(locale,{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false});
+        level.firstChild.data=text;
+        level.title=(t("tip.zoomLevel") || "Zoom")+" "+text;
+        level.setAttribute("aria-label",level.title);
+      }
       const webGPS=rail.querySelector("#btnGisMapMyLocation");
       if (webGPS) {
         const native=document.createElement("button");
@@ -217,6 +227,20 @@
   }
 
   let points = [], pin = null, live = false, course = null, follow = true;
+  // A cached fix can predate this page or a user's decision to erase history.
+  // Even while storage is off, consume each timestamp once. Never replay it.
+  let lastNativeFixMs = Date.now();
+  document.addEventListener("change", e=>{
+    if (e.target.id==="gpsStartToggle" || e.target.id==="persistToggle") lastNativeFixMs=Date.now();
+  },true);
+  document.addEventListener("click",e=>{
+    if (e.target.closest?.("#btnHistoryClear")) lastNativeFixMs=Date.now();
+  },true);
+  function rememberNativeFix([latitude,longitude,accuracy,timestamp]) {
+    if (!Number.isSafeInteger(timestamp) || timestamp<=lastNativeFixMs || timestamp>Date.now()) return;
+    lastNativeFixMs=timestamp;
+    gisGpsStart.remember({coords:{latitude,longitude,accuracy},timestamp});
+  }
   let moved = false, drag = null, lastCamera = 0, pendingCenter = true, frame = 0;
   let canvas, signature = "", revision = 0, painted = null;
   let feedback="", feedbackTimer;
@@ -237,6 +261,10 @@
   function toggleRangeBearing() {
     if (rangeActive) {
       mapToolDeactivate("ios-gps-range");
+      return;
+    }
+    if (state.mapPickMode) {
+      waypointFeedback("Termina prima la scelta del punto sulla mappa.");
       return;
     }
     mapToolActivate("ios-gps-range",closeRangeBearing);
@@ -302,6 +330,35 @@
     const result=saveQuickWaypoint({lat,lon},"R/B "+new Date().toLocaleTimeString(),"ios-gps-rb");
     waypointFeedback(result || "Waypoint R/B salvato");
   }
+  function mapToolBusy() {
+    return !!(mapToolActiveId() || state.mapMeasureMode || state.waypointPickMode ||
+      state.polygonDrawMode || state.track?.pickMode || state._bboxSelecting ||
+      state.rangeRingsPickCenterMode || state.rangeRingsPickAndCreateMode || state._rrEditingMoveCenterMode ||
+      state.astroPickCenterMode || state.convertSourcePickMode || state._polyEdit?.moveMode ||
+      state._polyEdit?.dragIdx!=null || state._routing?.pickMode || state._routing?.markerDrag ||
+      state._cartoUi?.areaPickActive || (state._workbench?.pickMode && workbenchIsPickModeActive()) ||
+      boxZoomIsActive() || polygonIsEditing());
+  }
+  function togglePointPick() {
+    if (!state.mapPickMode && mapToolBusy()) {
+      waypointFeedback("Termina prima lo strumento attivo sulla mappa.");
+      return;
+    }
+    state.mapPickMode=!state.mapPickMode;
+    root.classList.toggle("map-pick-mode",state.mapPickMode);
+    trackSyncPickModeUi();
+  }
+  function recenterIdle() {
+    const p=state.lastPoint || gisGpsStart.center();
+    if (!p) return waypointFeedback("Nessun punto da ricentrare.");
+    if (state.mapPickMode || mapToolBusy() || cameraBlocked()) return;
+    const z=state.mapZoom || 11, area=gisMapUsableRect(root);
+    const lat=Math.max(-85.05,Math.min(85.05,p.lat)),lon=normalizeLon(p.lon);
+    mapZoomFocusClear();
+    state.viewCenter=area && !area.fallback ? gisMapOffsetVC(root,lat,lon,z,area) : {lat,lon};
+    const anchor=anchorLatLonForTileMapRender() || {lat,lon};
+    renderTileMap(anchor.lat,anchor.lon,z);
+  }
   function applyTrackActions(actions, stoppedAt=0) {
     if (stoppedAt!==waypointStoppedAt) {
       waypointStoppedAt=stoppedAt;
@@ -310,6 +367,8 @@
     for (const action of actions) {
       if (action.id<=trackAction) continue;
       trackAction=action.id;
+      if (action.kind==="pick") togglePointPick();
+      if (action.kind==="recenter") recenterIdle();
       if (action.kind==="range") toggleRangeBearing();
       if (action.kind==="target") saveRangeTarget();
       if (action.kind==="waypoint" && action.at>waypointStoppedAt) quickWaypoint();
@@ -319,6 +378,7 @@
   function trackToolStatus() {
     if (pendingWaypoint) return "Attendo la posizione GPS per salvare il waypoint.";
     if (feedback) return feedback;
+    if (state.mapPickMode) return "Tocca la mappa per scegliere il punto.";
     if (!rangeActive) return "";
     if (!waypointOrigin(Date.now())) return "R/B · Attendo la posizione GPS.";
     return rangeTarget ? "" : "R/B · Tocca il bersaglio sulla mappa.";
@@ -680,7 +740,7 @@
       typeof gisMapTileMathViewport === "function" && typeof renderTileMap === "function";
   }
   function cameraBlocked() {
-    return drag || (rangeTouch?.onTarget && !rangeTouch.saved) ||
+    return drag || state.mapPickMode || (rangeTouch?.onTarget && !rangeTouch.saved) ||
       root.querySelector(".tile-map.dragging") || document.querySelector("dialog[open]") || document.hidden;
   }
 
@@ -923,6 +983,7 @@
           course !== payload.course) revision++;
       pin = p;
       live = current;
+      if (current) rememberNativeFix(p);
       course = payload.course;
       updateRangeGPS(payload.recording===true,payload.paused===true);
       if (rangeActive && state.mapMeasureMode) mapToolDeactivate("ios-gps-range");
@@ -939,7 +1000,7 @@
       const locate=locateRequested, rangeLocate=rangeLocateRequested;
       locateRequested=false; rangeLocateRequested=false;
       const waypointLocate=waypointLocateRequested; waypointLocateRequested=false;
-      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,trackAction,rangeActive,
+      return {locate,rangeLocate,waypointLocate,waypointPending:!!pendingWaypoint,trackAction,rangeActive,pointPicking:!!state.mapPickMode,
         rangeHasTarget:!!rangeTarget,trackToolStatus:trackToolStatus(),framedSavedTrack,fullScreen,n:points.length, follow, offline:managedLayer(state.mapLayer) ? !available(state.mapLayer) : state.forceOffline, painted:!!painted};
     },
     status() {

@@ -81,7 +81,7 @@ enum Driver {
         if (cmd === "drag" && c) {
           const layer=c.parentNode;
           for(const [type,x] of [["pointerdown",60],["pointermove",100],["pointerup",100]]){
-            layer.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:4,clientX:x,clientY:190}));
+            layer.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:4,pointerType:"touch",isPrimary:true,clientX:x,clientY:190}));
           }
         }
         if ((cmd === "zoom" || cmd === "minus") && c) {
@@ -129,7 +129,7 @@ enum Driver {
         const labels=[...root.querySelectorAll(".tile-ctrls :is(.gis-ctrl-caption,.gis-desktop-caption)")].filter(el=>el.offsetHeight>0).map(el=>el.textContent);
         const tools=[...root.querySelectorAll(".tile-ctrls :is(.tlayer-btn,.tz-btn,.tmeas-btn,.ttrk-btn,.twpt-btn,.ttrk-menu-item,.twpt-menu-item,.tgps-btn)")];
         const zoomButtons=root.querySelectorAll(".tile-ctrls [data-zdelta]").length;
-        const compact=tools.every(el=>el.offsetHeight>=44 && el.offsetWidth>=44);
+        const compact=tools.filter(el=>el.getClientRects().length).every(el=>el.offsetHeight>=44 && el.offsetWidth>=44);
         const icon=!!rail?.querySelector(".twpt-btn svg");
         const singleZoom=zoomButtons===2 && !root.querySelector(".tmar-navigation button");
         const gps=!!rail?.querySelector("button[data-native-gps]:enabled");
@@ -166,6 +166,24 @@ enum Driver {
                 guard let cmd = try? String(contentsOf: url, encoding: .utf8) else { return }
                 try! FileManager.default.removeItem(at: url)
                 switch cmd {
+                case "reload-local":
+                    guard let owner = map, let oldID = owner.view.map(ObjectIdentifier.init), owner.ready else {
+                        write("ack", "not-ready")
+                        return
+                    }
+                    // The old document owns the Web Lock until its view is released.
+                    _ = try? await owner.view?.evaluateJavaScript("location.reload()")
+                    for _ in 0..<160 {
+                        if let replacement = owner.view, ObjectIdentifier(replacement) != oldID, owner.ready, !owner.failed {
+                            write("ack", "reloaded")
+                            return
+                        }
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                    let writable = try? await owner.view?.evaluateJavaScript("gisProfile.writable()")
+                    let replaced = owner.view.map(ObjectIdentifier.init) != oldID
+                    write("ack", "reload-failed replaced=\(replaced) ready=\(owner.ready) failed=\(owner.failed) writable=\(writable as? Bool == true)")
+                    return
                 case "map", "fullscreen", "rail", "layers", "drag", "zoom", "minus", "tiles", "gsat", "bsat", "saved": await probe(cmd); return
                 case "shrink", "expand":
                     map?.panelOpen = cmd == "expand"

@@ -338,14 +338,19 @@ struct MapHome: View {
                     button("Avvia traccia", "record.circle", .mint) { rec.start() }
                 }
                 if rec.onMap != nil || rec.locating {
-                    button(map.following ? "Centra" : "Segui", "location.viewfinder", .mint, false) {
+                    button(map.following ? "Ricentra" : "Segui", "location.viewfinder", .mint, false) {
                         rec.keepWaypointPositionForNavigation()
                         map.recenter(rec)
-                    }
+                    }.disabled(map.pointPicking || map.failed)
+                } else {
+                    button("Ricentra", "location.viewfinder", .mint, false) {
+                        map.runTrackAction(.recenter, rec)
+                    }.disabled(map.pointPicking || map.failed)
                 }
             }
             HStack(spacing: 16) {
                 Button(map.rangeActive ? "Chiudi R/B" : "R/B") { map.runTrackAction(.range, rec) }
+                    .disabled(map.pointPicking)
                 let title = map.waypointPending ? "Annulla attesa GPS" : "Salva waypoint"
                 if map.rangeHasTarget {
                     Menu {
@@ -358,6 +363,8 @@ struct MapHome: View {
                 } else {
                     Button(title) { map.runTrackAction(.waypoint, rec) }
                 }
+                Button(map.pointPicking ? "Annulla punto" : "Nuovo punto") { map.runTrackAction(.pick, rec) }
+                    .disabled(map.rangeActive && !map.pointPicking)
             }
             .font(.subheadline)
             .frame(maxWidth: .infinity, alignment: .leading)

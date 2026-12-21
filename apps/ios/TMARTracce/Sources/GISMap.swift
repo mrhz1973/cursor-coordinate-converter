@@ -186,6 +186,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     @Published private(set) var rangeHasTarget = false
     @Published private(set) var trackToolStatus = ""
     @Published private(set) var waypointPending = false
+    @Published private(set) var pointPicking = false
     @Published private var cartoKey = CartoCredential.read()
     var hasCartoKey: Bool { !cartoKey.isEmpty }
 
@@ -197,7 +198,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         return true
     }
 
-    enum TrackAction: String { case range, waypoint, target }
+    enum TrackAction: String { case range, waypoint, target, pick, recenter }
     private var nextTrackAction = 0
     private var trackActions: [(id: Int, action: TrackAction, at: Int64)] = []
     private let entry = URL(string: "https://gis-ios.tmar.invalid/gis")!
@@ -226,6 +227,7 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         rangeActive = false
         rangeHasTarget = false
         waypointPending = false
+        pointPicking = false
         trackToolStatus = ""
         view?.navigationDelegate = nil
         view?.uiDelegate = nil
@@ -275,6 +277,15 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func webView(_ page: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // A completed GIS reset requests a reload. Discard the old in-memory
+        // document, then read the verified local bundle again. No URL is fetched.
+        if page === view, loaded, action.navigationType == .reload,
+           action.sourceFrame.isMainFrame, action.targetFrame?.isMainFrame == true,
+           action.request.url == entry {
+            decisionHandler(.cancel)
+            load()
+            return
+        }
         let local = page === view && !loaded && action.request.url == entry &&
             action.navigationType == .other && action.targetFrame?.isMainFrame == true
         decisionHandler(local ? .allow : .cancel)
@@ -440,6 +451,8 @@ final class GISMap: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             let range = ack["rangeActive"] as? Bool ?? false
             let target = ack["rangeHasTarget"] as? Bool ?? false
             let pending = ack["waypointPending"] as? Bool ?? false
+            let picking = ack["pointPicking"] as? Bool ?? false
+            if self.pointPicking != picking { self.pointPicking = picking }
             let message = ack["trackToolStatus"] as? String ?? ""
             if self.rangeActive != range { self.rangeActive = range }
             if self.rangeHasTarget != target { self.rangeHasTarget = target }
