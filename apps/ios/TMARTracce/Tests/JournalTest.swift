@@ -1,10 +1,124 @@
 import Foundation
 import SQLite3
+#if canImport(FoundationXML)
+import FoundationXML
+#endif
 
 @main
 struct JournalTest {
     static func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
         if try !value() { fatalError(message) }
+    }
+
+    @MainActor
+    static func testNames(in dir: URL) async throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("tracce.sqlite")
+        var db: OpaquePointer?
+        try check(sqlite3_open(file.path, &db) == SQLITE_OK, "names fixture")
+        defer { sqlite3_close(db) }
+        func execute(_ sql: String) throws {
+            try check(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK, "names fixture SQL")
+        }
+        func scalar(_ sql: String) throws -> Int64 {
+            var statement: OpaquePointer?
+            try check(sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, "prepare fixture check")
+            defer { sqlite3_finalize(statement) }
+            try check(sqlite3_step(statement) == SQLITE_ROW, "read fixture check")
+            return sqlite3_column_int64(statement, 0)
+        }
+
+        // Independent fixture with the 0.19 tables and a gap in track numbers.
+        try execute("""
+            CREATE TABLE tracks(
+              id INTEGER PRIMARY KEY AUTOINCREMENT, start INTEGER NOT NULL, since INTEGER NOT NULL,
+              elapsed INTEGER NOT NULL DEFAULT 0, recording INTEGER NOT NULL DEFAULT 1,
+              saved INTEGER NOT NULL DEFAULT 0, segment INTEGER NOT NULL DEFAULT 1,
+              n INTEGER NOT NULL DEFAULT 0, meters REAL NOT NULL DEFAULT 0);
+            CREATE UNIQUE INDEX one_open ON tracks(saved) WHERE saved=0;
+            CREATE TABLE points(
+              track INTEGER REFERENCES tracks(id), ts INTEGER NOT NULL, lat REAL NOT NULL,
+              lon REAL NOT NULL, accuracy REAL NOT NULL, altitude REAL, segment INTEGER NOT NULL,
+              PRIMARY KEY(track,ts)) WITHOUT ROWID;
+            INSERT INTO tracks VALUES(7,1000,1000,2000,0,1,1,2,0),(17,5000,5000,1000,0,1,1,1,0);
+            INSERT INTO points VALUES(7,1000,0,0,4,1,1),(7,2000,0,0,4,NULL,1),(17,5000,0,0,4,NULL,1);
+            """)
+        let before = try Data(contentsOf: file)
+        let custom = "Caffè d'inverno & <valle> \"A\" 👩‍🚀 /../ ]]>"
+        let original: Data
+        do {
+            let j = try Journal(directory: dir)
+            let tracks = try j.tracks(saved: true)
+            try check(tracks.map(\.id) == [17, 7] && tracks.allSatisfy { $0.name == nil }, "legacy list")
+            let first = tracks[1]
+            original = try j.gpx(first, part: 0)
+            try check(String(decoding: original, as: UTF8.self).contains("<name>Traccia 7</name>"), "legacy GPX")
+            try check(try Data(contentsOf: file) == before, "opening and reading 0.19 leaves the file byte-identical")
+            let named = try j.renameSaved(7, to: "  \(custom)  ")
+            try check(named.name == custom && named.label == "Traccia 7" &&
+                      named.matchesArchiveSearch("CAFFE valle") && named.matchesArchiveSearch("7") &&
+                      named.matchesArchiveSearch("traccia 7") && !named.matchesArchiveSearch("17") &&
+                      named.matchesArchiveSearch("valle \(named.archiveDateLabel)"), "number, name and date search")
+            let xml = try XMLDocument(data: j.gpx(first, part: 0), options: [])
+            let names = try xml.nodes(forXPath: "/*[local-name()='gpx']/*[local-name()='trk']/*[local-name()='name']")
+            try check(names.count == 1 && names.first?.stringValue == custom, "fresh GPX name round-trip")
+            let timing = try await j.timing(named)
+            let window = try await j.timing(named, startMS: 1000, endMS: 2000)
+            try check(timing.summaryText(for: named) == timing.summaryText(for: first) &&
+                      window.summaryText(for: named) == window.summaryText(for: first), "names stay out of copied times")
+            let year = try j.renameSaved(17, to: "Giro 2026")
+            try check(year.matchesArchiveSearch("2026") && !year.matchesArchiveSearch("26") &&
+                      year.matchesArchiveSearch("17") && !year.matchesArchiveSearch("Traccia 2026"),
+                      "numeric name token, exact ID and no partial number")
+            let numeric = try j.renameSaved(17, to: "7")
+            try check(numeric.matchesArchiveSearch("7") && numeric.matchesArchiveSearch("Traccia 17") &&
+                      !numeric.matchesArchiveSearch("Traccia 7"), "numeric name and explicit ID")
+            let literal = try j.renameSaved(17, to: "Traccia 42")
+            try check(literal.matchesArchiveSearch("traccia 42"), "literal numbered name")
+            let longest = String(repeating: "👩‍🚀", count: Track.nameLimit)
+            try j.renameSaved(17, to: longest)
+            for bad in ["  ", "\u{200B}", "a\0b", "a\tb", "a\nb", "a\u{2028}b", "a\u{202E}b",
+                        "a\u{FFFE}", "a\u{FFFF}", longest + "X", "x" + String(repeating: "\u{301}", count: 3000)] {
+                do {
+                    try j.renameSaved(17, to: bad)
+                    fatalError("invalid name accepted")
+                } catch is Track.NameError {}
+            }
+            try check(try j.tracks(saved: true).first?.name == longest, "invalid edits preserve the previous name")
+            try j.renameSaved(17, to: custom)
+        }
+
+        let j = try Journal(directory: dir)
+        let saved = try j.tracks(saved: true)
+        try check(saved.map(\.id) == [17, 7] && saved.allSatisfy { $0.name == custom },
+                  "duplicate names retain independent numbers and order after restart")
+        try execute("""
+            CREATE TRIGGER reject_rename AFTER UPDATE ON track_names
+            BEGIN SELECT RAISE(FAIL,'write failed'); END;
+            """)
+        do {
+            try j.renameSaved(7, to: "Sostituzione")
+            fatalError("failed rename committed")
+        } catch Journal.Failure.storage {}
+        try check(try j.tracks(saved: true).last?.name == custom, "rollback after a simulated write failure")
+        try execute("DROP TRIGGER reject_rename")
+        try j.renameSaved(7, to: nil)
+        try check(try j.gpx(saved[1], part: 0) == original && scalar("SELECT count(*) FROM track_names") == 1,
+                  "reset restores the exact original GPX and removes only one name")
+        try j.start(7000)
+        let current = try j.current()!
+        try check(current.id == 18 && current.name == nil, "stable numbering for new recordings")
+        try j.append([Fix(ms: 7001, lat: 0, lon: 0, accuracy: 4, altitude: nil)], now: 7001)
+        try j.removeSaved(17)
+        for id in [current.id, 17] {
+            do {
+                try j.renameSaved(id, to: "Non salvata")
+                fatalError("renamed an open or deleted track")
+            } catch Journal.Failure.state {}
+        }
+        try check(try j.current()?.count == 1 && j.current()?.recording == true &&
+                  j.gpx(saved[1], part: 0) == original && scalar("SELECT count(*) FROM track_names") == 0,
+                  "cascade leaves no orphan names and preserves other saved and active samples")
     }
 
     @MainActor
@@ -308,6 +422,15 @@ struct JournalTest {
         for i in 0..<large.parts {
             try j.gpx(large, part: i).write(to: root.appendingPathComponent("large\(i).gpx"))
         }
+        try j.renameSaved(large.id, to: "Salita & discesa")
+        for i in 0..<large.parts {
+            let original = try String(contentsOf: root.appendingPathComponent("large\(i).gpx"), encoding: .utf8)
+            let renamed = String(decoding: try j.gpx(large, part: i), as: UTF8.self)
+            let suffix = " · \(i + 1)/\(large.parts)</name>"
+            try check(renamed.contains("<name>Salita &amp; discesa\(suffix)") &&
+                      renamed == original.replacingOccurrences(of: "<name>\(large.label)", with: "<name>Salita &amp; discesa"),
+                      "renaming changes only the GPX title across the 50,000-point boundary")
+        }
         do {
             _ = try j.gpx(large, part: 2)
             fatalError("overflow")
@@ -322,6 +445,7 @@ struct JournalTest {
         try j.removeSaved(saved.id)
         try check(try j.samples(saved.id).isEmpty && j.current()?.count == 1, "delete isolation")
         try check(try j.tracks(saved: true).map(\.id) == [large.id], "other track")
+        try await testNames(in: root.appendingPathComponent("namesdb"))
         try await testTiming(in: root.appendingPathComponent("timingdb"), start: start)
         try await testWindow(in: root.appendingPathComponent("windowdb"))
         print("JOURNAL_PASS")

@@ -265,6 +265,15 @@ final class Recorder: NSObject, ObservableObject, @MainActor CLLocationManagerDe
         guard let journal, onMap?.id == id, !problem else { throw Journal.Failure.state }
         return try journal.samples(id, limit: 2048, newest: false, after: after)
     }
+    var canRename: Bool { !problem && !running && !waiting }
+    func rename(_ id: Int64, to name: String?) throws {
+        guard canRename, let journal, let index = archive.firstIndex(where: { $0.id == id }) else {
+            throw Journal.Failure.state
+        }
+        // Publish only a committed edit. No GPS or preview refresh is needed.
+        let updated = try journal.renameSaved(id, to: name)
+        archive[index] = updated
+    }
     func remove(_ track: Track) throws {
         guard let journal, track.saved, !problem, !running, !waiting else { throw Journal.Failure.state }
         try journal.removeSaved(track.id)

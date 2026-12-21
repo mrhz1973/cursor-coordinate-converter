@@ -571,7 +571,7 @@ struct Home: View {
                         Text("Quando termini una traccia la trovi qui, pronta per l’esportazione in GPX.")
                             .foregroundStyle(.secondary)
                     } else {
-                        TextField("Cerca per numero o data", text: $archiveSearch)
+                        TextField("Cerca per nome, numero o data", text: $archiveSearch)
                             .textFieldStyle(.roundedBorder)
                             .submitLabel(.search)
                             .autocorrectionDisabled()
@@ -582,12 +582,15 @@ struct Home: View {
                         }
                         LazyVStack(alignment: .leading, spacing: 12) {
                             ForEach(tracks) { track in
-                                NavigationLink {
-                                    ExportView(track: track, rec: rec, close: close)
-                                } label: {
+                                NavigationLink(value: track.id) {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 6) {
-                                            Text(track.label).bold()
+                                            if let name = track.name {
+                                                Text(verbatim: name).bold().lineLimit(2)
+                                                Text(track.label)
+                                            } else {
+                                                Text(track.label).bold()
+                                            }
                                             Text(track.archiveDateLabel)
                                             Text("\(distance(track.meters)) · \(track.count) punti")
                                                 .foregroundStyle(.secondary)
@@ -602,6 +605,10 @@ struct Home: View {
                 }.padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
+            // An edit may remove the row from the current search results.
+            .navigationDestination(for: Int64.self) { id in
+                ExportView(trackID: id, rec: rec, close: close)
+            }
             .background(navy.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Terminare la registrazione?", isPresented: $confirm, titleVisibility: .visible) {
@@ -907,8 +914,61 @@ private struct TrackTimingView: View {
     }
 }
 
-struct ExportView: View {
+private struct TrackNameEditor: View {
     let track: Track
+    @ObservedObject var rec: Recorder
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: String
+    @State private var error: String?
+
+    init(track: Track, rec: Recorder) {
+        self.track = track
+        self.rec = rec
+        _draft = State(initialValue: track.name ?? "")
+    }
+
+    private func save(_ name: String?) {
+        do {
+            try rec.rename(track.id, to: name)
+            dismiss()
+        } catch Track.NameError.empty {
+            error = "Scrivi un nome prima di salvare."
+        } catch Track.NameError.tooLong {
+            error = "Nome troppo lungo. Accorcialo e riprova."
+        } catch Track.NameError.invalidCharacter {
+            error = "Usa una sola riga, senza caratteri di controllo."
+        } catch {
+            self.error = "Nome non modificato. La traccia resta nell’archivio. Riprova."
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Nome della traccia", text: $draft)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit { save(draft) }
+                    if let error { Text(error).foregroundStyle(.orange) }
+                } footer: {
+                    Text("Massimo \(Track.nameLimit) caratteri. Il nome compare nell’archivio e nei prossimi GPX esportati.")
+                }
+                if track.name != nil {
+                    Button("Ripristina «\(track.label)»") { save(nil) }
+                }
+            }
+            .navigationTitle(track.label).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Salva") { save(draft) } }
+            }
+        }
+    }
+}
+
+struct ExportView: View {
+    let trackID: Int64
     @ObservedObject var rec: Recorder
     let close: () -> Void
     @State private var file: GPXFile?
@@ -916,11 +976,23 @@ struct ExportView: View {
     @State private var saving = false
     @State private var feedback = ""
     @State private var deleting = false
+    @State private var editingName = false
     @State private var showTiming = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
+        if let track = rec.archive.first(where: { $0.id == trackID }) {
+            details(track)
+        } else {
+            Text("Traccia non disponibile.")
+        }
+    }
+
+    private func details(_ track: Track) -> some View {
         List {
             Section("Riepilogo") {
+                if let name = track.name { Text(verbatim: name).font(.headline) }
+                Button(track.name == nil ? "Aggiungi nome" : "Modifica nome") { editingName = true }
+                    .disabled(!rec.canRename)
                 Text(track.date.formatted(date: .long, time: .shortened))
                 LabeledContent("Durata", value: duration(track.activeMS))
                 LabeledContent("Distanza GPS", value: distance(track.meters))
@@ -938,7 +1010,7 @@ struct ExportView: View {
                 }
             }
             Section("Esporta per altri dispositivi") {
-                Text("Salva il GPX in File e importalo da GIS. Il file contiene posizioni e orari. Scegli «Su iPhone» per conservarlo in locale.")
+                Text("Salva il GPX in File e importalo da GIS. Il file contiene nome della traccia, posizioni e orari. Scegli «Su iPhone» per conservarlo in locale.")
                 if track.parts > 1 { Text("Esporta tutte le \(track.parts) parti in ordine.") }
                 ForEach(0..<track.parts, id: \.self) { i in
                     Button {
@@ -960,6 +1032,7 @@ struct ExportView: View {
             }
         }
         .navigationTitle(track.label)
+        .sheet(isPresented: $editingName) { TrackNameEditor(track: track, rec: rec) }
         .confirmationDialog("Eliminare \(track.label) da questo iPhone?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Elimina definitivamente", role: .destructive) {
                 do {

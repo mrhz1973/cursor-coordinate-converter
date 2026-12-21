@@ -138,17 +138,45 @@ struct Track: Identifiable {
     let recording, saved: Bool
     let segment, count: Int
     let meters: Double
+    let name: String?
     var date: Date { Date(timeIntervalSince1970: Double(start) / 1000) }
+    // Keep the permanent number separate from names in copied GPS reports.
     var label: String { "Traccia \(id)" }
     var archiveDateLabel: String { date.formatted(date: .abbreviated, time: .shortened) }
+
+    static let nameLimit = 80
+    enum NameError: Error { case empty, tooLong, invalidCharacter }
+
+    static func validatedName(_ input: String) throws -> String {
+        // Bound even a single grapheme containing thousands of combining marks.
+        guard input.utf8.count <= 4096 else { throw NameError.tooLong }
+        for scalar in input.unicodeScalars {
+            let properties = scalar.properties
+            guard properties.generalCategory != .control, !properties.isBidiControl,
+                  properties.generalCategory != .lineSeparator, properties.generalCategory != .paragraphSeparator,
+                  scalar.value != 0xFFFE, scalar.value != 0xFFFF else { throw NameError.invalidCharacter }
+        }
+        let name = input.trimmingCharacters(in: .whitespaces)
+        guard name.unicodeScalars.contains(where: {
+            !$0.properties.isWhitespace && !$0.properties.isDefaultIgnorableCodePoint
+        }) else { throw NameError.empty }
+        guard name.count <= nameLimit else { throw NameError.tooLong }
+        return name
+    }
 
     func matchesArchiveSearch(_ query: String) -> Bool {
         let terms = query.split(whereSeparator: \.isWhitespace)
         guard !terms.isEmpty else { return true }
         let number = terms.count == 2 && terms.first?.localizedStandardCompare("Traccia") == .orderedSame
             ? terms.last : (terms.count == 1 ? terms.first : nil)
-        if let number, let requested = Int64(number) { return id == requested }
-        let text = "\(label) \(archiveDateLabel)"
+        if let number, let requested = Int64(number) {
+            if id == requested { return true }
+            // Numeric searches must not match the date or part of a different ID.
+            guard let name else { return false }
+            if terms.count == 2 && !name.localizedStandardContains("Traccia") { return false }
+            return name.split(whereSeparator: { !$0.isNumber }).contains(number)
+        }
+        let text = "\(label) \(archiveDateLabel) \(name ?? "")"
         return terms.allSatisfy { text.localizedStandardContains($0) }
     }
     var parts: Int { max(1, (count + Journal.limit - 1) / Journal.limit) }
@@ -164,7 +192,7 @@ final class Journal {
     static let limit = 50_000
     static let gap: Int64 = 60_000
     enum Failure: Error { case storage, state, empty }
-    private enum Value { case i(Int64), d(Double), none }
+    private enum Value { case i(Int64), d(Double), text(String), none }
     private var db: OpaquePointer?
 
     init(directory: URL) throws {
@@ -221,6 +249,8 @@ final class Journal {
             switch v {
             case .i(let n): rc = sqlite3_bind_int64(s, i, n)
             case .d(let d): rc = sqlite3_bind_double(s, i, d)
+            case .text(let value):
+                rc = sqlite3_bind_text(s, i, value, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
             case .none: rc = sqlite3_bind_null(s, i)
             }
             guard rc == SQLITE_OK else { throw Failure.storage }
@@ -233,27 +263,77 @@ final class Journal {
             }
         }
     }
-    private func commit(_ body: () throws -> Void) throws {
+    private func commit<Result>(_ body: () throws -> Result) throws -> Result {
         try sql("BEGIN IMMEDIATE")
         do {
-            try body()
+            let result = try body()
             try sql("COMMIT")
+            return result
         } catch {
             try? sql("ROLLBACK")
             throw error
         }
     }
-    func tracks(saved: Bool) throws -> [Track] {
+    // Older archives must stay byte-identical until the first explicit edit.
+    private func hasNames() throws -> Bool {
+        var found = false
+        try sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='track_names'") { _ in found = true }
+        return found
+    }
+
+    private func storedName(_ row: OpaquePointer) -> String? {
+        // A damaged optional field must not hide the track or corrupt the XML.
+        guard sqlite3_column_type(row, 9) == SQLITE_TEXT,
+              let bytes = sqlite3_column_text(row, 9) else { return nil }
+        let data = UnsafeBufferPointer(start: bytes, count: Int(sqlite3_column_bytes(row, 9)))
+        guard data.count <= 4096, let name = String(bytes: data, encoding: .utf8) else { return nil }
+        return try? Track.validatedName(name)
+    }
+
+    func tracks(saved: Bool, id: Int64? = nil) throws -> [Track] {
         var result = [Track]()
-        try sql("SELECT id,start,since,elapsed,recording,saved,segment,n,meters FROM tracks WHERE saved=? ORDER BY id DESC",
-                [.i(saved ? 1 : 0)]) { s in
+        let named = saved ? try hasNames() : false
+        let join = named ? " LEFT JOIN track_names ON track_names.track=tracks.id" : ""
+        var query = "SELECT id,start,since,elapsed,recording,saved,segment,n,meters"
+        if named { query += ",track_names.name" }
+        query += " FROM tracks\(join) WHERE saved=?"
+        var args = [Value.i(saved ? 1 : 0)]
+        if let id { query += " AND id=?"; args.append(.i(id)) }
+        try sql(query + " ORDER BY id DESC", args) { s in
             let i = { (n: Int32) in sqlite3_column_int64(s, n) }
             result.append(Track(id: i(0), start: i(1), since: i(2), activeMS: i(3),
                                 recording: i(4) == 1, saved: i(5) == 1,
-                                segment: Int(i(6)), count: Int(i(7)), meters: sqlite3_column_double(s, 8)))
+                                segment: Int(i(6)), count: Int(i(7)), meters: sqlite3_column_double(s, 8),
+                                name: named ? storedName(s) : nil))
         }
         return result
     }
+
+    @discardableResult
+    func renameSaved(_ id: Int64, to input: String?) throws -> Track {
+        let name = try input.map(Track.validatedName)
+        return try commit {
+            guard try !tracks(saved: true, id: id).isEmpty else { throw Failure.state }
+            if let name {
+                try sql("""
+                    CREATE TABLE IF NOT EXISTS track_names(
+                      track INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+                      name TEXT NOT NULL)
+                    """)
+                try sql("""
+                    INSERT INTO track_names(track,name) VALUES(?,?)
+                    ON CONFLICT(track) DO UPDATE SET name=excluded.name
+                    """, [.i(id), .text(name)])
+            } else if try hasNames() {
+                try sql("DELETE FROM track_names WHERE track=?", [.i(id)])
+            }
+            guard let updated = try tracks(saved: true, id: id).first, updated.name == name else {
+                throw Failure.storage
+            }
+            return updated
+        }
+    }
+
     @MainActor
     func timing(_ track: Track) async throws -> TrackTiming {
         let scan = try await scanTiming(track, in: nil)
@@ -433,16 +513,28 @@ final class Journal {
     }
 
     func gpx(_ track: Track, part: Int) throws -> Data {
-        guard track.saved, (0..<track.parts).contains(part) else { throw Failure.state }
+        guard track.saved, let track = try tracks(saved: true, id: track.id).first,
+              (0..<track.parts).contains(part) else { throw Failure.state }
         let points = try samples(track.id, limit: Self.limit, offset: part * Self.limit, newest: false)
         guard !points.isEmpty else { throw Failure.empty }
         let clock = ISO8601DateFormatter()
         clock.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let suffix = track.parts > 1 ? " · \(part + 1)/\(track.parts)" : ""
+        var title = ""
+        for scalar in (track.name ?? track.label).unicodeScalars {
+            switch scalar {
+            case "&": title += "&amp;"
+            case "<": title += "&lt;"
+            case ">": title += "&gt;"
+            case "\"": title += "&quot;"
+            case "'": title += "&apos;"
+            default: title.unicodeScalars.append(scalar)
+            }
+        }
         var xml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <gpx version="1.1" creator="TMAR Tracce" xmlns="http://www.topografix.com/GPX/1/1">
-        <trk><name>\(track.label)\(suffix)</name>
+        <trk><name>\(title)\(suffix)</name>
         """
         func decimal(_ d: Double) -> String { String(format: "%.8f", d) }
         var segment: Int?

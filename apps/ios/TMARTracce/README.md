@@ -71,12 +71,15 @@ nel pannello traccia. **Intera traccia** adatta lo zoom al percorso salvato e
 registrato. L’inquadratura resta ferma anche
 se il GPS è attivo. Con **Segui** puoi tornare alla tua posizione.
 
-Dalla 0.21 puoi cercare in **Tracce salvate** per numero della traccia o per una parte
-della data visualizzata nell’elenco. Svuota la ricerca per rivedere tutte le tracce.
+Nella 0.21 apri **Tracce salvate**, scegli una traccia e tocca **Aggiungi nome**.
+Puoi inserire fino a 80 caratteri, cambiare il nome con **Modifica nome** o ripristinare
+il titolo originale. Il numero rimane visibile anche quando due tracce hanno lo stesso nome.
+Puoi cercare per nome, numero o parte della data visualizzata. Svuota la ricerca per rivedere
+tutte le tracce. Il nome resta sul dispositivo ed è incluso nei nuovi GPX esportati.
 
 Dalla 0.21, **Copia riepilogo GPS** salva negli appunti numero di punti, primo e ultimo orario
 e gli intervalli del riepilogo. Gli orari includono il fuso e i millisecondi. Il testo omette
-le coordinate.
+le coordinate e il nome personalizzato.
 
 Nella 0.21, in **Intervalli GPS**, tocca **Verifica fascia oraria**, scegli data e ora di inizio e fine e premi **Verifica fascia**. Puoi selezionare anche un solo minuto o una fascia che attraversa la mezzanotte. I due minuti estremi sono inclusi per intero. Controlla lo scarto da UTC mostrato accanto agli orari, soprattutto al cambio dell’ora.
 
