@@ -122,12 +122,72 @@ struct JournalTest {
     }
 
     @MainActor
+    static func testDistances(in dir: URL, start: Int64) async throws {
+        let j = try Journal(directory: dir)
+        func point(_ second: Int64, _ lon: Double) -> Fix {
+            Fix(ms: start + second * 1000, lat: 0, lon: lon, accuracy: 4, altitude: Double(second) * 500)
+        }
+        // The first segment crosses the antimeridian. Resume far away after a short pause.
+        try j.start(start)
+        try j.append([point(0, 179.998), point(1, 179.999), point(2, -179.999), point(3, -179.998)],
+                     now: start + 3000)
+        try j.end(start + 3500, save: false)
+        try j.start(start + 4000)
+        try j.append([point(5, 0.123456), point(6, 0.124456), point(7, 0.124456), point(8, 0.125456)],
+                     now: start + 8000)
+        try j.end(start + 9000, save: true)
+        let saved = try j.tracks(saved: true)[0]
+        let timing = try await j.timing(saved)
+        let rows = try await j.segmentPage(timing.segmentIndex, page: 0)
+        let unit = 6_371_000.0 * Double.pi / 180_000 // 0.001 degrees on the equator
+        try check(rows.count == 2 && abs((rows[0].meters ?? -1) - 4 * unit) < 0.001 &&
+                  abs((rows[1].meters ?? -1) - 2 * unit) < 0.001,
+                  "short route across the antimeridian, without elevation or movement during a pause")
+        try check(abs((timing.segmentIndex.meters ?? -1) - 6 * unit) < 0.001 &&
+                  timing.segmentIndex.meters == saved.meters, "recomputed total agrees with recording")
+        let window = try await j.timing(saved, startMS: start + 1000, endMS: start + 6000)
+        let clipped = try await j.segmentPage(window.segmentIndex!, page: 0)
+        try check(abs((window.segmentIndex?.meters ?? -1) - 4 * unit) < 0.001 &&
+                  abs((clipped[0].meters ?? -1) - 3 * unit) < 0.001 &&
+                  abs((clipped[1].meters ?? -1) - unit) < 0.001, "only pairs fully inside the selection")
+        let pause = try await j.timing(saved, startMS: start + 3000, endMS: start + 5000)
+        let vertical = try await j.timing(saved, startMS: start + 6000, endMS: start + 7000)
+        try check(pause.segmentIndex?.meters == 0 && vertical.segmentIndex?.meters == 0,
+                  "two isolated points or only an altitude change give zero horizontal distance")
+        let report = window.summaryText(for: saved)
+        try check(!report.contains("123456") && !report.contains("179.999") && !report.contains("Distanza"),
+                  "copied times exclude coordinates and distance")
+
+        // Reject invalid fixes without spoiling other segments or the timing report.
+        var db: OpaquePointer?
+        try check(sqlite3_open(dir.appendingPathComponent("tracce.sqlite").path, &db) == SQLITE_OK, "distance fixture")
+        defer { sqlite3_close(db) }
+        for values in ["'bad',-179.999,4", "91,-179.999,4", "0,181,4", "0,1e999,4", "0,-179.999,-1"] {
+            let sql = "UPDATE points SET (lat,lon,accuracy)=(\(values)) WHERE track=\(saved.id) AND ts=\(start + 2000)"
+            try check(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK && sqlite3_changes(db) == 1,
+                      "prepare an invalid saved fix")
+            let damaged = try await j.timing(saved, startMS: start + 1000, endMS: start + 6000)
+            let parts = try await j.segmentPage(damaged.segmentIndex!, page: 0)
+            try check(damaged.segmentIndex?.meters == nil && parts[0].meters == nil &&
+                      parts[1].meters == clipped[1].meters && damaged.summaryText(for: saved) == report,
+                      "no fabricated zero, skipped leg or partial total for bad coordinates")
+            let intact = try await j.timing(saved, startMS: start + 5000, endMS: start + 6000)
+            try check(intact.segmentIndex?.meters == clipped[1].meters, "bad fix outside the window is excluded")
+        }
+    }
+
+    @MainActor
     static func testSegments(in dir: URL, start: Int64) async throws {
         let j = try Journal(directory: dir)
         let size = SegmentIndex.pageSize
         let total = size * 2 + 1
         func stamp(_ i: Int) -> Int64 { start + Int64(i) * 67_000 }
-        func point(_ ms: Int64) -> Fix { Fix(ms: ms, lat: 0, lon: 0, accuracy: 4, altitude: nil) }
+        let unit = 6_371_000.0 * Double.pi / 180_000
+        func point(_ ms: Int64) -> Fix {
+            let offset = ms - start
+            let lon = (offset / 67_000).isMultiple(of: 2) ? 0.0 : 100.0
+            return Fix(ms: ms, lat: 0, lon: lon + Double(offset % 67_000) * 0.001, accuracy: 4, altitude: nil)
+        }
         var fixes = [Fix]()
         for i in 0..<total {
             for k in 0...(i % 3) { fixes.append(point(stamp(i) + Int64(k))) }
@@ -140,6 +200,8 @@ struct JournalTest {
         let before = try Data(contentsOf: db)
         let index = try await j.timing(saved).segmentIndex
         try check(index.count == total && index.pages == 3 && index.range == nil, "three pages of segments")
+        try check(abs((index.meters ?? -1) - Double(fixes.count - total) * unit) < 0.001,
+                  "no distance across long gaps or page boundaries")
         // Read out of order to exercise both directions without relying on a previous page in memory.
         for page in [2, 0, 1] {
             let rows = try await j.segmentPage(index, page: page)
@@ -150,12 +212,16 @@ struct JournalTest {
                 try check(row.number == Int64(i + 1) && row.count == i % 3 + 1 &&
                           row.firstMS == stamp(i) && row.lastMS == stamp(i) + Int64(i % 3) &&
                           row.gapMS == gap, "stable order, counts, timestamps and gaps across page boundaries")
+                try check(abs((row.meters ?? -1) - Double(i % 3) * unit) < 0.001,
+                          "segment distance is independent of the previous page")
             }
         }
         let window = try await j.timing(saved, startMS: stamp(1) + 1, endMS: stamp(total - 1))
         let subset = window.segmentIndex!
         let first = try await j.segmentPage(subset, page: 0)
         let last = try await j.segmentPage(subset, page: 1)
+        try check(abs((subset.meters ?? -1) - Double(window.count - subset.count) * unit) < 0.001 &&
+                  first.first?.meters == 0 && last.last?.meters == 0, "filtered total across both pages")
         try check(subset.pages == 2 && subset.count == 2 * size && subset.range == (stamp(1) + 1)...stamp(total - 1) &&
                   first.first?.number == 2 && first.first?.count == 1 && first.first?.gapMS == nil &&
                   last.count == size && last.first?.gapMS == 67_000 - Int64(size % 3) && last.last?.count == 1,
@@ -238,6 +304,7 @@ struct JournalTest {
                   "both endpoints included without borrowing adjacent points")
         let single = try await j.timing(saved, startMS: midnight + 6000, endMS: midnight + 6000)
         let rows = try await j.segmentPage(single.segmentIndex!, page: 0)
+        try check(single.segmentIndex?.meters == 0 && rows.first?.meters == 0, "one point gives zero distance")
         try check(rows.count == 1 && rows[0].number == 2 && rows[0].count == 1 &&
                   rows[0].gapMS == nil && rows[0].firstMS == rows[0].lastMS, "one instant starts a fresh page")
         try check(single.count == 1 && single.firstMS == single.lastMS && single.initialWaitMS == 0 &&
@@ -502,6 +569,11 @@ struct JournalTest {
         try check(large.count == Journal.limit + 1 && large.parts == 2, "pagination")
         let largeTiming = try await j.timing(large)
         let largePage = try await j.segmentPage(largeTiming.segmentIndex, page: 0)
+        try check(largeTiming.segmentIndex.meters == large.meters && largePage.first?.meters == large.meters,
+                  "carry the previous point over all SQLite batches")
+        let boundary = try await j.timing(large, startMS: series[2047].ms, endMS: series[2048].ms)
+        try check(boundary.segmentIndex?.meters == series[2048].meters(from: series[2047]),
+                  "one pair at the 2048-point read boundary")
         try check(largePage.count == 1 && largePage[0].count == series.count &&
                   largePage[0].firstMS == series.first?.ms && largePage[0].lastMS == series.last?.ms &&
                   largePage[0].gapMS == nil, "one segment spans many SQLite reads and both GPX parts")
@@ -533,6 +605,7 @@ struct JournalTest {
         try check(try j.samples(saved.id).isEmpty && j.current()?.count == 1, "delete isolation")
         try check(try j.tracks(saved: true).map(\.id) == [large.id], "other track")
         try await testNames(in: root.appendingPathComponent("namesdb"))
+        try await testDistances(in: root.appendingPathComponent("distancedb"), start: start)
         try await testSegments(in: root.appendingPathComponent("segmentsdb"), start: start)
         try await testTiming(in: root.appendingPathComponent("timingdb"), start: start)
         try await testWindow(in: root.appendingPathComponent("windowdb"))

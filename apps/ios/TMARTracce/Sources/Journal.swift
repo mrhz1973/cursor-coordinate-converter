@@ -37,7 +37,23 @@ struct TrackSegment: Identifiable {
     let gapMS: Int64?
     var lastMS: Int64
     var count: Int
+    var meters: Double?
     var id: Int64 { firstMS }
+}
+
+// Keep the previous fix only while scanning. A missing fix invalidates the
+// affected sum, never a reason to join the points on either side.
+private struct GPSDistance {
+    private var previous: (fix: Fix, segment: Int64)?
+    private(set) var meters: Double? = 0
+
+    mutating func append(_ fix: Fix?, segment: Int64) {
+        guard let fix, let total = meters else { meters = nil; return }
+        if let previous, previous.segment == segment {
+            meters = total + fix.meters(from: previous.fix)
+        }
+        previous = (fix, segment)
+    }
 }
 
 // Keep one bookmark per display page, not every point or segment.
@@ -53,6 +69,7 @@ struct SegmentIndex {
     fileprivate let lastMS: Int64
     let trackID: Int64
     let count: Int
+    let meters: Double?
     let range: ClosedRange<Int64>?
     var pages: Int { bookmarks.count }
 }
@@ -379,12 +396,23 @@ final class Journal {
                            longestWithin: scan.timing?.longestWithin, longestBreak: scan.timing?.longestBreak)
     }
 
+    private static func distanceFix(_ row: OpaquePointer, ms: Int64) -> Fix? {
+        // sqlite3_column_double also accepts nonnumeric text as zero.
+        for column: Int32 in 2...4 {
+            let type = sqlite3_column_type(row, column)
+            guard type == SQLITE_FLOAT || type == SQLITE_INTEGER else { return nil }
+        }
+        let fix = Fix(ms: ms, lat: sqlite3_column_double(row, 2), lon: sqlite3_column_double(row, 3),
+                      accuracy: sqlite3_column_double(row, 4), altitude: nil)
+        return fix.valid ? fix : nil
+    }
+
     // Release each statement before yielding so an ongoing recording can commit.
     // A page has inclusive bounds. A summary still validates the entire track,
     // including rows outside the selected minutes.
     @MainActor
     private func scanTimes(trackID: Int64, trackCount: Int, expected: Int,
-                           bounds: ClosedRange<Int64>? = nil, visit: (Int64, Int64) -> Void) async throws {
+                           bounds: ClosedRange<Int64>? = nil, visit: (Int64, Int64, Fix?) -> Void) async throws {
         var cursor = (bounds?.lowerBound ?? 0) - 1
         var previousSegment: Int64 = 0
         var scanned = 0
@@ -399,7 +427,7 @@ final class Journal {
             if let bounds { args.append(.i(bounds.upperBound)) }
             args += [.i(trackID), .i(Int64(trackCount)), .i(Int64(limit))]
             try sql("""
-                SELECT ts,segment FROM points WHERE track=? AND ts>? AND ts>=0
+                SELECT ts,segment,lat,lon,accuracy FROM points WHERE track=? AND ts>? AND ts>=0
                 \(bounds == nil ? "" : "AND ts<=?")
                 AND EXISTS (SELECT 1 FROM tracks WHERE id=? AND saved=1 AND n=?)
                 ORDER BY ts LIMIT ?
@@ -413,7 +441,7 @@ final class Journal {
                 previousSegment = segment
                 scanned += 1
                 cursor = ms
-                visit(ms, segment)
+                visit(ms, segment, Self.distanceFix(row, ms: ms))
             }
             guard valid, scanned > before, scanned <= expected else { throw Failure.state }
             if scanned < expected { await Task.yield() }
@@ -433,9 +461,11 @@ final class Journal {
         var gapCount = 0
         var count = 0, segments = 0
         var lastScanned: Int64 = 0
-        try await scanTimes(trackID: track.id, trackCount: track.count, expected: track.count) { ms, segment in
+        var distance = GPSDistance()
+        try await scanTimes(trackID: track.id, trackCount: track.count, expected: track.count) { ms, segment, fix in
             lastScanned = ms
             if let range, !range.contains(ms) { return }
+            distance.append(fix, segment: segment)
             if previous?.segment != segment {
                 if segments.isMultiple(of: SegmentIndex.pageSize) {
                     bookmarks.append(.init(firstMS: ms, previousMS: previous?.ms, pointOffset: count))
@@ -469,7 +499,8 @@ final class Journal {
         if range != nil && !TrackWindow.validMS.contains(lastScanned) { throw Failure.state }
         guard let first, let last = previous else { return (nil, 0) }
         let index = SegmentIndex(bookmarks: bookmarks, trackCount: track.count, pointCount: count,
-                                 lastMS: last.ms, trackID: track.id, count: segments, range: range)
+                                 lastMS: last.ms, trackID: track.id, count: segments,
+                                 meters: distance.meters, range: range)
         let timing = TrackTiming(firstMS: first, lastMS: last.ms, segmentIndex: index,
                                  longestWithin: within, longestBreak: between, gaps: gaps, gapCount: gapCount)
         return (timing, count)
@@ -484,16 +515,20 @@ final class Journal {
         let expected = (next?.pointOffset ?? index.pointCount) - start.pointOffset
         guard TrackWindow.validMS.contains(endMS) else { throw Failure.state }
         var rows = [TrackSegment]()
+        var distance = GPSDistance()
         try await scanTimes(trackID: index.trackID, trackCount: index.trackCount, expected: expected,
-                            bounds: start.firstMS...endMS) { ms, number in
+                            bounds: start.firstMS...endMS) { ms, number, fix in
+            if rows.last?.number != number { distance = GPSDistance() }
+            distance.append(fix, segment: number)
             if rows.last?.number == number {
                 let i = rows.count - 1
                 rows[i].lastMS = ms
                 rows[i].count += 1
+                rows[i].meters = distance.meters
             } else {
                 let prior = rows.last?.lastMS ?? start.previousMS
                 rows.append(TrackSegment(number: number, firstMS: ms, gapMS: prior.map { ms - $0 },
-                                         lastMS: ms, count: 1))
+                                         lastMS: ms, count: 1, meters: distance.meters))
             }
         }
         let expectedRows = min(SegmentIndex.pageSize, index.count - page * SegmentIndex.pageSize)

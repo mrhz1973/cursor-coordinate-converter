@@ -60,6 +60,10 @@ Nella 0.21, da **Tracce → traccia salvata → Intervalli GPS**, apri **Segment
 
 Per ciascun segmento leggi il numero originale, i punti e gli orari locali. Con più punti vedi anche il tempo dal primo all’ultimo. I segmenti senza punti vengono saltati e i successivi conservano il loro numero. Il distacco dal segmento precedente riguarda solo i punti della selezione e continua da una pagina all’altra. Gli orari da soli non spiegano il motivo di un’interruzione.
 
+**Distanza GPS** mostra la distanza di ciascun segmento e il totale di tutte le pagine. Quando scegli una fascia, contano solo le coppie di punti consecutivi che rientrano entrambe nella fascia e nello stesso segmento. Se metti in pausa la traccia e ti sposti, il tratto tra l’ultimo punto prima della pausa e il primo dopo la ripresa resta escluso. Un punto da solo vale zero metri. Il calcolo usa la posizione orizzontale e ignora la quota.
+
+Se una posizione o il suo dato di precisione sono illeggibili, il dettaglio mostra **Non disponibile** per quel segmento e per il totale che lo include. Nella scheda generale resta il valore salvato dal registratore. **Copia riepilogo GPS** mantiene solo le informazioni sugli orari.
+
 Dalla 0.11 apri **Tracce**, scegli una traccia salvata e tocca **Intervalli GPS**. Puoi controllare gli orari sul telefono senza esportare un file. Il primo e l’ultimo punto indicano quando ci sono campioni effettivi. Il numero di segmenti considera soltanto quelli con almeno un punto.
 
 - **Attesa più lunga nello stesso segmento** mostra il tempo fra due punti consecutivi dello stesso segmento. Può evidenziare un intervallo anche dove la linea appare continua.

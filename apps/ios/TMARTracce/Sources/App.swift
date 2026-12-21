@@ -27,8 +27,9 @@ struct TMARTracce: App {
 private let navy = Color(red: 0.034, green: 0.079, blue: 0.135)
 private let panel = Color(red: 0.065, green: 0.134, blue: 0.193)
 
-private func distance(_ meters: Double) -> String {
-    meters < 1000 ? "\(Int(meters.rounded())) m" : String(format: "%.2f km", meters / 1000)
+private func distance(_ meters: Double?) -> String {
+    guard let meters, meters.isFinite, meters >= 0 else { return "Non disponibile" }
+    return meters < 1000 ? "\(Int(meters.rounded())) m" : String(format: "%.2f km", meters / 1000)
 }
 private func duration(_ ms: Int64) -> String {
     let seconds = ms / 1000
@@ -730,6 +731,10 @@ private struct SegmentPageView: View {
                 } else {
                     Text("Intera traccia · \(timeZone.identifier)")
                 }
+                LabeledContent(index.range == nil ? "Distanza GPS totale" : "Distanza GPS nella fascia",
+                               value: distance(index.meters))
+                Text("La distanza GPS somma i tratti tra punti consecutivi dello stesso segmento, senza considerare la quota.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 Text("Sono indicati i numeri originali dei segmenti con punti. Il tempo tra l’ultimo punto di un segmento e il primo del successivo non rivela la causa dell’interruzione.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
@@ -745,6 +750,7 @@ private struct SegmentPageView: View {
                             Text("Ultimo · \(clock.stamp(row.lastMS))")
                             Text("Dal primo all’ultimo · \(waitTime(row.lastMS - row.firstMS))")
                         }
+                        Text("Distanza GPS · \(distance(row.meters))")
                         if let gap = row.gapMS {
                             Text("Dal segmento precedente · \(waitTime(gap))").bold()
                         }
@@ -850,6 +856,7 @@ private struct TrackWindowView: View {
             LabeledContent("Punti salvati", value: value.count.formatted())
             if let first = value.firstMS, let last = value.lastMS,
                let initial = value.initialWaitMS, let final = value.finalWaitMS {
+                LabeledContent("Distanza GPS nella fascia", value: distance(value.segmentIndex?.meters))
                 LabeledContent("Primo punto", value: stamp(first))
                 if value.count > 1 { LabeledContent("Ultimo punto", value: stamp(last)) }
                 LabeledContent("Dall’inizio al primo punto", value: waitTime(initial))
