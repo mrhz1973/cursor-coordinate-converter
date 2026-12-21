@@ -125,3 +125,7 @@ La richiesta GPS del waypoint ha un ciclo di vita distinto dalla navigazione e d
 ## 21 dicembre 2026 · GIS web 350 in esercizio e nomi delle tracce su iPhone 0.21
 
 [Ripresa e risultati](inbox/2026-12-21_gis-350-iphone021.md). Il titolare ha autorizzato il canale di revisione GIS per entrambe le postazioni. Configurazione iniziale completata. Per i rilasci ordinari usare [la procedura autenticata](../hosting/gis-runtime-artifact/review-channel/README.md) senza intervento amministrativo ricorrente. Firma e pubblicazione della [350](../hosting/gis-runtime-artifact/production/history/350/VERIFIED.json) verificate. Orari GPS disponibili nelle registrazioni e nei GPX importati. Sul telefono conservare la 0.19 per la prova, poi controllare tracce e waypoint prima dell’aggiornamento diretto alla 0.21.
+
+## 21 dicembre 2026 · Segmenti GPS
+
+[Web 351 verificata](../hosting/gis-runtime-artifact/production/history/351/VERIFIED.json), singola registrazione ordinaria da Windows con controllo anche da Mac. [Prove](evidence/2026-12-21-gis-segmenti-351/REPORT.md) e [ripresa](inbox/2026-12-21_gis-351-iphone021.md). [iPhone 0.21](https://github.com/mrhz1973/cursor-coordinate-converter/commit/729ec62fd655632685c70813018ceeefba3be8c9) in sviluppo. Tenere la 0.19 sul telefono fino alla prova sul campo e alla verifica degli orari.
